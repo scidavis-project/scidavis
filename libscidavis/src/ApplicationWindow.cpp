@@ -44,6 +44,8 @@
 #include <QTimer>
 #include "CurvesDialog.h"
 #include "PlotDialog.h"
+#include "GnuplotExport.h"
+#include "PgfplotsExport.h"
 #include "AxesDialog.h"
 #include "LineDialog.h"
 #include "TextDialog.h"
@@ -805,6 +807,10 @@ void ApplicationWindow::initMainMenu()
     exportPlot = file->addMenu(tr("&Export Graph"));
     exportPlot->addAction(actionExportGraph);
     exportPlot->addAction(actionExportAllGraphs);
+    exportPlot->addSeparator();
+    exportPlot->addAction(tr("To &pgfplots (.tex)..."), this, SLOT(exportPgfplots()));
+    exportPlot->addAction(tr("To &gnuplot script..."), this, SLOT(exportGnuplot()));
+    exportPlot->addAction(tr("&Open in gnuplot"), this, SLOT(openInGnuplot()));
 
     file->addAction(actionPrint);
     file->addAction(actionPrintAllPlots);
@@ -4464,6 +4470,9 @@ void ApplicationWindow::readSettings()
     d_export_vector_size = settings.value("/ExportPageSize", QPrinter::Custom).toInt();
     d_keep_plot_aspect = settings.value("/KeepAspect", true).toBool();
     d_export_orientation = settings.value("/Orientation", QPrinter::Landscape).toInt();
+    d_export_figure = settings.value("/FigureMode", false).toBool();
+    d_export_figure_w = settings.value("/FigureWidthMm", 85.0).toDouble();
+    d_export_figure_h = settings.value("/FigureHeightMm", 0.0).toDouble();
     settings.endGroup(); // ExportImage
 }
 
@@ -4722,6 +4731,9 @@ void ApplicationWindow::saveSettings()
     settings.setValue("/Resolution", d_export_resolution);
     settings.setValue("/ExportColor", d_export_color);
     settings.setValue("/ExportPageSize", d_export_vector_size);
+    settings.setValue("/FigureMode", d_export_figure);
+    settings.setValue("/FigureWidthMm", d_export_figure_w);
+    settings.setValue("/FigureHeightMm", d_export_figure_h);
     settings.setValue("/KeepAspect", d_keep_plot_aspect);
     settings.setValue("/Orientation", d_export_orientation);
     settings.endGroup(); // ExportImage
@@ -4776,11 +4788,16 @@ void ApplicationWindow::exportGraph()
         || selected_filter.contains(".ps")) {
         if (plot3D)
             plot3D->exportVector(file_name, selected_filter.remove(QRegularExpression("\\.")));
+        else if (plot2D && ied->figureMode() && selected_filter.contains(".pdf"))
+            plot2D->exportFigure(file_name, ied->figureWidthMm(), ied->figureHeightMm(),
+                                 ied->color());
         else if (plot2D)
             plot2D->exportVector(file_name, ied->resolution(), ied->color(), ied->keepAspect(),
                                  ied->pageSize(), ied->pageOrientation());
     } else if (selected_filter.contains(".svg")) {
-        if (plot2D)
+        if (plot2D && ied->figureMode())
+            plot2D->exportFigure(file_name, ied->figureWidthMm(), ied->figureHeightMm());
+        else if (plot2D)
             plot2D->exportSVG(file_name);
         else
             plot3D->exportVector(file_name, "svg");
@@ -4795,6 +4812,33 @@ void ApplicationWindow::exportGraph()
             }
         }
     }
+}
+
+void ApplicationWindow::exportPgfplots()
+{
+    MultiLayer *ml = qobject_cast<MultiLayer *>(d_workspace.activeSubWindow());
+    if (ml && ml->activeGraph())
+        PgfplotsExport::exportDialog(ml->activeGraph(), this);
+    else
+        QMessageBox::information(this, tr("Export to pgfplots"), tr("Select a 2D graph first."));
+}
+
+void ApplicationWindow::exportGnuplot()
+{
+    MultiLayer *ml = qobject_cast<MultiLayer *>(d_workspace.activeSubWindow());
+    if (ml && ml->activeGraph())
+        GnuplotExport::exportDialog(ml->activeGraph(), this);
+    else
+        QMessageBox::information(this, tr("Export to gnuplot"), tr("Select a 2D graph first."));
+}
+
+void ApplicationWindow::openInGnuplot()
+{
+    MultiLayer *ml = qobject_cast<MultiLayer *>(d_workspace.activeSubWindow());
+    if (ml && ml->activeGraph())
+        GnuplotExport::openInGnuplot(ml->activeGraph(), this);
+    else
+        QMessageBox::information(this, tr("Open in gnuplot"), tr("Select a 2D graph first."));
 }
 
 void ApplicationWindow::exportLayer()
@@ -10605,6 +10649,23 @@ void ApplicationWindow::applyTheme()
     // of every widget (tables, tab bar, ...).
     MenuChipFilter::install(dark);
 
+    // Table colours: only the untouched defaults of the other theme are swapped; colours the user
+    // chose himself are left alone.
+    {
+        const QColor dkBg(35, 35, 38), dkTx(225, 225, 225);
+        const bool atDarkDefaults = (tableBkgdColor == dkBg && tableTextColor == dkTx);
+        const bool atLightDefaults = (tableBkgdColor == QColor(Qt::white)
+                                      && tableTextColor == QColor(Qt::black));
+        if (dark && atLightDefaults) {
+            tableBkgdColor = dkBg;
+            tableTextColor = dkTx;
+            tableHeaderColor = dkTx;
+        } else if (!dark && atDarkDefaults) {
+            tableBkgdColor = QColor(Qt::white);
+            tableTextColor = QColor(Qt::black);
+            tableHeaderColor = QColor(Qt::black);
+        }
+    }
     for (MyWidget *w : windowsList())
         if (w->inherits("Table"))
             customTable(static_cast<Table *>(w));

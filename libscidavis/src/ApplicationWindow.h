@@ -438,6 +438,9 @@ public slots:
     //@{
     void exportLayer();
     void exportGraph();
+    void exportPgfplots();  //!< active layer -> standalone pgfplots .tex + data tables
+    void exportGnuplot();   //!< active layer -> .plt + .dat
+    void openInGnuplot();   //!< active layer -> gnuplot window
     void exportAllGraphs();
     void exportPDF();
     void print();
@@ -954,6 +957,8 @@ public:
     bool d_export_color;
     //! Default paper orientation for image exports.
     int d_export_orientation;
+    bool d_export_figure = false;   //!< export dialog: journal figure size mode
+    double d_export_figure_w = 85.0, d_export_figure_h = 0.0; // mm (h 0 = from window aspect)
     //! Locale used to specify the decimal separators in imported ASCII files
     QLocale d_ASCII_import_locale;
     //! Last selected filter in import ASCII dialog

@@ -2738,6 +2738,34 @@ Aviso: esta operação irá reorganizar as camadas existentes!</translation>
         <source>&amp;Clear list</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>To &amp;gnuplot script...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Open in gnuplot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export to gnuplot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a 2D graph first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open in gnuplot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To &amp;pgfplots (.tex)...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export to pgfplots</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AsciiTableImportFilter</name>
@@ -3911,6 +3939,18 @@ Os seguintes códigos podem ser usados:
     <message>
         <source>Grid</source>
         <translation type="unfinished">Grades</translation>
+    </message>
+    <message>
+        <source>gnuplot executable (empty: search PATH)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>gnuplot executable</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -6036,6 +6076,38 @@ p, li { white-space: pre-wrap; }
         <source>Image quality</source>
         <translation>Qualidade da imagem</translation>
     </message>
+    <message>
+        <source>Journal &amp;figure size (PDF / SVG)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 column - 85 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1.5 columns - 120 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 columns - 175 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width (mm)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height from the window aspect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height (mm)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ImportASCIIDialog</name>
@@ -7481,6 +7553,14 @@ s-ésimo zero positivo x_s da função regular cilíndrica de Bessel de ordem n,
     <message>
         <source>enter your text here</source>
         <translation>introduza seu texto aqui</translation>
+    </message>
+    <message>
+        <source>Export Error</source>
+        <translation type="unfinished">Erro ao exportar</translation>
+    </message>
+    <message>
+        <source>No layer</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -9401,6 +9481,31 @@ s-ésimo zero positivo x_s da função regular cilíndrica de Bessel de ordem n,
 Released</source>
         <translation>
 Atualizado</translation>
+    </message>
+    <message>
+        <source>The layer has no curves to export.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export to gnuplot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export Error</source>
+        <translation type="unfinished">Erro ao exportar</translation>
+    </message>
+    <message>
+        <source>gnuplot not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>gnuplot was not found in PATH.
+Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnuplot.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export to pgfplots</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

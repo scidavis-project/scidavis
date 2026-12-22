@@ -2755,6 +2755,34 @@ in file %2.</source>
         <source>&amp;Clear list</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>To &amp;gnuplot script...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Open in gnuplot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export to gnuplot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a 2D graph first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open in gnuplot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To &amp;pgfplots (.tex)...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export to pgfplots</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AsciiTableImportFilter</name>
@@ -3935,6 +3963,18 @@ The following special codes can be used:
     <message>
         <source>Grid</source>
         <translation type="unfinished">栅格</translation>
+    </message>
+    <message>
+        <source>gnuplot executable (empty: search PATH)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>gnuplot executable</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -6090,6 +6130,38 @@ p, li { white-space: pre-wrap; }
         <source>Image quality</source>
         <translation>图片质量</translation>
     </message>
+    <message>
+        <source>Journal &amp;figure size (PDF / SVG)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 column - 85 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1.5 columns - 120 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 columns - 175 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width (mm)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height from the window aspect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height (mm)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ImportASCIIDialog</name>
@@ -7551,6 +7623,14 @@ n 阶正则圆柱贝塞尔函数的第 s 个正零 x_s，J_n（x_s）= 0</transl
     <message>
         <source>enter your text here</source>
         <translation>在这里输入你的文字</translation>
+    </message>
+    <message>
+        <source>Export Error</source>
+        <translation type="unfinished">导出错误</translation>
+    </message>
+    <message>
+        <source>No layer</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -9475,6 +9555,31 @@ Released</source>
     </message>
     <message>
         <source>%1: set values for multiple cells</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The layer has no curves to export.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export to gnuplot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export Error</source>
+        <translation type="unfinished">导出错误</translation>
+    </message>
+    <message>
+        <source>gnuplot not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>gnuplot was not found in PATH.
+Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnuplot.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export to pgfplots</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

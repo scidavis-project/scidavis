@@ -73,7 +73,7 @@ ScriptingEnv *ScriptingLangManager::newEnv(const std::string &name, ApplicationW
 #endif
 #ifdef SCRIPTING_PYTHON
     if (name == PythonScripting::langName)
-        return new PythonScripting(parent, batch);
+        return PythonScripting::available() ? new PythonScripting(parent, batch) : nullptr;
 #endif
     return nullptr;
 }
@@ -81,8 +81,13 @@ ScriptingEnv *ScriptingLangManager::newEnv(const std::string &name, ApplicationW
 QStringList ScriptingLangManager::languages()
 {
     QStringList l;
-    for (auto i = langs; *i; i++)
+    for (auto i = langs; *i; i++) {
+#ifdef SCRIPTING_PYTHON
+        if (std::string(*i) == PythonScripting::langName && !PythonScripting::available())
+            continue; // no bundled Python next to the exe: offer muParser only
+#endif
         l << *i;
+    }
     return l;
 }
 

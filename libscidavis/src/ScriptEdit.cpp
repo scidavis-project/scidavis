@@ -30,6 +30,7 @@
  *                                                                         *
  ***************************************************************************/
 #include "ScriptEdit.h"
+#include "ScriptHighlighter.h"
 #include "Note.h"
 
 #include <QAction>
@@ -51,6 +52,9 @@ ScriptEdit::ScriptEdit(ScriptingEnv *env, QWidget *parent, QString name)
     connect(myScript, SIGNAL(error(const QString &, const QString &, int)), this,
             SLOT(insertErrorMsg(const QString &)));
     connect(myScript, SIGNAL(print(const QString &)), this, SLOT(scriptPrint(const QString &)));
+
+    d_highlighter = new ScriptHighlighter(document());
+    d_highlighter->setLanguage(scriptEnv->objectName());
 
     setLineWrapMode(NoWrap);
     setAcceptRichText(false);
@@ -95,6 +99,7 @@ void ScriptEdit::customEvent(QEvent *e)
 {
     if (e->type() == SCRIPTING_CHANGE_EVENT) {
         scriptingChangeEvent((ScriptingChangeEvent *)e);
+        d_highlighter->setLanguage(scriptEnv->objectName());
         myScript->deleteLater();
         myScript = scriptEnv->newScript("", this, objectName());
         connect(myScript, SIGNAL(error(const QString &, const QString &, int)), this,

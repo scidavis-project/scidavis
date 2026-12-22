@@ -32,7 +32,7 @@
 #endif
 #include <Python.h>
 #include <compile.h>
-#include <eval.h>
+// eval.h no longer exists (merged into Python.h)
 #include <frameobject.h>
 #include <traceback.h>
 
@@ -178,17 +178,34 @@ QString PythonScripting::errorMsg()
     }
 
     if (traceback) {
-        excit = (PyTracebackObject *)traceback;
-        while (excit && (PyObject *)excit != Py_None) {
-            frame = excit->tb_frame;
-            msg.append("at ").append(PYUNICODE_AsUTF8(frame->f_code->co_filename));
-            msg.append(":").append(QString::number(excit->tb_lineno));
-            if (frame->f_code->co_name
-                && *(fname = PYUNICODE_AsUTF8(frame->f_code->co_name)) != '?')
-                msg.append(" in ").append(fname);
+        // Python >= 3.11 hides the frame/code structs: walk the traceback through attributes.
+        PyObject *tb = traceback;
+        Py_INCREF(tb);
+        while (tb && tb != Py_None) {
+            PyObject *fr = PyObject_GetAttrString(tb, "tb_frame");
+            PyObject *code = fr ? PyObject_GetAttrString(fr, "f_code") : NULL;
+            PyObject *fn = code ? PyObject_GetAttrString(code, "co_filename") : NULL;
+            PyObject *nm = code ? PyObject_GetAttrString(code, "co_name") : NULL;
+            PyObject *ln = PyObject_GetAttrString(tb, "tb_lineno");
+            msg.append("at ").append(fn ? toString(fn, false) : QString("?"));
+            msg.append(":").append(ln ? toString(ln, false) : QString("?"));
+            if (nm) {
+                const QString n = toString(nm, false);
+                if (!n.isEmpty() && n != "?")
+                    msg.append(" in ").append(n);
+            }
             msg.append("\n");
-            excit = excit->tb_next;
+            Py_XDECREF(fn);
+            Py_XDECREF(nm);
+            Py_XDECREF(ln);
+            Py_XDECREF(code);
+            Py_XDECREF(fr);
+            PyObject *next = PyObject_GetAttrString(tb, "tb_next");
+            Py_DECREF(tb);
+            tb = next;
         }
+        Py_XDECREF(tb);
+        PyErr_Clear();
         Py_DECREF(traceback);
     }
 
@@ -216,9 +233,11 @@ PythonScripting::PythonScripting(ApplicationWindow *parent, bool batch)
     } else {
         // if we need to bundle Python libraries with the executable,
         // specify the library location here
-#ifdef PYTHONHOME
-        Py_SetPythonHome(Py_DecodeLocale(pythonHome, NULL));
-#endif
+        {
+            // the interpreter lives in <exe dir>/python (portable, no system Python needed)
+            static std::wstring home = QDir::toNativeSeparators(bundledHome()).toStdWString();
+            Py_SetPythonHome(home.c_str());
+        }
         //		PyEval_InitThreads ();
 #if PY_MAJOR_VERSION >= 3
         PyImport_AppendInittab("scidavis", &PyInit_scidavis);
@@ -337,9 +356,31 @@ PythonScripting::~PythonScripting()
 #define PYTHON_UTIL_PATH "."
 #endif
 
+QString PythonScripting::bundledHome()
+{
+    return QCoreApplication::applicationDirPath() + "/python";
+}
+
+bool PythonScripting::available()
+{
+    static const bool ok = [] {
+        const QDir lib(bundledHome() + "/lib");
+        const QStringList vers = lib.entryList({ "python3*" }, QDir::Dirs);
+        for (const QString &v : vers)
+            if (QFileInfo::exists(lib.filePath(v + "/os.py")))
+                return true;
+        return false;
+    }();
+    return ok;
+}
+
 bool PythonScripting::loadInitFile(const QString &path)
 {
     PyRun_SimpleString("import sys\nsys.path.append('" PYTHON_UTIL_PATH "')");
+    PyRun_SimpleString(QString("sys.path.append(r'%1')")
+                               .arg(QDir::toNativeSeparators(QCoreApplication::applicationDirPath()))
+                               .toUtf8()
+                               .constData());
     QFileInfo pyFile(path + ".py"), pycFile(path + ".pyc");
     bool success = false;
     if (pycFile.isReadable() && (pycFile.lastModified() >= pyFile.lastModified())) {

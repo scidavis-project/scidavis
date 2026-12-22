@@ -168,6 +168,12 @@ public slots:
     void exportImage(const QString &fileName, int quality = -1);
     void exportSVG(const QString &fname);
     void exportPDF(const QString &fname);
+    //! Export at a real figure size (journal column width): the layers are laid out at
+    //! widthMm x heightMm (screen 96 dpi), fonts and line widths keep their size, then drawn to a
+    //! PDF/SVG page of exactly that size. heightMm <= 0 keeps the aspect ratio of the window.
+    void exportFigure(const QString &fileName, double widthMm, double heightMm, bool color = true);
+    //! Active layer -> standalone pgfplots .tex (+ <name>_<n>.dat tables).
+    void exportPgfplots(const QString &fileName);
     void exportVector(const QString &fileName, int res = 0, bool color = true,
                       bool keepAspect = true, QPageSize pageSize = QPageSize(QPageSize::Custom),
                       QPageLayout::Orientation orientation = QPageLayout::Portrait);

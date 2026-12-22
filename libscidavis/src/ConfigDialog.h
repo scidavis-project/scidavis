@@ -183,6 +183,7 @@ private:
     QGroupBox *groupBoxMultiPeak;
     ColorButton *boxPeaksColor;
     QLabel *lblScriptingLanguage;
+    class QLineEdit *edGnuplot;
     QComboBox *boxScriptingLanguage;
     QCheckBox *boxAntialiasing, *boxAutoscale3DPlots, *boxTableComments;
 };

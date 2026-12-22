@@ -161,6 +161,46 @@ void ImageExportDialog::initAdvancedOptions()
     d_keep_aspect->setChecked(app->d_keep_plot_aspect);
     vector_layout->addWidget(d_keep_aspect, 6, 0, 1, 2);
 
+    // journal figure size: exact width in mm, text and lines keep their real size
+    d_figure = new QCheckBox(tr("Journal &figure size (PDF / SVG)"));
+    d_figure->setChecked(app->d_export_figure);
+    vector_layout->addWidget(d_figure, 7, 0, 1, 3);
+    d_fig_preset = new QComboBox();
+    d_fig_preset->addItem(tr("1 column - 85 mm"), 85.0);
+    d_fig_preset->addItem(tr("1.5 columns - 120 mm"), 120.0);
+    d_fig_preset->addItem(tr("2 columns - 175 mm"), 175.0);
+    d_fig_preset->addItem(tr("Custom"), -1.0);
+    vector_layout->addWidget(d_fig_preset, 8, 0, 1, 3);
+    vector_layout->addWidget(new QLabel(tr("Width (mm)")), 9, 0);
+    d_fig_w = new QDoubleSpinBox();
+    d_fig_w->setRange(20, 1000);
+    d_fig_w->setValue(app->d_export_figure_w);
+    vector_layout->addWidget(d_fig_w, 9, 1);
+    d_fig_auto = new QCheckBox(tr("Height from the window aspect"));
+    d_fig_auto->setChecked(app->d_export_figure_h <= 0);
+    vector_layout->addWidget(d_fig_auto, 10, 0, 1, 3);
+    vector_layout->addWidget(new QLabel(tr("Height (mm)")), 11, 0);
+    d_fig_h = new QDoubleSpinBox();
+    d_fig_h->setRange(20, 1000);
+    d_fig_h->setValue(app->d_export_figure_h > 0 ? app->d_export_figure_h : 60.0);
+    d_fig_h->setEnabled(!d_fig_auto->isChecked());
+    vector_layout->addWidget(d_fig_h, 11, 1);
+    auto syncFigure = [this] {
+        const bool on = d_figure->isChecked();
+        d_fig_preset->setEnabled(on);
+        d_fig_w->setEnabled(on);
+        d_fig_auto->setEnabled(on);
+        d_fig_h->setEnabled(on && !d_fig_auto->isChecked());
+    };
+    connect(d_figure, &QCheckBox::toggled, this, syncFigure);
+    connect(d_fig_auto, &QCheckBox::toggled, this, syncFigure);
+    connect(d_fig_preset, QOverload<int>::of(&QComboBox::activated), this, [this](int i) {
+        const double w = d_fig_preset->itemData(i).toDouble();
+        if (w > 0)
+            d_fig_w->setValue(w);
+    });
+    syncFigure();
+
     d_raster_options = new QGroupBox();
     QGridLayout *raster_layout = new QGridLayout(d_raster_options);
     d_advanced_options->addWidget(d_raster_options);
@@ -174,13 +214,9 @@ void ImageExportDialog::initAdvancedOptions()
 
 void ImageExportDialog::updateAdvancedOptions(const QString &filter)
 {
-    if (filter.contains("*.svg")) {
-        d_extension_toggle->setChecked(false);
-        d_extension_toggle->setEnabled(false);
-        return;
-    }
     d_extension_toggle->setEnabled(true);
-    if (filter.contains("*.eps") || filter.contains("*.ps") || filter.contains("*.pdf"))
+    if (filter.contains("*.eps") || filter.contains("*.ps") || filter.contains("*.pdf")
+        || filter.contains("*.svg"))
         d_advanced_options->setCurrentIndex(0);
     else {
         d_advanced_options->setCurrentIndex(1);
@@ -200,6 +236,9 @@ void ImageExportDialog::closeEvent(QCloseEvent *e)
         app->d_export_vector_size = (int)pageSize().id();
         app->d_keep_plot_aspect = d_keep_aspect->isChecked();
         app->d_export_orientation = d_box_page_orientation->currentIndex();
+        app->d_export_figure = d_figure->isChecked();
+        app->d_export_figure_w = d_fig_w->value();
+        app->d_export_figure_h = figureHeightMm();
     }
 
     e->accept();

@@ -39,6 +39,7 @@
 
 class QAction;
 class QMenu;
+class ScriptHighlighter;
 
 /*!\brief Editor widget with support for evaluating expressions and executing code.
  *
@@ -78,6 +79,7 @@ protected:
     virtual void keyPressEvent(QKeyEvent *e);
 
 private:
+    ScriptHighlighter *d_highlighter = nullptr;
     //! Script used for executing/evaluating code or expressions.
     Script *myScript;
     QAction *actionExecute, *actionExecuteAll, *actionEval, *actionPrint, *actionImport,

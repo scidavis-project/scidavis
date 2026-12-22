@@ -31,6 +31,9 @@
 #include "MultiLayer.h"
 #include "Graph.h"
 #include "Matrix.h"
+#include "GnuplotExport.h"
+#include <QLineEdit>
+#include <QFileDialog>
 #include "ColorButton.h"
 
 #include <QLocale>
@@ -610,7 +613,28 @@ void ConfigDialog::initAppPage()
     boxTheme->setCurrentIndex(app->appTheme);
     topBoxLayout->addWidget(boxTheme, 7, 1);
 
-    topBoxLayout->setRowStretch(8, 1);
+    // gnuplot executable (empty = look it up in PATH)
+    topBoxLayout->addWidget(new QLabel(tr("gnuplot executable (empty: search PATH)")), 8, 0);
+    {
+        QHBoxLayout *gl = new QHBoxLayout();
+        edGnuplot = new QLineEdit();
+        auto &st = ApplicationWindow::getSettings();
+        st.beginGroup("/Gnuplot");
+        edGnuplot->setText(st.value("/Path").toString());
+        st.endGroup();
+        edGnuplot->setPlaceholderText(GnuplotExport::findGnuplot());
+        QPushButton *browse = new QPushButton(tr("Browse..."));
+        connect(browse, &QPushButton::clicked, this, [this] {
+            const QString f = QFileDialog::getOpenFileName(this, tr("gnuplot executable"),
+                                                           edGnuplot->text(), "gnuplot.exe (gnuplot*)");
+            if (!f.isEmpty())
+                edGnuplot->setText(f);
+        });
+        gl->addWidget(edGnuplot, 1);
+        gl->addWidget(browse);
+        topBoxLayout->addLayout(gl, 8, 1);
+    }
+    topBoxLayout->setRowStretch(9, 1);
 
     appTabWidget->addTab(application, QString());
 
@@ -1201,6 +1225,12 @@ void ConfigDialog::apply()
 #endif
     app->setSaveSettings(boxSave->isChecked(), boxMinutes->value());
     app->defaultScriptingLang = boxScriptingLanguage->currentText();
+    {
+        auto &st = ApplicationWindow::getSettings();
+        st.beginGroup("/Gnuplot");
+        st.setValue("/Path", edGnuplot->text().trimmed());
+        st.endGroup();
+    }
 
     app->undoLimit = boxUndoLimit->value(); // FIXME: can apply only after restart
 

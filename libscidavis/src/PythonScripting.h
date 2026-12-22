@@ -43,6 +43,10 @@ class PythonScripting : public ScriptingEnv
 
 public:
     static const char *langName;
+    //! True if a bundled Python (<exe dir>/python/lib/python3.x) exists. Without it the
+    //! interpreter must not be started: Python aborts the whole process when its library is missing.
+    static bool available();
+    static QString bundledHome();
     PythonScripting(ApplicationWindow *parent, bool batch = false);
     ~PythonScripting();
     static ScriptingEnv *constructor(ApplicationWindow *parent, bool batch = false)

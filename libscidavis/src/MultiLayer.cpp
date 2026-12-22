@@ -44,6 +44,10 @@
 
 #if QT_VERSION >= 0x040300
 #include <QSvgGenerator>
+#include "PgfplotsExport.h"
+#include <QSvgRenderer>
+#include <QBuffer>
+#include <QPdfWriter>
 #endif
 
 #include <qwt_plot.h>
@@ -715,6 +719,83 @@ void MultiLayer::exportVector(const QString &fileName, int, bool color, bool kee
     }
 
     exportPainter(printer, keepAspect);
+}
+
+void MultiLayer::exportFigure(const QString &fileName, double widthMm, double heightMm,
+                              bool color)
+{
+    if (fileName.isEmpty() || graphsList.isEmpty() || widthMm <= 0)
+        return;
+    const QSize old = canvas->size();
+    const double tw = widthMm / 25.4 * 96.0;
+    const double th = heightMm > 0 ? heightMm / 25.4 * 96.0 : tw * old.height() / old.width();
+    const QSize target(qRound(tw), qRound(th));
+
+    // remember the layers so they can be put back exactly
+    QList<QRect> geom;
+    for (int i = 0; i < graphsList.count(); i++)
+        geom << static_cast<Graph *>(graphsList.at(i))->geometry();
+    const QSize oldLast = lastSize;
+
+    const bool blocked = blockSignals(true); // do not mark the project as modified
+    // layers rescale their fonts when resized: not here, the point is to keep the real text size
+    QList<bool> autoFonts;
+    for (int i = 0; i < graphsList.count(); i++) {
+        Graph *gr = static_cast<Graph *>(graphsList.at(i));
+        autoFonts << gr->autoscaleFonts();
+        gr->setAutoscaleFonts(false);
+    }
+    resizeLayers(target, old, false);
+
+    // Always draw through the SVG engine (text, lines and symbols keep their real size there);
+    // a PDF is the same drawing replayed, still as vectors, onto a page of exactly widthMm.
+    const bool svg = fileName.endsWith(".svg", Qt::CaseInsensitive);
+    QBuffer svgData;
+    svgData.open(QIODevice::WriteOnly);
+    {
+        QSvgGenerator generator;
+        if (svg)
+            generator.setFileName(fileName);
+        else
+            generator.setOutputDevice(&svgData);
+        generator.setSize(target);
+        generator.setViewBox(QRect(QPoint(0, 0), target));
+        generator.setResolution(96);
+        generator.setTitle(this->name());
+        exportPainter(generator, false, QRect(QPoint(0, 0), target));
+    }
+    if (!svg) {
+        svgData.close();
+        QSvgRenderer renderer(svgData.data());
+        QPdfWriter pdf(fileName);
+        pdf.setCreator("SciDAVis");
+        pdf.setTitle(this->name());
+        pdf.setResolution(1200);
+        pdf.setPageSize(QPageSize(QSizeF(widthMm, th * 25.4 / 96.0), QPageSize::Millimeter));
+        pdf.setPageMargins(QMarginsF(0, 0, 0, 0));
+        QPainter painter(&pdf);
+        if (!color) {
+            // no grayscale mode in QPdfWriter: the colours stay
+        }
+        renderer.render(&painter, QRectF(0, 0, pdf.width(), pdf.height()));
+        painter.end();
+    }
+
+    for (int i = 0; i < graphsList.count(); i++) {
+        Graph *gr = static_cast<Graph *>(graphsList.at(i));
+        gr->setGeometry(geom[i]);
+        gr->plotWidget()->resize(geom[i].size());
+        gr->setAutoscaleFonts(autoFonts[i]);
+    }
+    lastSize = oldLast;
+    blockSignals(blocked);
+}
+
+void MultiLayer::exportPgfplots(const QString &fileName)
+{
+    QString err;
+    if (!active_graph || !PgfplotsExport::write(active_graph, fileName, &err))
+        QMessageBox::critical(this, tr("Export Error"), err.isEmpty() ? tr("No layer") : err);
 }
 
 void MultiLayer::exportSVG(const QString &fname)

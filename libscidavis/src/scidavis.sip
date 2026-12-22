@@ -1133,6 +1133,8 @@ public:
   void exportImage(const QString& fileName, int quality = -1);
   void exportVector(const QString& fileName, int res = 0, bool color = true,
                     bool keepAspect = true, QPageSize pageSize = QPageSize(QPageSize::Custom));
+  void exportFigure(const QString& fileName, double widthMm, double heightMm = 0, bool color = true);
+  void exportPgfplots(const QString& fileName);
 
   void print() /PyName=printDialog/;
 private:
