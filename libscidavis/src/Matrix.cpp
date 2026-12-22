@@ -409,6 +409,13 @@ bool Matrix::recalculate()
     int endRow = lastSelectedRow(false);
     int startCol = firstSelectedColumn(false);
     int endCol = lastSelectedColumn(false);
+    // nothing selected (for example when called from a script): calculate the whole matrix
+    const bool whole = startRow < 0 || startCol < 0 || endRow < 0 || endCol < 0;
+    if (whole) {
+        startRow = startCol = 0;
+        endRow = numRows() - 1;
+        endCol = numCols() - 1;
+    }
 
     QVariant ret;
     saveCellsToMemory();
@@ -420,7 +427,7 @@ bool Matrix::recalculate()
             std::vector<std::pair<double, bool>>(endCol - startCol + 1, unsetValue));
     for (int row = startRow; row <= endRow; row++)
         for (int col = startCol; col <= endCol; col++) {
-            if (!isCellSelected(row, col))
+            if (!whole && !isCellSelected(row, col))
                 continue;
             script->setInt(row + 1, "i");
             script->setInt(row + 1, "row");
