@@ -14385,12 +14385,29 @@ void ApplicationWindow::updateFound(const QString &tag, const QString &url, cons
     QString text = tr("A newer version of SciDAVis is available: %1 (you have %2).")
                            .arg(tag, current);
     if (!notes.trimmed().isEmpty()) {
-        // the release notes on GitHub are Markdown: show them as plain text, without the marks
-        QTextDocument md;
-        md.setMarkdown(notes);
-        QString plain = md.toPlainText().trimmed();
+        // the release notes on GitHub are Markdown: show them as tidy plain text (headings, "•" lists)
+        QString plain;
+        const QStringList lines = notes.split('\n');
+        for (QString line : lines) {
+            line = line.trimmed();
+            if (line.contains("SHA-256") || line.startsWith("Portable zip") || line == "---")
+                continue;
+            line.remove("**").remove('`');
+            line.replace(QRegExp("\\[([^\\]]*)\\]\\([^)]*\\)"), "\\1"); // [text](url) -> text
+            if (line.startsWith('#')) {
+                line = line.mid(line.indexOf(' ') + 1).trimmed() + ":";
+                if (!plain.isEmpty())
+                    plain += "\n";
+            } else if (line.startsWith("- ") || line.startsWith("* ")) {
+                line = QString::fromUtf8("\u2022 ") + line.mid(2);
+            } else if (line.isEmpty() && (plain.isEmpty() || plain.endsWith("\n\n"))) {
+                continue;
+            }
+            plain += line + "\n";
+        }
+        plain = plain.trimmed();
         plain.replace(QRegExp("\n{3,}"), "\n\n");
-        text += "\n\n" + plain.left(700) + (plain.size() > 700 ? " ..." : "");
+        text += "\n\n" + plain.left(1200) + (plain.size() > 1200 ? " ..." : "");
     }
     QMessageBox box(QMessageBox::Question, tr("Updates Available"), text, QMessageBox::NoButton,
                     this);
@@ -14497,9 +14514,20 @@ try {
         if ($d) { $src = $d.FullName }
     }
     if (-not (Test-Path -LiteralPath (Join-Path $src 'scidavis.exe'))) { throw 'scidavis.exe is not in the archive' }
-    # settings (scidavis.ini) stay as they are
-    robocopy $src $App /E /XF scidavis.ini /R:3 /W:2 /NFL /NDL /NJH /NJS /NP | Out-Null
-    if ($LASTEXITCODE -ge 8) { throw "robocopy exit code $LASTEXITCODE" }
+    # other processes of the program (IPython kernel, helpers) may still hold files in the folder
+    for ($i = 0; $i -lt 60; $i++) {
+        $busy = Get-Process | Where-Object { $_.Id -ne $PID -and $_.Path -and $_.Path.StartsWith($App, [StringComparison]::OrdinalIgnoreCase) }
+        if (-not $busy) { break }
+        if ($i -eq 0) { Log ('waiting for: ' + (($busy | ForEach-Object { $_.ProcessName + ' ' + $_.Id }) -join ', ')) }
+        Start-Sleep -Seconds 1
+    }
+    # settings (scidavis.ini) stay as they are; a file that is still locked is retried for a minute
+    $out = robocopy $src $App /E /XF scidavis.ini /R:20 /W:3 /NJH /NJS /NP /NDL
+    $rc = $LASTEXITCODE
+    if ($rc -ge 8) {
+        foreach ($l in ($out | Where-Object { $_ -match '\(0x[0-9A-Fa-f]{8}\)|ERROR' })) { Log $l }
+        throw "robocopy exit code $rc"
+    }
     Log 'files replaced'
     Remove-Item -LiteralPath $new -Recurse -Force
     Remove-Item -LiteralPath $Zip -Force
