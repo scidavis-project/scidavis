@@ -252,6 +252,9 @@ class MyWidget: QMdiSubWindow /PyName=MDIWindow/
 %End
 public:
   enum CaptionPolicy{Name = 0, Label = 1, Both = 2};
+  //! hide the window like Windows > Hide Window (it stays in the project explorer)
+  void setHidden() /PyName=hideWindow/;
+
 
   SIP_PYOBJECT windowLabel();
 %MethodCode

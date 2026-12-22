@@ -138,6 +138,33 @@ QString MyWidget::aspect()
     return s;
 }
 
+// The tab bar of QMdiArea has no way to hide a tab, and it re-activates (and so re-shows) other
+// hidden windows when the current one goes away. So a window hidden on purpose leaves the area
+// in tabbed mode (which removes its tab) and joins it again when it is shown. QMdiArea hides
+// windows by itself too, so this cannot be done in setVisible().
+void MyWidget::hideInTabs()
+{
+    QMdiArea *area = mdiArea();
+    if (area && area->viewMode() == QMdiArea::TabbedView && !d_leaving) {
+        d_leaving = true; // removeSubWindow() hides the window once more
+        d_hiddenFrom = area;
+        QMdiSubWindow::hide();
+        area->removeSubWindow(this);
+        d_leaving = false;
+    } else
+        hide();
+}
+
+void MyWidget::setVisible(bool visible)
+{
+    if (visible && d_hiddenFrom && !mdiArea()) {
+        QMdiArea *area = d_hiddenFrom;
+        d_hiddenFrom = nullptr;
+        area->addSubWindow(this);
+    }
+    QMdiSubWindow::setVisible(visible);
+}
+
 void MyWidget::changeEvent(QEvent *event)
 {
     if (!isHidden() && event->type() == QEvent::WindowStateChange) {
@@ -175,7 +202,7 @@ void MyWidget::setHidden()
 {
     w_status = Hidden;
     emit statusChanged(this);
-    hide();
+    hideInTabs();
 }
 
 void MyWidget::setNormal()

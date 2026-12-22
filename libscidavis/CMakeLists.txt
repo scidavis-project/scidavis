@@ -469,7 +469,7 @@ if( SCRIPTING_PYTHON )
   endif()
 endif()
 
-if( SEARCH_FOR_UPDATE OR DOWNLOAD_LINKS )
+if( SEARCH_FOR_UPDATES OR DOWNLOAD_LINKS )
   target_link_libraries( libscidavis Qt5::Network )
 endif()
 

@@ -54,20 +54,20 @@
     <rect>
      <x>170</x>
      <y>34</y>
-     <width>261</width>
+     <width>325</width>
      <height>36</height>
     </rect>
    </property>
    <property name="font" >
     <font>
-     <pointsize>12</pointsize>
+     <pointsize>9</pointsize>
     </font>
    </property>
    <property name="text" >
     <string>Released XXXX-XX-XX</string>
    </property>
   </widget>
-  <widget class="QTextEdit" name="credits_box" >
+  <widget class="QTextBrowser" name="credits_box" >
    <property name="geometry" >
     <rect>
      <x>10</x>

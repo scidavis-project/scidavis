@@ -29,11 +29,12 @@
  *                                                                         *
  ***************************************************************************/
 
-#define HOMEPAGE_URI "http://scidavis.sourceforge.net"
-#define MANUAL_URI "http://sourceforge.net/projects/scidavis/files/SciDAVis%20Documentation/0.1/"
-#define FORUM_URI "http://sourceforge.net/forum/?group_id=199120"
-#define BUGREPORT_URI "http://sourceforge.net/tracker/?group_id=199120&atid=968214"
-#define DOWNLOAD_URI "http://sourceforge.net/projects/scidavis/files/SciDAVis/"
+#define HOMEPAGE_URI "https://github.com/sergiokapone/scidavis"
+#define MANUAL_URI "https://github.com/sergiokapone/scidavis/releases/latest"
+#define FORUM_URI "https://github.com/sergiokapone/scidavis/issues"
+#define BUGREPORT_URI "https://github.com/sergiokapone/scidavis/issues/new/choose"
+#define DOWNLOAD_URI "https://github.com/sergiokapone/scidavis/releases/latest"
+#define UPDATE_REPO "sergiokapone/scidavis"
 
 #include "globals.h"
 #include "ApplicationWindow.h"
@@ -130,6 +131,10 @@
 #include <QFileDialog>
 #include <QInputDialog>
 #include <QProgressDialog>
+#include <QProcess>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonDocument>
 #include <QPrintDialog>
 #include <QPixmapCache>
 #include <QMenuBar>
@@ -342,6 +347,7 @@ ApplicationWindow::ApplicationWindow()
     d_workspace.setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     d_workspace.setActivationOrder(QMdiArea::ActivationHistoryOrder);
     setCentralWidget(&d_workspace);
+    d_workspace.viewport()->installEventFilter(this);
     setAcceptDrops(true);
 
     readSettings();
@@ -375,11 +381,6 @@ ApplicationWindow::ApplicationWindow()
     connect(scriptEnv, SIGNAL(error(const QString &, const QString &, int)), this,
             SLOT(scriptError(const QString &, const QString &, int)));
     connect(scriptEnv, SIGNAL(print(const QString &)), this, SLOT(scriptPrint(const QString &)));
-
-#ifdef SEARCH_FOR_UPDATES
-    connect(&http, SIGNAL(finished(QNetworkReply *)), this,
-            SLOT(receivedVersionFile(QNetworkReply *)));
-#endif
 
     // this has to be done after connecting scriptEnv
     scriptEnv->initialize();
@@ -1585,6 +1586,20 @@ void ApplicationWindow::setListViewDate(const QString &caption, const QString &d
     QTreeWidgetItem *it = lv.findItems(caption, Qt::MatchExactly | Qt::MatchCaseSensitive).value(0);
     if (it)
         it->setText(3, date);
+}
+
+// Hidden windows stay in the project explorer; show them dimmed and in italics.
+static void styleWindowListItem(QTreeWidgetItem *it, bool hidden)
+{
+    if (!it || !it->treeWidget())
+        return;
+    QFont f = it->treeWidget()->font();
+    f.setItalic(hidden);
+    const QBrush dim = it->treeWidget()->palette().brush(QPalette::Disabled, QPalette::Text);
+    for (int c = 0; c < it->columnCount(); ++c) {
+        it->setFont(c, f);
+        it->setForeground(c, hidden ? dim : QBrush());
+    }
 }
 
 void ApplicationWindow::setListView(const QString &caption, const QString &view)
@@ -2864,7 +2879,7 @@ void ApplicationWindow::updateMainTitle()
 void ApplicationWindow::windowActivated(QMdiSubWindow *w)
 {
     if (w && w == ipythonTab) {
-        if (tabbedWindows && !w->isMaximized())
+        if (tabbedWindows && !w->isMaximized() && !w->isHidden())
             w->showMaximized(); // like every other tab
         return;
     }
@@ -2872,7 +2887,7 @@ void ApplicationWindow::windowActivated(QMdiSubWindow *w)
         return;
     QTimer::singleShot(0, this, SLOT(updateMainTitle()));
 
-    if (tabbedWindows && !w->isMaximized())
+    if (tabbedWindows && !w->isMaximized() && !w->isHidden())
         w->showMaximized(); // a tab fills the whole work area
     customToolBars((MyWidget *)w);
     customMenu((MyWidget *)w);
@@ -3996,6 +4011,22 @@ void ApplicationWindow::scriptError(const QString &message, const QString &scrip
 
 bool ApplicationWindow::eventFilter(QObject *obj, QEvent *e)
 {
+    // In tabbed mode every sub-window is a full-size tab. Several places show windows with
+    // showNormal() (creation, folder switch, scripts), which would leave a floating frame with a
+    // title bar inside the tab area, so put such a window straight back to the maximized state.
+    if (obj == d_workspace.viewport() && e->type() == QEvent::ChildAdded) {
+        if (auto *sw = qobject_cast<QMdiSubWindow *>(static_cast<QChildEvent *>(e)->child()))
+            sw->installEventFilter(this);
+    } else if (tabbedWindows && !inTabFix && e->type() == QEvent::WindowStateChange) {
+        auto *sw = qobject_cast<QMdiSubWindow *>(obj);
+        if (sw && sw->mdiArea() == &d_workspace && sw->isVisible()
+            && !(qobject_cast<MyWidget *>(sw) && static_cast<MyWidget *>(sw)->isLeavingArea())
+            && !(sw->windowState() & (Qt::WindowMaximized | Qt::WindowMinimized))) {
+            inTabFix = true;
+            sw->setWindowState((sw->windowState() & ~Qt::WindowMinimized) | Qt::WindowMaximized);
+            inTabFix = false;
+        }
+    }
     if (obj == ipythonTab && e->type() == QEvent::Close) {
         // keep the console (and its variables), just remove the tab
         e->ignore();
@@ -7537,6 +7568,9 @@ bool ApplicationWindow::hidden(MyWidget *window)
 void ApplicationWindow::updateWindowStatus(MyWidget *w)
 {
     setListView(w->name(), w->aspect());
+    styleWindowListItem(
+            lv.findItems(w->name(), Qt::MatchExactly | Qt::MatchCaseSensitive).value(0),
+            w->status() == MyWidget::Hidden);
     if (w->status() == MyWidget::Maximized) {
         QList<MyWidget *> windows = current_folder->windowsList();
         foreach (MyWidget *oldMaxWindow, windows) {
@@ -7749,8 +7783,16 @@ void ApplicationWindow::windowsMenuAboutToShow()
         });
         windowsMenu->addSeparator();
     }
-    windowsMenu->addAction(tr("&Cascade"), this, SLOT(cascade()));
-    windowsMenu->addAction(tr("&Tile"), &d_workspace, SLOT(tileSubWindows()));
+    // Cascade and Tile arrange floating windows; tabs fill the whole area, so they do nothing there
+    QAction *cascadeAction = windowsMenu->addAction(tr("&Cascade"), this, SLOT(cascade()));
+    QAction *tileAction = windowsMenu->addAction(tr("&Tile"), &d_workspace, SLOT(tileSubWindows()));
+    cascadeAction->setEnabled(!tabbedWindows);
+    tileAction->setEnabled(!tabbedWindows);
+    if (tabbedWindows) {
+        const QString hint = tr("Not available while windows are shown as tabs");
+        cascadeAction->setToolTip(hint);
+        tileAction->setToolTip(hint);
+    }
     windowsMenu->addSeparator();
     windowsMenu->addAction(actionNextWindow);
     windowsMenu->addAction(actionPrevWindow);
@@ -13281,7 +13323,7 @@ void ApplicationWindow::setShowWindowsPolicy(bool checked)
             if (!widget)
                 continue;
             hiddenWindows.append(widget);
-            widget->hide();
+            widget->hideInTabs();
             setListView(widget->name(), tr("Hidden"));
         }
     } else
@@ -13427,7 +13469,7 @@ void ApplicationWindow::showAllFolderWindows()
                     break;
                 }
             } else
-                w->hide();
+                w->hideInTabs();
         }
 
         it++;
@@ -13644,7 +13686,7 @@ void ApplicationWindow::hideFolderWindows(Folder *f)
 {
     QList<MyWidget *> lst = f->windowsList();
     foreach (MyWidget *w, lst)
-        w->hide();
+        w->hideInTabs();
 
     if ((f->children()).isEmpty())
         return;
@@ -13658,7 +13700,7 @@ void ApplicationWindow::hideFolderWindows(Folder *f)
     while (item && item->depth() >= initial_depth) {
         lst = item->folder()->windowsList();
         foreach (MyWidget *w, lst)
-            w->hide();
+            w->hideInTabs();
         it++;
         item = (FolderListItem *)(*it);
     }
@@ -13728,7 +13770,7 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
                         else if (w->status() == MyWidget::Minimized)
                             w->showMinimized();
                     } else if (w->isVisible())
-                        w->hide();
+                        w->hideInTabs();
                 }
             }
             it++;
@@ -13802,6 +13844,7 @@ void ApplicationWindow::addListViewItem(MyWidget *w)
     it->setText(2, w->aspect());
     it->setText(3, w->birthDate());
     it->setText(4, w->windowLabel());
+    styleWindowListItem(it, w->status() == MyWidget::Hidden);
 }
 
 void ApplicationWindow::windowProperties()
@@ -13957,7 +14000,7 @@ void ApplicationWindow::dropFolderItems(QTreeWidgetItem *dest)
             MyWidget *w = ((WindowListItem *)it)->window();
             if (w) {
                 current_folder->removeWindow(w);
-                w->hide();
+                w->hideInTabs();
                 dest_f->addWindow(w);
                 delete it;
             }
@@ -13990,7 +14033,7 @@ void ApplicationWindow::moveFolder(FolderListItem *src, FolderListItem *dest)
     QList<MyWidget *> lst = src_f->windowsList();
     foreach (MyWidget *w, lst) {
         src_f->removeWindow(w);
-        w->hide();
+        w->hideInTabs();
         dest_f->addWindow(w);
     }
 
@@ -14012,7 +14055,7 @@ void ApplicationWindow::moveFolder(FolderListItem *src, FolderListItem *dest)
             lst = QList<MyWidget *>(src_f->windowsList());
             foreach (MyWidget *w, lst) {
                 src_f->removeWindow(w);
-                w->hide();
+                w->hideInTabs();
                 dest_f->addWindow(w);
             }
 
@@ -14029,75 +14072,240 @@ void ApplicationWindow::moveFolder(FolderListItem *src, FolderListItem *dest)
 
 #ifdef SEARCH_FOR_UPDATES
 
-void ApplicationWindow::searchForUpdates()
-{
-    int choice = QMessageBox::question(
-            this, versionString(),
-            tr("SciDAVis will now try to determine whether a new version of SciDAVis is available. "
-               "Please modify your firewall settings in order to allow SciDAVis to connect to the "
-               "internet.")
-                    + "\n" + tr("Do you wish to continue?"),
-            QMessageBox::Yes | QMessageBox::Default, QMessageBox::No | QMessageBox::Escape);
+// Updates come from the latest GitHub release of the project: nothing is sent or checked by
+// itself, only when the menu item is chosen. The release carries a portable .zip of the program
+// folder; it is downloaded next to the program, and a small PowerShell script replaces the files
+// after the program has quit (scidavis.ini and other settings are left alone) and starts it again.
 
-    if (choice == QMessageBox::Yes) {
-        // http.get(QNetworkRequest(QUrl("http://scidavis.sourceforge.net/current_version.txt")));
-        http.get(QNetworkRequest(QUrl("https://raw.githubusercontent.com/highperformancecoder/"
-                                      "scidavis/master/libscidavis/src/version.cpp")));
-    }
+static QList<int> updateVersionParts(const QString &s)
+{
+    QString t = s.trimmed();
+    if (t.startsWith('v', Qt::CaseInsensitive))
+        t.remove(0, 1);
+    QList<int> v;
+    foreach (const QString &p, t.split(QRegExp("[^0-9]+"), QString::SkipEmptyParts))
+        v << p.toInt();
+    return v;
 }
 
-void ApplicationWindow::receivedVersionFile(QNetworkReply *netreply)
+static bool updateIsNewer(const QString &tag, const QString &current)
 {
-    if (netreply->error() != QNetworkReply::NoError) {
-        QMessageBox::warning(
-                this, tr("HTTP get version file"),
-                tr("Error while fetching version file with HTTP: %1.").arg(netreply->error()));
+    QList<int> a = updateVersionParts(tag), b = updateVersionParts(current);
+    while (a.size() < b.size())
+        a << 0;
+    while (b.size() < a.size())
+        b << 0;
+    for (int i = 0; i < a.size(); ++i)
+        if (a[i] != b[i])
+            return a[i] > b[i];
+    return false;
+}
+
+void ApplicationWindow::searchForUpdates()
+{
+    // SCIDAVIS_UPDATE_TEST_API: another address for the release information (for testing the updater)
+    QNetworkRequest req(QUrl(qEnvironmentVariableIsSet("SCIDAVIS_UPDATE_TEST_API")
+                                     ? qEnvironmentVariable("SCIDAVIS_UPDATE_TEST_API")
+                                     : QString("https://api.github.com/repos/" UPDATE_REPO
+                                               "/releases/latest")));
+    req.setRawHeader("Accept", "application/vnd.github+json");
+    req.setRawHeader("User-Agent", "SciDAVis-updater");
+    statusBar()->showMessage(tr("Looking for a newer version..."), 5000);
+    QNetworkReply *reply = http.get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        const int code = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (code == 403 || code == 429) { // anonymous API limit: ask the web page instead
+            QNetworkRequest r2(QUrl("https://github.com/" UPDATE_REPO "/releases/latest"));
+            r2.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                            QNetworkRequest::ManualRedirectPolicy);
+            r2.setRawHeader("User-Agent", "SciDAVis-updater");
+            QNetworkReply *web = http.get(r2);
+            connect(web, &QNetworkReply::finished, this, [this, web]() {
+                web->deleteLater();
+                const QString loc = web->header(QNetworkRequest::LocationHeader).toUrl().toString();
+                const QString tag = loc.section("/tag/", 1, 1);
+                if (tag.isEmpty()) {
+                    QMessageBox::warning(this, tr("Search for Updates"),
+                                         tr("Could not find the latest release."));
+                    return;
+                }
+                const QString ver = tag.startsWith('v') ? tag.mid(1) : tag;
+                updateFound(tag, "https://github.com/" UPDATE_REPO "/releases/download/" + tag
+                                    + "/SciDAVis-" + ver + "-win64-portable.zip",
+                            QString());
+            });
+            return;
+        }
+        if (reply->error() != QNetworkReply::NoError) {
+            QMessageBox::warning(this, tr("Search for Updates"),
+                                 tr("Could not reach GitHub: %1").arg(reply->errorString()));
+            return;
+        }
+        const QJsonObject o = QJsonDocument::fromJson(reply->readAll()).object();
+        const QString tag = o.value("tag_name").toString();
+        QString url;
+        foreach (const QJsonValue &v, o.value("assets").toArray()) {
+            const QJsonObject asset = v.toObject();
+            if (asset.value("name").toString().endsWith(".zip", Qt::CaseInsensitive)) {
+                url = asset.value("browser_download_url").toString();
+                break;
+            }
+        }
+        if (tag.isEmpty()) {
+            QMessageBox::warning(this, tr("Search for Updates"),
+                                 tr("The answer of the server could not be understood."));
+            return;
+        }
+        updateFound(tag, url, o.value("body").toString());
+    });
+}
+
+void ApplicationWindow::updateFound(const QString &tag, const QString &url, const QString &notes)
+{
+    // SCIDAVIS_UPDATE_TEST_VERSION: pretend to be another version (for testing the updater)
+    const QString current = qEnvironmentVariableIsSet("SCIDAVIS_UPDATE_TEST_VERSION")
+            ? qEnvironmentVariable("SCIDAVIS_UPDATE_TEST_VERSION")
+            : SciDAVis::schemaVersion().section(' ', 1);
+    if (!updateIsNewer(tag, current)) {
+        QMessageBox::information(this, versionString(),
+                                 tr("No updates available. You are already running the latest "
+                                    "version (%1).")
+                                         .arg(current));
         return;
     }
+    QString text = tr("A newer version of SciDAVis is available: %1 (you have %2).")
+                           .arg(tag, current);
+    if (!notes.trimmed().isEmpty())
+        text += "\n\n" + notes.trimmed().left(700) + (notes.trimmed().size() > 700 ? " ..." : "");
+    QMessageBox box(QMessageBox::Question, tr("Updates Available"), text, QMessageBox::NoButton,
+                    this);
+    QPushButton *install = nullptr;
+#ifdef Q_OS_WIN
+    if (!url.isEmpty())
+        install = box.addButton(tr("Download and install"), QMessageBox::AcceptRole);
+#endif
+    QPushButton *page = box.addButton(tr("Release page"), QMessageBox::ActionRole);
+    box.addButton(QMessageBox::Cancel);
+    box.exec();
+    if (install && box.clickedButton() == install)
+        installUpdate(url, tag);
+    else if (box.clickedButton() == page)
+        QDesktopServices::openUrl(QUrl(DOWNLOAD_URI));
+}
 
-    version_buffer = netreply->readAll();
-
-    if (version_buffer.size() > 0) {
-        QString available_versionString = QString();
-        int available_version = 0;
-        bool intok = false;
-        QTextStream t(version_buffer);
-        t.setCodec(QTextCodec::codecForName("UTF-8"));
-        QStringList version_lines = t.readAll().split('\n');
-
-        if (version_lines.count() == 1) {
-            QStringList list = version_lines.at(0).split(".");
-            if (list.count() > 2)
-                available_version = (list.at(0).toInt() << 16) + (list.at(1).toInt() << 8)
-                        + list.at(2).toInt(&intok);
-            available_versionString = version_lines.at(0);
-        } else if (version_lines.count() > 2) {
-            available_version = version_lines.at(1).split('=').at(1).split(';').at(0).toInt(&intok);
-            available_versionString = version_lines.at(2).split('=').at(1).split('"').at(1);
-        }
-
-        if (intok) {
-            if (available_version > SciDAVis::version()) {
-                if (QMessageBox::question(this, tr("Updates Available"),
-                                          tr("There is a newer version of SciDAVis (%1) available "
-                                             "for download. Would you like to download it now?")
-                                                  .arg(available_versionString),
-                                          QMessageBox::Yes | QMessageBox::Default,
-                                          QMessageBox::No | QMessageBox::Escape)
-                    == QMessageBox::Yes)
-                    QDesktopServices::openUrl(QUrl(DOWNLOAD_URI));
-            } else {
-                QMessageBox::information(
-                        this, versionString(),
-                        tr("No updates available. You are already running the latest version."));
-            }
-        } else
-            QMessageBox::information(this, tr("Invalid version file"),
-                                     tr("The version file (contents: \"%1\") could not be decoded "
-                                        "into a valid version number.")
-                                             .arg(version_lines.join("\n")));
-        autoSearchUpdatesRequest = false;
+void ApplicationWindow::installUpdate(const QString &url, const QString &tag)
+{
+    const QDir appDir(QCoreApplication::applicationDirPath());
+    appDir.mkpath("update");
+    const QString zip = appDir.filePath("update/SciDAVis-" + tag + ".zip");
+    QFile *file = new QFile(zip, this);
+    if (!file->open(QIODevice::WriteOnly)) {
+        QMessageBox::warning(this, tr("Search for Updates"),
+                             tr("Cannot write to the program folder (%1). Download the new version "
+                                "from the release page instead.")
+                                     .arg(QDir::toNativeSeparators(appDir.absolutePath())));
+        delete file;
+        QDesktopServices::openUrl(QUrl(DOWNLOAD_URI));
+        return;
     }
+    QNetworkRequest req((QUrl(url)));
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                     QNetworkRequest::NoLessSafeRedirectPolicy);
+    req.setRawHeader("User-Agent", "SciDAVis-updater");
+    QNetworkReply *reply = http.get(req);
+    QProgressDialog *pd = new QProgressDialog(tr("Downloading SciDAVis %1...").arg(tag),
+                                              tr("Cancel"), 0, 1000, this);
+    pd->setWindowTitle(tr("Updates Available"));
+    pd->setWindowModality(Qt::WindowModal);
+    pd->setAutoClose(false);
+    pd->setAutoReset(false);
+    pd->setMinimumDuration(0);
+    pd->setValue(0);
+    connect(pd, &QProgressDialog::canceled, reply, &QNetworkReply::abort);
+    connect(reply, &QNetworkReply::readyRead, this, [reply, file]() { file->write(reply->readAll()); });
+    connect(reply, &QNetworkReply::downloadProgress, this, [pd](qint64 got, qint64 total) {
+        if (total > 0)
+            pd->setValue(int(1000.0 * got / total));
+    });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, file, pd, zip]() {
+        file->write(reply->readAll());
+        file->close();
+        const bool ok = reply->error() == QNetworkReply::NoError && QFileInfo(zip).size() > (1 << 20);
+        const bool cancelled = reply->error() == QNetworkReply::OperationCanceledError;
+        const QString err = reply->errorString();
+        reply->deleteLater();
+        pd->close();
+        pd->deleteLater();
+        file->deleteLater();
+        if (ok) {
+            applyUpdate(zip);
+            return;
+        }
+        QFile::remove(zip);
+        if (!cancelled)
+            QMessageBox::warning(this, tr("Search for Updates"),
+                                 tr("Downloading failed: %1").arg(err));
+    });
+}
+
+void ApplicationWindow::applyUpdate(const QString &zip)
+{
+    const QString appDir = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
+    const QString script = QDir(QCoreApplication::applicationDirPath()).filePath("update/apply.ps1");
+    QFile f(script);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        QMessageBox::warning(this, tr("Search for Updates"), tr("Cannot write %1").arg(script));
+        return;
+    }
+    f.write(QByteArray(R"PS(param([int]$ProcId, [string]$App, [string]$Zip)
+$ErrorActionPreference = 'Stop'
+$log = Join-Path $App 'update\update.log'
+function Log($m) { Add-Content -LiteralPath $log -Value ("{0:s} {1}" -f (Get-Date), $m) }
+try {
+    Log "waiting for process $ProcId"
+    $p = Get-Process -Id $ProcId -ErrorAction SilentlyContinue
+    if ($p -and -not $p.WaitForExit(600000)) { Log 'the program did not exit, update cancelled'; exit 1 }
+    Start-Sleep -Seconds 1
+    $new = Join-Path $App 'update\new'
+    if (Test-Path -LiteralPath $new) { Remove-Item -LiteralPath $new -Recurse -Force }
+    New-Item -ItemType Directory -Path $new | Out-Null
+    $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
+    if (Test-Path -LiteralPath $tar) {
+        & $tar -xf $Zip -C $new
+        if ($LASTEXITCODE -ne 0) { throw "tar exit code $LASTEXITCODE" }
+    } else {
+        Expand-Archive -LiteralPath $Zip -DestinationPath $new -Force
+    }
+    $src = $new
+    if (-not (Test-Path -LiteralPath (Join-Path $src 'scidavis.exe'))) {
+        $d = Get-ChildItem -LiteralPath $new -Directory | Select-Object -First 1
+        if ($d) { $src = $d.FullName }
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $src 'scidavis.exe'))) { throw 'scidavis.exe is not in the archive' }
+    # settings (scidavis.ini) stay as they are
+    robocopy $src $App /E /XF scidavis.ini /R:3 /W:2 /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw "robocopy exit code $LASTEXITCODE" }
+    Log 'files replaced'
+    Remove-Item -LiteralPath $new -Recurse -Force
+    Remove-Item -LiteralPath $Zip -Force
+} catch {
+    Log "ERROR: $_"
+}
+Start-Process -FilePath (Join-Path $App 'scidavis.exe') -WorkingDirectory $App
+)PS"));
+    f.close();
+    QMessageBox::information(this, tr("Updates Available"),
+                             tr("The new version is downloaded. SciDAVis will now close, install "
+                                "it and start again (your settings are kept)."));
+    QProcess::startDetached("powershell.exe",
+                            QStringList() << "-NoProfile" << "-ExecutionPolicy" << "Bypass"
+                                          << "-WindowStyle" << "Hidden" << "-File" << script
+                                          << "-ProcId" << QString::number(QCoreApplication::applicationPid())
+                                          << "-App" << appDir << "-Zip"
+                                          << QDir::toNativeSeparators(zip));
+    if (close()) // the user may cancel closing (unsaved project); the script then waits for the exit
+        QCoreApplication::quit();
 }
 
 #endif // defined SEARCH_FOR_UPDATES
