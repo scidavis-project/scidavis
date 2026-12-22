@@ -296,7 +296,8 @@ ApplicationWindow::ApplicationWindow()
     lv.setRootIsDecorated(false);
     lv.setContextMenuPolicy(Qt::CustomContextMenu);
     lv.setHeaderLabels(QStringList()
-                       << tr("Name") << tr("Type") << tr("View") << tr("Created") << tr("Label"));
+                       << tr("Name") << tr("Type") << tr("View") << tr("Created") << tr("Label")
+                       << tr("Changed"));
     lv.header()->setStretchLastSection(true);
     lv.setMinimumHeight(80);
     lv.setSelectionMode(QTreeWidget::ExtendedSelection);
@@ -748,6 +749,7 @@ void ApplicationWindow::insertTranslatedStrings()
     lv.headerItem()->setText(2, tr("View"));
     lv.headerItem()->setText(3, tr("Created"));
     lv.headerItem()->setText(4, tr("Label"));
+    lv.headerItem()->setText(5, tr("Changed"));
 
     explorerWindow.setWindowTitle(tr("Project Explorer"));
     logWindow.setWindowTitle(tr("Results Log"));
@@ -990,6 +992,7 @@ void ApplicationWindow::initMainMenu()
     calcul->addAction(actionInterpolate);
     calcul->addAction(actionFFT);
     calcul->addSeparator();
+    addDataTools(calcul);
 
     d_quick_fit_menu = new QMenu(this);
     d_quick_fit_menu->setTitle(tr("&Quick Fit"));
@@ -1143,6 +1146,7 @@ void ApplicationWindow::initTableAnalysisMenu()
     dataMenu->addSeparator();
     dataMenu->addAction(actionFFT);
     dataMenu->addSeparator();
+    addDataTools(dataMenu);
     dataMenu->addAction(actionCorrelate);
     dataMenu->addAction(actionAutoCorrelate);
     dataMenu->addSeparator();
@@ -4210,6 +4214,43 @@ void ApplicationWindow::runInIPython(const QString &code)
     s->setEmitErrors(true);
     connect(s, &Script::error, this, [this](const QString &msg, const QString &, int) {
         QMessageBox::critical(this, tr("IPython Console"), msg);
+    });
+    s->exec();
+    delete s;
+}
+
+void ApplicationWindow::translateDataTools()
+{
+    if (!actionToolStats)
+        return;
+    actionToolStats->setText(tr("Statistical &tests..."));
+    actionToolLowess->setText(tr("&LOWESS smoothing..."));
+    actionToolBaseline->setText(tr("&Baseline correction..."));
+    actionToolDigitizer->setText(tr("Digitize &image..."));
+    actionToolDigitizer->setToolTip(tr("Read the data points of a graph from a picture"));
+}
+
+void ApplicationWindow::addDataTools(QMenu *menu)
+{
+    if (!actionToolStats)
+        return;
+    menu->addAction(actionToolStats);
+    menu->addAction(actionToolLowess);
+    menu->addAction(actionToolBaseline);
+    menu->addAction(actionToolDigitizer);
+    menu->addSeparator();
+}
+
+//! Runs a function of scidavisTools.py (statistics, LOWESS, baseline, digitizer)
+void ApplicationWindow::runPythonTool(const QString &function)
+{
+    Script *s = scriptEnv->newScript("__import__('scidavisTools')." + function + "()", this,
+                                     "<tools>");
+    if (!s)
+        return;
+    s->setEmitErrors(true);
+    connect(s, &Script::error, this, [this](const QString &msg, const QString &, int) {
+        QMessageBox::critical(this, tr("Data tools"), msg);
     });
     s->exec();
     delete s;
@@ -7752,6 +7793,7 @@ void ApplicationWindow::removeWindowFromLists(MyWidget *w)
     if (!w)
         return;
 
+    d_changedWindows.remove(w);
     QString caption = w->name();
     if (w->inherits("Table")) {
         Table *m = (Table *)w;
@@ -7962,6 +8004,21 @@ void ApplicationWindow::savedProject()
     actionSaveProject->setEnabled(false);
     saved = true;
     d_project->undoStack()->clear();
+    d_changedWindows.clear();
+    for (int i = 0; i < lv.topLevelItemCount(); i++)
+        lv.topLevelItem(i)->setText(5, QString());
+}
+
+void ApplicationWindow::markWindowChanged(MyWidget *w)
+{
+    if (!w)
+        return;
+    d_changedWindows.insert(w);
+    for (int i = 0; i < lv.topLevelItemCount(); i++) {
+        WindowListItem *it = dynamic_cast<WindowListItem *>(lv.topLevelItem(i));
+        if (it && it->window() == w)
+            it->setText(5, QString::fromUtf8("\u25CF")); // a dot
+    }
 }
 
 void ApplicationWindow::modifiedProject()
@@ -7976,6 +8033,7 @@ void ApplicationWindow::modifiedProject(MyWidget *w)
 
     actionUndo->setEnabled(true);
     lastModified = w;
+    markWindowChanged(w);
 }
 
 void ApplicationWindow::timerEvent(QTimerEvent *e)
@@ -8296,6 +8354,7 @@ void ApplicationWindow::showGraphContextMenu()
             calcul->addAction(actionInterpolate);
             calcul->addAction(actionFFT);
             calcul->addSeparator();
+            addDataTools(calcul);
             calcul->addAction(actionFitLinear);
             calcul->addAction(actionShowFitPolynomDialog);
             calcul->addSeparator();
@@ -8411,6 +8470,7 @@ void ApplicationWindow::showLayerButtonContextMenu()
             calcul->addAction(actionInterpolate);
             calcul->addAction(actionFFT);
             calcul->addSeparator();
+            addDataTools(calcul);
             calcul->addAction(actionFitLinear);
             calcul->addAction(actionShowFitPolynomDialog);
             calcul->addSeparator();
@@ -11640,6 +11700,18 @@ void ApplicationWindow::createActions()
                 [this]() { ipythonPanelAction->setChecked(ipythonPanelVisible()); });
         ipythonMode = qBound(0, getSettings().value("/General/IPythonMode", 0).toInt(), 2);
     }
+    if (PythonScripting::available() && QFile::exists(qApp->applicationDirPath() + "/scidavisTools.py")) {
+        auto tool = [this](const QString &call) {
+            QAction *a = new QAction(this);
+            connect(a, &QAction::triggered, this, [this, call]() { runPythonTool(call); });
+            return a;
+        };
+        actionToolStats = tool("stats");
+        actionToolLowess = tool("lowess");
+        actionToolBaseline = tool("baseline");
+        actionToolDigitizer = tool("digitizer");
+        translateDataTools();
+    }
 #endif
 
     actionNoteExecute = new QAction(tr("E&xecute"), this);
@@ -12031,6 +12103,7 @@ void ApplicationWindow::translateActionsStrings()
     actionScriptingLang->setText(tr("Scripting &Language"));
 #endif
     actionRestartScripting->setText(tr("&Restart Scripting"));
+    translateDataTools();
     if (ipythonMenu) {
         ipythonMenu->setTitle(tr("&IPython Console"));
         ipythonModeActions[0]->setText(tr("In a separate &window"));
@@ -13906,6 +13979,8 @@ void ApplicationWindow::addListViewItem(MyWidget *w)
     it->setText(2, w->aspect());
     it->setText(3, w->birthDate());
     it->setText(4, w->windowLabel());
+    if (d_changedWindows.contains(w))
+        it->setText(5, QString::fromUtf8("\u25CF"));
     styleWindowListItem(it, w->status() == MyWidget::Hidden);
 }
 

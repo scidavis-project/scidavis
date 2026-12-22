@@ -48,6 +48,7 @@
 #include <QDockWidget>
 #include <QMdiArea>
 #include <QSettings>
+#include <QSet>
 
 #ifdef _MSC_VER
 #define NOMINMAX
@@ -1242,6 +1243,14 @@ private:
     QAction *ipythonModeActions[3] = { nullptr, nullptr, nullptr };
     QAction *ipythonPanelAction = nullptr; //!< shows the side panel (project, variables, cheat sheet)
     bool ipythonPanelVisible();
+    //! Data tools written in Python (scidavisTools.py), in the Analysis menus
+    QAction *actionToolStats = nullptr, *actionToolLowess = nullptr, *actionToolBaseline = nullptr,
+            *actionToolDigitizer = nullptr;
+    void runPythonTool(const QString &function);
+    void addDataTools(QMenu *menu);
+    void translateDataTools();
+    QSet<MyWidget *> d_changedWindows; //!< windows changed since the project was saved
+    void markWindowChanged(MyWidget *w);
     void toggleIPythonPanel();
     QDockWidget *ipythonDock = nullptr; //!< holds the console as a floating window or a bottom panel
     QPointer<QMdiSubWindow> ipythonTab; //!< holds it when it is shown as a tab

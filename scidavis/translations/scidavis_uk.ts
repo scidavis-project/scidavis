@@ -107,931 +107,931 @@
 <context>
     <name>ApplicationWindow</name>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="212"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="213"/>
         <source>UNTITLED</source>
         <translation>БЕЗ НАЗВИ</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="227"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12063"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="228"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12158"/>
         <source>&amp;Next</source>
         <comment>next window</comment>
         <translation>&amp;Наступний</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="229"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12064"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="230"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12159"/>
         <source>&amp;Previous</source>
         <comment>previous window</comment>
         <translation>&amp;Попередній</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="235"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="732"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="236"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="745"/>
         <source>SciDAVis - untitled</source>
         <translation>SciDAVis - без назви</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="250"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="740"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="251"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="754"/>
         <source>Project Explorer</source>
         <translation>Провідник проєкту</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="260"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13590"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13937"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="261"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13685"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14034"/>
         <source>Folder</source>
         <translation>Тека</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="298"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="734"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="299"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="747"/>
         <source>Name</source>
         <translation>Назва</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="298"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="735"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13549"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13590"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13908"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13911"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13914"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13917"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13920"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="299"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="748"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13644"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13685"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14005"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14008"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14011"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14014"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14017"/>
         <source>Type</source>
         <translation>Тип</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="298"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="736"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="299"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="749"/>
         <source>View</source>
         <translation>Вигляд</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="298"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="737"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13566"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13568"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13572"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13597"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13923"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="299"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="750"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13661"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13663"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13667"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13692"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14020"/>
         <source>Created</source>
         <translation>Створено</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="298"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="738"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13904"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="299"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="751"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14001"/>
         <source>Label</source>
         <translation>Мітка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="310"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="741"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="312"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="755"/>
         <source>Results Log</source>
         <translation>Журнал результатів</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="320"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="743"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="322"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="757"/>
         <source>Scripting Console</source>
         <translation>Консоль скриптів</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="358"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="367"/>
         <source>F5</source>
         <comment>next window shortcut</comment>
         <translation>F5</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="361"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="370"/>
         <source>F6</source>
         <comment>previous window shortcut</comment>
         <translation>F6</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="436"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="748"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="445"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="762"/>
         <source>File</source>
         <translation>Файл</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="454"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="463"/>
         <source>New Aspect</source>
         <translation>Новий аспект</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="474"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="749"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="483"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="763"/>
         <source>Edit</source>
         <translation>Правка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="486"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="747"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1872"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1907"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1919"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1960"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1973"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="499"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="761"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1892"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1927"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1939"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1980"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1993"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2047"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2141"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2210"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2258"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2309"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2369"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4405"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7504"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7520"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12196"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12266"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13877"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13917"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.h" line="542"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2013"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2067"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2161"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2230"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2278"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2329"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2389"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4462"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7561"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7577"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12291"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12361"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13972"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14014"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.h" line="543"/>
         <source>Graph</source>
         <translation>Графік</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="494"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="507"/>
         <source>Disable &amp;Tools</source>
         <translation>Вимкнути &amp;інструмент</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="508"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="521"/>
         <source>Manage layers</source>
         <translation>Керування шарами</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="521"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="534"/>
         <source>Add curves / error bars</source>
         <translation>Додати криві / смуги похибок</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="533"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="546"/>
         <source>Enrichments</source>
         <translation>Оздоблення</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="536"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12059"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="549"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12154"/>
         <source>Add &amp;Text</source>
         <translation>Додати &amp;текст</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="537"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12061"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="550"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12156"/>
         <source>ALT+T</source>
         <translation>ALT+T</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="543"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12066"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="556"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12161"/>
         <source>Draw &amp;Arrow</source>
         <translation>Намалювати &amp;стрілку</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="544"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12067"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="557"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12162"/>
         <source>CTRL+ALT+A</source>
         <translation>CTRL+ALT+A</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="550"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12070"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="563"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12165"/>
         <source>Draw &amp;Line</source>
         <translation>Намалювати &amp;лінію</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="551"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12071"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="564"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12166"/>
         <source>CTRL+ALT+L</source>
         <translation>CTRL+ALT+L</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="563"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12032"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="576"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12127"/>
         <source>&amp;Zoom In</source>
         <translation>&amp;Збільшити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="564"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12033"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="577"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12128"/>
         <source>Ctrl++</source>
         <translation>Ctrl++</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="570"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="583"/>
         <source>&amp;Zoom Out</source>
         <translation>&amp;Зменшити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="571"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12037"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="584"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12132"/>
         <source>Ctrl+-</source>
         <translation>Ctrl+-</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="581"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12048"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="594"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12143"/>
         <source>S&amp;creen Reader</source>
         <translation>Зчитування з &amp;екрана</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="587"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12040"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="600"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12135"/>
         <source>&amp;Data Reader</source>
         <translation>&amp;Зчитування даних</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="588"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12041"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="601"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12136"/>
         <source>CTRL+D</source>
         <translation>CTRL+D</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="594"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12044"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="607"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12139"/>
         <source>&amp;Select Data Range</source>
         <translation>Ви&amp;ділити діапазон даних</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="595"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12045"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="608"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12140"/>
         <source>ALT+S</source>
         <translation>ALT+S</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="601"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12051"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="614"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12146"/>
         <source>&amp;Move Data Points...</source>
         <translation>&amp;Перемістити точки даних...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="602"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12052"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="615"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12147"/>
         <source>Ctrl+ALT+M</source>
         <translation>Ctrl+ALT+M</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="607"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12055"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="620"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12150"/>
         <source>Remove &amp;Bad Data Points...</source>
         <translation>Видалити &amp;хибні точки даних...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="608"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12056"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="621"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12151"/>
         <source>Alt+B</source>
         <translation>Alt+B</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="615"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="746"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="628"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="760"/>
         <source>Plot</source>
         <translation>Графік</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="625"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="638"/>
         <source>Lines and/or symbols</source>
         <translation>Лінії та/або символи</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="665"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="745"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2516"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2528"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2748"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7508"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13871"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13911"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="678"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="759"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2536"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2548"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2768"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7565"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13966"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14008"/>
         <source>Table</source>
         <translation>Таблиця</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="683"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="750"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="696"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="764"/>
         <source>Matrix Plot</source>
         <translation>Графік матриці</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="751"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9139"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="765"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9219"/>
         <source>3D Surface</source>
         <translation>3D-поверхня</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="753"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="795"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="767"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="809"/>
         <source>&amp;File</source>
         <translation>&amp;Файл</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="754"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="852"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="768"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="866"/>
         <source>&amp;Edit</source>
         <translation>&amp;Правка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="755"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="874"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="769"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="888"/>
         <source>&amp;View</source>
         <translation>&amp;Вигляд</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="756"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1013"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="770"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1032"/>
         <source>Scripting</source>
         <translation>Скрипти</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="757"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="893"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="771"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="911"/>
         <source>&amp;Graph</source>
         <translation>&amp;Графік</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="758"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="915"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8493"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="772"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="933"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8573"/>
         <source>3D &amp;Plot</source>
         <translation>3D-&amp;графік</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="759"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="935"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6237"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="773"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="953"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6294"/>
         <source>&amp;Matrix</source>
         <translation>&amp;Матриця</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="760"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="939"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="774"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="957"/>
         <source>&amp;Table</source>
         <translation>&amp;Таблиця</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="761"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1071"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="775"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1090"/>
         <source>&amp;Plot</source>
         <translation>&amp;Графік</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="762"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="764"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="947"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1122"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="776"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="778"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="965"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1141"/>
         <source>&amp;Analysis</source>
         <translation>&amp;Аналіз</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="763"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1049"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="777"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1068"/>
         <source>&amp;Tools</source>
         <translation>&amp;Інструменти</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="765"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="979"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="779"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="998"/>
         <source>&amp;Quick Fit</source>
         <translation>Швидка ап&amp;роксимація</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="766"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1009"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="780"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1028"/>
         <source>For&amp;mat</source>
         <translation>Фор&amp;мат</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="767"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1017"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="781"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1036"/>
         <source>&amp;Windows</source>
         <translation>&amp;Вікна</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="768"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1022"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11419"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11947"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="782"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1041"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11499"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12041"/>
         <source>&amp;Help</source>
         <translation>&amp;Довідка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="770"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="798"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="784"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="812"/>
         <source>&amp;New</source>
         <translation>&amp;Новий</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="771"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="810"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="785"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="824"/>
         <source>&amp;Recent Projects</source>
         <translation>&amp;Недавні проєкти</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="774"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="830"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="788"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="844"/>
         <source>&amp;Export Graph</source>
         <translation>&amp;Експортувати графік</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="776"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1077"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="790"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1096"/>
         <source>Special Line/Symb&amp;ol</source>
         <translation>Спеціальна лінія/симв&amp;ол</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="777"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1095"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="791"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1114"/>
         <source>Statistical &amp;Graphs</source>
         <translation>Статистичні &amp;діаграми</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="778"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1101"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="792"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1120"/>
         <source>Pa&amp;nel</source>
         <translation>Па&amp;нель</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="779"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1110"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="793"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1129"/>
         <source>3&amp;D Plot</source>
         <translation>3&amp;D-графік</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="781"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="949"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8255"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8370"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="795"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="967"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8333"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8449"/>
         <source>&amp;Translate</source>
         <translation>&amp;Перенести</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="782"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="960"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8264"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8379"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="796"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="978"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8342"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8458"/>
         <source>&amp;Smooth</source>
         <translation>&amp;Згладжування</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="783"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="966"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8269"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8384"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="797"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="984"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8347"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8463"/>
         <source>&amp;FFT Filter</source>
         <translation>&amp;Фільтр ШПФ</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="784"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="986"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8283"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8398"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="798"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1005"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8362"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8478"/>
         <source>Fit E&amp;xponential Decay</source>
         <translation>Апроксимація експоненційного с&amp;паду</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="785"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8293"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8408"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="799"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8372"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8488"/>
         <source>Fit &amp;Multi-Peak</source>
         <translation>&amp;Багатопікова апроксимація</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="835"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="849"/>
         <source>To &amp;gnuplot script...</source>
         <translation>До скрипта &amp;gnuplot...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="836"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="850"/>
         <source>&amp;Open in gnuplot</source>
         <translation>&amp;Відкрити в gnuplot</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="878"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11816"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="892"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11910"/>
         <source>Toolbars</source>
         <translation>Панелі інструментів</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="997"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1016"/>
         <source>Fit &amp;Multi-peak</source>
         <translation>&amp;Багатопікова апроксимація</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1423"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1461"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1443"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1481"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1501"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1514"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1521"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1534"/>
         <source>Plot error</source>
         <translation>Помилка побудови</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1424"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1462"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1444"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1482"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1502"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1515"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1522"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1535"/>
         <source>You must select exactly one column for plotting!</source>
         <translation>Для побудови графіка потрібно вибрати рівно один стовпець!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1519"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1528"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1546"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1565"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3003"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3010"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3019"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5558"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5562"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5571"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5583"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5642"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5653"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5924"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5942"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5960"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5979"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12620"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12673"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12679"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13429"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13437"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14655"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14661"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14665"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14669"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14682"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14688"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14691"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14695"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1539"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1548"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1566"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1585"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3023"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3030"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3039"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5615"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5619"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5628"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5640"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5699"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5710"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5981"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5999"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6017"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6036"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12715"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12768"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12774"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13524"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13532"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14761"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14767"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14771"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14775"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14788"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14794"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14797"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14801"/>
         <source>Error</source>
         <translation>Помилка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1520"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14696"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1540"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14802"/>
         <source>Please set a default X column for this table, first!</source>
         <translation>Спершу задайте для цієї таблиці стовпець X за замовчуванням!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1528"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14682"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1548"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14788"/>
         <source>Please select a column to plot!</source>
         <translation>Виберіть стовпець для побудови графіка!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1547"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1566"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1567"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1586"/>
         <source>Please select four columns for this operation!</source>
         <translation>Для цієї операції виберіть чотири стовпці!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1730"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1739"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1795"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2907"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2918"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2924"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5262"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6128"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6429"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6438"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6472"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6491"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6505"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6533"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6547"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6578"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6614"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6945"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6966"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6977"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6982"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6998"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7006"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7029"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7047"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7084"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7111"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7149"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7171"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7215"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8612"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8699"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12484"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12496"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12516"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12528"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12558"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12570"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14396"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1750"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1759"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1815"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2927"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2938"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2944"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5319"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6185"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6486"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6495"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6529"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6548"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6562"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6590"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6604"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6635"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6671"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7002"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7023"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7034"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7039"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7055"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7063"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7086"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7104"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7141"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7168"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7206"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7228"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7272"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8692"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8779"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12579"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12591"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12611"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12623"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12653"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12665"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14502"/>
         <source>Warning</source>
         <translation>Попередження</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1731"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8613"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1751"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8693"/>
         <source>&lt;h4&gt;There are no tables available in this project.&lt;/h4&gt;&lt;p&gt;&lt;h4&gt;Please create a table and try again!&lt;/h4&gt;</source>
         <translation>&lt;h4&gt;У цьому проєкті немає жодної таблиці.&lt;/h4&gt;&lt;p&gt;&lt;h4&gt;Створіть таблицю й повторіть спробу!&lt;/h4&gt;</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1740"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1760"/>
         <source>There are no available columns with plot designation set to Z!</source>
         <translation>Немає жодного стовпця, позначеного як Z!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1744"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1754"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1764"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1774"/>
         <source>Column</source>
         <translation>Стовпець</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1747"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1758"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1767"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1778"/>
         <source>Choose data set</source>
         <translation>Виберіть набір даних</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1766"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1801"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2681"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2683"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9347"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13868"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13908"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1786"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1821"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2701"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2703"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9427"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13963"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14005"/>
         <source>Matrix</source>
         <translation>Матриця</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1770"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1805"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1790"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1825"/>
         <source>Choose matrix to plot</source>
         <translation>Виберіть матрицю для побудови</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1796"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1816"/>
         <source>&lt;h4&gt;There are no matrices available in this project.&lt;/h4&gt;&lt;p&gt;&lt;h4&gt;Please create a matrix and try again!&lt;/h4&gt;</source>
         <translation>&lt;h4&gt;У цьому проєкті немає жодної матриці.&lt;/h4&gt;&lt;p&gt;&lt;h4&gt;Створіть матрицю й повторіть спробу!&lt;/h4&gt;</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2099"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2120"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7122"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2119"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2140"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7179"/>
         <source>Images</source>
         <translation>Зображення</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2108"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2128"/>
         <source>Import image from file</source>
         <translation>Імпорт зображення з файлу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2129"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2149"/>
         <source>Load image from file</source>
         <translation>Завантажити зображення з файлу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2171"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5768"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2191"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5825"/>
         <source>Y Axis Title</source>
         <translation>Заголовок осі Y</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2172"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5743"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2192"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5800"/>
         <source>X Axis Title</source>
         <translation>Заголовок осі X</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2501"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2521"/>
         <source>pixels</source>
         <translation>пікселі</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2502"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2522"/>
         <source>pixel intensity (a.u.)</source>
         <translation>інтенсивність пікселів (в. о.)</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2545"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2565"/>
         <source>Renamed Window</source>
         <translation>Перейменоване вікно</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2546"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2566"/>
         <source>The table &apos;%1&apos; already exists. It has been renamed &apos;%2&apos;.</source>
         <translation>Таблиця &apos;%1&apos; уже існує. Її перейменовано на &apos;%2&apos;.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2644"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2655"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2664"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2675"/>
         <source>Notes</source>
         <translation>Нотатки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2713"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2733"/>
         <source>Determinant of </source>
         <translation>Визначник </translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2908"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5643"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6430"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6492"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6534"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6946"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6999"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7030"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7048"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7085"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7112"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7150"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7172"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8700"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12485"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12517"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12559"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2928"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5700"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6487"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6549"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6591"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7003"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7056"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7087"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7105"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7142"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7169"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7207"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7229"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8780"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12580"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12612"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12654"/>
         <source>&lt;h4&gt;There are no plot layers available in this window.&lt;/h4&gt;&lt;p&gt;&lt;h4&gt;Please add a layer and try again!&lt;/h4&gt;</source>
         <translation>&lt;h4&gt;У цьому вікні немає жодного шару графіка.&lt;/h4&gt;&lt;p&gt;&lt;h4&gt;Додайте шар і повторіть спробу!&lt;/h4&gt;</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2919"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6978"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2939"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7035"/>
         <source>There are no curves available on this plot!</source>
         <translation>На цьому графіку немає жодної кривої!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2925"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5654"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6439"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6506"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6548"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6983"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7007"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12497"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12529"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12571"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2945"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5711"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6496"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6563"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6605"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7040"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7064"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12592"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12624"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12666"/>
         <source>This functionality is not available for pie plots!</source>
         <translation>Ця функція недоступна для кругових діаграм!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2954"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2974"/>
         <source>Error bars error</source>
         <translation>Помилка смуг похибок</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2955"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3004"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2975"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3024"/>
         <source>This feature is not available for user defined function curves!</source>
         <translation>Ця функція недоступна для кривих, заданих користувачем!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3011"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3031"/>
         <source>The selected columns have different numbers of rows!</source>
         <translation>Вибрані стовпці мають різну кількість рядків!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3020"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3040"/>
         <source>You can only define error bars for numeric columns.</source>
         <translation>Смуги похибок можна задавати лише для числових стовпців.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3385"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3405"/>
         <source>Numeric data cannot be imported into non-numeric column &quot;%1&quot;.</source>
         <translation>Числові дані не можна імпортувати в нечисловий стовпець «%1».</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3395"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3415"/>
         <source>Non-numeric data cannot be imported into non-text column &quot;%1&quot;.</source>
         <translation>Нечислові дані не можна імпортувати в нетекстовий стовпець «%1».</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3415"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3435"/>
         <source>new_by_import</source>
         <translation>new_by_import</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3482"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3497"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3519"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3541"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3588"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3619"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3626"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3636"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3644"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3669"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3688"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3705"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3720"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3747"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3891"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4344"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4360"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4372"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4485"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12703"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12707"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12712"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12912"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12918"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12967"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3502"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3517"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3539"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3561"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3608"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3639"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3646"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3656"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3664"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3689"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3708"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3725"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3740"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3767"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3911"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4401"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4417"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4429"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4542"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12798"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12802"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12807"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13007"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13013"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13062"/>
         <source>File opening error</source>
         <translation>Помилка відкриття файлу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3483"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3503"/>
         <source>The file: &lt;b&gt;%1&lt;/b&gt; is the current file!</source>
         <translation>Файл &lt;b&gt;%1&lt;/b&gt; є поточним файлом!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3498"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4345"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12713"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12913"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3518"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4402"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12808"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13008"/>
         <source>The file: &lt;b&gt;%1&lt;/b&gt; doesn&apos;t exist!</source>
         <translation>Файл &lt;b&gt;%1&lt;/b&gt; не існує!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3520"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3706"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3540"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3726"/>
         <source>The file &lt;b&gt;%1&lt;/b&gt; is not a valid project file.</source>
         <translation>Файл &lt;b&gt;%1&lt;/b&gt; не є коректним файлом проєкту.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3542"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12968"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3562"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13063"/>
         <source>SciDAVis currently does not support Origin import. If you are interested in reviving and maintaining an Origin import filter, contact the developers.</source>
         <translation>SciDAVis наразі не підтримує імпорт з Origin. Якщо ви хочете відновити й підтримувати фільтр імпорту Origin, зв&apos;яжіться з розробниками.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3574"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3594"/>
         <source>File Open Error</source>
         <translation>Помилка відкриття файлу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3575"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3595"/>
         <source>The file: &lt;b&gt; %1 &lt;/b&gt; &lt;p&gt;does not exist anymore!&lt;p&gt;It will be removed from the list.</source>
         <translation>Файл &lt;b&gt; %1 &lt;/b&gt; &lt;p&gt;більше не існує!&lt;p&gt;Його буде вилучено зі списку.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3589"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3609"/>
         <source>The file: &lt;p&gt;&lt;b&gt; %1 &lt;/b&gt;&lt;p&gt; is the current file!</source>
         <translation>Файл &lt;p&gt;&lt;b&gt; %1 &lt;/b&gt;&lt;p&gt; є поточним файлом!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3619"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3639"/>
         <source>zlib can&apos;t open %1.</source>
         <translation>zlib не може відкрити %1.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3627"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3647"/>
         <source>Can&apos;t create temporary file for writing uncompressed copy of %1.</source>
         <translation>Не вдалося створити тимчасовий файл для запису нестисненої копії %1.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3645"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3665"/>
         <source>Error writing to temporary file: %1</source>
         <translation>Помилка запису в тимчасовий файл: %1</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3689"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3709"/>
         <source>The file &lt;b&gt;%1&lt;/b&gt; is corrupted, but there exists a backup copy.&lt;br&gt;Do you want to open the backup instead?</source>
         <translation>Файл &lt;b&gt;%1&lt;/b&gt; пошкоджено, але існує резервна копія.&lt;br&gt;Відкрити замість нього резервну копію?</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3695"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3715"/>
         <source>Opening backup copy</source>
         <translation>Відкриття резервної копії</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3696"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3716"/>
         <source>The original (corrupt) file is being left untouched, in case you want to try rescuing data manually. If you want to continue working with the automatically restored backup copy, you have to explicitly overwrite the original file.</source>
         <translation>Вихідний (пошкоджений) файл залишається недоторканим на випадок, якщо ви захочете спробувати відновити дані вручну. Щоб продовжити роботу з автоматично відновленою резервною копією, потрібно явно перезаписати вихідний файл.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3721"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3741"/>
         <source>SciDAVis does not support QtiPlot project files from versions later than 0.9.0.</source>
         <translation>SciDAVis не підтримує файли проєктів QtiPlot версій новіших за 0.9.0.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2873"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4009"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6510"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6553"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8023"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12631"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14030"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2893"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4029"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6567"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6610"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8101"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12726"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14127"/>
         <source>SciDAVis</source>
         <translation>SciDAVis</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3748"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3768"/>
         <source>The file &quot;%1&quot; was created using &quot;%2&quot; as scripting language.
 
 Initializing support for this language FAILED; I&apos;m using &quot;%3&quot; instead.
@@ -1042,17 +1042,17 @@ Various parts of this file may not be displayed as expected.</source>
 Деякі частини цього файлу можуть відображатися не так, як очікувалося.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3764"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3784"/>
         <source>Window</source>
         <translation>Вікно</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3771"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3791"/>
         <source>Opening file</source>
         <translation>Відкриття файлу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3892"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3912"/>
         <source>Invalid WindowLabel line:
 &apos;%1&apos;
 in file %2.</source>
@@ -1061,3063 +1061,3099 @@ in file %2.</source>
 у файлі %2.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4009"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4029"/>
         <source>Script Error</source>
         <translation>Помилка скрипта</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4239"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4325"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4296"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4382"/>
         <source>Scripting Error</source>
         <translation>Помилка скриптування</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4240"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4326"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4297"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4383"/>
         <source>Scripting language &quot;%1&quot; failed to initialize.</source>
         <translation>Не вдалося ініціалізувати скриптову мову «%1».</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4337"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4394"/>
         <source>Open Template File</source>
         <translation>Відкрити файл шаблона</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4361"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4418"/>
         <source>The file: &lt;b&gt; %1 &lt;/b&gt; was not created using SciDAVis!</source>
         <translation>Файл &lt;b&gt;%1&lt;/b&gt; створено не в SciDAVis!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4373"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4430"/>
         <source>SciDAVis does not support QtiPlot template files from versions later than 0.9.0.</source>
         <translation>SciDAVis не підтримує файли шаблонів QtiPlot версій новіших за 0.9.0.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4450"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4507"/>
         <source>Table1</source>
         <translation>Таблиця1</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4486"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4543"/>
         <source>The file: &lt;b&gt;%1&lt;/b&gt; is not a SciDAVis template file!</source>
         <translation>Файл &lt;b&gt;%1&lt;/b&gt; не є файлом шаблона SciDAVis!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5086"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5112"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5203"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5298"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5511"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6595"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5143"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5169"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5260"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5355"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5568"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6652"/>
         <source>Export Error</source>
         <translation>Помилка експорту</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5087"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5144"/>
         <source>&lt;h4&gt;There are no plot layers available in this window!&lt;/h4&gt;</source>
         <translation>&lt;h4&gt;У цьому вікні немає жодного шару графіка!&lt;/h4&gt;</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5113"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5204"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5512"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5170"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5261"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5569"/>
         <source>Could not write to file: &lt;br&gt;&lt;h4&gt; %1 &lt;/h4&gt;&lt;p&gt;Please verify that you have the right to write to this location!</source>
         <translation>Не вдалося записати у файл: &lt;br&gt;&lt;h4&gt; %1 &lt;/h4&gt;&lt;p&gt;Перевірте, чи маєте ви право запису в це розташування!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5164"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5221"/>
         <source>Export to gnuplot</source>
         <translation>Експорт у gnuplot</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5155"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5164"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5173"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5212"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5221"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5230"/>
         <source>Select a 2D graph first.</source>
         <translation>Спочатку виберіть двовимірний графік.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="834"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="848"/>
         <source>To &amp;pgfplots (.tex)...</source>
         <translation>У &amp;pgfplots (.tex)...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3384"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3394"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3404"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3414"/>
         <source>Text import failed</source>
         <translation>Помилка імпорту тексту</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4290"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4301"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4347"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4358"/>
         <source>IPython</source>
         <translation>IPython</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5155"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5212"/>
         <source>Export to pgfplots</source>
         <translation>Експорт у pgfplots</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5173"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5230"/>
         <source>Open in gnuplot</source>
         <translation>Відкрити в gnuplot</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5227"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5284"/>
         <source>Choose a directory to export the graphs to</source>
         <translation>Виберіть теку для експорту графіків</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5231"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5288"/>
         <source>Output format:</source>
         <translation>Формат виводу:</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5232"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5289"/>
         <source>Directory:</source>
         <translation>Тека:</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5263"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5320"/>
         <source>There are no plot layers available in window &lt;b&gt;%1&lt;/b&gt;.&lt;br&gt;Graph window not exported!</source>
         <translation>У вікні &lt;b&gt;%1&lt;/b&gt; немає жодного шару графіка.&lt;br&gt;Вікно графіка не експортовано!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5279"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5862"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5336"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5919"/>
         <source>Overwrite file?</source>
         <translation>Перезаписати файл?</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5280"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5863"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5337"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5920"/>
         <source>A file called: &lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;p&gt;already exists. Do you want to overwrite it?</source>
         <translation>Файл з іменем &lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;p&gt;вже існує. Перезаписати його?</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5283"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5866"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14399"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5340"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5923"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14505"/>
         <source>&amp;Yes</source>
         <translation>&amp;Так</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5283"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5866"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11165"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11789"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5340"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5923"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11245"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11883"/>
         <source>&amp;All</source>
         <translation>&amp;Усі</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5283"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5866"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7077"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9374"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5340"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5923"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7134"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9454"/>
         <source>&amp;Cancel</source>
         <translation>&amp;Скасувати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5299"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5356"/>
         <source>Could not write to file: &lt;br&gt;&lt;h4&gt;%1&lt;/h4&gt;&lt;p&gt;Please verify that you have the right to write to this location!</source>
         <translation>Не вдалося записати у файл: &lt;br&gt;&lt;h4&gt;%1&lt;/h4&gt;&lt;p&gt;Перевірте, чи маєте ви право запису в це розташування!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5371"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5428"/>
         <source>Minimized</source>
         <translation>Згорнуте</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5374"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8168"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5431"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8246"/>
         <source>Maximized</source>
         <translation>Розгорнуте</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5441"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13251"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5498"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13346"/>
         <source>SciDAVis project</source>
         <translation>Проєкт SciDAVis</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5442"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13252"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5499"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13347"/>
         <source>Compressed SciDAVis project</source>
         <translation>Стиснений проєкт SciDAVis</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5445"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5502"/>
         <source>Save Project As</source>
         <translation>Зберегти проєкт як</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5488"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5545"/>
         <source>SciDAVis/QtiPlot Matrix Template</source>
         <translation>Шаблон матриці SciDAVis/QtiPlot</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5490"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5547"/>
         <source>SciDAVis/QtiPlot 2D Graph Template</source>
         <translation>Шаблон 2D-графіка SciDAVis/QtiPlot</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5492"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5549"/>
         <source>SciDAVis/QtiPlot Table Template</source>
         <translation>Шаблон таблиці SciDAVis/QtiPlot</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5494"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5551"/>
         <source>SciDAVis/QtiPlot 3D Surface Template</source>
         <translation>Шаблон 3D-поверхні SciDAVis/QtiPlot</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5498"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5555"/>
         <source>Save Window As Template</source>
         <translation>Зберегти вікно як шаблон</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5558"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13429"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5615"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13524"/>
         <source>Please enter a valid name!</source>
         <translation>Введіть коректну назву!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5563"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5620"/>
         <source>The name you chose is not valid: only letters and digits are allowed!</source>
         <translation>Вибрана назва некоректна: дозволено лише літери та цифри!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5564"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5573"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5585"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13439"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5621"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5630"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5642"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13534"/>
         <source>Please choose another name!</source>
         <translation>Виберіть іншу назву!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5572"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5629"/>
         <source>Name &lt;b&gt;%1&lt;/b&gt; already exists!</source>
         <translation>Назва &lt;b&gt;%1&lt;/b&gt; вже існує!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5574"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5631"/>
         <source>Warning: for internal consistency reasons the underscore character is replaced with a minus sign.</source>
         <translation>Попередження: з міркувань внутрішньої узгодженості символ підкреслення замінено знаком мінус.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5584"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5641"/>
         <source>The table name must be different from the names of its columns!</source>
         <translation>Назва таблиці має відрізнятися від назв її стовпців!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5795"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5852"/>
         <source>Right Axis Title</source>
         <translation>Заголовок правої осі</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5820"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5877"/>
         <source>Top Axis Title</source>
         <translation>Заголовок верхньої осі</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5846"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5903"/>
         <source>Choose a directory to export the tables to</source>
         <translation>Виберіть теку для експорту таблиць</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5900"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6583"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5957"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6640"/>
         <source>Choose a filename to save under</source>
         <translation>Виберіть ім&apos;я файлу для збереження</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5925"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5982"/>
         <source>Please select two columns for this operation!</source>
         <translation>Для цієї операції виберіть два стовпці!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5943"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6000"/>
         <source>Please select exactly one columns for this operation!</source>
         <translation>Для цієї операції виберіть рівно один стовпець!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5961"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5980"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6018"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6037"/>
         <source>Please select two columns for this operation:
  the first represents the signal and the second the response function!</source>
         <translation>Для цієї операції виберіть два стовпці:
  перший — сигнал, другий — функція відгуку!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6003"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6060"/>
         <source>Column selection error</source>
         <translation>Помилка вибору стовпця</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6004"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6061"/>
         <source>Please select a column first!</source>
         <translation>Спершу виберіть стовпець!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6020"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6077"/>
         <source>Row selection error</source>
         <translation>Помилка вибору рядка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6020"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6077"/>
         <source>Please select a row first!</source>
         <translation>Спершу виберіть рядок!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6129"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6186"/>
         <source>Not available for empty 3D surface plots!</source>
         <translation>Недоступно для порожніх 3D-поверхонь!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6235"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11635"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11666"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6292"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11729"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11760"/>
         <source>&amp;Worksheet</source>
         <translation>Робоча &amp;таблиця</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6473"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6579"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6615"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6530"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6636"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6672"/>
         <source>&lt;h4&gt;There are no plot layers available in this window.&lt;/h4&gt;</source>
         <translation>&lt;h4&gt;У цьому вікні немає жодного шару графіка.&lt;/h4&gt;</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6511"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6554"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6568"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6611"/>
         <source>This will modify the data in the worksheets!
 Are you sure you want to continue?</source>
         <translation>Це змінить дані в таблицях!
 Ви впевнені, що хочете продовжити?</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6513"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6556"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6570"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6613"/>
         <source>Continue</source>
         <translation>Продовжити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6513"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6556"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8023"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14258"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6570"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6613"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8101"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14364"/>
         <source>Cancel</source>
         <translation>Скасувати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6596"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6653"/>
         <source>Could not write to file: &lt;h4&gt;%1&lt;/h4&gt;&lt;p&gt;Please verify that you have the right to write to this location or that the file is not being used by another application!</source>
         <translation>Не вдалося записати у файл: &lt;h4&gt;%1&lt;/h4&gt;&lt;p&gt;Перевірте, чи маєте ви право запису в це розташування і чи файл не використовується іншою програмою!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6920"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6977"/>
         <source>Sorry, there are no results to display!</source>
         <translation>На жаль, немає результатів для показу!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6967"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7024"/>
         <source>There are no plot layers available in this window!</source>
         <translation>У цьому вікні немає жодного шару графіка!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7075"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7132"/>
         <source>Add new layer?</source>
         <translation>Додати новий шар?</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7076"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7133"/>
         <source>Do you want to add the text on a new layer or on the active layer?</source>
         <translation>Додати текст у новий шар чи в активний?</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7077"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7134"/>
         <source>On &amp;New Layer</source>
         <translation>У &amp;новий шар</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7077"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7134"/>
         <source>On &amp;Active Layer</source>
         <translation>В &amp;активний шар</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7131"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7188"/>
         <source>Insert image from file</source>
         <translation>Вставити зображення з файлу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7216"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7273"/>
         <source>There are no plot layers available in this window.</source>
         <translation>У цьому вікні немає жодного шару графіка.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7239"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7296"/>
         <source>Layer Geometry</source>
         <translation>Геометрія шару</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7487"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7544"/>
         <source>Duplicate window error</source>
         <translation>Помилка дублювання вікна</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7488"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7545"/>
         <source>There are no windows available in this project!</source>
         <translation>У цьому проєкті немає жодного вікна!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7515"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7572"/>
         <source>Duplicate error</source>
         <translation>Помилка дублювання</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7516"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7573"/>
         <source>Empty 3D surface plots cannot be duplicated!</source>
         <translation>Графіки порожніх 3D-поверхонь не можна дублювати!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7640"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7659"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7697"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7716"/>
         <source>Window Geometry</source>
         <translation>Геометрія вікна</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7801"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7859"/>
         <source>Windows as &amp;tabs</source>
         <translation>Вікна як &amp;вкладки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7806"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7864"/>
         <source>Fixed-width tabs with &amp;close button</source>
         <translation>Вкладки сталої ширини з кнопкою &amp;закриття</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7817"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7875"/>
         <source>&amp;Cascade</source>
         <translation>&amp;Каскад</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7818"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7876"/>
         <source>&amp;Tile</source>
         <translation>&amp;Мозаїка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7834"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11443"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11963"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7892"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11523"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12057"/>
         <source>&amp;Hide Window</source>
         <translation>&amp;Сховати вікно</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7835"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11431"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11956"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7893"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11511"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12050"/>
         <source>Close &amp;Window</source>
         <translation>Закрити &amp;вікно</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7863"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11446"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7921"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11526"/>
         <source>More windows...</source>
         <translation>Більше вікон...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7876"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7934"/>
         <source>&amp;View Pixel Line profile</source>
         <translation>&amp;Показати профіль лінії пікселів</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7878"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7936"/>
         <source>&amp;Intensity Matrix</source>
         <translation>Матриця &amp;інтенсивності</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7882"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7940"/>
         <source>&amp;Cut</source>
         <translation>&amp;Вирізати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7883"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8318"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8434"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8519"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7941"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8397"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8514"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8599"/>
         <source>&amp;Copy</source>
         <translation>&amp;Копіювати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7884"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11644"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11667"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7942"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11738"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11761"/>
         <source>&amp;Delete</source>
         <translation>&amp;Видалити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7887"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7889"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7891"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13343"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14581"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7945"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7947"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7949"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13438"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14687"/>
         <source>&amp;Properties...</source>
         <translation>&amp;Властивості...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7900"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7958"/>
         <source>Please use the project explorer to select a window!</source>
         <translation>Виберіть вікно за допомогою провідника проєкту!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7921"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7979"/>
         <source>Normal</source>
         <translation>Звичайне</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8022"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8100"/>
         <source>Save changes to project: &lt;p&gt;&lt;b&gt; %1 &lt;/b&gt; ?</source>
         <translation>Зберегти зміни в проєкті: &lt;p&gt;&lt;b&gt; %1 &lt;/b&gt; ?</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8023"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13631"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8101"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13726"/>
         <source>Yes</source>
         <translation>Так</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8023"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13632"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8101"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13727"/>
         <source>No</source>
         <translation>Ні</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8097"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11123"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11755"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8175"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11203"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11849"/>
         <source>&amp;Delete Selection</source>
         <translation>&amp;Видалити вибране</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8104"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13319"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8182"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13414"/>
         <source>New &amp;Window</source>
         <translation>Нове &amp;вікно</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8112"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13328"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8190"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13423"/>
         <source>New F&amp;older</source>
         <translation>Нова &amp;тека</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8115"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8193"/>
         <source>Auto &amp;Column Width</source>
         <translation>Автоматична &amp;ширина стовпців</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8242"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8368"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8320"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8447"/>
         <source>Anal&amp;yze</source>
         <translation>Ана&amp;ліз</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8246"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8359"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8324"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8438"/>
         <source>Re&amp;move Pie Curve</source>
         <translation>В&amp;идалити кругову діаграму</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8303"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8418"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8468"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8382"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8498"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8548"/>
         <source>&amp;Paste Layer</source>
         <translation>&amp;Вставити шар</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8308"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8423"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8387"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8503"/>
         <source>&amp;Paste Text</source>
         <translation>&amp;Вставити текст</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8311"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8426"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8390"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8506"/>
         <source>&amp;Paste Line/Arrow</source>
         <translation>&amp;Вставити лінію/стрілку</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8314"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8429"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8393"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8509"/>
         <source>&amp;Paste Image</source>
         <translation>Вс&amp;тавити зображення</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8320"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8324"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8329"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8436"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8440"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8445"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8399"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8403"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8408"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8516"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8520"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8525"/>
         <source>&amp;Layer</source>
         <translation>&amp;Шар</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8321"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8325"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8330"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8437"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8441"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8446"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8400"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8404"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8409"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8517"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8521"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8526"/>
         <source>&amp;Window</source>
         <translation>&amp;Вікно</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8323"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8439"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8402"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8519"/>
         <source>E&amp;xport</source>
         <translation>&amp;Експорт</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8327"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8443"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11175"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11799"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8406"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8523"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11255"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11893"/>
         <source>&amp;Print</source>
         <translation>&amp;Друк</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8333"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8449"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8412"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8529"/>
         <source>&amp;Geometry...</source>
         <translation>&amp;Геометрія...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8335"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8451"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8414"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8531"/>
         <source>P&amp;roperties...</source>
         <translation>В&amp;ластивості...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8337"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8453"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8416"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8533"/>
         <source>&amp;Delete Layer</source>
         <translation>&amp;Видалити шар</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8485"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8565"/>
         <source>&amp;Copy Page</source>
         <translation>&amp;Копіювати сторінку</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8486"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8566"/>
         <source>E&amp;xport Page</source>
         <translation>&amp;Експортувати сторінку</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8495"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8575"/>
         <source>&amp;Matrix...</source>
         <translation>&amp;Матриця...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8499"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8579"/>
         <source>Choose &amp;Data Set...</source>
         <translation>Виберіть набір &amp;даних...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8501"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8581"/>
         <source>Choose &amp;Matrix...</source>
         <translation>Виберіть &amp;матрицю...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8504"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8584"/>
         <source>C&amp;lear</source>
         <translation>О&amp;чистити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8511"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8591"/>
         <source>&amp;Copy Graph</source>
         <translation>&amp;Копіювати графік</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8512"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8592"/>
         <source>&amp;Export</source>
         <translation>&amp;Експортувати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8518"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8598"/>
         <source>Cu&amp;t</source>
         <translation>В&amp;ирізати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8520"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8600"/>
         <source>&amp;Paste</source>
         <translation>&amp;Вставити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8522"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8602"/>
         <source>&amp;Insert Row</source>
         <translation>&amp;Вставити рядок</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8523"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8603"/>
         <source>&amp;Insert Column</source>
         <translation>&amp;Вставити стовпець</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8525"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8605"/>
         <source>&amp;Delete Rows</source>
         <translation>&amp;Видалити рядки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8527"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8607"/>
         <source>&amp;Delete Columns</source>
         <translation>&amp;Видалити стовпці</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8530"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8610"/>
         <source>Clea&amp;r</source>
         <translation>О&amp;чистити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8557"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8637"/>
         <source>Choose the location of the SciDAVis help folder!</source>
         <translation>Виберіть розташування теки довідки SciDAVis!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8566"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8646"/>
         <source>index.html File Not Found!</source>
         <translation>Файл index.html не знайдено!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8567"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8647"/>
         <source>There is no file called &lt;b&gt;index.html&lt;/b&gt; in this folder.&lt;br&gt;Please choose another folder!</source>
         <translation>У цій теці немає файлу &lt;b&gt;index.html&lt;/b&gt;.&lt;br&gt;Виберіть іншу теку!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8581"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8661"/>
         <source>Help Files Not Found!</source>
         <translation>Файли довідки не знайдено!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8582"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8662"/>
         <source>Please indicate the location of the help file!</source>
         <translation>Вкажіть розташування файлу довідки!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8583"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8663"/>
         <source>The manual can be downloaded from the following internet address:</source>
         <translation>Посібник можна завантажити за такою інтернет-адресою:</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8593"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8673"/>
         <source>unable to open index.html!</source>
         <translation>не вдається відкрити index.html!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8594"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8674"/>
         <source>&lt;b&gt;index.html&lt;/b&gt; file cannot be opened</source>
         <translation>Файл &lt;b&gt;index.html&lt;/b&gt; не вдається відкрити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8674"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8754"/>
         <source>Edit function</source>
         <translation>Редагувати функцію</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9314"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9394"/>
         <source>Set the number of pixels to average</source>
         <translation>Задайте кількість пікселів для усереднення</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9315"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9395"/>
         <source>Number of averaged pixels</source>
         <translation>Кількість усереднених пікселів</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9343"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9423"/>
         <source>Error importing image</source>
         <translation>Помилка імпорту зображення</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9344"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9424"/>
         <source>Import of image &apos;%1&apos; failed</source>
         <translation>Не вдалося імпортувати зображення &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9371"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9451"/>
         <source>Guess best origin for the new layer?</source>
         <translation>Підібрати найкращий початок для нового шару?</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9372"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9452"/>
         <source>Do you want SciDAVis to guess the best position for the new layer?
  Warning: this will rearrange existing layers!</source>
         <translation>Дозволити SciDAVis підібрати найкраще розташування для нового шару?
  Попередження: це змінить розташування наявних шарів!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9374"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9454"/>
         <source>&amp;Guess</source>
         <translation>&amp;Підібрати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9374"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9454"/>
         <source>&amp;Top-left corner</source>
         <translation>&amp;Верхній лівий кут</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9504"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9584"/>
         <source>Error reading matrix from project file</source>
         <translation>Помилка читання матриці з файлу проєкту</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9508"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9651"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9588"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9731"/>
         <source>The following problems occured when loading the project file:
 </source>
         <translation>Під час завантаження файлу проєкту виникли такі проблеми:
 </translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9512"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9655"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9592"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9735"/>
         <source>Project loading partly failed</source>
         <translation>Проєкт завантажено частково</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9647"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9727"/>
         <source>Error reading table from project file</source>
         <translation>Помилка читання таблиці з файлу проєкту</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10509"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10589"/>
         <source>Curve</source>
         <translation>Крива</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11032"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11677"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11112"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11771"/>
         <source>New &amp;Project</source>
         <translation>Новий &amp;проєкт</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11033"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11679"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11113"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11773"/>
         <source>Ctrl+N</source>
         <translation>Ctrl+N</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11036"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11681"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11116"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11775"/>
         <source>New &amp;Graph</source>
         <translation>Новий &amp;графік</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11037"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11683"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11117"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11777"/>
         <source>Ctrl+G</source>
         <translation>Ctrl+G</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11040"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11685"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11120"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11779"/>
         <source>New &amp;Note / Script</source>
         <translation>Нова &amp;нотатка / скрипт</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11041"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11686"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11121"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11780"/>
         <source>Ctrl+ALT+N</source>
         <translation>Ctrl+ALT+N</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11044"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11689"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11124"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11783"/>
         <source>New &amp;Table</source>
         <translation>Нова &amp;таблиця</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11045"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11690"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11125"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11784"/>
         <source>Ctrl+T</source>
         <translation>Ctrl+T</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11048"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11693"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11128"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11787"/>
         <source>New &amp;Matrix</source>
         <translation>Нова &amp;матриця</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11049"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11694"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11129"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11788"/>
         <source>Ctrl+M</source>
         <translation>Ctrl+M</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11053"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11697"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11133"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11791"/>
         <source>New &amp;Function Plot</source>
         <translation>Новий графік &amp;функції</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11054"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11699"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11134"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11793"/>
         <source>Ctrl+F</source>
         <translation>Ctrl+F</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11058"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11701"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11138"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11795"/>
         <source>New 3D &amp;Surface Plot</source>
         <translation>Новий графік 3D-&amp;поверхні</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11059"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11703"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11139"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11797"/>
         <source>Ctrl+ALT+Z</source>
         <translation>Ctrl+ALT+Z</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11063"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11706"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11143"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11800"/>
         <source>&amp;Open</source>
         <translation>&amp;Відкрити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11064"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11707"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11144"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11801"/>
         <source>Ctrl+O</source>
         <translation>Ctrl+O</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11067"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11711"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11147"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11805"/>
         <source>Open Image &amp;File</source>
         <translation>Відкрити &amp;зображення</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11068"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11712"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11148"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11806"/>
         <source>Ctrl+I</source>
         <translation>Ctrl+I</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11071"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11714"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11151"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11808"/>
         <source>Import I&amp;mage...</source>
         <translation>Імпорт &amp;зображення...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11074"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11716"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11154"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11810"/>
         <source>&amp;Save Project</source>
         <translation>&amp;Зберегти проєкт</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11075"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11718"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11155"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11812"/>
         <source>Ctrl+S</source>
         <translation>Ctrl+S</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11079"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11720"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13302"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11159"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11814"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13397"/>
         <source>Save Project &amp;As...</source>
         <translation>Зберегти проєкт &amp;як...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11083"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11163"/>
         <source>Open Temp&amp;late...</source>
         <translation>Відкрити &amp;шаблон...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11087"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11725"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11167"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11819"/>
         <source>Save As &amp;Template...</source>
         <translation>Зберегти як ш&amp;аблон...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11090"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11170"/>
         <source>Save Note As...</source>
         <translation>Зберегти нотатку як...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11096"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11732"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11176"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11826"/>
         <source>&amp;Undo</source>
         <translation>&amp;Скасувати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11097"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11734"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11177"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11828"/>
         <source>Ctrl+Z</source>
         <translation>Ctrl+Z</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11101"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11736"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11181"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11830"/>
         <source>&amp;Redo</source>
         <translation>&amp;Повторити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11102"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11738"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11182"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11832"/>
         <source>Ctrl+R</source>
         <translation>Ctrl+R</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11106"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11740"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11186"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11834"/>
         <source>&amp;Duplicate</source>
         <translation>&amp;Дублювати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11109"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11743"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11189"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11837"/>
         <source>Cu&amp;t Selection</source>
         <translation>Ви&amp;різати вибране</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11110"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11745"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11190"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11839"/>
         <source>Ctrl+X</source>
         <translation>Ctrl+X</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11113"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11747"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11193"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11841"/>
         <source>&amp;Copy Selection</source>
         <translation>&amp;Копіювати вибране</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11114"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11749"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11194"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11843"/>
         <source>Ctrl+C</source>
         <translation>Ctrl+C</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11118"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11751"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11198"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11845"/>
         <source>&amp;Paste Selection</source>
         <translation>&amp;Вставити вибране</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11119"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11753"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11199"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11847"/>
         <source>Ctrl+V</source>
         <translation>Ctrl+V</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11124"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11757"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11204"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11851"/>
         <source>Del</source>
         <comment>delete key</comment>
         <translation>Del</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11127"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11207"/>
         <source>&amp;Lock Toolbars</source>
         <translation>&amp;Заблокувати панелі інструментів</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11133"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11760"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11213"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11854"/>
         <source>Ctrl+E</source>
         <translation>Ctrl+E</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11138"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11218"/>
         <source>Undo/Redo &amp;History</source>
         <translation>Скасування/повтор і &amp;історія</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11145"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11771"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11225"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11865"/>
         <source>Add La&amp;yer</source>
         <translation>Додати &amp;шар</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11146"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11773"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11226"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11867"/>
         <source>ALT+L</source>
         <translation>ALT+L</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11151"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11776"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11231"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11870"/>
         <source>Arran&amp;ge Layers</source>
         <translation>&amp;Вирівняти шари</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11152"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11778"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11232"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11872"/>
         <source>ALT+A</source>
         <translation>ALT+A</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11156"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11780"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11781"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11236"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11874"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11875"/>
         <source>Automatic Layout</source>
         <translation>Автоматичне розташування</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11160"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11784"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11240"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11878"/>
         <source>&amp;Current</source>
         <translation>&amp;Поточний</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11161"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11785"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11241"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11879"/>
         <source>Alt+G</source>
         <translation>Alt+G</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11166"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11790"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11246"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11884"/>
         <source>Alt+X</source>
         <translation>Alt+X</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11170"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11794"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11250"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11888"/>
         <source>&amp;Export PDF</source>
         <translation>Експорт у &amp;PDF</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11171"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11795"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11251"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11889"/>
         <source>Ctrl+Alt+P</source>
         <translation>Ctrl+Alt+P</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11176"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11800"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11256"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11894"/>
         <source>Ctrl+P</source>
         <translation>Ctrl+P</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11179"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11804"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11259"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11898"/>
         <source>Print All Plo&amp;ts</source>
         <translation>Друк усіх &amp;графіків</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11093"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11728"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11173"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11822"/>
         <source>&amp;Import text / CSV...</source>
         <translation>&amp;Імпорт тексту / CSV...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="330"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="300"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="752"/>
+        <source>Changed</source>
+        <translation>Змінено</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="332"/>
         <source>Type an expression or statement and press Enter</source>
         <translation>Введіть вираз або оператор і натисніть Enter</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="773"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="812"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="787"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="826"/>
         <source>Recent &amp;Data Files</source>
         <translation>Останні &amp;файли даних</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2858"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2878"/>
         <source>untitled</source>
         <translation>без назви</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4196"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4226"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4257"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4216"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4283"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4314"/>
         <source>IPython Console</source>
         <translation>Консоль IPython</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4258"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4226"/>
+        <source>Statistical &amp;tests...</source>
+        <translation>Статистичні &amp;тести...</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4227"/>
+        <source>&amp;LOWESS smoothing...</source>
+        <translation>Згладжування &amp;LOWESS...</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4228"/>
+        <source>&amp;Baseline correction...</source>
+        <translation>&amp;Корекція базової лінії...</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4229"/>
+        <source>Digitize &amp;image...</source>
+        <translation>Оцифровка &amp;картинки...</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4230"/>
+        <source>Read the data points of a graph from a picture</source>
+        <translation>Зняти точки даних графіка з картинки</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4253"/>
+        <source>Data tools</source>
+        <translation>Інструменти даних</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4315"/>
         <source>Could not start the IPython console (is the python folder with IPython and qtconsole present?):
 %1</source>
         <translation>Не вдалося запустити консоль IPython (чи є поруч з програмою тека python з IPython і qtconsole?):
 %1</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7822"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7880"/>
         <source>Not available while windows are shown as tabs</source>
         <translation>Недоступно, поки вікна показано вкладками</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11183"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11806"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11263"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11900"/>
         <source>E&amp;xport table to text / CSV</source>
         <translation>Е&amp;кспорт таблиці в текст / CSV</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11186"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11808"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11266"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11902"/>
         <source>&amp;Quit</source>
         <translation>Ви&amp;хід</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11187"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11809"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11267"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11903"/>
         <source>Ctrl+Q</source>
         <translation>Ctrl+Q</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11190"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11811"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11270"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11905"/>
         <source>Clear &amp;Log Information</source>
         <translation>Очистити &amp;журнал</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11194"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11812"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11274"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11906"/>
         <source>Delete &amp;Fit Tables</source>
         <translation>Видалити таблиці &amp;апроксимацій</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11199"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11814"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11279"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11908"/>
         <source>Plot &amp;Wizard</source>
         <translation>Майстер &amp;побудови</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11200"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11815"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11280"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11909"/>
         <source>Ctrl+Alt+W</source>
         <translation>Ctrl+Alt+W</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11203"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11818"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11283"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11912"/>
         <source>&amp;Preferences...</source>
         <translation>&amp;Параметри...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11207"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11820"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11287"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11914"/>
         <source>Add/Remove &amp;Curve...</source>
         <translation>Додати/видалити &amp;криву...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11208"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11821"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11288"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11915"/>
         <source>ALT+C</source>
         <translation>ALT+C</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11212"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11824"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11292"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11918"/>
         <source>Add &amp;Error Bars...</source>
         <translation>Додати смуги &amp;похибок...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11213"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11826"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11293"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11920"/>
         <source>Ctrl+B</source>
         <translation>Ctrl+B</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11216"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11828"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11296"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11922"/>
         <source>Add &amp;Function...</source>
         <translation>Додати &amp;функцію...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11217"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11830"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11297"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11924"/>
         <source>Ctrl+Alt+F</source>
         <translation>Ctrl+Alt+F</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11220"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11832"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11300"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11926"/>
         <source>&amp;Rescale to Show All</source>
         <translation>&amp;Масштабувати, щоб показати все</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11221"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11833"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11301"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11927"/>
         <source>Ctrl+Shift+R</source>
         <translation>Ctrl+Shift+R</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11224"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11836"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11304"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11930"/>
         <source>New &amp;Legend</source>
         <translation>Нова &amp;легенда</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11225"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11837"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11305"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11931"/>
         <source>Ctrl+L</source>
         <translation>Ctrl+L</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11228"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11840"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11308"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11934"/>
         <source>Add Time Stamp</source>
         <translation>Додати позначку часу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11229"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11841"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11309"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11935"/>
         <source>Ctrl+ALT+T</source>
         <translation>Ctrl+ALT+T</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11232"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11844"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11312"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11938"/>
         <source>Add &amp;Image</source>
         <translation>Додати &amp;зображення</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11233"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11846"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11313"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11940"/>
         <source>ALT+I</source>
         <translation>ALT+I</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11239"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11848"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11319"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11942"/>
         <source>&amp;Line</source>
         <translation>&amp;Лінія</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11243"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11321"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11851"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11894"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11323"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11401"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11945"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11988"/>
         <source>&amp;Scatter</source>
         <translation>&amp;Точки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11247"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11854"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11327"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11948"/>
         <source>Line + S&amp;ymbol</source>
         <translation>Лінія + с&amp;имволи</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11252"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11857"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11332"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11951"/>
         <source>Vertical &amp;Drop Lines</source>
         <translation>Вертикальні &amp;опущені лінії</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11256"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11859"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11336"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11953"/>
         <source>&amp;Spline</source>
         <translation>&amp;Сплайн</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11260"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11861"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11340"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11955"/>
         <source>&amp;Horizontal Steps</source>
         <translation>&amp;Горизонтальні сходинки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11265"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11860"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11345"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11954"/>
         <source>&amp;Vertical Steps</source>
         <translation>&amp;Вертикальні сходинки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11270"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11863"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11350"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11957"/>
         <source>&amp;Vertical Bars</source>
         <translation>&amp;Вертикальні стовпчики</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11275"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11866"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11355"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11960"/>
         <source>&amp;Horizontal Bars</source>
         <translation>&amp;Горизонтальні стовпчики</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11279"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11869"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11359"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11963"/>
         <source>&amp;Area</source>
         <translation>&amp;Область</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11283"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11872"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11363"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11966"/>
         <source>&amp;Pie</source>
         <translation>&amp;Кругова діаграма</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11286"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11878"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11366"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11972"/>
         <source>Vectors XY&amp;AM</source>
         <translation>Vectors XY&amp;AM</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11289"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11875"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11369"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11969"/>
         <source>Vectors &amp;XYXY</source>
         <translation>Vectors &amp;XYXY</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11292"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11881"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11372"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11975"/>
         <source>&amp;Histogram</source>
         <translation>&amp;Гістограма</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11297"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11882"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11377"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11976"/>
         <source>&amp;Stacked Histogram</source>
         <translation>&amp;Складена гістограма</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11301"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11883"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11381"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11977"/>
         <source>&amp;Vertical 2 Layers</source>
         <translation>2 &amp;вертикальні шари</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11305"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11884"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11385"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11978"/>
         <source>&amp;Horizontal 2 Layers</source>
         <translation>2 &amp;горизонтальні шари</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11308"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11885"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11388"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11979"/>
         <source>&amp;4 Layers</source>
         <translation>&amp;4 шари</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11312"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11886"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11392"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11980"/>
         <source>&amp;Stacked Layers</source>
         <translation>&amp;Складені шари</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11315"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11888"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11395"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11982"/>
         <source>&amp;Ribbon</source>
         <translation>&amp;Стрічка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11318"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11891"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11398"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11985"/>
         <source>&amp;Bars</source>
         <translation>&amp;Стовпчики</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11325"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11897"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11405"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11991"/>
         <source>&amp;Trajectory</source>
         <translation>&amp;Траєкторія</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11329"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11909"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11409"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12003"/>
         <source>Statistics on &amp;Columns</source>
         <translation>Статистика за &amp;стовпцями</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11333"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11912"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11413"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12006"/>
         <source>Statistics on &amp;Rows</source>
         <translation>Статистика за &amp;рядками</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11336"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11914"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11416"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12008"/>
         <source>&amp;Integrate ...</source>
         <translation>&amp;Інтегрувати...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11339"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11915"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11419"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12009"/>
         <source>Inte&amp;rpolate ...</source>
         <translation>Інтер&amp;полювати...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11342"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11916"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11422"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12010"/>
         <source>&amp;Low Pass...</source>
         <translation>Фільтр &amp;нижніх частот...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11345"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11917"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11425"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12011"/>
         <source>&amp;High Pass...</source>
         <translation>Фільтр &amp;верхніх частот...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11348"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11918"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11428"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12012"/>
         <source>&amp;Band Pass...</source>
         <translation>&amp;Смуговий фільтр...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11351"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11919"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11431"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12013"/>
         <source>&amp;Band Block...</source>
         <translation>&amp;Режекторний фільтр...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11354"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11920"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11434"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12014"/>
         <source>&amp;FFT...</source>
         <translation>&amp;ШПФ...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11357"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11921"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11437"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12015"/>
         <source>&amp;Savitzky-Golay...</source>
         <translation>&amp;Савіцький-Голей...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11360"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11922"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11440"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12016"/>
         <source>&amp;FFT Filter...</source>
         <translation>&amp;Фільтр ШПФ...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11363"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11923"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11443"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12017"/>
         <source>Moving Window &amp;Average...</source>
         <translation>&amp;Ковзне середнє...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11366"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11924"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11446"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12018"/>
         <source>&amp;Differentiate</source>
         <translation>&amp;Диференціювати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11369"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11925"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11449"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12019"/>
         <source>Fit &amp;Linear</source>
         <translation>&amp;Лінійна апроксимація</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11372"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11926"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11452"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12020"/>
         <source>Fit &amp;Polynomial ...</source>
         <translation>&amp;Поліноміальна апроксимація...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11375"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11927"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11455"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12021"/>
         <source>&amp;First Order ...</source>
         <translation>&amp;Першого порядку...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11378"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11928"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11458"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12022"/>
         <source>&amp;Second Order ...</source>
         <translation>&amp;Другого порядку...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11381"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11929"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11461"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12023"/>
         <source>&amp;Third Order ...</source>
         <translation>&amp;Третього порядку...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11384"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11930"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11464"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12024"/>
         <source>Fit Exponential Gro&amp;wth ...</source>
         <translation>&amp;Експоненційне зростання...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11387"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11931"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11467"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12025"/>
         <source>Fit &amp;Boltzmann (Sigmoidal)</source>
         <translation>Апроксимація за &amp;Больцманом (сигмоїдальна)</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11390"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11932"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11470"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12026"/>
         <source>Fit &amp;Gaussian</source>
         <translation>Апроксимація &amp;гаусіаном</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11393"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11933"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11473"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12027"/>
         <source>Fit Lorent&amp;zian</source>
         <translation>Апроксимація &amp;лоренціаном</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11396"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11935"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11476"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12029"/>
         <source>Fit &amp;Wizard...</source>
         <translation>Майстер &amp;апроксимації...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11397"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11936"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11477"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12030"/>
         <source>Ctrl+Y</source>
         <translation>Ctrl+Y</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11400"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11938"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11480"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12032"/>
         <source>&amp;Plot ...</source>
         <translation>&amp;Графік...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11403"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11939"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11483"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12033"/>
         <source>&amp;Scales...</source>
         <translation>&amp;Масштаби...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11406"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11940"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11486"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12034"/>
         <source>&amp;Axes...</source>
         <translation>&amp;Осі...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11409"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11941"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11489"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12035"/>
         <source>&amp;Grid ...</source>
         <translation>&amp;Сітка...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11412"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11942"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11492"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12036"/>
         <source>&amp;Title ...</source>
         <translation>&amp;Заголовок...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11415"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11944"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11495"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12038"/>
         <source>&amp;About SciDAVis</source>
         <translation>&amp;Про SciDAVis</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11416"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11945"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11496"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12039"/>
         <source>F1</source>
         <translation>F1</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11420"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11948"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11500"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12042"/>
         <source>Ctrl+H</source>
         <translation>Ctrl+H</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11424"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11951"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11504"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12045"/>
         <source>&amp;Choose Help Folder...</source>
         <translation>&amp;Вибрати теку довідки...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11428"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11954"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11508"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12048"/>
         <source>&amp;Rename Window</source>
         <translation>&amp;Перейменувати вікно</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11432"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11957"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11512"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12051"/>
         <source>Ctrl+W</source>
         <translation>Ctrl+W</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11435"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11959"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11515"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12053"/>
         <source>&amp;Remove Layer</source>
         <translation>&amp;Видалити шар</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11436"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11960"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11516"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12054"/>
         <source>Alt+R</source>
         <translation>Alt+R</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11440"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11962"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11520"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12056"/>
         <source>Window &amp;Geometry...</source>
         <translation>&amp;Геометрія вікна...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11450"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11965"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11530"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12059"/>
         <source>&amp;View Pixel Line Profile</source>
         <translation>&amp;Показати профіль лінії пікселів</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11453"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11966"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11533"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12060"/>
         <source>&amp;Intensity Table</source>
         <translation>Таблиця &amp;інтенсивності</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11456"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11459"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11462"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11967"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11968"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11969"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11536"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11539"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11542"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12061"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12062"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12063"/>
         <source>&amp;Properties</source>
         <translation>&amp;Властивості</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11465"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11970"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11545"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12064"/>
         <source>&amp;Activate Window</source>
         <translation>&amp;Активувати вікно</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11468"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11971"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11548"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12065"/>
         <source>Mi&amp;nimize Window</source>
         <translation>З&amp;горнути вікно</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11471"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11972"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11551"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12066"/>
         <source>Ma&amp;ximize Window</source>
         <translation>&amp;Розгорнути вікно</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11474"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11973"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11554"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12067"/>
         <source>Re&amp;size Window...</source>
         <translation>Змінити &amp;розмір вікна...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11477"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11974"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11557"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12068"/>
         <source>&amp;Print Window</source>
         <translation>&amp;Друкувати вікно</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11481"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11975"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11561"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12069"/>
         <source>&amp;Layer Geometry</source>
         <translation>Гео&amp;метрія шару</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11485"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11976"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11565"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12070"/>
         <source>&amp;Surface...</source>
         <translation>&amp;Поверхня...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11488"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11977"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11568"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12071"/>
         <source>&amp;Data Set...</source>
         <translation>Набір &amp;даних...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11491"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11978"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11571"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12072"/>
         <source>&amp;Invert</source>
         <translation>&amp;Інвертувати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11494"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11979"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11574"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12073"/>
         <source>&amp;Determinant</source>
         <translation>&amp;Визначник</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11497"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11980"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11577"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12074"/>
         <source>&amp;Convert to Table</source>
         <translation>&amp;Перетворити на таблицю</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11500"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11981"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11580"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12075"/>
         <source>Convert to &amp;Matrix</source>
         <translation>Перетворити на &amp;матрицю</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11504"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11982"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11584"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12076"/>
         <source>3D &amp;Wire Frame</source>
         <translation>3D-&amp;каркас</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11508"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11983"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11588"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12077"/>
         <source>3D &amp;Hidden Line</source>
         <translation>3D-&amp;приховані лінії</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11511"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11984"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11591"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12078"/>
         <source>3D &amp;Polygons</source>
         <translation>3D-&amp;багатокутники</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11515"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11985"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11595"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12079"/>
         <source>3D Wire &amp;Surface</source>
         <translation>3D-каркасна &amp;поверхня</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11519"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11599"/>
         <source>Contour - &amp;Color Fill</source>
         <translation>Контур — &amp;заливка кольором</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11522"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11903"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11602"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11997"/>
         <source>Contour &amp;Lines</source>
         <translation>&amp;Лінії контуру</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11525"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11906"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11605"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12000"/>
         <source>&amp;Gray Scale Map</source>
         <translation>Карта &amp;сірих тонів</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11528"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11986"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11608"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12080"/>
         <source>Co&amp;rrelate</source>
         <translation>Обчислити ко&amp;реляцію</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11531"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11987"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11611"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12081"/>
         <source>&amp;Autocorrelate</source>
         <translation>&amp;Автокореляція</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11534"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11988"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11614"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12082"/>
         <source>&amp;Convolute</source>
         <translation>&amp;Згортка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11537"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11989"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11617"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12083"/>
         <source>&amp;Deconvolute</source>
         <translation>&amp;Розгортка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11540"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11990"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11620"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12084"/>
         <source>&amp;Horizontal</source>
         <translation>&amp;Горизонтально</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11543"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11991"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11623"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12085"/>
         <source>&amp;Vertical</source>
         <translation>&amp;Вертикально</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11546"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11993"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11626"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12087"/>
         <source>&amp;Box Plot</source>
         <translation>&amp;Ящикова діаграма</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11550"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11996"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11630"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12090"/>
         <source>&amp;Gaussian...</source>
         <translation>&amp;Гаусіан...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11553"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11997"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11633"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12091"/>
         <source>&amp;Lorentzian...</source>
         <translation>&amp;Лоренціан...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11557"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12000"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11637"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12094"/>
         <source>Search for &amp;Updates</source>
         <translation>Шукати &amp;оновлення</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11561"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11998"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11641"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12092"/>
         <source>&amp;SciDAVis Homepage</source>
         <translation>&amp;Домашня сторінка SciDAVis</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11564"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11644"/>
         <source>SciDAVis &amp;Forums</source>
         <translation>&amp;Форуми SciDAVis</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11567"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12003"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11647"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12097"/>
         <source>Report a &amp;Bug</source>
         <translation>Повідомити про &amp;помилку</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11571"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12005"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11651"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12099"/>
         <source>Download &amp;Manual</source>
         <translation>Завантажити &amp;посібник</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11576"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12009"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11656"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12103"/>
         <source>Scripting &amp;Language</source>
         <translation>Скриптова &amp;мова</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11580"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12011"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11660"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12105"/>
         <source>&amp;Restart Scripting</source>
         <translation>&amp;Перезапустити скриптування</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11586"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12013"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11666"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12108"/>
         <source>&amp;IPython Console</source>
         <translation>Консоль &amp;IPython</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11611"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12017"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11691"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12112"/>
         <source>Side pa&amp;nel: project, variables, cheat sheet</source>
         <translation>Бічна &amp;панель: проєкт, змінні, шпаргалка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11614"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11696"/>
         <source>A panel on the right with the tables and graphs of the project, the variables of the console and the commands to copy into it</source>
         <translation>Панель праворуч: таблиці й графіки проєкту, змінні консолі та команди, які можна вставити в неї подвійним кліком</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11623"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12020"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11717"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12115"/>
         <source>E&amp;xecute</source>
         <translation>&amp;Виконати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11624"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12021"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11718"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12116"/>
         <source>Ctrl+J</source>
         <translation>Ctrl+J</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11626"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12023"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11720"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12118"/>
         <source>Execute &amp;All</source>
         <translation>Виконати &amp;все</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11627"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12024"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11721"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12119"/>
         <source>Ctrl+Shift+J</source>
         <translation>Ctrl+Shift+J</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11629"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12026"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11723"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12121"/>
         <source>&amp;Evaluate Expression</source>
         <translation>&amp;Обчислити вираз</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11630"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12027"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11724"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12122"/>
         <source>Ctrl+Return</source>
         <translation>Ctrl+Return</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11632"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11665"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11726"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11759"/>
         <source>&amp;Plot details...</source>
         <translation>&amp;Деталі побудови...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11638"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11671"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11732"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11765"/>
         <source>&amp;Reset to Full Range</source>
         <translation>&amp;Скинути до повного діапазону</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11641"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11672"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11735"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11766"/>
         <source>Edit &amp;Range...</source>
         <translation>Редагувати &amp;діапазон...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11647"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11673"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11741"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11767"/>
         <source>&amp;Hide</source>
         <translation>&amp;Сховати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11650"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11674"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11744"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11768"/>
         <source>Hide &amp;Other Curves</source>
         <translation>Сховати &amp;інші криві</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11653"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11675"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11747"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11769"/>
         <source>&amp;Show All Curves</source>
         <translation>Показати &amp;всі криві</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11656"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11668"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11750"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11762"/>
         <source>&amp;Edit Function...</source>
         <translation>&amp;Редагувати функцію...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11659"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11669"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11753"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11763"/>
         <source>&amp;Copy status bar text</source>
         <translation>&amp;Копіювати текст рядка стану</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11678"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11772"/>
         <source>Open a new project</source>
         <translation>Відкрити новий проєкт</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11682"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11776"/>
         <source>Create an empty 2D plot</source>
         <translation>Створити порожній 2D-графік</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11687"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11781"/>
         <source>Create an empty note / script window</source>
         <translation>Створити порожнє вікно нотатки / скрипта</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11691"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11785"/>
         <source>New table</source>
         <translation>Нова таблиця</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11695"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11789"/>
         <source>New matrix</source>
         <translation>Нова матриця</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11698"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11792"/>
         <source>Create a new 2D function plot</source>
         <translation>Створити новий 2D-графік функції</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11702"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11796"/>
         <source>Create a new 3D surface plot</source>
         <translation>Створити новий 3D-графік поверхні</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11708"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11802"/>
         <source>Open project</source>
         <translation>Відкрити проєкт</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11717"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11811"/>
         <source>Save project</source>
         <translation>Зберегти проєкт</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11722"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11816"/>
         <source>Open Te&amp;mplate...</source>
         <translation>Відкрити &amp;шаблон...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11723"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11817"/>
         <source>Open template</source>
         <translation>Відкрити шаблон</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11726"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11820"/>
         <source>Save window as template</source>
         <translation>Зберегти вікно як шаблон</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11729"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11823"/>
         <source>Import data file(s)</source>
         <translation>Імпорт файлу(ів) даних</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11730"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11824"/>
         <source>Ctrl+K</source>
         <translation>Ctrl+K</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11733"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11827"/>
         <source>Undo changes</source>
         <translation>Скасувати зміни</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11737"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11831"/>
         <source>Redo changes</source>
         <translation>Повторити зміни</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11741"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11835"/>
         <source>Duplicate window</source>
         <translation>Дублювати вікно</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11744"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11838"/>
         <source>Cut selection</source>
         <translation>Вирізати вибране</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11748"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11842"/>
         <source>Copy selection</source>
         <translation>Копіювати вибране</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11752"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11846"/>
         <source>Paste selection</source>
         <translation>Вставити вибране</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11756"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11850"/>
         <source>Delete selection</source>
         <translation>Видалити вибране</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11759"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11853"/>
         <source>Project &amp;Explorer</source>
         <translation>&amp;Провідник проєкту</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11761"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11855"/>
         <source>Show project explorer</source>
         <translation>Показати провідник проєкту</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11763"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11857"/>
         <source>Results &amp;Log</source>
         <translation>&amp;Журнал результатів</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11764"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11858"/>
         <source>Show analysis results</source>
         <translation>Показати результати аналізу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11767"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11861"/>
         <source>&amp;Console</source>
         <translation>&amp;Консоль</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11768"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11862"/>
         <source>Show Scripting console</source>
         <translation>Показати консоль скриптів</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11772"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11866"/>
         <source>Add Layer</source>
         <translation>Додати шар</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11777"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11871"/>
         <source>Arrange Layers</source>
         <translation>Вирівняти шари</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11786"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11880"/>
         <source>Export current graph</source>
         <translation>Експортувати поточний графік</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11791"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11885"/>
         <source>Export all graphs</source>
         <translation>Експортувати всі графіки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11796"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11890"/>
         <source>Export to PDF</source>
         <translation>Експорт у PDF</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11801"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11895"/>
         <source>Print window</source>
         <translation>Друкувати вміст вікна</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11822"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11916"/>
         <source>Add curve to graph</source>
         <translation>Додати криву на графік</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11825"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11919"/>
         <source>Add Error Bars...</source>
         <translation>Додати смуги похибок...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11829"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11923"/>
         <source>Add Function...</source>
         <translation>Додати функцію...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11834"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11928"/>
         <source>Best fit</source>
         <translation>Найкращий масштаб</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11838"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11932"/>
         <source>Add new legend</source>
         <translation>Додати нову легенду</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11842"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11936"/>
         <source>Date &amp; time </source>
         <translation>Дата й час </translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11845"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11939"/>
         <source>Add Image</source>
         <translation>Додати зображення</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11849"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11943"/>
         <source>Plot as line</source>
         <translation>Побудувати лінією</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11852"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11946"/>
         <source>Plot as symbols</source>
         <translation>Побудувати символами</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11855"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11949"/>
         <source>Plot as line + symbols</source>
         <translation>Побудувати лінією + символами</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11864"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11958"/>
         <source>Plot with vertical bars</source>
         <translation>Побудувати вертикальними стовпчиками</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11867"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11961"/>
         <source>Plot with horizontal bars</source>
         <translation>Побудувати горизонтальними стовпчиками</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11870"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11964"/>
         <source>Plot area</source>
         <translation>Побудувати областю</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11873"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11967"/>
         <source>Plot pie</source>
         <translation>Побудувати кругову діаграму</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11876"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11970"/>
         <source>Vectors XYXY</source>
         <translation>Vectors XYXY</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11879"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11973"/>
         <source>Vectors XYAM</source>
         <translation>Vectors XYAM</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11889"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11983"/>
         <source>Plot 3D ribbon</source>
         <translation>Побудувати 3D-стрічку</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11892"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11986"/>
         <source>Plot 3D bars</source>
         <translation>Побудувати 3D-стовпчики</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11895"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11989"/>
         <source>Plot 3D scatter</source>
         <translation>Побудувати 3D-точки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11898"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11992"/>
         <source>Plot 3D trajectory</source>
         <translation>Побудувати 3D-траєкторію</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11900"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11994"/>
         <source>Contour + &amp;Color Fill</source>
         <translation>Контур + &amp;заливка кольором</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11901"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11995"/>
         <source>Contour Lines + Color Fill</source>
         <translation>Лінії контуру + заливка кольором</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11904"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11998"/>
         <source>Contour Lines</source>
         <translation>Лінії контуру</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11907"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12001"/>
         <source>Gray Scale Map</source>
         <translation>Карта сірих тонів</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11910"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12004"/>
         <source>Selected columns statistics</source>
         <translation>Статистика вибраних стовпців</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11913"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12007"/>
         <source>Selected rows statistics</source>
         <translation>Статистика вибраних рядків</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11964"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12058"/>
         <source>More Windows...</source>
         <translation>Більше вікон...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11994"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12088"/>
         <source>Box and whiskers plot</source>
         <translation>Діаграма «ящик із вусами»</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12002"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12096"/>
         <source>Visit SciDAVis &amp;Forums</source>
         <translation>Відвідати &amp;форуми SciDAVis</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12029"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12124"/>
         <source>Disable &amp;tools</source>
         <translation>Вимкнути &amp;інструменти</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12030"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12125"/>
         <source>Pointer</source>
         <translation>Вказівник</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12034"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12129"/>
         <source>Zoom In</source>
         <translation>Збільшити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12036"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12131"/>
         <source>Zoom &amp;Out</source>
         <translation>&amp;Зменшити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12038"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12133"/>
         <source>Zoom Out</source>
         <translation>Зменшити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12042"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12137"/>
         <source>Data reader</source>
         <translation>Зчитування даних</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12046"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12141"/>
         <source>Select data range</source>
         <translation>Виділити діапазон даних</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12049"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12144"/>
         <source>Screen reader</source>
         <translation>Зчитування з екрана</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12053"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12148"/>
         <source>Move data points</source>
         <translation>Переміщення точок даних</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12057"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12152"/>
         <source>Remove data points</source>
         <translation>Видалення точок даних</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12060"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12155"/>
         <source>Add Text</source>
         <translation>Додати текст</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12068"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12163"/>
         <source>Draw arrow</source>
         <translation>Намалювати стрілку</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12072"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12167"/>
         <source>Draw line</source>
         <translation>Намалювати лінію</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12078"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12079"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12080"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12081"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12173"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12174"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12175"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12176"/>
         <source>Box</source>
         <translation>Короб</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12082"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12084"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12085"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12177"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12179"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12180"/>
         <source>Frame</source>
         <translation>Рамка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12083"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12178"/>
         <source>&amp;Frame</source>
         <translation>&amp;Рамка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12086"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12087"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12181"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12182"/>
         <source>No Axes</source>
         <translation>Без осей</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12088"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12089"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12183"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12184"/>
         <source>No axes</source>
         <translation>Без осей</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12091"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12186"/>
         <source>Front grid</source>
         <translation>Передня сітка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12092"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12187"/>
         <source>Back grid</source>
         <translation>Задня сітка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12093"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12188"/>
         <source>Right grid</source>
         <translation>Права сітка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12094"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12189"/>
         <source>Left grid</source>
         <translation>Ліва сітка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12095"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12190"/>
         <source>Ceiling grid</source>
         <translation>Верхня сітка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12096"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12191"/>
         <source>Floor grid</source>
         <translation>Нижня сітка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12098"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12099"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12100"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12101"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12193"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12194"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12195"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12196"/>
         <source>Wireframe</source>
         <translation>Каркас</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12102"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12103"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12197"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12198"/>
         <source>Hidden Line</source>
         <translation>Приховані лінії</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12104"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12105"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12199"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12200"/>
         <source>Hidden line</source>
         <translation>Приховані лінії</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12106"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12107"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12201"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12202"/>
         <source>Polygon Only</source>
         <translation>Лише багатокутники</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12108"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12109"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12203"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12204"/>
         <source>Polygon only</source>
         <translation>Лише багатокутники</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12110"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12111"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12205"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12206"/>
         <source>Mesh &amp; Filled Polygons</source>
         <translation>Сітка та заповнені багатокутники</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12112"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12113"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12207"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12208"/>
         <source>Mesh &amp; filled Polygons</source>
         <translation>Сітка та заповнені багатокутники</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12114"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12115"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12116"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12117"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12209"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12210"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12211"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12212"/>
         <source>Dots</source>
         <translation>Точки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12118"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12119"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12120"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12121"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12213"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12214"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12215"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12216"/>
         <source>Bars</source>
         <translation>Стовпчики</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12122"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12123"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12124"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12125"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12217"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12218"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12219"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12220"/>
         <source>Cones</source>
         <translation>Конуси</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12126"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12127"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12128"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12129"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12221"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12222"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12223"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12224"/>
         <source>Crosshairs</source>
         <translation>Перехрестя</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12134"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12135"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12229"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12230"/>
         <source>Floor Data Projection</source>
         <translation>Проєкція даних на основу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12136"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12137"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12231"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12232"/>
         <source>Floor data projection</source>
         <translation>Проєкція даних на основу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12138"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12139"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12233"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12234"/>
         <source>Floor Isolines</source>
         <translation>Ізолінії на основі</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12140"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12141"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12235"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12236"/>
         <source>Floor isolines</source>
         <translation>Ізолінії на основі</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12142"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12143"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12237"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12238"/>
         <source>Empty Floor</source>
         <translation>Порожня основа</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12144"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12145"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12239"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12240"/>
         <source>Empty floor</source>
         <translation>Порожня основа</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12147"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12148"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12149"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12150"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12242"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12243"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12244"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12245"/>
         <source>Animation</source>
         <translation>Анімація</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12152"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12153"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12154"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12155"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12247"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12248"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12249"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12250"/>
         <source>Enable perspective</source>
         <translation>Увімкнути перспективу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12157"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12158"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12159"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12160"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12252"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12253"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12254"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12255"/>
         <source>Reset rotation</source>
         <translation>Скинути обертання</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12162"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12163"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12164"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12165"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12257"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12258"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12259"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12260"/>
         <source>Fit frame to window</source>
         <translation>Підігнати рамку до вікна</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12434"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12529"/>
         <source>Recent data</source>
         <translation>Останні дані</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12434"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12529"/>
         <source>File not found:</source>
         <translation>Файл не знайдено:</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12467"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12562"/>
         <source>Reopen last project at &amp;startup</source>
         <translation>Відкривати останній проєкт при &amp;запуску</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14153"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14253"/>
         <source>Looking for a newer version...</source>
         <translation>Пошук нової версії...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14169"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14181"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14196"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14244"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14287"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14298"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14269"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14281"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14296"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14350"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14393"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14404"/>
         <source>Search for Updates</source>
         <translation>Пошук оновлень</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14170"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14270"/>
         <source>Could not find the latest release.</source>
         <translation>Не вдалося знайти останній реліз.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14182"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14282"/>
         <source>Could not reach GitHub: %1</source>
         <translation>Не вдалося зв&apos;язатися з GitHub: %1</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14197"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14297"/>
         <source>The answer of the server could not be understood.</source>
         <translation>Відповідь сервера не вдалося розібрати.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14212"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14312"/>
         <source>No updates available. You are already running the latest version (%1).</source>
         <translation>Оновлень немає. У вас уже остання версія (%1).</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14217"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14317"/>
         <source>A newer version of SciDAVis is available: %1 (you have %2).</source>
         <translation>Доступна нова версія SciDAVis: %1 (у вас %2).</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14226"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14332"/>
         <source>Download and install</source>
         <translation>Завантажити й установити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14228"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14334"/>
         <source>Release page</source>
         <translation>Сторінка релізу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14245"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14351"/>
         <source>Cannot write to the program folder (%1). Download the new version from the release page instead.</source>
         <translation>Немає доступу на запис до теки програми (%1). Завантажте нову версію зі сторінки релізу.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14257"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14363"/>
         <source>Downloading SciDAVis %1...</source>
         <translation>Завантаження SciDAVis %1...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14288"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14394"/>
         <source>Downloading failed: %1</source>
         <translation>Не вдалося завантажити: %1</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14298"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14404"/>
         <source>Cannot write %1</source>
         <translation>Не вдалося записати %1</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14339"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14445"/>
         <source>The new version is downloaded. SciDAVis will now close, install it and start again (your settings are kept).</source>
         <translation>Нову версію завантажено. SciDAVis зараз закриється, установить її й запуститься знову (налаштування збережуться).</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12422"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12471"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12517"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12566"/>
         <source>&amp;Clear list</source>
         <translation>&amp;Очистити список</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11589"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11669"/>
         <source>An IPython console that works with the project&apos;s tables and graphs</source>
         <translation>Консоль IPython, що працює з таблицями й графіками проєкту</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11601"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12014"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11681"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12109"/>
         <source>In a separate &amp;window</source>
         <translation>В окремому &amp;вікні</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11601"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12015"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11681"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12110"/>
         <source>In a &amp;tab</source>
         <translation>У &amp;вкладці</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11602"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12016"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11682"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12111"/>
         <source>In a &amp;panel at the bottom</source>
         <translation>У &amp;панелі знизу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12575"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12670"/>
         <source>Enter the number of peaks</source>
         <translation>Введіть кількість піків</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12575"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12670"/>
         <source>Peaks</source>
         <translation>Піки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12621"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12716"/>
         <source>&lt;b&gt; %1 &lt;/b&gt;: This command line option must be used without other arguments!</source>
         <translation>&lt;b&gt; %1 &lt;/b&gt;: цей параметр командного рядка слід використовувати без інших аргументів!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12631"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12726"/>
         <source>Version</source>
         <translation>Версія</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12637"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12732"/>
         <source>Usage</source>
         <translation>Використання</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12638"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12733"/>
         <source>options</source>
         <translation>параметри</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12638"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12651"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12656"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12733"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12746"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12751"/>
         <source>file</source>
         <translation>файл</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12638"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12651"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12656"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12733"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12746"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12751"/>
         <source>name</source>
         <translation>назва</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12639"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12734"/>
         <source>Valid options are</source>
         <translation>Допустимі параметри</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12640"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12641"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12642"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12644"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12646"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12648"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12735"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12736"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12737"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12739"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12741"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12743"/>
         <source>or</source>
         <translation>або</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12640"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12735"/>
         <source>show about dialog and exit</source>
         <translation>показати діалог «Про програму» і вийти</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12641"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12736"/>
         <source>show command line options</source>
         <translation>показати параметри командного рядка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12642"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12737"/>
         <source>start SciDAVis in language</source>
         <translation>запустити SciDAVis із вказаною мовою інтерфейсу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12645"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12740"/>
         <source>show SciDAVis manual in a standalone window</source>
         <translation>показати посібник SciDAVis в окремому вікні</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12646"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12741"/>
         <source>print SciDAVis version and release date</source>
         <translation>вивести версію SciDAVis і дату випуску</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12648"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12743"/>
         <source>execute the script file given as argument</source>
         <translation>виконати скрипт, переданий як аргумент</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12652"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12747"/>
         <source>can be any .sciprj, .sciprj.gz, .qti, qti.gz, .opj, .ogm, .ogw, .ogg, .org, .py or ASCII file</source>
         <translation>може бути будь-яким файлом .sciprj, .sciprj.gz, .qti, qti.gz, .opj, .ogm, .ogw, .ogg, .org, .py або ASCII</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12657"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12752"/>
         <source>can be any .sciprj, .sciprj.gz, .qti, qti.gz, .py or ASCII file</source>
         <translation>може бути будь-яким файлом .sciprj, .sciprj.gz, .qti, qti.gz, .py або ASCII</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12661"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12756"/>
         <source>SciDAVis - Help</source>
         <translation>SciDAVis - Довідка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12674"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12769"/>
         <source>&lt;b&gt; %1 &lt;/b&gt;: Wrong locale option or no translation available!</source>
         <translation>&lt;b&gt; %1 &lt;/b&gt;: неправильний параметр локалі або переклад недоступний!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12680"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12775"/>
         <source>&lt;b&gt; %1 &lt;/b&gt; unknown command line option!</source>
         <translation>&lt;b&gt; %1 &lt;/b&gt;: невідомий параметр командного рядка!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12681"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12776"/>
         <source>Type %1 to see the list of the valid options.</source>
         <translation>Введіть %1, щоб побачити список допустимих параметрів.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12704"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12799"/>
         <source>&lt;b&gt;%1&lt;/b&gt; is a directory, please specify a file name!</source>
         <translation>&lt;b&gt;%1&lt;/b&gt; — це тека, вкажіть ім&apos;я файлу!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12708"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12803"/>
         <source>You don&apos;t have the permission to open this file: &lt;b&gt;%1&lt;/b&gt;</source>
         <translation>У вас немає дозволу відкривати цей файл: &lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12919"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13014"/>
         <source>The file: &lt;b&gt;%1&lt;/b&gt; is not a SciDAVis or Origin project file!</source>
         <translation>Файл &lt;b&gt;%1&lt;/b&gt; не є файлом проєкту SciDAVis або Origin!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13174"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13269"/>
         <source>File save error</source>
         <translation>Помилка збереження файлу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13175"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13270"/>
         <source>The file: &lt;br&gt;&lt;b&gt;%1&lt;/b&gt; is opened in read-only mode</source>
         <translation>Файл &lt;br&gt;&lt;b&gt;%1&lt;/b&gt; відкрито в режимі лише для читання</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13205"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13300"/>
         <source>Error writing data to disk</source>
         <translation>Помилка запису даних на диск</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13206"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13301"/>
         <source>&lt;html&gt;%1&lt;br&gt;&lt;br&gt;Your data may or may not have ended up in &lt;em&gt;%2&lt;/em&gt; (%3). 					If there already was a version of this project on disk, it has not been touched.&lt;/html&gt;</source>
         <translation>&lt;html&gt;%1&lt;br&gt;&lt;br&gt;Ваші дані могли потрапити, а могли й не потрапити до &lt;em&gt;%2&lt;/em&gt; (%3). Якщо на диску вже була версія цього проєкту, її не було змінено.&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13228"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13323"/>
         <source>Error renaming backup files</source>
         <translation>Помилка перейменування файлів резервних копій</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13229"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13324"/>
         <source>&lt;html&gt;%1&lt;br&gt;&lt;br&gt;Data was written to &lt;em&gt;%2&lt;/em&gt;, but saving the original file as &lt;em&gt;%3&lt;/em&gt;					and moving the new file to &lt;em&gt;%4&lt;/em&gt; failed. In case you wonder why the original file hasn&apos;t					been simply replaced, see here:					&lt;a href=&quot;http://bugs.launchpad.net/ubuntu/+source/linux/+bug/317781/comments/54&quot;&gt;					http://bugs.launchpad.net/ubuntu/+source/linux/+bug/317781/comments/54&lt;/a&gt;.&lt;/html&gt;</source>
         <translation>&lt;html&gt;%1&lt;br&gt;&lt;br&gt;Дані було записано в &lt;em&gt;%2&lt;/em&gt;, але зберегти початковий файл як &lt;em&gt;%3&lt;/em&gt; і перемістити новий файл у &lt;em&gt;%4&lt;/em&gt; не вдалося. Якщо вам цікаво, чому початковий файл просто не замінили, дивіться тут: &lt;a href=&quot;http://bugs.launchpad.net/ubuntu/+source/linux/+bug/317781/comments/54&quot;&gt;http://bugs.launchpad.net/ubuntu/+source/linux/+bug/317781/comments/54&lt;/a&gt;.&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13255"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13350"/>
         <source>Save project as</source>
         <translation>Зберегти проєкт як</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13296"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13391"/>
         <source>&amp;Find...</source>
         <translation>&amp;Знайти...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13298"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13393"/>
         <source>App&amp;end Project...</source>
         <translation>&amp;Додати до проєкту...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13300"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13395"/>
         <source>Save &amp;As Project...</source>
         <translation>Зберегти &amp;як проєкт...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13306"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13401"/>
         <source>&amp;Show All Windows</source>
         <translation>Показати &amp;всі вікна</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13307"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13402"/>
         <source>&amp;Hide All Windows</source>
         <translation>&amp;Сховати всі вікна</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13312"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13407"/>
         <source>&amp;Delete Folder</source>
         <translation>&amp;Видалити теку</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13314"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13409"/>
         <source>&amp;Rename</source>
         <translation>&amp;Перейменувати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13332"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13427"/>
         <source>&amp;View Windows</source>
         <translation>&amp;Перегляд вікон</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13334"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13429"/>
         <source>&amp;None</source>
         <translation>&amp;Жодних</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13334"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13429"/>
         <source>&amp;Windows in Active Folder</source>
         <translation>Вікна в &amp;поточній теці</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13335"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13430"/>
         <source>Windows in &amp;Active Folder &amp;&amp; Subfolders</source>
         <translation>Вікна в &amp;поточній теці та підтеках</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13367"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13462"/>
         <source>Hidden</source>
         <translation>Приховане</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13438"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13533"/>
         <source>Name already exists!</source>
         <translation>Така назва вже існує!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13549"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13644"/>
         <source>Project</source>
         <translation>Проєкт</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13551"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13591"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13922"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13646"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13686"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14019"/>
         <source>Path</source>
         <translation>Шлях</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13554"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13649"/>
         <source>Size</source>
         <translation>Розмір</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13554"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13649"/>
         <source>bytes</source>
         <translation>байт</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13557"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13592"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13652"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13687"/>
         <source>Contents</source>
         <translation>Вміст</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13557"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13593"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13652"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13688"/>
         <source>windows</source>
         <translation>вікна</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13559"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13594"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13654"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13689"/>
         <source>folders</source>
         <translation>теки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13570"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13665"/>
         <source>Modified</source>
         <translation>Змінено</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13574"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13600"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13898"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13669"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13695"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13995"/>
         <source>Properties</source>
         <translation>Властивості</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13610"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13705"/>
         <source>New Folder</source>
         <translation>Нова тека</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13630"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13725"/>
         <source>Delete folder?</source>
         <translation>Видалити теку?</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13631"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13726"/>
         <source>Delete folder &apos;%1&apos; and all the windows it contains?</source>
         <translation>Видалити теку «%1» і всі вікна в ній?</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13874"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13914"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13969"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14011"/>
         <source>Note</source>
         <translation>Нотатка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13880"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13920"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13975"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14017"/>
         <source>3D Graph</source>
         <translation>3D-графік</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13924"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14021"/>
         <source>Status</source>
         <translation>Стан</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13992"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14089"/>
         <source>No match found</source>
         <translation>Збігів не знайдено</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13993"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14090"/>
         <source>Sorry, no match found for string: &apos;%1&apos;</source>
         <translation>На жаль, для рядка «%1» збігів не знайдено</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14011"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14108"/>
         <source>Cannot move an object to itself!</source>
         <translation>Не можна перемістити об&apos;єкт сам у себе!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14017"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14114"/>
         <source>Cannot move a parent folder into a child folder!</source>
         <translation>Не можна перемістити батьківську теку в дочірню!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14030"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14127"/>
         <source>Skipped moving folder</source>
         <translation>Переміщення теки пропущено</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14031"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14128"/>
         <source>The destination folder already contains a folder called &apos;%1&apos;! Folder skipped!</source>
         <translation>Тека призначення вже містить теку з назвою «%1»! Теку пропущено!</translation>
     </message>
@@ -4138,9 +4174,9 @@ Are you sure you want to continue?</source>
         <translation type="vanished">Помилка під час отримання файлу версії через HTTP: %1.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14221"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14259"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14338"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14327"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14365"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14444"/>
         <source>Updates Available</source>
         <translation>Доступні оновлення</translation>
     </message>
@@ -4161,60 +4197,60 @@ Are you sure you want to continue?</source>
         <translation type="vanished">Файл версії (вміст: «%1») не вдалося перетворити на коректний номер версії.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14397"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14503"/>
         <source>This will clear the contents of all the data associated with the table. Are you sure?</source>
         <translation>Це очистить усі дані, пов&apos;язані з таблицею. Ви впевнені?</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14399"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14505"/>
         <source>&amp;No</source>
         <translation>&amp;Ні</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14592"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14698"/>
         <source>D&amp;epending Graphs</source>
         <translation>&amp;Пов&apos;язані графіки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14603"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14709"/>
         <source>D&amp;epending 3D Graphs</source>
         <translation>Пов&apos;язані &amp;3D-графіки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14614"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14632"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14636"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14720"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14738"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14742"/>
         <source>D&amp;epends on</source>
         <translation>&amp;Залежить від</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14656"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14692"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14762"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14798"/>
         <source>You need at least two columns for this operation!</source>
         <translation>Для цієї операції потрібно щонайменше два стовпці!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14661"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14767"/>
         <source>Please select a Z column for this operation!</source>
         <translation>Виберіть для цієї операції стовпець Z!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14665"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14771"/>
         <source>You need to define a X column first!</source>
         <translation>Спершу потрібно задати стовпець X!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14669"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14775"/>
         <source>You need to define a Y column first!</source>
         <translation>Спершу потрібно задати стовпець Y!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14688"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14794"/>
         <source>Please select a Y column to plot!</source>
         <translation>Виберіть стовпець Y для побудови!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14785"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14891"/>
         <source>Undo/Redo History</source>
         <translation>Історія скасувань/повторів</translation>
     </message>
@@ -12525,7 +12561,7 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12626"/>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12721"/>
         <source>Released</source>
         <translation>Випущено</translation>
     </message>

@@ -39,7 +39,7 @@ _T = {
 _SHEET = [
 	(("Tables", "Таблицы", "Таблиці"), [
 		('t = table("Table1")', "get a table of the project", "взять таблицу проекта", "взяти таблицю проєкту"),
-		('t = newTable("data", 100, 3)', "new table: name, rows, columns", "новая таблица: имя, строки, столбцы", "нова таблиця: ім'я, рядки, стовпці"),
+		('t = newTable("data", 3, 100)', "new table: name, columns, rows", "новая таблица: имя, столбцы, строки", "нова таблиця: ім'я, стовпці, рядки"),
 		('t.setNames(["x", "y", "err"])', "column names", "имена столбцов", "імена стовпців"),
 		('x = t.col(1)', "column as numpy array (number or name)", "столбец как массив numpy (номер или имя)", "стовпець як масив numpy (номер або ім'я)"),
 		('t.setCol(2, np.sin(x))', "write a column", "записать столбец", "записати стовпець"),
@@ -77,7 +77,7 @@ _SHEET = [
 		('g.exportImage("fig.png")', "save a graph as an image", "сохранить график картинкой", "зберегти графік картинкою"),
 		('g.exportVector("fig.pdf")', "PDF / SVG / EPS", "PDF / SVG / EPS", "PDF / SVG / EPS"),
 		('g.exportFigure("fig.pdf", 86)', "journal width in mm", "ширина для журнала, мм", "ширина для журналу, мм"),
-		('saveProjectAs("project.sciprj")', "save the project", "сохранить проект", "зберегти проєкт"),
+		('rootFolder().save("project.sciprj")', "save the project", "сохранить проект", "зберегти проєкт"),
 	]),
 	(("Notes", "Заметки", "Нотатки"), [
 		('# %%', "cell separator in a note: Shift+Enter runs a cell", "разделитель ячеек в заметке: Shift+Enter запускает ячейку", "роздільник комірок у нотатці: Shift+Enter запускає комірку"),
