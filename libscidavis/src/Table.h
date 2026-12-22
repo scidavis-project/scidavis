@@ -299,6 +299,7 @@ protected slots:
     void addFunction();
     void addReference();
     void updateFunctionDoc();
+    void updateFormulaLabel();
     void handleAspectDescriptionChange(const AbstractAspect *aspect);
     void handleAspectDescriptionAboutToChange(const AbstractAspect *aspect);
 

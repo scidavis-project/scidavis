@@ -9639,37 +9639,37 @@ The limits must be within the range of x; If you do not know the maximum (minimu
         <translation>Інвертування не вдалося: матриця не квадратна!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/Matrix.cpp" line="536"/>
+        <location filename="../../libscidavis/src/Matrix.cpp" line="543"/>
         <source>SciDAVis</source>
         <translation>SciDAVis</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/Matrix.cpp" line="537"/>
+        <location filename="../../libscidavis/src/Matrix.cpp" line="544"/>
         <source>Do you want to hide or delete</source>
         <translation>Сховати чи видалити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/Matrix.cpp" line="539"/>
+        <location filename="../../libscidavis/src/Matrix.cpp" line="546"/>
         <source>Delete</source>
         <translation>Видалити</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/Matrix.cpp" line="539"/>
+        <location filename="../../libscidavis/src/Matrix.cpp" line="546"/>
         <source>Hide</source>
         <translation>Сховати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/Matrix.cpp" line="539"/>
+        <location filename="../../libscidavis/src/Matrix.cpp" line="546"/>
         <source>Cancel</source>
         <translation>Скасувати</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/Matrix.cpp" line="715"/>
+        <location filename="../../libscidavis/src/Matrix.cpp" line="722"/>
         <source>Matrix %1</source>
         <translation>Матриця %1</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/Matrix.cpp" line="721"/>
+        <location filename="../../libscidavis/src/Matrix.cpp" line="728"/>
         <source>%1: apply formula to selection</source>
         <translation>%1: застосувати формулу до виділення</translation>
     </message>
@@ -13684,6 +13684,10 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
 </context>
 <context>
     <name>Table</name>
+    <message>
+        <source>Formula (%1):</source>
+        <translation>Формула (%1):</translation>
+    </message>
     <message>
         <location filename="../../libscidavis/src/Table.cpp" line="1008"/>
         <source>ASCII Export Error</source>

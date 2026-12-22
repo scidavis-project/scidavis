@@ -117,6 +117,7 @@ void Table::init()
 
     ui.add_function_combobox->addItems(scriptEnv->mathFunctions());
     updateFunctionDoc();
+    updateFormulaLabel();
 
     connect(ui.add_function_combobox, SIGNAL(currentIndexChanged(int)), this,
             SLOT(updateFunctionDoc()));
@@ -1095,8 +1096,16 @@ bool Table::exportASCII(const QString &fname, const QString &separator, bool wit
 
 void Table::customEvent(QEvent *e)
 {
-    if (e->type() == SCRIPTING_CHANGE_EVENT)
+    if (e->type() == SCRIPTING_CHANGE_EVENT) {
         scriptingChangeEvent((ScriptingChangeEvent *)e);
+        updateFormulaLabel();
+    }
+}
+
+//! Show which scripting language the formula of a column is written in.
+void Table::updateFormulaLabel()
+{
+    ui.formula_label->setText(tr("Formula (%1):").arg(scriptEnv->objectName()));
 }
 
 void Table::closeEvent(QCloseEvent *e)
