@@ -32,6 +32,8 @@ jobs:
             mingw-w64-ucrt-x86_64-qt5-translations
             mingw-w64-ucrt-x86_64-gsl
             mingw-w64-ucrt-x86_64-muparser
+            mingw-w64-ucrt-x86_64-tinyxml2
+            mingw-w64-ucrt-x86_64-pkgconf
             mingw-w64-ucrt-x86_64-python
             mingw-w64-ucrt-x86_64-python-numpy
             mingw-w64-ucrt-x86_64-python-pyqt5
