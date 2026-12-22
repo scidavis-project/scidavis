@@ -332,3 +332,47 @@ try:
 		import_to_global("pygsl.sf", special_functions_doublets, True)
 		print("Loaded %d special functions from pygsl.sf." % (len(special_functions) + len(special_functions_doublets)))
 except(ImportError): pass
+
+# ---- numpy helpers for tables: t.col(c), t.setCol(c, values), t.array(), t.setArray(a) ----
+# c is a column number (1-based, as in cell()) or a column name; rows are always all rows.
+def __table_col(self, c):
+	"""Column c of the table as a numpy array (a list if numpy is not installed)."""
+	vals = [self.cell(c, i) for i in range(1, self.numRows() + 1)]
+	try:
+		import numpy
+		return numpy.array(vals, dtype=float)
+	except ImportError:
+		return vals
+
+def __table_setCol(self, c, values):
+	"""Write a sequence / numpy array into column c; the table grows if needed."""
+	values = [float(v) for v in values]
+	if len(values) > self.numRows():
+		self.setNumRows(len(values))
+	for i, v in enumerate(values, 1):
+		self.setCell(c, i, v)
+
+def __table_array(self):
+	"""The whole table as a 2-D numpy array (rows x columns)."""
+	import numpy
+	return numpy.column_stack([self.col(j) for j in range(1, self.numCols() + 1)])
+
+def __table_setArray(self, a):
+	"""Fill the table from a 2-D array (rows x columns); the table is resized."""
+	import numpy
+	a = numpy.atleast_2d(numpy.asarray(a, dtype=float))
+	self.setNumRows(a.shape[0])
+	if a.shape[1] > self.numCols():
+		self.setNumCols(a.shape[1])
+	for j in range(a.shape[1]):
+		self.setCol(j + 1, a[:, j])
+
+def __table_names(self):
+	"""List of column names."""
+	return [self.colName(j) for j in range(1, self.numCols() + 1)]
+
+__main__.scidavis.Table.col = __table_col
+__main__.scidavis.Table.setCol = __table_setCol
+__main__.scidavis.Table.array = __table_array
+__main__.scidavis.Table.setArray = __table_setArray
+__main__.scidavis.Table.names = __table_names
