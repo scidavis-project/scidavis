@@ -1668,9 +1668,12 @@ In [5]: g.setTitle("damped oscillation")
 	       adds about 60 MB). Plots are made with the program's own graphs
 	       (<function>plot()</function>, <function>quick()</function>), which
 	       keep their connection to the table. A build that wants matplotlib
-	       can include it, see below. That option only copies the
-	       packages into the bundle; it is optional and has not been tested
-	       with every matplotlib backend.</para></listitem>
+	       can include it, see below. With it, run
+	       <literal>%matplotlib qt</literal> once in the IPython console, and
+	       <literal>plt.plot(...)</literal> opens an interactive figure window
+	       next to the program. (The <literal>inline</literal> mode, which
+	       would draw the figure inside the console, does not work in this
+	       console.)</para></listitem>
 	     </itemizedlist>
 
 	     <para><emphasis>If the item is missing or does not start.</emphasis>

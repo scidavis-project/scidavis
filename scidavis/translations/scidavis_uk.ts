@@ -7,65 +7,65 @@
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="76"/>
         <source>XML read error: </source>
         <comment>prefix for XML error messages</comment>
-        <translation type="unfinished"></translation>
+        <translation>Помилка читання XML: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="77"/>
         <source> (non-critical)</source>
         <comment>postfix for XML error messages</comment>
-        <translation type="unfinished"></translation>
+        <translation> (не критична)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="85"/>
         <source>aspect name missing or empty</source>
-        <translation type="unfinished"></translation>
+        <translation>назву аспекту не задано або порожню</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="92"/>
         <source>Invalid creation time for &apos;%1&apos;. Using current time.</source>
-        <translation type="unfinished"></translation>
+        <translation>Недійсний час створення для &apos;%1&apos;. Використовується поточний час.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="112"/>
         <source>%1: add %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: додається %2.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="114"/>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="130"/>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="163"/>
         <source>Renaming &quot;%1&quot; to &quot;%2&quot; in order to avoid name collision.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменування «%1» на «%2», щоб уникнути конфлікту імен.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="128"/>
         <source>%1: insert %2 at position %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: вставити %2 у позицію %3.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="143"/>
         <source>%1: remove %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: видалити %2.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="161"/>
         <source>%1: move %2 to %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: перемістити %2 у %3.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="252"/>
         <source>Tabs and line breaks in object names are currently not supported. They have been removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Табуляція та розриви рядків в іменах об&apos;єктів наразі не підтримуються. Їх було вилучено.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="257"/>
         <source>Intended name &quot;%1&quot; diverted to &quot;%2&quot; in order to avoid name collision.</source>
-        <translation type="unfinished"></translation>
+        <translation>Передбачене ім&apos;я «%1» змінено на «%2», щоб уникнути конфлікту імен.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="364"/>
         <source>%1: remove all children.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: видалити всі дочірні елементи.</translation>
     </message>
 </context>
 <context>
@@ -73,17 +73,17 @@
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractPart.cpp" line="50"/>
         <source>&amp;Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Відновити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractPart.cpp" line="54"/>
         <source>Mi&amp;nimize</source>
-        <translation type="unfinished"></translation>
+        <translation>З&amp;горнути</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractPart.cpp" line="58"/>
         <source>Ma&amp;ximize</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Розгорнути</translation>
     </message>
 </context>
 <context>
@@ -91,17 +91,17 @@
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractSimpleFilter.cpp" line="150"/>
         <source>incompatible filter type</source>
-        <translation type="unfinished"></translation>
+        <translation>несумісний тип фільтра</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractSimpleFilter.cpp" line="167"/>
         <source>unknown element &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>невідомий елемент «%1»</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractSimpleFilter.cpp" line="174"/>
         <source>no simple filter element found</source>
-        <translation type="unfinished"></translation>
+        <translation>простий елемент фільтра не знайдено</translation>
     </message>
 </context>
 <context>
@@ -109,46 +109,46 @@
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="207"/>
         <source>UNTITLED</source>
-        <translation type="unfinished"></translation>
+        <translation>БЕЗ НАЗВИ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="222"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11981"/>
         <source>&amp;Next</source>
         <comment>next window</comment>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Наступний</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="224"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11982"/>
         <source>&amp;Previous</source>
         <comment>previous window</comment>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Попередній</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="230"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="731"/>
         <source>SciDAVis - untitled</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis - без назви</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="245"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="739"/>
         <source>Project Explorer</source>
-        <translation type="unfinished"></translation>
+        <translation>Провідник проєкту</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="255"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13508"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13854"/>
         <source>Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Тека</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="293"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="733"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="293"/>
@@ -161,13 +161,13 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13834"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13837"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="293"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="735"/>
         <source>View</source>
-        <translation type="unfinished"></translation>
+        <translation>Вигляд</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="293"/>
@@ -178,55 +178,55 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13515"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13840"/>
         <source>Created</source>
-        <translation type="unfinished"></translation>
+        <translation>Створено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="293"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="737"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13821"/>
         <source>Label</source>
-        <translation type="unfinished"></translation>
+        <translation>Мітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="305"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="740"/>
         <source>Results Log</source>
-        <translation type="unfinished"></translation>
+        <translation>Журнал результатів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="315"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="742"/>
         <source>Scripting Console</source>
-        <translation type="unfinished"></translation>
+        <translation>Консоль скриптів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="352"/>
         <source>F5</source>
         <comment>next window shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>F5</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="355"/>
         <source>F6</source>
         <comment>previous window shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>F6</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="435"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="747"/>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="453"/>
         <source>New Aspect</source>
-        <translation type="unfinished"></translation>
+        <translation>Новий аспект</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="473"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="748"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Правка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="485"/>
@@ -252,151 +252,151 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13834"/>
         <location filename="../../libscidavis/src/ApplicationWindow.h" line="542"/>
         <source>Graph</source>
-        <translation type="unfinished"></translation>
+        <translation>Графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="493"/>
         <source>Disable &amp;Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимкнути &amp;інструмент</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="507"/>
         <source>Manage layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Керування шарами</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="520"/>
         <source>Add curves / error bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати криві / смуги похибок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="532"/>
         <source>Enrichments</source>
-        <translation type="unfinished"></translation>
+        <translation>Оздоблення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="535"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11977"/>
         <source>Add &amp;Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати &amp;текст</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="536"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11979"/>
         <source>ALT+T</source>
-        <translation type="unfinished"></translation>
+        <translation>ALT+T</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="542"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11984"/>
         <source>Draw &amp;Arrow</source>
-        <translation type="unfinished"></translation>
+        <translation>Намалювати &amp;стрілку</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="543"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11985"/>
         <source>CTRL+ALT+A</source>
-        <translation type="unfinished"></translation>
+        <translation>CTRL+ALT+A</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="549"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11988"/>
         <source>Draw &amp;Line</source>
-        <translation type="unfinished"></translation>
+        <translation>Намалювати &amp;лінію</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="550"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11989"/>
         <source>CTRL+ALT+L</source>
-        <translation type="unfinished"></translation>
+        <translation>CTRL+ALT+L</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="562"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11950"/>
         <source>&amp;Zoom In</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Збільшити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="563"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11951"/>
         <source>Ctrl++</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl++</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="569"/>
         <source>&amp;Zoom Out</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Зменшити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="570"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11955"/>
         <source>Ctrl+-</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+-</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="580"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11966"/>
         <source>S&amp;creen Reader</source>
-        <translation type="unfinished"></translation>
+        <translation>Зчитування з &amp;екрана</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="586"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11958"/>
         <source>&amp;Data Reader</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Зчитування даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="587"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11959"/>
         <source>CTRL+D</source>
-        <translation type="unfinished"></translation>
+        <translation>CTRL+D</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="593"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11962"/>
         <source>&amp;Select Data Range</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви&amp;ділити діапазон даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="594"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11963"/>
         <source>ALT+S</source>
-        <translation type="unfinished"></translation>
+        <translation>ALT+S</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="600"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11969"/>
         <source>&amp;Move Data Points...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Перемістити точки даних...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="601"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11970"/>
         <source>Ctrl+ALT+M</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+ALT+M</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="606"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11973"/>
         <source>Remove &amp;Bad Data Points...</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити &amp;хибні точки даних...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="607"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11974"/>
         <source>Alt+B</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt+B</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="614"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="745"/>
         <source>Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="624"/>
         <source>Lines and/or symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінії та/або символи</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="664"/>
@@ -408,75 +408,75 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13789"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13828"/>
         <source>Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="682"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="749"/>
         <source>Matrix Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Графік матриці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="750"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9067"/>
         <source>3D Surface</source>
-        <translation type="unfinished"></translation>
+        <translation>3D-поверхня</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="752"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="794"/>
         <source>&amp;File</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Файл</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="753"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="851"/>
         <source>&amp;Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Правка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="754"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="873"/>
         <source>&amp;View</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вигляд</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="755"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1012"/>
         <source>Scripting</source>
-        <translation type="unfinished"></translation>
+        <translation>Скрипти</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="756"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="892"/>
         <source>&amp;Graph</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="757"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="914"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8421"/>
         <source>3D &amp;Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>3D-&amp;графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="758"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="934"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6176"/>
         <source>&amp;Matrix</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Матриця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="759"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="938"/>
         <source>&amp;Table</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Таблиця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="760"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1070"/>
         <source>&amp;Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="761"/>
@@ -484,31 +484,31 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="946"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1121"/>
         <source>&amp;Analysis</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Аналіз</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="762"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1048"/>
         <source>&amp;Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Інструменти</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="764"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="978"/>
         <source>&amp;Quick Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Швидка ап&amp;роксимація</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="765"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1008"/>
         <source>For&amp;mat</source>
-        <translation type="unfinished"></translation>
+        <translation>Фор&amp;мат</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="766"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1016"/>
         <source>&amp;Windows</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вікна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="767"/>
@@ -516,49 +516,49 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11347"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11866"/>
         <source>&amp;Help</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Довідка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="769"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="797"/>
         <source>&amp;New</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Новий</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="770"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="809"/>
         <source>&amp;Recent Projects</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Недавні проєкти</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="773"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="829"/>
         <source>&amp;Export Graph</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Експортувати графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="775"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1076"/>
         <source>Special Line/Symb&amp;ol</source>
-        <translation type="unfinished"></translation>
+        <translation>Спеціальна лінія/симв&amp;ол</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="776"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1094"/>
         <source>Statistical &amp;Graphs</source>
-        <translation type="unfinished"></translation>
+        <translation>Статистичні &amp;діаграми</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="777"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1100"/>
         <source>Pa&amp;nel</source>
-        <translation type="unfinished"></translation>
+        <translation>Па&amp;нель</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="778"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1109"/>
         <source>3&amp;D Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>3&amp;D-графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="780"/>
@@ -566,7 +566,7 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8183"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8298"/>
         <source>&amp;Translate</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Перенести</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="781"/>
@@ -574,7 +574,7 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8192"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8307"/>
         <source>&amp;Smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Згладжування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="782"/>
@@ -582,7 +582,7 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8197"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8312"/>
         <source>&amp;FFT Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Фільтр ШПФ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="783"/>
@@ -590,14 +590,14 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8211"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8326"/>
         <source>Fit E&amp;xponential Decay</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація експоненційного с&amp;паду</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="784"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8221"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8336"/>
         <source>Fit &amp;Multi-Peak</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Багатопікова апроксимація</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="834"/>
@@ -613,12 +613,12 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="877"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11735"/>
         <source>Toolbars</source>
-        <translation type="unfinished"></translation>
+        <translation>Панелі інструментів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="996"/>
         <source>Fit &amp;Multi-peak</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Багатопікова апроксимація</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1422"/>
@@ -627,7 +627,7 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1500"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1513"/>
         <source>Plot error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка побудови</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1423"/>
@@ -636,7 +636,7 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1501"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1514"/>
         <source>You must select exactly one column for plotting!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для побудови графіка потрібно вибрати рівно один стовпець!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1518"/>
@@ -670,25 +670,25 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14443"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14447"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1519"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14448"/>
         <source>Please set a default X column for this table, first!</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу задайте для цієї таблиці стовпець X за замовчуванням!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1527"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14434"/>
         <source>Please select a column to plot!</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть стовпець для побудови графіка!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1546"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1565"/>
         <source>Please select four columns for this operation!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї операції виберіть чотири стовпці!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1715"/>
@@ -731,30 +731,30 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12488"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14148"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1716"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8541"/>
         <source>&lt;h4&gt;There are no tables available in this project.&lt;/h4&gt;&lt;p&gt;&lt;h4&gt;Please create a table and try again!&lt;/h4&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h4&gt;У цьому проєкті немає жодної таблиці.&lt;/h4&gt;&lt;p&gt;&lt;h4&gt;Створіть таблицю й повторіть спробу!&lt;/h4&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1725"/>
         <source>There are no available columns with plot designation set to Z!</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає жодного стовпця, позначеного як Z!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1729"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1739"/>
         <source>Column</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпець</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1732"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1743"/>
         <source>Choose data set</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть набір даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1751"/>
@@ -765,78 +765,78 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13786"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13825"/>
         <source>Matrix</source>
-        <translation type="unfinished"></translation>
+        <translation>Матриця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1755"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1790"/>
         <source>Choose matrix to plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть матрицю для побудови</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1781"/>
         <source>&lt;h4&gt;There are no matrices available in this project.&lt;/h4&gt;&lt;p&gt;&lt;h4&gt;Please create a matrix and try again!&lt;/h4&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h4&gt;У цьому проєкті немає жодної матриці.&lt;/h4&gt;&lt;p&gt;&lt;h4&gt;Створіть матрицю й повторіть спробу!&lt;/h4&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2084"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2105"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7061"/>
         <source>Images</source>
-        <translation type="unfinished"></translation>
+        <translation>Зображення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2093"/>
         <source>Import image from file</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт зображення з файлу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2114"/>
         <source>Load image from file</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити зображення з файлу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2156"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5707"/>
         <source>Y Axis Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок осі Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2157"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5682"/>
         <source>X Axis Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок осі X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2486"/>
         <source>pixels</source>
-        <translation type="unfinished"></translation>
+        <translation>пікселі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2487"/>
         <source>pixel intensity (a.u.)</source>
-        <translation type="unfinished"></translation>
+        <translation>інтенсивність пікселів (в. о.)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2530"/>
         <source>Renamed Window</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменоване вікно</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2531"/>
         <source>The table &apos;%1&apos; already exists. It has been renamed &apos;%2&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця &apos;%1&apos; уже існує. Її перейменовано на &apos;%2&apos;.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2629"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2640"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотатки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2698"/>
         <source>Determinant of </source>
-        <translation type="unfinished"></translation>
+        <translation>Визначник </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2893"/>
@@ -857,13 +857,13 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12435"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12477"/>
         <source>&lt;h4&gt;There are no plot layers available in this window.&lt;/h4&gt;&lt;p&gt;&lt;h4&gt;Please add a layer and try again!&lt;/h4&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h4&gt;У цьому вікні немає жодного шару графіка.&lt;/h4&gt;&lt;p&gt;&lt;h4&gt;Додайте шар і повторіть спробу!&lt;/h4&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2904"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6917"/>
         <source>There are no curves available on this plot!</source>
-        <translation type="unfinished"></translation>
+        <translation>На цьому графіку немає жодної кривої!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2910"/>
@@ -877,43 +877,43 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12447"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12489"/>
         <source>This functionality is not available for pie plots!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ця функція недоступна для кругових діаграм!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2939"/>
         <source>Error bars error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка смуг похибок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2940"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2989"/>
         <source>This feature is not available for user defined function curves!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ця функція недоступна для кривих, заданих користувачем!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2996"/>
         <source>The selected columns have different numbers of rows!</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрані стовпці мають різну кількість рядків!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3005"/>
         <source>You can only define error bars for numeric columns.</source>
-        <translation type="unfinished"></translation>
+        <translation>Смуги похибок можна задавати лише для числових стовпців.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3370"/>
         <source>Numeric data cannot be imported into non-numeric column &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Числові дані не можна імпортувати в нечисловий стовпець «%1».</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3380"/>
         <source>Non-numeric data cannot be imported into non-text column &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нечислові дані не можна імпортувати в нетекстовий стовпець «%1».</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3400"/>
         <source>new_by_import</source>
-        <translation type="unfinished"></translation>
+        <translation>new_by_import</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3467"/>
@@ -942,12 +942,12 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12836"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12885"/>
         <source>File opening error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка відкриття файлу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3468"/>
         <source>The file: &lt;b&gt;%1&lt;/b&gt; is the current file!</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл &lt;b&gt;%1&lt;/b&gt; є поточним файлом!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3483"/>
@@ -955,69 +955,69 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12631"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12831"/>
         <source>The file: &lt;b&gt;%1&lt;/b&gt; doesn&apos;t exist!</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл &lt;b&gt;%1&lt;/b&gt; не існує!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3505"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3691"/>
         <source>The file &lt;b&gt;%1&lt;/b&gt; is not a valid project file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл &lt;b&gt;%1&lt;/b&gt; не є коректним файлом проєкту.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3527"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12886"/>
         <source>SciDAVis currently does not support Origin import. If you are interested in reviving and maintaining an Origin import filter, contact the developers.</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis наразі не підтримує імпорт з Origin. Якщо ви хочете відновити й підтримувати фільтр імпорту Origin, зв&apos;яжіться з розробниками.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3559"/>
         <source>File Open Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка відкриття файлу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3560"/>
         <source>The file: &lt;b&gt; %1 &lt;/b&gt; &lt;p&gt;does not exist anymore!&lt;p&gt;It will be removed from the list.</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл &lt;b&gt; %1 &lt;/b&gt; &lt;p&gt;більше не існує!&lt;p&gt;Його буде вилучено зі списку.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3574"/>
         <source>The file: &lt;p&gt;&lt;b&gt; %1 &lt;/b&gt;&lt;p&gt; is the current file!</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл &lt;p&gt;&lt;b&gt; %1 &lt;/b&gt;&lt;p&gt; є поточним файлом!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3604"/>
         <source>zlib can&apos;t open %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>zlib не може відкрити %1.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3612"/>
         <source>Can&apos;t create temporary file for writing uncompressed copy of %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося створити тимчасовий файл для запису нестисненої копії %1.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3630"/>
         <source>Error writing to temporary file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка запису в тимчасовий файл: %1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3674"/>
         <source>The file &lt;b&gt;%1&lt;/b&gt; is corrupted, but there exists a backup copy.&lt;br&gt;Do you want to open the backup instead?</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл &lt;b&gt;%1&lt;/b&gt; пошкоджено, але існує резервна копія.&lt;br&gt;Відкрити замість нього резервну копію?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3680"/>
         <source>Opening backup copy</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкриття резервної копії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3681"/>
         <source>The original (corrupt) file is being left untouched, in case you want to try rescuing data manually. If you want to continue working with the automatically restored backup copy, you have to explicitly overwrite the original file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вихідний (пошкоджений) файл залишається недоторканим на випадок, якщо ви захочете спробувати відновити дані вручну. Щоб продовжити роботу з автоматично відновленою резервною копією, потрібно явно перезаписати вихідний файл.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3706"/>
         <source>SciDAVis does not support QtiPlot project files from versions later than 0.9.0.</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis не підтримує файли проєктів QtiPlot версій новіших за 0.9.0.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="2858"/>
@@ -1028,7 +1028,7 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12549"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13947"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3733"/>
@@ -1036,66 +1036,71 @@
 
 Initializing support for this language FAILED; I&apos;m using &quot;%3&quot; instead.
 Various parts of this file may not be displayed as expected.</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл «%1» створено зі скриптовою мовою «%2».
+
+Не вдалося ініціалізувати підтримку цієї мови; замість неї використовується «%3».
+Деякі частини цього файлу можуть відображатися не так, як очікувалося.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3749"/>
         <source>Window</source>
-        <translation type="unfinished"></translation>
+        <translation>Вікно</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3756"/>
         <source>Opening file</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкриття файлу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3877"/>
         <source>Invalid WindowLabel line:
 &apos;%1&apos;
 in file %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Недійсний рядок WindowLabel:
+&apos;%1&apos;
+у файлі %2.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="3994"/>
         <source>Script Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка скрипта</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4178"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4264"/>
         <source>Scripting Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка скриптування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4179"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4265"/>
         <source>Scripting language &quot;%1&quot; failed to initialize.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося ініціалізувати скриптову мову «%1».</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4276"/>
         <source>Open Template File</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити файл шаблона</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4300"/>
         <source>The file: &lt;b&gt; %1 &lt;/b&gt; was not created using SciDAVis!</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл &lt;b&gt;%1&lt;/b&gt; створено не в SciDAVis!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4312"/>
         <source>SciDAVis does not support QtiPlot template files from versions later than 0.9.0.</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis не підтримує файли шаблонів QtiPlot версій новіших за 0.9.0.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4389"/>
         <source>Table1</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4425"/>
         <source>The file: &lt;b&gt;%1&lt;/b&gt; is not a SciDAVis template file!</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл &lt;b&gt;%1&lt;/b&gt; не є файлом шаблона SciDAVis!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5025"/>
@@ -1110,14 +1115,14 @@ in file %2.</source>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5026"/>
         <source>&lt;h4&gt;There are no plot layers available in this window!&lt;/h4&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h4&gt;У цьому вікні немає жодного шару графіка!&lt;/h4&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5052"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5143"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5451"/>
         <source>Could not write to file: &lt;br&gt;&lt;h4&gt; %1 &lt;/h4&gt;&lt;p&gt;Please verify that you have the right to write to this location!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося записати у файл: &lt;br&gt;&lt;h4&gt; %1 &lt;/h4&gt;&lt;p&gt;Перевірте, чи маєте ви право запису в це розташування!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5103"/>
@@ -1161,41 +1166,41 @@ in file %2.</source>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5166"/>
         <source>Choose a directory to export the graphs to</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть теку для експорту графіків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5170"/>
         <source>Output format:</source>
-        <translation type="unfinished"></translation>
+        <translation>Формат виводу:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5171"/>
         <source>Directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>Тека:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5202"/>
         <source>There are no plot layers available in window &lt;b&gt;%1&lt;/b&gt;.&lt;br&gt;Graph window not exported!</source>
-        <translation type="unfinished"></translation>
+        <translation>У вікні &lt;b&gt;%1&lt;/b&gt; немає жодного шару графіка.&lt;br&gt;Вікно графіка не експортовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5218"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5801"/>
         <source>Overwrite file?</source>
-        <translation type="unfinished"></translation>
+        <translation>Перезаписати файл?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5219"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5802"/>
         <source>A file called: &lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;p&gt;already exists. Do you want to overwrite it?</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл з іменем &lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;p&gt;вже існує. Перезаписати його?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5222"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5805"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14151"/>
         <source>&amp;Yes</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Так</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5222"/>
@@ -1203,7 +1208,7 @@ in file %2.</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11093"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11708"/>
         <source>&amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Усі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5222"/>
@@ -1211,76 +1216,76 @@ in file %2.</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7016"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9302"/>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5238"/>
         <source>Could not write to file: &lt;br&gt;&lt;h4&gt;%1&lt;/h4&gt;&lt;p&gt;Please verify that you have the right to write to this location!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося записати у файл: &lt;br&gt;&lt;h4&gt;%1&lt;/h4&gt;&lt;p&gt;Перевірте, чи маєте ви право запису в це розташування!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5310"/>
         <source>Minimized</source>
-        <translation type="unfinished"></translation>
+        <translation>Згорнуте</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5313"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8096"/>
         <source>Maximized</source>
-        <translation type="unfinished"></translation>
+        <translation>Розгорнуте</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5380"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13169"/>
         <source>SciDAVis project</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5381"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13170"/>
         <source>Compressed SciDAVis project</source>
-        <translation type="unfinished"></translation>
+        <translation>Стиснений проєкт SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5384"/>
         <source>Save Project As</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти проєкт як</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5427"/>
         <source>SciDAVis/QtiPlot Matrix Template</source>
-        <translation type="unfinished"></translation>
+        <translation>Шаблон матриці SciDAVis/QtiPlot</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5429"/>
         <source>SciDAVis/QtiPlot 2D Graph Template</source>
-        <translation type="unfinished"></translation>
+        <translation>Шаблон 2D-графіка SciDAVis/QtiPlot</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5431"/>
         <source>SciDAVis/QtiPlot Table Template</source>
-        <translation type="unfinished"></translation>
+        <translation>Шаблон таблиці SciDAVis/QtiPlot</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5433"/>
         <source>SciDAVis/QtiPlot 3D Surface Template</source>
-        <translation type="unfinished"></translation>
+        <translation>Шаблон 3D-поверхні SciDAVis/QtiPlot</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5437"/>
         <source>Save Window As Template</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти вікно як шаблон</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5497"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13347"/>
         <source>Please enter a valid name!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть коректну назву!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5502"/>
         <source>The name you chose is not valid: only letters and digits are allowed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрана назва некоректна: дозволено лише літери та цифри!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5503"/>
@@ -1288,195 +1293,197 @@ in file %2.</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5524"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13357"/>
         <source>Please choose another name!</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть іншу назву!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5511"/>
         <source>Name &lt;b&gt;%1&lt;/b&gt; already exists!</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва &lt;b&gt;%1&lt;/b&gt; вже існує!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5513"/>
         <source>Warning: for internal consistency reasons the underscore character is replaced with a minus sign.</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження: з міркувань внутрішньої узгодженості символ підкреслення замінено знаком мінус.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5523"/>
         <source>The table name must be different from the names of its columns!</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва таблиці має відрізнятися від назв її стовпців!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5734"/>
         <source>Right Axis Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок правої осі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5759"/>
         <source>Top Axis Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок верхньої осі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5785"/>
         <source>Choose a directory to export the tables to</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть теку для експорту таблиць</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5839"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6522"/>
         <source>Choose a filename to save under</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть ім&apos;я файлу для збереження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5864"/>
         <source>Please select two columns for this operation!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї операції виберіть два стовпці!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5882"/>
         <source>Please select exactly one columns for this operation!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї операції виберіть рівно один стовпець!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5900"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5919"/>
         <source>Please select two columns for this operation:
  the first represents the signal and the second the response function!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї операції виберіть два стовпці:
+ перший — сигнал, другий — функція відгуку!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5942"/>
         <source>Column selection error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка вибору стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5943"/>
         <source>Please select a column first!</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу виберіть стовпець!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5959"/>
         <source>Row selection error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка вибору рядка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5959"/>
         <source>Please select a row first!</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу виберіть рядок!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6068"/>
         <source>Not available for empty 3D surface plots!</source>
-        <translation type="unfinished"></translation>
+        <translation>Недоступно для порожніх 3D-поверхонь!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6174"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11554"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11585"/>
         <source>&amp;Worksheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Робоча &amp;таблиця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6412"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6518"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6554"/>
         <source>&lt;h4&gt;There are no plot layers available in this window.&lt;/h4&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h4&gt;У цьому вікні немає жодного шару графіка.&lt;/h4&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6450"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6493"/>
         <source>This will modify the data in the worksheets!
 Are you sure you want to continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>Це змінить дані в таблицях!
+Ви впевнені, що хочете продовжити?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6452"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6495"/>
         <source>Continue</source>
-        <translation type="unfinished"></translation>
+        <translation>Продовжити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6452"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6495"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7951"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6535"/>
         <source>Could not write to file: &lt;h4&gt;%1&lt;/h4&gt;&lt;p&gt;Please verify that you have the right to write to this location or that the file is not being used by another application!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося записати у файл: &lt;h4&gt;%1&lt;/h4&gt;&lt;p&gt;Перевірте, чи маєте ви право запису в це розташування і чи файл не використовується іншою програмою!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6859"/>
         <source>Sorry, there are no results to display!</source>
-        <translation type="unfinished"></translation>
+        <translation>На жаль, немає результатів для показу!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6906"/>
         <source>There are no plot layers available in this window!</source>
-        <translation type="unfinished"></translation>
+        <translation>У цьому вікні немає жодного шару графіка!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7014"/>
         <source>Add new layer?</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати новий шар?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7015"/>
         <source>Do you want to add the text on a new layer or on the active layer?</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати текст у новий шар чи в активний?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7016"/>
         <source>On &amp;New Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>У &amp;новий шар</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7016"/>
         <source>On &amp;Active Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>В &amp;активний шар</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7070"/>
         <source>Insert image from file</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити зображення з файлу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7155"/>
         <source>There are no plot layers available in this window.</source>
-        <translation type="unfinished"></translation>
+        <translation>У цьому вікні немає жодного шару графіка.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7178"/>
         <source>Layer Geometry</source>
-        <translation type="unfinished"></translation>
+        <translation>Геометрія шару</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7426"/>
         <source>Duplicate window error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка дублювання вікна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7427"/>
         <source>There are no windows available in this project!</source>
-        <translation type="unfinished"></translation>
+        <translation>У цьому проєкті немає жодного вікна!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7454"/>
         <source>Duplicate error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка дублювання</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7455"/>
         <source>Empty 3D surface plots cannot be duplicated!</source>
-        <translation type="unfinished"></translation>
+        <translation>Графіки порожніх 3D-поверхонь не можна дублювати!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7576"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7595"/>
         <source>Window Geometry</source>
-        <translation type="unfinished"></translation>
+        <translation>Геометрія вікна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7737"/>
@@ -1491,47 +1498,47 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7752"/>
         <source>&amp;Cascade</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Каскад</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7753"/>
         <source>&amp;Tile</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Мозаїка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7762"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11371"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11882"/>
         <source>&amp;Hide Window</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Сховати вікно</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7763"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11359"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11875"/>
         <source>Close &amp;Window</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити &amp;вікно</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7791"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11374"/>
         <source>More windows...</source>
-        <translation type="unfinished"></translation>
+        <translation>Більше вікон...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7804"/>
         <source>&amp;View Pixel Line profile</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Показати профіль лінії пікселів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7806"/>
         <source>&amp;Intensity Matrix</source>
-        <translation type="unfinished"></translation>
+        <translation>Матриця &amp;інтенсивності</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7810"/>
         <source>&amp;Cut</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вирізати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7811"/>
@@ -1539,14 +1546,14 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8362"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8447"/>
         <source>&amp;Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Копіювати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7812"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11563"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11586"/>
         <source>&amp;Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7815"/>
@@ -1555,95 +1562,95 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13261"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14333"/>
         <source>&amp;Properties...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Властивості...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7828"/>
         <source>Please use the project explorer to select a window!</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть вікно за допомогою провідника проєкту!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7849"/>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>Звичайне</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7950"/>
         <source>Save changes to project: &lt;p&gt;&lt;b&gt; %1 &lt;/b&gt; ?</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти зміни в проєкті: &lt;p&gt;&lt;b&gt; %1 &lt;/b&gt; ?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7951"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13549"/>
         <source>Yes</source>
-        <translation type="unfinished"></translation>
+        <translation>Так</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7951"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13550"/>
         <source>No</source>
-        <translation type="unfinished"></translation>
+        <translation>Ні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8025"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11051"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11674"/>
         <source>&amp;Delete Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити вибране</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8032"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13237"/>
         <source>New &amp;Window</source>
-        <translation type="unfinished"></translation>
+        <translation>Нове &amp;вікно</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8040"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13246"/>
         <source>New F&amp;older</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова &amp;тека</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8043"/>
         <source>Auto &amp;Column Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматична &amp;ширина стовпців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8170"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8296"/>
         <source>Anal&amp;yze</source>
-        <translation type="unfinished"></translation>
+        <translation>Ана&amp;ліз</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8174"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8287"/>
         <source>Re&amp;move Pie Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>В&amp;идалити кругову діаграму</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8231"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8346"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8396"/>
         <source>&amp;Paste Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити шар</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8236"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8351"/>
         <source>&amp;Paste Text</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити текст</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8239"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8354"/>
         <source>&amp;Paste Line/Arrow</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити лінію/стрілку</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8242"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8357"/>
         <source>&amp;Paste Image</source>
-        <translation type="unfinished"></translation>
+        <translation>Вс&amp;тавити зображення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8248"/>
@@ -1653,7 +1660,7 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8368"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8373"/>
         <source>&amp;Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Шар</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8249"/>
@@ -1663,13 +1670,13 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8369"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8374"/>
         <source>&amp;Window</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вікно</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8251"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8367"/>
         <source>E&amp;xport</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Експорт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8255"/>
@@ -1677,525 +1684,527 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11103"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11718"/>
         <source>&amp;Print</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Друк</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8261"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8377"/>
         <source>&amp;Geometry...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Геометрія...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8263"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8379"/>
         <source>P&amp;roperties...</source>
-        <translation type="unfinished"></translation>
+        <translation>В&amp;ластивості...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8265"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8381"/>
         <source>&amp;Delete Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити шар</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8413"/>
         <source>&amp;Copy Page</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Копіювати сторінку</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8414"/>
         <source>E&amp;xport Page</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Експортувати сторінку</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8423"/>
         <source>&amp;Matrix...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Матриця...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8427"/>
         <source>Choose &amp;Data Set...</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть набір &amp;даних...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8429"/>
         <source>Choose &amp;Matrix...</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть &amp;матрицю...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8432"/>
         <source>C&amp;lear</source>
-        <translation type="unfinished"></translation>
+        <translation>О&amp;чистити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8439"/>
         <source>&amp;Copy Graph</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Копіювати графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8440"/>
         <source>&amp;Export</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Експортувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8446"/>
         <source>Cu&amp;t</source>
-        <translation type="unfinished"></translation>
+        <translation>В&amp;ирізати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8448"/>
         <source>&amp;Paste</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8450"/>
         <source>&amp;Insert Row</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити рядок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8451"/>
         <source>&amp;Insert Column</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити стовпець</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8453"/>
         <source>&amp;Delete Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити рядки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8455"/>
         <source>&amp;Delete Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8458"/>
         <source>Clea&amp;r</source>
-        <translation type="unfinished"></translation>
+        <translation>О&amp;чистити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8485"/>
         <source>Choose the location of the SciDAVis help folder!</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть розташування теки довідки SciDAVis!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8494"/>
         <source>index.html File Not Found!</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл index.html не знайдено!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8495"/>
         <source>There is no file called &lt;b&gt;index.html&lt;/b&gt; in this folder.&lt;br&gt;Please choose another folder!</source>
-        <translation type="unfinished"></translation>
+        <translation>У цій теці немає файлу &lt;b&gt;index.html&lt;/b&gt;.&lt;br&gt;Виберіть іншу теку!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8509"/>
         <source>Help Files Not Found!</source>
-        <translation type="unfinished"></translation>
+        <translation>Файли довідки не знайдено!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8510"/>
         <source>Please indicate the location of the help file!</source>
-        <translation type="unfinished"></translation>
+        <translation>Вкажіть розташування файлу довідки!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8511"/>
         <source>The manual can be downloaded from the following internet address:</source>
-        <translation type="unfinished"></translation>
+        <translation>Посібник можна завантажити за такою інтернет-адресою:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8521"/>
         <source>unable to open index.html!</source>
-        <translation type="unfinished"></translation>
+        <translation>не вдається відкрити index.html!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8522"/>
         <source>&lt;b&gt;index.html&lt;/b&gt; file cannot be opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл &lt;b&gt;index.html&lt;/b&gt; не вдається відкрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="8602"/>
         <source>Edit function</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати функцію</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9242"/>
         <source>Set the number of pixels to average</source>
-        <translation type="unfinished"></translation>
+        <translation>Задайте кількість пікселів для усереднення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9243"/>
         <source>Number of averaged pixels</source>
-        <translation type="unfinished"></translation>
+        <translation>Кількість усереднених пікселів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9271"/>
         <source>Error importing image</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка імпорту зображення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9272"/>
         <source>Import of image &apos;%1&apos; failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося імпортувати зображення &apos;%1&apos;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9299"/>
         <source>Guess best origin for the new layer?</source>
-        <translation type="unfinished"></translation>
+        <translation>Підібрати найкращий початок для нового шару?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9300"/>
         <source>Do you want SciDAVis to guess the best position for the new layer?
  Warning: this will rearrange existing layers!</source>
-        <translation type="unfinished"></translation>
+        <translation>Дозволити SciDAVis підібрати найкраще розташування для нового шару?
+ Попередження: це змінить розташування наявних шарів!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9302"/>
         <source>&amp;Guess</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Підібрати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9302"/>
         <source>&amp;Top-left corner</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Верхній лівий кут</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9432"/>
         <source>Error reading matrix from project file</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка читання матриці з файлу проєкту</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9436"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9579"/>
         <source>The following problems occured when loading the project file:
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Під час завантаження файлу проєкту виникли такі проблеми:
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9440"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9583"/>
         <source>Project loading partly failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт завантажено частково</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9575"/>
         <source>Error reading table from project file</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка читання таблиці з файлу проєкту</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10437"/>
         <source>Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Крива</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10960"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11596"/>
         <source>New &amp;Project</source>
-        <translation type="unfinished"></translation>
+        <translation>Новий &amp;проєкт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10961"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11598"/>
         <source>Ctrl+N</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+N</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10964"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11600"/>
         <source>New &amp;Graph</source>
-        <translation type="unfinished"></translation>
+        <translation>Новий &amp;графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10965"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11602"/>
         <source>Ctrl+G</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+G</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10968"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11604"/>
         <source>New &amp;Note / Script</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова &amp;нотатка / скрипт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10969"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11605"/>
         <source>Ctrl+ALT+N</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+ALT+N</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10972"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11608"/>
         <source>New &amp;Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова &amp;таблиця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10973"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11609"/>
         <source>Ctrl+T</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+T</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10976"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11612"/>
         <source>New &amp;Matrix</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова &amp;матриця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10977"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11613"/>
         <source>Ctrl+M</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+M</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10981"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11616"/>
         <source>New &amp;Function Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Новий графік &amp;функції</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10982"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11618"/>
         <source>Ctrl+F</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+F</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10986"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11620"/>
         <source>New 3D &amp;Surface Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Новий графік 3D-&amp;поверхні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10987"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11622"/>
         <source>Ctrl+ALT+Z</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+ALT+Z</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10991"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11625"/>
         <source>&amp;Open</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Відкрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10992"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11626"/>
         <source>Ctrl+O</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+O</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10995"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11630"/>
         <source>Open Image &amp;File</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити &amp;зображення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10996"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11631"/>
         <source>Ctrl+I</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+I</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="10999"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11633"/>
         <source>Import I&amp;mage...</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт &amp;зображення...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11002"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11635"/>
         <source>&amp;Save Project</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Зберегти проєкт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11003"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11637"/>
         <source>Ctrl+S</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+S</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11007"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11639"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13220"/>
         <source>Save Project &amp;As...</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти проєкт &amp;як...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11011"/>
         <source>Open Temp&amp;late...</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити &amp;шаблон...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11015"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11644"/>
         <source>Save As &amp;Template...</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти як ш&amp;аблон...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11018"/>
         <source>Save Note As...</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти нотатку як...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11024"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11651"/>
         <source>&amp;Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11025"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11653"/>
         <source>Ctrl+Z</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Z</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11029"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11655"/>
         <source>&amp;Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Повторити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11030"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11657"/>
         <source>Ctrl+R</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+R</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11034"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11659"/>
         <source>&amp;Duplicate</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Дублювати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11037"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11662"/>
         <source>Cu&amp;t Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви&amp;різати вибране</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11038"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11664"/>
         <source>Ctrl+X</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11041"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11666"/>
         <source>&amp;Copy Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Копіювати вибране</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11042"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11668"/>
         <source>Ctrl+C</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+C</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11046"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11670"/>
         <source>&amp;Paste Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити вибране</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11047"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11672"/>
         <source>Ctrl+V</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+V</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11052"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11676"/>
         <source>Del</source>
         <comment>delete key</comment>
-        <translation type="unfinished"></translation>
+        <translation>Del</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11055"/>
         <source>&amp;Lock Toolbars</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Заблокувати панелі інструментів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11061"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11679"/>
         <source>Ctrl+E</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+E</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11066"/>
         <source>Undo/Redo &amp;History</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасування/повтор і &amp;історія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11073"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11690"/>
         <source>Add La&amp;yer</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати &amp;шар</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11074"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11692"/>
         <source>ALT+L</source>
-        <translation type="unfinished"></translation>
+        <translation>ALT+L</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11079"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11695"/>
         <source>Arran&amp;ge Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вирівняти шари</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11080"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11697"/>
         <source>ALT+A</source>
-        <translation type="unfinished"></translation>
+        <translation>ALT+A</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11084"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11699"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11700"/>
         <source>Automatic Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичне розташування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11088"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11703"/>
         <source>&amp;Current</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Поточний</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11089"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11704"/>
         <source>Alt+G</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt+G</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11094"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11709"/>
         <source>Alt+X</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt+X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11098"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11713"/>
         <source>&amp;Export PDF</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт у &amp;PDF</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11099"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11714"/>
         <source>Ctrl+Alt+P</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Alt+P</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11104"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11719"/>
         <source>Ctrl+P</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+P</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11107"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11723"/>
         <source>Print All Plo&amp;ts</source>
-        <translation type="unfinished"></translation>
+        <translation>Друк усіх &amp;графіків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11021"/>
@@ -2242,133 +2251,133 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11114"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11727"/>
         <source>&amp;Quit</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви&amp;хід</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11115"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11728"/>
         <source>Ctrl+Q</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Q</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11118"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11730"/>
         <source>Clear &amp;Log Information</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити &amp;журнал</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11122"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11731"/>
         <source>Delete &amp;Fit Tables</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити таблиці &amp;апроксимацій</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11127"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11733"/>
         <source>Plot &amp;Wizard</source>
-        <translation type="unfinished"></translation>
+        <translation>Майстер &amp;побудови</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11128"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11734"/>
         <source>Ctrl+Alt+W</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Alt+W</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11131"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11737"/>
         <source>&amp;Preferences...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Параметри...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11135"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11739"/>
         <source>Add/Remove &amp;Curve...</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати/видалити &amp;криву...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11136"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11740"/>
         <source>ALT+C</source>
-        <translation type="unfinished"></translation>
+        <translation>ALT+C</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11140"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11743"/>
         <source>Add &amp;Error Bars...</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати смуги &amp;похибок...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11141"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11745"/>
         <source>Ctrl+B</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+B</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11144"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11747"/>
         <source>Add &amp;Function...</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати &amp;функцію...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11145"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11749"/>
         <source>Ctrl+Alt+F</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Alt+F</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11148"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11751"/>
         <source>&amp;Rescale to Show All</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Масштабувати, щоб показати все</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11149"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11752"/>
         <source>Ctrl+Shift+R</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Shift+R</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11152"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11755"/>
         <source>New &amp;Legend</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова &amp;легенда</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11153"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11756"/>
         <source>Ctrl+L</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+L</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11156"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11759"/>
         <source>Add Time Stamp</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати позначку часу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11157"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11760"/>
         <source>Ctrl+ALT+T</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+ALT+T</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11160"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11763"/>
         <source>Add &amp;Image</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати &amp;зображення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11161"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11765"/>
         <source>ALT+I</source>
-        <translation type="unfinished"></translation>
+        <translation>ALT+I</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11167"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11767"/>
         <source>&amp;Line</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Лінія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11171"/>
@@ -2376,367 +2385,367 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11770"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11813"/>
         <source>&amp;Scatter</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Точки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11175"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11773"/>
         <source>Line + S&amp;ymbol</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінія + с&amp;имволи</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11180"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11776"/>
         <source>Vertical &amp;Drop Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Вертикальні &amp;опущені лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11184"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11778"/>
         <source>&amp;Spline</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Сплайн</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11188"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11780"/>
         <source>&amp;Horizontal Steps</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Горизонтальні сходинки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11193"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11779"/>
         <source>&amp;Vertical Steps</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вертикальні сходинки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11198"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11782"/>
         <source>&amp;Vertical Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вертикальні стовпчики</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11203"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11785"/>
         <source>&amp;Horizontal Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Горизонтальні стовпчики</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11207"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11788"/>
         <source>&amp;Area</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Область</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11211"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11791"/>
         <source>&amp;Pie</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Кругова діаграма</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11214"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11797"/>
         <source>Vectors XY&amp;AM</source>
-        <translation type="unfinished"></translation>
+        <translation>Vectors XY&amp;AM</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11217"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11794"/>
         <source>Vectors &amp;XYXY</source>
-        <translation type="unfinished"></translation>
+        <translation>Vectors &amp;XYXY</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11220"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11800"/>
         <source>&amp;Histogram</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Гістограма</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11225"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11801"/>
         <source>&amp;Stacked Histogram</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Складена гістограма</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11229"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11802"/>
         <source>&amp;Vertical 2 Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>2 &amp;вертикальні шари</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11233"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11803"/>
         <source>&amp;Horizontal 2 Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>2 &amp;горизонтальні шари</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11236"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11804"/>
         <source>&amp;4 Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;4 шари</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11240"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11805"/>
         <source>&amp;Stacked Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Складені шари</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11243"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11807"/>
         <source>&amp;Ribbon</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Стрічка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11246"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11810"/>
         <source>&amp;Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Стовпчики</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11253"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11816"/>
         <source>&amp;Trajectory</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Траєкторія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11257"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11828"/>
         <source>Statistics on &amp;Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>Статистика за &amp;стовпцями</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11261"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11831"/>
         <source>Statistics on &amp;Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Статистика за &amp;рядками</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11264"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11833"/>
         <source>&amp;Integrate ...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Інтегрувати...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11267"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11834"/>
         <source>Inte&amp;rpolate ...</source>
-        <translation type="unfinished"></translation>
+        <translation>Інтер&amp;полювати...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11270"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11835"/>
         <source>&amp;Low Pass...</source>
-        <translation type="unfinished"></translation>
+        <translation>Фільтр &amp;нижніх частот...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11273"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11836"/>
         <source>&amp;High Pass...</source>
-        <translation type="unfinished"></translation>
+        <translation>Фільтр &amp;верхніх частот...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11276"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11837"/>
         <source>&amp;Band Pass...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Смуговий фільтр...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11279"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11838"/>
         <source>&amp;Band Block...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Режекторний фільтр...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11282"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11839"/>
         <source>&amp;FFT...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;ШПФ...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11285"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11840"/>
         <source>&amp;Savitzky-Golay...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Савіцький-Голей...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11288"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11841"/>
         <source>&amp;FFT Filter...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Фільтр ШПФ...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11291"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11842"/>
         <source>Moving Window &amp;Average...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Ковзне середнє...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11294"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11843"/>
         <source>&amp;Differentiate</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Диференціювати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11297"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11844"/>
         <source>Fit &amp;Linear</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Лінійна апроксимація</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11300"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11845"/>
         <source>Fit &amp;Polynomial ...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Поліноміальна апроксимація...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11303"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11846"/>
         <source>&amp;First Order ...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Першого порядку...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11306"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11847"/>
         <source>&amp;Second Order ...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Другого порядку...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11309"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11848"/>
         <source>&amp;Third Order ...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Третього порядку...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11312"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11849"/>
         <source>Fit Exponential Gro&amp;wth ...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Експоненційне зростання...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11315"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11850"/>
         <source>Fit &amp;Boltzmann (Sigmoidal)</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація за &amp;Больцманом (сигмоїдальна)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11318"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11851"/>
         <source>Fit &amp;Gaussian</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація &amp;гаусіаном</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11321"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11852"/>
         <source>Fit Lorent&amp;zian</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація &amp;лоренціаном</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11324"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11854"/>
         <source>Fit &amp;Wizard...</source>
-        <translation type="unfinished"></translation>
+        <translation>Майстер &amp;апроксимації...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11325"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11855"/>
         <source>Ctrl+Y</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11328"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11857"/>
         <source>&amp;Plot ...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Графік...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11331"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11858"/>
         <source>&amp;Scales...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Масштаби...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11334"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11859"/>
         <source>&amp;Axes...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Осі...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11337"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11860"/>
         <source>&amp;Grid ...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Сітка...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11340"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11861"/>
         <source>&amp;Title ...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Заголовок...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11343"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11863"/>
         <source>&amp;About SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Про SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11344"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11864"/>
         <source>F1</source>
-        <translation type="unfinished"></translation>
+        <translation>F1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11348"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11867"/>
         <source>Ctrl+H</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+H</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11352"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11870"/>
         <source>&amp;Choose Help Folder...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вибрати теку довідки...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11356"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11873"/>
         <source>&amp;Rename Window</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Перейменувати вікно</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11360"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11876"/>
         <source>Ctrl+W</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+W</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11363"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11878"/>
         <source>&amp;Remove Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити шар</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11364"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11879"/>
         <source>Alt+R</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt+R</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11368"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11881"/>
         <source>Window &amp;Geometry...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Геометрія вікна...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11378"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11884"/>
         <source>&amp;View Pixel Line Profile</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Показати профіль лінії пікселів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11381"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11885"/>
         <source>&amp;Intensity Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця &amp;інтенсивності</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11384"/>
@@ -2746,215 +2755,215 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11887"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11888"/>
         <source>&amp;Properties</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Властивості</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11393"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11889"/>
         <source>&amp;Activate Window</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Активувати вікно</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11396"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11890"/>
         <source>Mi&amp;nimize Window</source>
-        <translation type="unfinished"></translation>
+        <translation>З&amp;горнути вікно</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11399"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11891"/>
         <source>Ma&amp;ximize Window</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Розгорнути вікно</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11402"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11892"/>
         <source>Re&amp;size Window...</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити &amp;розмір вікна...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11405"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11893"/>
         <source>&amp;Print Window</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Друкувати вікно</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11409"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11894"/>
         <source>&amp;Layer Geometry</source>
-        <translation type="unfinished"></translation>
+        <translation>Гео&amp;метрія шару</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11413"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11895"/>
         <source>&amp;Surface...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Поверхня...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11416"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11896"/>
         <source>&amp;Data Set...</source>
-        <translation type="unfinished"></translation>
+        <translation>Набір &amp;даних...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11419"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11897"/>
         <source>&amp;Invert</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Інвертувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11422"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11898"/>
         <source>&amp;Determinant</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Визначник</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11425"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11899"/>
         <source>&amp;Convert to Table</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Перетворити на таблицю</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11428"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11900"/>
         <source>Convert to &amp;Matrix</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворити на &amp;матрицю</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11432"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11901"/>
         <source>3D &amp;Wire Frame</source>
-        <translation type="unfinished"></translation>
+        <translation>3D-&amp;каркас</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11436"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11902"/>
         <source>3D &amp;Hidden Line</source>
-        <translation type="unfinished"></translation>
+        <translation>3D-&amp;приховані лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11439"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11903"/>
         <source>3D &amp;Polygons</source>
-        <translation type="unfinished"></translation>
+        <translation>3D-&amp;багатокутники</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11443"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11904"/>
         <source>3D Wire &amp;Surface</source>
-        <translation type="unfinished"></translation>
+        <translation>3D-каркасна &amp;поверхня</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11447"/>
         <source>Contour - &amp;Color Fill</source>
-        <translation type="unfinished"></translation>
+        <translation>Контур — &amp;заливка кольором</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11450"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11822"/>
         <source>Contour &amp;Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Лінії контуру</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11453"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11825"/>
         <source>&amp;Gray Scale Map</source>
-        <translation type="unfinished"></translation>
+        <translation>Карта &amp;сірих тонів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11456"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11905"/>
         <source>Co&amp;rrelate</source>
-        <translation type="unfinished"></translation>
+        <translation>Обчислити ко&amp;реляцію</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11459"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11906"/>
         <source>&amp;Autocorrelate</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Автокореляція</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11462"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11907"/>
         <source>&amp;Convolute</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Згортка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11465"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11908"/>
         <source>&amp;Deconvolute</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Розгортка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11468"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11909"/>
         <source>&amp;Horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Горизонтально</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11471"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11910"/>
         <source>&amp;Vertical</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вертикально</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11474"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11912"/>
         <source>&amp;Box Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Ящикова діаграма</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11478"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11915"/>
         <source>&amp;Gaussian...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Гаусіан...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11481"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11916"/>
         <source>&amp;Lorentzian...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Лоренціан...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11485"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11919"/>
         <source>Search for &amp;Updates</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукати &amp;оновлення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11489"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11917"/>
         <source>&amp;SciDAVis Homepage</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Домашня сторінка SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11492"/>
         <source>SciDAVis &amp;Forums</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Форуми SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11495"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11922"/>
         <source>Report a &amp;Bug</source>
-        <translation type="unfinished"></translation>
+        <translation>Повідомити про &amp;помилку</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11499"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11924"/>
         <source>Download &amp;Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити &amp;посібник</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11504"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11928"/>
         <source>Scripting &amp;Language</source>
-        <translation type="unfinished"></translation>
+        <translation>Скриптова &amp;мова</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11508"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11930"/>
         <source>&amp;Restart Scripting</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Перезапустити скриптування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11514"/>
@@ -2966,460 +2975,460 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11542"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11938"/>
         <source>E&amp;xecute</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Виконати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11543"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11939"/>
         <source>Ctrl+J</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+J</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11545"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11941"/>
         <source>Execute &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконати &amp;все</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11546"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11942"/>
         <source>Ctrl+Shift+J</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Shift+J</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11548"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11944"/>
         <source>&amp;Evaluate Expression</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Обчислити вираз</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11549"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11945"/>
         <source>Ctrl+Return</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Return</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11551"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11584"/>
         <source>&amp;Plot details...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Деталі побудови...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11557"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11590"/>
         <source>&amp;Reset to Full Range</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скинути до повного діапазону</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11560"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11591"/>
         <source>Edit &amp;Range...</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати &amp;діапазон...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11566"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11592"/>
         <source>&amp;Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Сховати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11569"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11593"/>
         <source>Hide &amp;Other Curves</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати &amp;інші криві</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11572"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11594"/>
         <source>&amp;Show All Curves</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати &amp;всі криві</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11575"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11587"/>
         <source>&amp;Edit Function...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Редагувати функцію...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11578"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11588"/>
         <source>&amp;Copy status bar text</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Копіювати текст рядка стану</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11597"/>
         <source>Open a new project</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити новий проєкт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11601"/>
         <source>Create an empty 2D plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити порожній 2D-графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11606"/>
         <source>Create an empty note / script window</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити порожнє вікно нотатки / скрипта</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11610"/>
         <source>New table</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова таблиця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11614"/>
         <source>New matrix</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова матриця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11617"/>
         <source>Create a new 2D function plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити новий 2D-графік функції</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11621"/>
         <source>Create a new 3D surface plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити новий 3D-графік поверхні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11627"/>
         <source>Open project</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити проєкт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11636"/>
         <source>Save project</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти проєкт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11641"/>
         <source>Open Te&amp;mplate...</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити &amp;шаблон...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11642"/>
         <source>Open template</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити шаблон</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11645"/>
         <source>Save window as template</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти вікно як шаблон</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11648"/>
         <source>Import data file(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт файлу(ів) даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11649"/>
         <source>Ctrl+K</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+K</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11652"/>
         <source>Undo changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати зміни</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11656"/>
         <source>Redo changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити зміни</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11660"/>
         <source>Duplicate window</source>
-        <translation type="unfinished"></translation>
+        <translation>Дублювати вікно</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11663"/>
         <source>Cut selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирізати вибране</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11667"/>
         <source>Copy selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати вибране</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11671"/>
         <source>Paste selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити вибране</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11675"/>
         <source>Delete selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити вибране</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11678"/>
         <source>Project &amp;Explorer</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Провідник проєкту</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11680"/>
         <source>Show project explorer</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати провідник проєкту</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11682"/>
         <source>Results &amp;Log</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Журнал результатів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11683"/>
         <source>Show analysis results</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати результати аналізу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11686"/>
         <source>&amp;Console</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Консоль</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11687"/>
         <source>Show Scripting console</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати консоль скриптів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11691"/>
         <source>Add Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати шар</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11696"/>
         <source>Arrange Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти шари</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11705"/>
         <source>Export current graph</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати поточний графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11710"/>
         <source>Export all graphs</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати всі графіки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11715"/>
         <source>Export to PDF</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт у PDF</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11720"/>
         <source>Print window</source>
-        <translation type="unfinished"></translation>
+        <translation>Друкувати вміст вікна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11741"/>
         <source>Add curve to graph</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати криву на графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11744"/>
         <source>Add Error Bars...</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати смуги похибок...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11748"/>
         <source>Add Function...</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати функцію...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11753"/>
         <source>Best fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Найкращий масштаб</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11757"/>
         <source>Add new legend</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати нову легенду</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11761"/>
         <source>Date &amp; time </source>
-        <translation type="unfinished"></translation>
+        <translation>Дата й час </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11764"/>
         <source>Add Image</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати зображення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11768"/>
         <source>Plot as line</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати лінією</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11771"/>
         <source>Plot as symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати символами</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11774"/>
         <source>Plot as line + symbols</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати лінією + символами</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11783"/>
         <source>Plot with vertical bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати вертикальними стовпчиками</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11786"/>
         <source>Plot with horizontal bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати горизонтальними стовпчиками</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11789"/>
         <source>Plot area</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати областю</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11792"/>
         <source>Plot pie</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати кругову діаграму</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11795"/>
         <source>Vectors XYXY</source>
-        <translation type="unfinished"></translation>
+        <translation>Vectors XYXY</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11798"/>
         <source>Vectors XYAM</source>
-        <translation type="unfinished"></translation>
+        <translation>Vectors XYAM</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11808"/>
         <source>Plot 3D ribbon</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати 3D-стрічку</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11811"/>
         <source>Plot 3D bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати 3D-стовпчики</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11814"/>
         <source>Plot 3D scatter</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати 3D-точки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11817"/>
         <source>Plot 3D trajectory</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати 3D-траєкторію</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11819"/>
         <source>Contour + &amp;Color Fill</source>
-        <translation type="unfinished"></translation>
+        <translation>Контур + &amp;заливка кольором</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11820"/>
         <source>Contour Lines + Color Fill</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінії контуру + заливка кольором</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11823"/>
         <source>Contour Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінії контуру</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11826"/>
         <source>Gray Scale Map</source>
-        <translation type="unfinished"></translation>
+        <translation>Карта сірих тонів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11829"/>
         <source>Selected columns statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>Статистика вибраних стовпців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11832"/>
         <source>Selected rows statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>Статистика вибраних рядків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11883"/>
         <source>More Windows...</source>
-        <translation type="unfinished"></translation>
+        <translation>Більше вікон...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11913"/>
         <source>Box and whiskers plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Діаграма «ящик із вусами»</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11921"/>
         <source>Visit SciDAVis &amp;Forums</source>
-        <translation type="unfinished"></translation>
+        <translation>Відвідати &amp;форуми SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11947"/>
         <source>Disable &amp;tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимкнути &amp;інструменти</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11948"/>
         <source>Pointer</source>
-        <translation type="unfinished"></translation>
+        <translation>Вказівник</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11952"/>
         <source>Zoom In</source>
-        <translation type="unfinished"></translation>
+        <translation>Збільшити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11954"/>
         <source>Zoom &amp;Out</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Зменшити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11956"/>
         <source>Zoom Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Зменшити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11960"/>
         <source>Data reader</source>
-        <translation type="unfinished"></translation>
+        <translation>Зчитування даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11964"/>
         <source>Select data range</source>
-        <translation type="unfinished"></translation>
+        <translation>Виділити діапазон даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11967"/>
         <source>Screen reader</source>
-        <translation type="unfinished"></translation>
+        <translation>Зчитування з екрана</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11971"/>
         <source>Move data points</source>
-        <translation type="unfinished"></translation>
+        <translation>Переміщення точок даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11975"/>
         <source>Remove data points</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалення точок даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11978"/>
         <source>Add Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати текст</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11986"/>
         <source>Draw arrow</source>
-        <translation type="unfinished"></translation>
+        <translation>Намалювати стрілку</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11990"/>
         <source>Draw line</source>
-        <translation type="unfinished"></translation>
+        <translation>Намалювати лінію</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11996"/>
@@ -3427,61 +3436,61 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11998"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11999"/>
         <source>Box</source>
-        <translation type="unfinished"></translation>
+        <translation>Короб</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12000"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12002"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12003"/>
         <source>Frame</source>
-        <translation type="unfinished"></translation>
+        <translation>Рамка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12001"/>
         <source>&amp;Frame</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Рамка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12004"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12005"/>
         <source>No Axes</source>
-        <translation type="unfinished"></translation>
+        <translation>Без осей</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12006"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12007"/>
         <source>No axes</source>
-        <translation type="unfinished"></translation>
+        <translation>Без осей</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12009"/>
         <source>Front grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Передня сітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12010"/>
         <source>Back grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Задня сітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12011"/>
         <source>Right grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Права сітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12012"/>
         <source>Left grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Ліва сітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12013"/>
         <source>Ceiling grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Верхня сітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12014"/>
         <source>Floor grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Нижня сітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12016"/>
@@ -3489,43 +3498,43 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12018"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12019"/>
         <source>Wireframe</source>
-        <translation type="unfinished"></translation>
+        <translation>Каркас</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12020"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12021"/>
         <source>Hidden Line</source>
-        <translation type="unfinished"></translation>
+        <translation>Приховані лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12022"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12023"/>
         <source>Hidden line</source>
-        <translation type="unfinished"></translation>
+        <translation>Приховані лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12024"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12025"/>
         <source>Polygon Only</source>
-        <translation type="unfinished"></translation>
+        <translation>Лише багатокутники</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12026"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12027"/>
         <source>Polygon only</source>
-        <translation type="unfinished"></translation>
+        <translation>Лише багатокутники</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12028"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12029"/>
         <source>Mesh &amp; Filled Polygons</source>
-        <translation type="unfinished"></translation>
+        <translation>Сітка та заповнені багатокутники</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12030"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12031"/>
         <source>Mesh &amp; filled Polygons</source>
-        <translation type="unfinished"></translation>
+        <translation>Сітка та заповнені багатокутники</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12032"/>
@@ -3533,7 +3542,7 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12034"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12035"/>
         <source>Dots</source>
-        <translation type="unfinished"></translation>
+        <translation>Точки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12036"/>
@@ -3541,7 +3550,7 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12038"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12039"/>
         <source>Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпчики</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12040"/>
@@ -3549,7 +3558,7 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12042"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12043"/>
         <source>Cones</source>
-        <translation type="unfinished"></translation>
+        <translation>Конуси</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12044"/>
@@ -3557,43 +3566,43 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12046"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12047"/>
         <source>Crosshairs</source>
-        <translation type="unfinished"></translation>
+        <translation>Перехрестя</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12052"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12053"/>
         <source>Floor Data Projection</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкція даних на основу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12054"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12055"/>
         <source>Floor data projection</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкція даних на основу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12056"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12057"/>
         <source>Floor Isolines</source>
-        <translation type="unfinished"></translation>
+        <translation>Ізолінії на основі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12058"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12059"/>
         <source>Floor isolines</source>
-        <translation type="unfinished"></translation>
+        <translation>Ізолінії на основі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12060"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12061"/>
         <source>Empty Floor</source>
-        <translation type="unfinished"></translation>
+        <translation>Порожня основа</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12062"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12063"/>
         <source>Empty floor</source>
-        <translation type="unfinished"></translation>
+        <translation>Порожня основа</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12065"/>
@@ -3601,7 +3610,7 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12067"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12068"/>
         <source>Animation</source>
-        <translation type="unfinished"></translation>
+        <translation>Анімація</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12070"/>
@@ -3609,7 +3618,7 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12072"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12073"/>
         <source>Enable perspective</source>
-        <translation type="unfinished"></translation>
+        <translation>Увімкнути перспективу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12075"/>
@@ -3617,7 +3626,7 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12077"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12078"/>
         <source>Reset rotation</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути обертання</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12080"/>
@@ -3625,7 +3634,7 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12082"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12083"/>
         <source>Fit frame to window</source>
-        <translation type="unfinished"></translation>
+        <translation>Підігнати рамку до вікна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12352"/>
@@ -3674,51 +3683,51 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12493"/>
         <source>Enter the number of peaks</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть кількість піків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12493"/>
         <source>Peaks</source>
-        <translation type="unfinished"></translation>
+        <translation>Піки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12539"/>
         <source>&lt;b&gt; %1 &lt;/b&gt;: This command line option must be used without other arguments!</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt; %1 &lt;/b&gt;: цей параметр командного рядка слід використовувати без інших аргументів!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12549"/>
         <source>Version</source>
-        <translation type="unfinished"></translation>
+        <translation>Версія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12555"/>
         <source>Usage</source>
-        <translation type="unfinished"></translation>
+        <translation>Використання</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12556"/>
         <source>options</source>
-        <translation type="unfinished"></translation>
+        <translation>параметри</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12556"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12569"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12574"/>
         <source>file</source>
-        <translation type="unfinished"></translation>
+        <translation>файл</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12556"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12569"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12574"/>
         <source>name</source>
-        <translation type="unfinished"></translation>
+        <translation>назва</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12557"/>
         <source>Valid options are</source>
-        <translation type="unfinished"></translation>
+        <translation>Допустимі параметри</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12558"/>
@@ -3728,405 +3737,405 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12564"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12566"/>
         <source>or</source>
-        <translation type="unfinished"></translation>
+        <translation>або</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12558"/>
         <source>show about dialog and exit</source>
-        <translation type="unfinished"></translation>
+        <translation>показати діалог «Про програму» і вийти</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12559"/>
         <source>show command line options</source>
-        <translation type="unfinished"></translation>
+        <translation>показати параметри командного рядка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12560"/>
         <source>start SciDAVis in language</source>
-        <translation type="unfinished"></translation>
+        <translation>запустити SciDAVis із вказаною мовою інтерфейсу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12563"/>
         <source>show SciDAVis manual in a standalone window</source>
-        <translation type="unfinished"></translation>
+        <translation>показати посібник SciDAVis в окремому вікні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12564"/>
         <source>print SciDAVis version and release date</source>
-        <translation type="unfinished"></translation>
+        <translation>вивести версію SciDAVis і дату випуску</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12566"/>
         <source>execute the script file given as argument</source>
-        <translation type="unfinished"></translation>
+        <translation>виконати скрипт, переданий як аргумент</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12570"/>
         <source>can be any .sciprj, .sciprj.gz, .qti, qti.gz, .opj, .ogm, .ogw, .ogg, .org, .py or ASCII file</source>
-        <translation type="unfinished"></translation>
+        <translation>може бути будь-яким файлом .sciprj, .sciprj.gz, .qti, qti.gz, .opj, .ogm, .ogw, .ogg, .org, .py або ASCII</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12575"/>
         <source>can be any .sciprj, .sciprj.gz, .qti, qti.gz, .py or ASCII file</source>
-        <translation type="unfinished"></translation>
+        <translation>може бути будь-яким файлом .sciprj, .sciprj.gz, .qti, qti.gz, .py або ASCII</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12579"/>
         <source>SciDAVis - Help</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis - Довідка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12592"/>
         <source>&lt;b&gt; %1 &lt;/b&gt;: Wrong locale option or no translation available!</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt; %1 &lt;/b&gt;: неправильний параметр локалі або переклад недоступний!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12598"/>
         <source>&lt;b&gt; %1 &lt;/b&gt; unknown command line option!</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt; %1 &lt;/b&gt;: невідомий параметр командного рядка!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12599"/>
         <source>Type %1 to see the list of the valid options.</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть %1, щоб побачити список допустимих параметрів.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12622"/>
         <source>&lt;b&gt;%1&lt;/b&gt; is a directory, please specify a file name!</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; — це тека, вкажіть ім&apos;я файлу!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12626"/>
         <source>You don&apos;t have the permission to open this file: &lt;b&gt;%1&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>У вас немає дозволу відкривати цей файл: &lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12837"/>
         <source>The file: &lt;b&gt;%1&lt;/b&gt; is not a SciDAVis or Origin project file!</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл &lt;b&gt;%1&lt;/b&gt; не є файлом проєкту SciDAVis або Origin!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13092"/>
         <source>File save error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка збереження файлу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13093"/>
         <source>The file: &lt;br&gt;&lt;b&gt;%1&lt;/b&gt; is opened in read-only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл &lt;br&gt;&lt;b&gt;%1&lt;/b&gt; відкрито в режимі лише для читання</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13123"/>
         <source>Error writing data to disk</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка запису даних на диск</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13124"/>
         <source>&lt;html&gt;%1&lt;br&gt;&lt;br&gt;Your data may or may not have ended up in &lt;em&gt;%2&lt;/em&gt; (%3). 					If there already was a version of this project on disk, it has not been touched.&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;%1&lt;br&gt;&lt;br&gt;Ваші дані могли потрапити, а могли й не потрапити до &lt;em&gt;%2&lt;/em&gt; (%3). Якщо на диску вже була версія цього проєкту, її не було змінено.&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13146"/>
         <source>Error renaming backup files</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка перейменування файлів резервних копій</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13147"/>
         <source>&lt;html&gt;%1&lt;br&gt;&lt;br&gt;Data was written to &lt;em&gt;%2&lt;/em&gt;, but saving the original file as &lt;em&gt;%3&lt;/em&gt;					and moving the new file to &lt;em&gt;%4&lt;/em&gt; failed. In case you wonder why the original file hasn&apos;t					been simply replaced, see here:					&lt;a href=&quot;http://bugs.launchpad.net/ubuntu/+source/linux/+bug/317781/comments/54&quot;&gt;					http://bugs.launchpad.net/ubuntu/+source/linux/+bug/317781/comments/54&lt;/a&gt;.&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;%1&lt;br&gt;&lt;br&gt;Дані було записано в &lt;em&gt;%2&lt;/em&gt;, але зберегти початковий файл як &lt;em&gt;%3&lt;/em&gt; і перемістити новий файл у &lt;em&gt;%4&lt;/em&gt; не вдалося. Якщо вам цікаво, чому початковий файл просто не замінили, дивіться тут: &lt;a href=&quot;http://bugs.launchpad.net/ubuntu/+source/linux/+bug/317781/comments/54&quot;&gt;http://bugs.launchpad.net/ubuntu/+source/linux/+bug/317781/comments/54&lt;/a&gt;.&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13173"/>
         <source>Save project as</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти проєкт як</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13214"/>
         <source>&amp;Find...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Знайти...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13216"/>
         <source>App&amp;end Project...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Додати до проєкту...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13218"/>
         <source>Save &amp;As Project...</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти &amp;як проєкт...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13224"/>
         <source>&amp;Show All Windows</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати &amp;всі вікна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13225"/>
         <source>&amp;Hide All Windows</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Сховати всі вікна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13230"/>
         <source>&amp;Delete Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити теку</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13232"/>
         <source>&amp;Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Перейменувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13250"/>
         <source>&amp;View Windows</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Перегляд вікон</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13252"/>
         <source>&amp;None</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Жодних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13252"/>
         <source>&amp;Windows in Active Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Вікна в &amp;поточній теці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13253"/>
         <source>Windows in &amp;Active Folder &amp;&amp; Subfolders</source>
-        <translation type="unfinished"></translation>
+        <translation>Вікна в &amp;поточній теці та підтеках</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13285"/>
         <source>Hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>Приховане</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13356"/>
         <source>Name already exists!</source>
-        <translation type="unfinished"></translation>
+        <translation>Така назва вже існує!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13467"/>
         <source>Project</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13469"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13509"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13839"/>
         <source>Path</source>
-        <translation type="unfinished"></translation>
+        <translation>Шлях</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13472"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13472"/>
         <source>bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>байт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13475"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13510"/>
         <source>Contents</source>
-        <translation type="unfinished"></translation>
+        <translation>Вміст</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13475"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13511"/>
         <source>windows</source>
-        <translation type="unfinished"></translation>
+        <translation>вікна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13477"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13512"/>
         <source>folders</source>
-        <translation type="unfinished"></translation>
+        <translation>теки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13488"/>
         <source>Modified</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13492"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13518"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13815"/>
         <source>Properties</source>
-        <translation type="unfinished"></translation>
+        <translation>Властивості</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13528"/>
         <source>New Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова тека</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13548"/>
         <source>Delete folder?</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити теку?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13549"/>
         <source>Delete folder &apos;%1&apos; and all the windows it contains?</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити теку «%1» і всі вікна в ній?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13792"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13831"/>
         <source>Note</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотатка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13798"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13837"/>
         <source>3D Graph</source>
-        <translation type="unfinished"></translation>
+        <translation>3D-графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13841"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>Стан</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13909"/>
         <source>No match found</source>
-        <translation type="unfinished"></translation>
+        <translation>Збігів не знайдено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13910"/>
         <source>Sorry, no match found for string: &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>На жаль, для рядка «%1» збігів не знайдено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13928"/>
         <source>Cannot move an object to itself!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не можна перемістити об&apos;єкт сам у себе!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13934"/>
         <source>Cannot move a parent folder into a child folder!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не можна перемістити батьківську теку в дочірню!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13947"/>
         <source>Skipped moving folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Переміщення теки пропущено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13948"/>
         <source>The destination folder already contains a folder called &apos;%1&apos;! Folder skipped!</source>
-        <translation type="unfinished"></translation>
+        <translation>Тека призначення вже містить теку з назвою «%1»! Теку пропущено!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14036"/>
         <source>SciDAVis will now try to determine whether a new version of SciDAVis is available. Please modify your firewall settings in order to allow SciDAVis to connect to the internet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зараз SciDAVis спробує перевірити, чи доступна нова версія. Змініть налаштування брандмауера, щоб дозволити SciDAVis підключатися до інтернету.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14039"/>
         <source>Do you wish to continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>Продовжити?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14053"/>
         <source>HTTP get version file</source>
-        <translation type="unfinished"></translation>
+        <translation>Отримання файлу версії через HTTP</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14054"/>
         <source>Error while fetching version file with HTTP: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка під час отримання файлу версії через HTTP: %1.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14081"/>
         <source>Updates Available</source>
-        <translation type="unfinished"></translation>
+        <translation>Доступні оновлення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14082"/>
         <source>There is a newer version of SciDAVis (%1) available for download. Would you like to download it now?</source>
-        <translation type="unfinished"></translation>
+        <translation>Доступна новіша версія SciDAVis (%1). Завантажити її зараз?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14092"/>
         <source>No updates available. You are already running the latest version.</source>
-        <translation type="unfinished"></translation>
+        <translation>Оновлень немає. У вас уже остання версія.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14095"/>
         <source>Invalid version file</source>
-        <translation type="unfinished"></translation>
+        <translation>Недійсний файл версії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14096"/>
         <source>The version file (contents: &quot;%1&quot;) could not be decoded into a valid version number.</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл версії (вміст: «%1») не вдалося перетворити на коректний номер версії.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14149"/>
         <source>This will clear the contents of all the data associated with the table. Are you sure?</source>
-        <translation type="unfinished"></translation>
+        <translation>Це очистить усі дані, пов&apos;язані з таблицею. Ви впевнені?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14151"/>
         <source>&amp;No</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Ні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14344"/>
         <source>D&amp;epending Graphs</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Пов&apos;язані графіки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14355"/>
         <source>D&amp;epending 3D Graphs</source>
-        <translation type="unfinished"></translation>
+        <translation>Пов&apos;язані &amp;3D-графіки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14366"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14384"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14388"/>
         <source>D&amp;epends on</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Залежить від</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14408"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14444"/>
         <source>You need at least two columns for this operation!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї операції потрібно щонайменше два стовпці!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14413"/>
         <source>Please select a Z column for this operation!</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть для цієї операції стовпець Z!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14417"/>
         <source>You need to define a X column first!</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу потрібно задати стовпець X!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14421"/>
         <source>You need to define a Y column first!</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу потрібно задати стовпець Y!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14440"/>
         <source>Please select a Y column to plot!</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть стовпець Y для побудови!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14537"/>
         <source>Undo/Redo History</source>
-        <translation type="unfinished"></translation>
+        <translation>Історія скасувань/повторів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1645"/>
         <source>English</source>
         <comment>translate this to the language of the translation file, NOT to the meaning of English!</comment>
-        <translation type="unfinished"></translation>
+        <translation>Українська</translation>
     </message>
 </context>
 <context>
@@ -4134,7 +4143,7 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/future/table/AsciiTableImportFilter.cpp" line="288"/>
         <source>Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця</translation>
     </message>
 </context>
 <context>
@@ -4142,75 +4151,75 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="50"/>
         <source>Plot Associations</source>
-        <translation type="unfinished"></translation>
+        <translation>Зв&apos;язки графіка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="57"/>
         <source>Spreadsheet: </source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця даних: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="76"/>
         <source>Column</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпець</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="76"/>
         <source>X</source>
-        <translation type="unfinished"></translation>
+        <translation>X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="76"/>
         <source>Y</source>
-        <translation type="unfinished"></translation>
+        <translation>Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="77"/>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="298"/>
         <source>xErr</source>
-        <translation type="unfinished"></translation>
+        <translation>xErr</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="77"/>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="299"/>
         <source>yErr</source>
-        <translation type="unfinished"></translation>
+        <translation>yErr</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="84"/>
         <source>&amp;Update curves</source>
-        <translation type="unfinished"></translation>
+        <translation>О&amp;новити криві</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="85"/>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="87"/>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="312"/>
         <source>xEnd</source>
-        <translation type="unfinished"></translation>
+        <translation>xEnd</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="313"/>
         <source>yEnd</source>
-        <translation type="unfinished"></translation>
+        <translation>yEnd</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="318"/>
         <source>Angle</source>
-        <translation type="unfinished"></translation>
+        <translation>Кут</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AssociationsDialog.cpp" line="319"/>
         <source>Magn.</source>
         <comment>Magnitude, vector length</comment>
-        <translation type="unfinished"></translation>
+        <translation>Ампл.</translation>
     </message>
 </context>
 <context>
@@ -4218,22 +4227,22 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="70"/>
         <source>General Plot Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Загальні параметри графіка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="81"/>
         <source>&amp;Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Застосувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="85"/>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="90"/>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="112"/>
@@ -4249,39 +4258,39 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="120"/>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="438"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="122"/>
         <source>linear</source>
-        <translation type="unfinished"></translation>
+        <translation>лінійна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="123"/>
         <source>logarithmic</source>
-        <translation type="unfinished"></translation>
+        <translation>логарифмічна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="128"/>
         <source>Inverted</source>
-        <translation type="unfinished"></translation>
+        <translation>Інвертована</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="140"/>
         <source>Step</source>
-        <translation type="unfinished"></translation>
+        <translation>Крок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="153"/>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="452"/>
         <source>Major Ticks</source>
-        <translation type="unfinished"></translation>
+        <translation>Основні поділки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="160"/>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="461"/>
         <source>Minor Ticks</source>
-        <translation type="unfinished"></translation>
+        <translation>Допоміжні поділки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="181"/>
@@ -4314,32 +4323,32 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="211"/>
         <source>Scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштаб</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="230"/>
         <source>Major Grids</source>
-        <translation type="unfinished"></translation>
+        <translation>Основна сітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="235"/>
         <source>Minor Grids</source>
-        <translation type="unfinished"></translation>
+        <translation>Допоміжна сітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="239"/>
         <source>Line Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="248"/>
         <source>Line Type</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="267"/>
         <source>Thickness</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="280"/>
@@ -4350,27 +4359,27 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="292"/>
         <source>Additional lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Додаткові лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="295"/>
         <source>X=0</source>
-        <translation type="unfinished"></translation>
+        <translation>X=0</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="300"/>
         <source>Y=0</source>
-        <translation type="unfinished"></translation>
+        <translation>Y=0</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="310"/>
         <source>Horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation>Горизонтальна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="311"/>
         <source>Vertical</source>
-        <translation type="unfinished"></translation>
+        <translation>Вертикальна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="336"/>
@@ -4380,67 +4389,67 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="364"/>
         <source>Numeric</source>
-        <translation type="unfinished"></translation>
+        <translation>Числовий</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="365"/>
         <source>Text from table</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст із таблиці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="366"/>
         <source>Day of the week</source>
-        <translation type="unfinished"></translation>
+        <translation>День тижня</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="367"/>
         <source>Month</source>
-        <translation type="unfinished"></translation>
+        <translation>Місяць</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="368"/>
         <source>Time</source>
-        <translation type="unfinished"></translation>
+        <translation>Час</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="369"/>
         <source>Date</source>
-        <translation type="unfinished"></translation>
+        <translation>Дата</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="370"/>
         <source>Date &amp; Time</source>
-        <translation type="unfinished"></translation>
+        <translation>Дата й час</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="371"/>
         <source>Column Headings</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовки стовпців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="402"/>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="406"/>
         <source>Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="421"/>
         <source>&amp;Font</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Шрифт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="442"/>
         <source>Font</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="445"/>
         <source>Axis &amp;Font</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Шрифт осі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="448"/>
@@ -4465,7 +4474,7 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="457"/>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="466"/>
         <source>In &amp; Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Всередину й назовні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="458"/>
@@ -4476,42 +4485,42 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="470"/>
         <source>Stand-off</source>
-        <translation type="unfinished"></translation>
+        <translation>Відступ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="475"/>
         <source>Show Labels</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати підписи</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="482"/>
         <source>Column</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпець</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="488"/>
         <source>Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="494"/>
         <source>Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Формат</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="501"/>
         <source>Precision</source>
-        <translation type="unfinished"></translation>
+        <translation>Точність</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="507"/>
         <source>Angle</source>
-        <translation type="unfinished"></translation>
+        <translation>Кут</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="518"/>
         <source>For&amp;mula</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Формула</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="537"/>
@@ -4521,7 +4530,7 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="571"/>
         <source>Canvas frame</source>
-        <translation type="unfinished"></translation>
+        <translation>Рамка полотна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="579"/>
@@ -4531,114 +4540,114 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="589"/>
         <source>Draw backbones</source>
-        <translation type="unfinished"></translation>
+        <translation>Намалювати остови</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="592"/>
         <source>Line Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="597"/>
         <source>Major ticks length</source>
-        <translation type="unfinished"></translation>
+        <translation>Довжина основних поділок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="602"/>
         <source>Minor ticks length</source>
-        <translation type="unfinished"></translation>
+        <translation>Довжина допоміжних поділок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="613"/>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translation>Загальні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="707"/>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматично</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="708"/>
         <source>Decimal: 100.0</source>
-        <translation type="unfinished"></translation>
+        <translation>Десятковий: 100.0</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="709"/>
         <source>Scientific: 1e2</source>
-        <translation type="unfinished"></translation>
+        <translation>Науковий: 1e2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="710"/>
         <source>Scientific: 10^2</source>
-        <translation type="unfinished"></translation>
+        <translation>Науковий: 10^2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1199"/>
         <source>Start limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка початкової межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1208"/>
         <source>End limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка кінцевої межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1218"/>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1224"/>
         <source>Step input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення кроку</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1225"/>
         <source>Please enter a positive step value!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть додатне значення кроку!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1302"/>
         <source>Formula input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення формули</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1304"/>
         <source>Valid variables are &apos;x&apos; for Top/Bottom axes and &apos;y&apos; for Left/Right axes!</source>
-        <translation type="unfinished"></translation>
+        <translation>Допустимі змінні: «x» для верхньої/нижньої осі та «y» для лівої/правої!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1460"/>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1470"/>
         <source>millisec.</source>
-        <translation type="unfinished"></translation>
+        <translation>мс</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1461"/>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1471"/>
         <source>sec.</source>
-        <translation type="unfinished"></translation>
+        <translation>с</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1462"/>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1472"/>
         <source>min.</source>
-        <translation type="unfinished"></translation>
+        <translation>хв</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1463"/>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1473"/>
         <source>hours</source>
-        <translation type="unfinished"></translation>
+        <translation>години</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1466"/>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1474"/>
         <source>days</source>
-        <translation type="unfinished"></translation>
+        <translation>дні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1467"/>
         <location filename="../../libscidavis/src/AxesDialog.cpp" line="1475"/>
         <source>weeks</source>
-        <translation type="unfinished"></translation>
+        <translation>тижні</translation>
     </message>
 </context>
 <context>
@@ -4646,7 +4655,7 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/CanvasPicker.cpp" line="207"/>
         <source>enter your text here</source>
-        <translation type="unfinished"></translation>
+        <translation>введіть свій текст тут</translation>
     </message>
 </context>
 <context>
@@ -4777,7 +4786,7 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/ColorMapEditor.cpp" line="59"/>
         <source>Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Рівень</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorMapEditor.cpp" line="59"/>
@@ -4787,33 +4796,33 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/ColorMapEditor.cpp" line="68"/>
         <source>&amp;Insert</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorMapEditor.cpp" line="72"/>
         <source>&amp;Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorMapEditor.cpp" line="80"/>
         <source>&amp;Scale Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Масштабувати кольори</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorMapEditor.cpp" line="226"/>
         <location filename="../../libscidavis/src/ColorMapEditor.cpp" line="239"/>
         <source>Input Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorMapEditor.cpp" line="226"/>
         <source>Sorry, you cannot edit this value!</source>
-        <translation type="unfinished"></translation>
+        <translation>На жаль, це значення не можна редагувати!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorMapEditor.cpp" line="240"/>
         <source>Please enter a valid color level value!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть допустиме значення рівня кольору!</translation>
     </message>
 </context>
 <context>
@@ -4821,63 +4830,63 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="386"/>
         <source>column type missing</source>
-        <translation type="unfinished"></translation>
+        <translation>не вказано тип стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="391"/>
         <source>column type invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсний тип стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="397"/>
         <source>column mode missing</source>
-        <translation type="unfinished"></translation>
+        <translation>не вказано режим стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="402"/>
         <source>column mode invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсний режим стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="407"/>
         <source>column type or mode invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсний тип або режим стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="416"/>
         <source>column plot designation invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсне призначення стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="452"/>
         <source>unknown element &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>невідомий елемент «%1»</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="461"/>
         <source>no column element found</source>
-        <translation type="unfinished"></translation>
+        <translation>елемент стовпця не знайдено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="514"/>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="533"/>
         <source>invalid or missing start or end row</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсний або відсутній початковий чи кінцевий рядок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="553"/>
         <source>invalid or missing row type</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсний або відсутній тип рядка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="560"/>
         <source>invalid or missing row index</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсний або відсутній індекс рядка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="569"/>
         <source>invalid row value</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсне значення рядка</translation>
     </message>
 </context>
 <context>
@@ -4885,7 +4894,7 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.h" line="350"/>
         <source>as string</source>
-        <translation type="unfinished"></translation>
+        <translation>як рядок</translation>
     </message>
 </context>
 <context>
@@ -4896,18 +4905,22 @@ Are you sure you want to continue?</source>
 The following special codes can be used:
 \t for a TAB character 
 \s for a SPACE</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільник стовпців можна налаштувати. 
+Можна використовувати такі спеціальні коди:
+\t для символу табуляції 
+\s для пробілу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="181"/>
         <source>The separator must not contain the following characters: 
 0-9eE.+-</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільник не повинен містити таких символів: 
+0-9eE.+-</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="223"/>
         <source>Default Row Height</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота рядка за замовчуванням</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="370"/>
@@ -4987,50 +5000,50 @@ The following special codes can be used:
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="886"/>
         <source>Preferences</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="891"/>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translation>Загальні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="892"/>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="968"/>
         <source>Tables</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="893"/>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="970"/>
         <source>2D Plots</source>
-        <translation type="unfinished"></translation>
+        <translation>2D-графіки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="894"/>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="969"/>
         <source>3D Plots</source>
-        <translation type="unfinished"></translation>
+        <translation>3D-графіки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="895"/>
         <source>Fitting</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="921"/>
         <source>Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Опції</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="922"/>
         <source>Curves</source>
-        <translation type="unfinished"></translation>
+        <translation>Криві</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="923"/>
         <source>Ticks</source>
-        <translation type="unfinished"></translation>
+        <translation>Поділки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="924"/>
@@ -5042,78 +5055,78 @@ The following special codes can be used:
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1062"/>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1119"/>
         <source>Fonts</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифти</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="927"/>
         <source>Do not &amp;resize layers when window size changes</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Не змінювати розмір шарів під час зміни розміру вікна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="929"/>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="932"/>
         <source>Length</source>
-        <translation type="unfinished"></translation>
+        <translation>Довжина</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="931"/>
         <source>Axes linewidth</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина ліній осей</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="933"/>
         <source>Major Ticks</source>
-        <translation type="unfinished"></translation>
+        <translation>Основні поділки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="934"/>
         <source>Minor Ticks</source>
-        <translation type="unfinished"></translation>
+        <translation>Допоміжні поділки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="936"/>
         <source>Margin</source>
-        <translation type="unfinished"></translation>
+        <translation>Поле</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="937"/>
         <source>Frame width</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина рамки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="938"/>
         <source>Axes &amp;backbones</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Остови осей</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="939"/>
         <source>Canvas Fra&amp;me</source>
-        <translation type="unfinished"></translation>
+        <translation>Ра&amp;мка полотна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="940"/>
         <source>Sho&amp;w all axes</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати &amp;всі осі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="941"/>
         <source>Show &amp;Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати &amp;заголовок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="942"/>
         <source>Scale &amp;Fonts</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштабувати &amp;шрифти</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="943"/>
         <source>Auto&amp;scaling</source>
-        <translation type="unfinished"></translation>
+        <translation>Авто&amp;масштабування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="944"/>
         <source>Antia&amp;liasing</source>
-        <translation type="unfinished"></translation>
+        <translation>Згла&amp;джування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="947"/>
@@ -5131,7 +5144,7 @@ The following special codes can be used:
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="949"/>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="955"/>
         <source>In &amp; Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Всередину й назовні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="950"/>
@@ -5142,114 +5155,114 @@ The following special codes can be used:
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="961"/>
         <source>Print</source>
-        <translation type="unfinished"></translation>
+        <translation>Друк</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="962"/>
         <source>Print Crop &amp;Marks</source>
-        <translation type="unfinished"></translation>
+        <translation>Друкувати &amp;позначки обрізання</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="963"/>
         <source>&amp;Scale layers to paper size</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Масштабувати шари до розміру паперу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="966"/>
         <source>Prompt on closing</source>
-        <translation type="unfinished"></translation>
+        <translation>Запитувати під час закриття</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="967"/>
         <source>Folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Теки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="971"/>
         <source>Matrices</source>
-        <translation type="unfinished"></translation>
+        <translation>Матриці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="972"/>
         <source>&amp;Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Нотатки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="974"/>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="975"/>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="976"/>
         <source>&amp;Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Застосувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="977"/>
         <source>&amp;Text Font</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифт &amp;тексту</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="978"/>
         <source>&amp;Labels Font</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифт &amp;міток</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="979"/>
         <source>A&amp;xes Labels</source>
-        <translation type="unfinished"></translation>
+        <translation>Підписи &amp;осей</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="980"/>
         <source>Axes &amp;Numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Числа на осях</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="981"/>
         <source>&amp;Legend</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Легенда</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="982"/>
         <source>T&amp;itle</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Заголовок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="985"/>
         <source>Application</source>
-        <translation type="unfinished"></translation>
+        <translation>Програма</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="986"/>
         <source>Confirmations</source>
-        <translation type="unfinished"></translation>
+        <translation>Підтвердження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="987"/>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1046"/>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1118"/>
         <source>Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Кольори</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="988"/>
         <source>Numeric Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Числовий формат</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="990"/>
         <source>Language</source>
-        <translation type="unfinished"></translation>
+        <translation>Мова</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="991"/>
         <source>Style</source>
-        <translation type="unfinished"></translation>
+        <translation>Стиль</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="992"/>
@@ -5269,130 +5282,130 @@ The following special codes can be used:
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="995"/>
         <source>Main Font</source>
-        <translation type="unfinished"></translation>
+        <translation>Основний шрифт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="996"/>
         <source>Choose &amp;font</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати &amp;шрифт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="997"/>
         <source>Workspace</source>
-        <translation type="unfinished"></translation>
+        <translation>Робоча область</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="998"/>
         <source>Panels text</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст панелей</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="999"/>
         <source>Panels</source>
-        <translation type="unfinished"></translation>
+        <translation>Панелі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1000"/>
         <source>Undo/Redo History limit</source>
-        <translation type="unfinished"></translation>
+        <translation>Обмеження історії скасувань/повторів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1001"/>
         <source>Save every</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберігати кожні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1003"/>
         <source>Check for new versions at startup</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевіряти наявність нових версій під час запуску</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1005"/>
         <source> minutes</source>
-        <translation type="unfinished"></translation>
+        <translation> хв</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1006"/>
         <source>Default scripting language</source>
-        <translation type="unfinished"></translation>
+        <translation>Скриптова мова за замовчуванням</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1008"/>
         <source>Default numeric format</source>
-        <translation type="unfinished"></translation>
+        <translation>Числовий формат за замовчуванням</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1010"/>
         <source>Consider &apos;,&apos; and &apos;.&apos; interchangeable on input in numerical columns</source>
-        <translation type="unfinished"></translation>
+        <translation>Вважати «,» і «.» взаємозамінними під час введення в числові стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1012"/>
         <source>Convert numerical columns to text columns when pasting non-numeric values</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворювати числові стовпці на текстові під час вставлення нечислових значень</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1014"/>
         <source>Decimal</source>
-        <translation type="unfinished"></translation>
+        <translation>Десятковий</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1015"/>
         <source>Scientific (e)</source>
-        <translation type="unfinished"></translation>
+        <translation>Науковий (e)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1016"/>
         <source>Scientific (E)</source>
-        <translation type="unfinished"></translation>
+        <translation>Науковий (E)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1017"/>
         <source>Automatic (e)</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичний (e)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1018"/>
         <source>Automatic (E)</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичний (E)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1023"/>
         <source>Use group separator</source>
         <comment>option: use separator every 3 digits</comment>
-        <translation type="unfinished"></translation>
+        <translation>Використовувати роздільник груп</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1024"/>
         <source>Default Number of Decimal Digits</source>
-        <translation type="unfinished"></translation>
+        <translation>Кількість десяткових цифр за замовчуванням</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1025"/>
         <source>Decimal Separators</source>
-        <translation type="unfinished"></translation>
+        <translation>Десятковий роздільник</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1027"/>
         <source>default</source>
-        <translation type="unfinished"></translation>
+        <translation>за замовчуванням</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1041"/>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1698"/>
         <source>Preview:</source>
         <comment>preview of the decimal separator</comment>
-        <translation type="unfinished"></translation>
+        <translation>Попередній перегляд:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1045"/>
         <source>&amp;Display Comments in Header</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Показувати коментарі в заголовку</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1047"/>
         <source>Default Column Separator</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільник стовпців за замовчуванням</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1049"/>
@@ -5400,7 +5413,7 @@ The following special codes can be used:
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1052"/>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1157"/>
         <source>TAB</source>
-        <translation type="unfinished"></translation>
+        <translation>TAB</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1050"/>
@@ -5408,244 +5421,244 @@ The following special codes can be used:
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1054"/>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1159"/>
         <source>SPACE</source>
-        <translation type="unfinished"></translation>
+        <translation>Пробіл</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1059"/>
         <source>Background</source>
-        <translation type="unfinished"></translation>
+        <translation>Тло</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1060"/>
         <source>Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1061"/>
         <source>Labels</source>
-        <translation type="unfinished"></translation>
+        <translation>Мітки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1065"/>
         <source>Default curve style</source>
-        <translation type="unfinished"></translation>
+        <translation>Стиль кривої за замовчуванням</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1066"/>
         <source>Line width</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1067"/>
         <source>Symbol size</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір символу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1070"/>
         <source> Line</source>
-        <translation type="unfinished"></translation>
+        <translation> Лінія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1071"/>
         <source> Scatter</source>
-        <translation type="unfinished"></translation>
+        <translation> Точки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1072"/>
         <source> Line + Symbol</source>
-        <translation type="unfinished"></translation>
+        <translation> Лінія + символ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1073"/>
         <source> Vertical drop lines</source>
-        <translation type="unfinished"></translation>
+        <translation> Вертикальні опущені лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1074"/>
         <source> Spline</source>
-        <translation type="unfinished"></translation>
+        <translation> Сплайн</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1075"/>
         <source> Vertical steps</source>
-        <translation type="unfinished"></translation>
+        <translation> Вертикальні сходинки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1076"/>
         <source> Horizontal steps</source>
-        <translation type="unfinished"></translation>
+        <translation> Горизонтальні сходинки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1077"/>
         <source> Area</source>
-        <translation type="unfinished"></translation>
+        <translation> Область</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1078"/>
         <source> Vertical Bars</source>
-        <translation type="unfinished"></translation>
+        <translation> Вертикальні стовпчики</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1079"/>
         <source> Horizontal Bars</source>
-        <translation type="unfinished"></translation>
+        <translation> Горизонтальні стовпчики</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1104"/>
         <source>Resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільна здатність</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1105"/>
         <source>(all data shown)</source>
-        <translation type="unfinished"></translation>
+        <translation>(показано всі дані)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1106"/>
         <source>&amp;Show Legend</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Показувати легенду</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1107"/>
         <source>Show &amp;Projection</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати &amp;проєкцію</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1108"/>
         <source>&amp;Data Max</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Максимум даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1109"/>
         <source>Smoot&amp;h Line</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Гладка лінія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1110"/>
         <source>O&amp;rthogonal</source>
-        <translation type="unfinished"></translation>
+        <translation>О&amp;ртогональний</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1111"/>
         <source>Lab&amp;els</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Мітки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1112"/>
         <source>Mesh &amp;Line</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Лінії сітки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1113"/>
         <source>&amp;Grid</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Сітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1114"/>
         <source>Data &amp;Min</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Мінімум даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1115"/>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1122"/>
         <source>&amp;Numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Числа</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1116"/>
         <source>A&amp;xes</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Осі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1117"/>
         <source>&amp;Background</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Тло</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1120"/>
         <source>&amp;Title</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Заголовок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1121"/>
         <source>&amp;Axes Labels</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Підписи осей</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1123"/>
         <source>Autosca&amp;ling</source>
-        <translation type="unfinished"></translation>
+        <translation>Авто&amp;масштабування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1126"/>
         <source>Generated Fit Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудована крива апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1127"/>
         <source>Uniform X Function</source>
-        <translation type="unfinished"></translation>
+        <translation>Рівномірна X-функція</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1128"/>
         <source>Points</source>
-        <translation type="unfinished"></translation>
+        <translation>Точок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1129"/>
         <source>Same X as Fitting Data</source>
-        <translation type="unfinished"></translation>
+        <translation>Те саме X, що й у даних апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1130"/>
         <source>2 points for linear fits</source>
-        <translation type="unfinished"></translation>
+        <translation>2 точки для лінійної апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1132"/>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1139"/>
         <source>Display Peak Curves for Multi-peak Fits</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати криві піків для багатопікової апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1134"/>
         <source>Parameters Output</source>
-        <translation type="unfinished"></translation>
+        <translation>Вивід параметрів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1135"/>
         <source>Significant Digits</source>
-        <translation type="unfinished"></translation>
+        <translation>Значущі цифри</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1136"/>
         <source>Write Parameters to Result Log</source>
-        <translation type="unfinished"></translation>
+        <translation>Записувати параметри в журнал результатів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1137"/>
         <source>Paste Parameters to Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставляти параметри на графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1138"/>
         <source>Scale Errors with sqrt(Chi^2/doF)</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштабувати похибки за sqrt(Chi^2/doF)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1140"/>
         <source>Peaks Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Кольори піків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1164"/>
         <source>Import options error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка параметрів імпорту</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="1165"/>
         <source>The separator must not contain the following characters: 0-9eE.+-</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільник не повинен містити таких символів: 0-9eE.+-</translation>
     </message>
 </context>
 <context>
@@ -5653,50 +5666,50 @@ The following special codes can be used:
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="26"/>
         <source>Control Tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Вкладки керування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="54"/>
         <source>Description</source>
-        <translation type="unfinished"></translation>
+        <translation>Опис</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="62"/>
         <source>go to previous column</source>
-        <translation type="unfinished"></translation>
+        <translation>перейти до попереднього стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="65"/>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="78"/>
         <source>...</source>
-        <translation type="unfinished"></translation>
+        <translation>...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="75"/>
         <source>go to next column</source>
-        <translation type="unfinished"></translation>
+        <translation>перейти до наступного стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="88"/>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="170"/>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="388"/>
         <source>Appl&amp;y</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Застосувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="109"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="128"/>
         <source>Comment:</source>
-        <translation type="unfinished"></translation>
+        <translation>Коментар:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="152"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="164"/>
@@ -5704,12 +5717,15 @@ The following special codes can be used:
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Apply new type and format to all selected columns&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Застосувати новий тип і формат до всіх вибраних стовпців&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="180"/>
         <source>Type:</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="202"/>
@@ -5717,13 +5733,16 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Select the column type&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Вибрати тип стовпця&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="212"/>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="244"/>
         <source>Format:</source>
-        <translation type="unfinished"></translation>
+        <translation>Формат:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="234"/>
@@ -5731,12 +5750,15 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Choose the display format&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Вибрати формат відображення&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="254"/>
         <source>Decimal Digits:</source>
-        <translation type="unfinished"></translation>
+        <translation>Десяткові цифри:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="264"/>
@@ -5744,17 +5766,20 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Enter the number of displayed decimal digits&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Введіть кількість десяткових цифр, що відображаються&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="280"/>
         <source>Numbers are</source>
-        <translation type="unfinished"></translation>
+        <translation>Числа</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="290"/>
         <source>since</source>
-        <translation type="unfinished"></translation>
+        <translation>оскільки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="349"/>
@@ -5762,17 +5787,20 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Information about the selected type and format&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Відомості про вибраний тип і формат&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="366"/>
         <source>Formula</source>
-        <translation type="unfinished"></translation>
+        <translation>Формула</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="372"/>
         <source>Formula:</source>
-        <translation type="unfinished"></translation>
+        <translation>Формула:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="382"/>
@@ -5780,7 +5808,10 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Apply the formula to all selected cells&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Застосувати формулу до всіх вибраних комірок&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="417"/>
@@ -5788,7 +5819,10 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Select a column reference to insert into the formula&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Виберіть посилання на стовпець, щоб вставити його у формулу&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="427"/>
@@ -5796,13 +5830,16 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Insert the column reference into the formula&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Вставити посилання на стовпець у формулу&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="433"/>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="463"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="446"/>
@@ -5810,7 +5847,10 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Select a function to insert into the formula&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Виберіть функцію, щоб вставити її у формулу&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="456"/>
@@ -5819,7 +5859,11 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Bitstream Vera Sans&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-family:&apos;Sans Serif&apos;;&quot;&gt;Insert the function into the formula&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Bitstream Vera Sans&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-family:&apos;Sans Serif&apos;;&quot;&gt;Вставити функцію у формулу&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
 </context>
 <context>
@@ -5827,7 +5871,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="44"/>
         <source>Convolution</source>
-        <translation type="unfinished"></translation>
+        <translation>Згортка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="58"/>
@@ -5836,7 +5880,7 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/Convolution.cpp" line="84"/>
         <location filename="../../libscidavis/src/Convolution.cpp" line="99"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="58"/>
@@ -5845,33 +5889,34 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/Convolution.cpp" line="84"/>
         <location filename="../../libscidavis/src/Convolution.cpp" line="99"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="59"/>
         <source>The signal data set %1 does not exist!</source>
-        <translation type="unfinished"></translation>
+        <translation>Набору даних сигналу %1 не існує!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="64"/>
         <source>The response data set %1 does not exist!</source>
-        <translation type="unfinished"></translation>
+        <translation>Набору даних відгуку %1 не існує!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="77"/>
         <source>The response dataset &apos;%1&apos; must be less then half the size of the signal dataset &apos;%2&apos;!</source>
-        <translation type="unfinished"></translation>
+        <translation>Набір даних відгуку «%1» має бути менший за половину розміру набору даних сигналу «%2»!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="85"/>
         <source>The response dataset &apos;%1&apos; must contain an odd number of points!</source>
-        <translation type="unfinished"></translation>
+        <translation>Набір даних відгуку «%1» має містити непарну кількість точок!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="100"/>
         <source>Could not allocate memory, operation aborted!
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося виділити пам&apos;ять, операцію скасовано!
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="101"/>
@@ -5882,12 +5927,12 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/Convolution.cpp" line="139"/>
         <location filename="../../libscidavis/src/Convolution.cpp" line="143"/>
         <source>Index</source>
-        <translation type="unfinished"></translation>
+        <translation>Індекс</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="147"/>
         <source>Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Графік</translation>
     </message>
 </context>
 <context>
@@ -5895,7 +5940,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Correlation.cpp" line="45"/>
         <source>Correlation</source>
-        <translation type="unfinished"></translation>
+        <translation>Кореляція</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Correlation.cpp" line="58"/>
@@ -5903,7 +5948,7 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/Correlation.cpp" line="78"/>
         <location filename="../../libscidavis/src/Correlation.cpp" line="111"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Correlation.cpp" line="58"/>
@@ -5911,19 +5956,20 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/Correlation.cpp" line="78"/>
         <location filename="../../libscidavis/src/Correlation.cpp" line="111"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Correlation.cpp" line="59"/>
         <location filename="../../libscidavis/src/Correlation.cpp" line="64"/>
         <source>The data set %1 does not exist!</source>
-        <translation type="unfinished"></translation>
+        <translation>Набору даних %1 не існує!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Correlation.cpp" line="79"/>
         <source>Could not allocate memory, operation aborted!
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося виділити пам&apos;ять, операцію скасовано!
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Correlation.cpp" line="80"/>
@@ -5933,18 +5979,18 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Correlation.cpp" line="112"/>
         <source>Error in GSL forward FFT operation!</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка в прямому ШПФ (GSL)!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Correlation.cpp" line="147"/>
         <location filename="../../libscidavis/src/Correlation.cpp" line="151"/>
         <source>Lag</source>
-        <translation type="unfinished"></translation>
+        <translation>Зсув</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Correlation.cpp" line="155"/>
         <source>Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Графік</translation>
     </message>
 </context>
 <context>
@@ -5952,32 +5998,32 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/CurveRangeDialog.cpp" line="43"/>
         <source>Plot range</source>
-        <translation type="unfinished"></translation>
+        <translation>Діапазон побудови</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurveRangeDialog.cpp" line="47"/>
         <source>Data set: </source>
-        <translation type="unfinished"></translation>
+        <translation>Набір даних: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurveRangeDialog.cpp" line="52"/>
         <source>From row number</source>
-        <translation type="unfinished"></translation>
+        <translation>Від рядка номер</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurveRangeDialog.cpp" line="57"/>
         <source>To row number</source>
-        <translation type="unfinished"></translation>
+        <translation>До рядка номер</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurveRangeDialog.cpp" line="63"/>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurveRangeDialog.cpp" line="65"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
 </context>
 <context>
@@ -5985,142 +6031,142 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="54"/>
         <source>Add/Remove curves</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати/видалити криві</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="60"/>
         <source>New curves style</source>
-        <translation type="unfinished"></translation>
+        <translation>Стиль нових кривих</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="62"/>
         <source> Line</source>
-        <translation type="unfinished"></translation>
+        <translation> Лінія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="63"/>
         <source> Scatter</source>
-        <translation type="unfinished"></translation>
+        <translation> Точки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="64"/>
         <source> Line + Symbol</source>
-        <translation type="unfinished"></translation>
+        <translation> Лінія + символ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="65"/>
         <source> Vertical drop lines</source>
-        <translation type="unfinished"></translation>
+        <translation> Вертикальні опущені лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="66"/>
         <source> Spline</source>
-        <translation type="unfinished"></translation>
+        <translation> Сплайн</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="67"/>
         <source> Vertical steps</source>
-        <translation type="unfinished"></translation>
+        <translation> Вертикальні сходинки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="68"/>
         <source> Horizontal steps</source>
-        <translation type="unfinished"></translation>
+        <translation> Горизонтальні сходинки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="69"/>
         <source> Area</source>
-        <translation type="unfinished"></translation>
+        <translation> Область</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="70"/>
         <source> Vertical Bars</source>
-        <translation type="unfinished"></translation>
+        <translation> Вертикальні стовпчики</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="71"/>
         <source> Horizontal Bars</source>
-        <translation type="unfinished"></translation>
+        <translation> Горизонтальні стовпчики</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="75"/>
         <source>Contour - Color Fill</source>
-        <translation type="unfinished"></translation>
+        <translation>Контур — заливка кольором</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="76"/>
         <source>Contour Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінії контуру</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="77"/>
         <source>Gray Scale Map</source>
-        <translation type="unfinished"></translation>
+        <translation>Карта сірих тонів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="83"/>
         <source>Available data</source>
-        <translation type="unfinished"></translation>
+        <translation>Доступні дані</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="84"/>
         <source>Graph contents</source>
-        <translation type="unfinished"></translation>
+        <translation>Вміст діаграми</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="110"/>
         <source>&amp;Plot Associations...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Зв&apos;язки графіка...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="114"/>
         <source>Edit &amp;Range...</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати &amp;діапазон...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="118"/>
         <source>&amp;Edit Function...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Редагувати функцію...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="122"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="126"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="129"/>
         <source>&amp;Show Range</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати &amp;діапазон</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="139"/>
         <source>Show current &amp;folder only</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати лише &amp;поточну теку</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="245"/>
         <source>&amp;Plot Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Побудувати вибране</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="247"/>
         <source>&amp;Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="257"/>
         <source>&amp;Delete Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити вибране</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="259"/>
         <source>&amp;Delete Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити криву</translation>
     </message>
 </context>
 <context>
@@ -6128,49 +6174,49 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/DataPickerTool.cpp" line="77"/>
         <source>Click on plot or move cursor to display coordinates!</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть на графіку або перемістіть курсор, щоб побачити координати!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/DataPickerTool.cpp" line="80"/>
         <source>Please, click on plot and move cursor!</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть на графіку й перемістіть курсор!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/DataPickerTool.cpp" line="83"/>
         <source>Select point and double click to remove it!</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть точку й двічі клацніть на ній, щоб видалити її!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/DataPickerTool.cpp" line="314"/>
         <source>Remove point error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка видалення точки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/DataPickerTool.cpp" line="315"/>
         <source>Sorry, but removing points of a function is not possible.</source>
-        <translation type="unfinished"></translation>
+        <translation>На жаль, видалити точки функції неможливо.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/DataPickerTool.cpp" line="330"/>
         <location filename="../../libscidavis/src/DataPickerTool.cpp" line="400"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/DataPickerTool.cpp" line="331"/>
         <location filename="../../libscidavis/src/DataPickerTool.cpp" line="401"/>
         <source>This operation cannot be performed on curves plotted from columns having a non-numerical format.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цю операцію не можна виконати над кривими, побудованими зі стовпців із нечисловим форматом.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/DataPickerTool.cpp" line="379"/>
         <source>Move point error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка переміщення точки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/DataPickerTool.cpp" line="380"/>
         <source>Sorry, but moving points of a function is not possible.</source>
-        <translation type="unfinished"></translation>
+        <translation>На жаль, перемістити точки функції неможливо.</translation>
     </message>
 </context>
 <context>
@@ -6178,17 +6224,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/DataSetDialog.cpp" line="45"/>
         <source>Select data set</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть набір даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/DataSetDialog.cpp" line="61"/>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/DataSetDialog.cpp" line="66"/>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
 </context>
 <context>
@@ -6196,7 +6242,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="210"/>
         <source>Deconvolution</source>
-        <translation type="unfinished"></translation>
+        <translation>Розгортка</translation>
     </message>
 </context>
 <context>
@@ -6207,31 +6253,31 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/Differentiation.cpp" line="84"/>
         <location filename="../../libscidavis/src/Differentiation.cpp" line="87"/>
         <source>Derivative</source>
-        <translation type="unfinished"></translation>
+        <translation>Похідна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Differentiation.cpp" line="65"/>
         <source>1</source>
         <comment>differention table x column name</comment>
-        <translation type="unfinished"></translation>
+        <translation>1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Differentiation.cpp" line="67"/>
         <source>2</source>
         <comment>differention table y column name</comment>
-        <translation type="unfinished"></translation>
+        <translation>2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Differentiation.cpp" line="82"/>
         <location filename="../../libscidavis/src/Differentiation.cpp" line="87"/>
         <source>of</source>
         <comment>Derivative of</comment>
-        <translation type="unfinished"></translation>
+        <translation>з</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Differentiation.cpp" line="84"/>
         <source>Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Графік</translation>
     </message>
 </context>
 <context>
@@ -6239,17 +6285,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/future/table/DimensionsDialog.ui" line="13"/>
         <source>Dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>Діалог</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/DimensionsDialog.ui" line="21"/>
         <source>Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Рядків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/DimensionsDialog.ui" line="39"/>
         <source>Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпців</translation>
     </message>
 </context>
 <context>
@@ -6257,7 +6303,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/future/core/datatypes/Double2StringFilter.cpp" line="50"/>
         <source>missing or invalid format attribute(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>бракує атрибутів формату або вони недійсні</translation>
     </message>
 </context>
 <context>
@@ -6266,52 +6312,52 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="63"/>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="200"/>
         <source>Source of errors</source>
-        <translation type="unfinished"></translation>
+        <translation>Джерело похибок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="196"/>
         <source>Error Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Смуги похибок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="197"/>
         <source>&amp;X Error Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Смуги похибок за &amp;X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="198"/>
         <source>&amp;Add</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Додати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="199"/>
         <source>Add Error Bars to</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати смуги похибок до</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="201"/>
         <source>Percent of data (%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Відсоток даних (%)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="202"/>
         <source>5</source>
-        <translation type="unfinished"></translation>
+        <translation>5</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="203"/>
         <source>Standard Deviation of Data</source>
-        <translation type="unfinished"></translation>
+        <translation>Стандартне відхилення даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="204"/>
         <source>&amp;Y Error Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Смуги похибок за &amp;Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="205"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
 </context>
 <context>
@@ -6319,27 +6365,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="49"/>
         <source>Verify initial guesses</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка початкових наближень</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="53"/>
         <source>Exponential Fit of</source>
-        <translation type="unfinished"></translation>
+        <translation>Експоненційна апроксимація</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="61"/>
         <source>Growth time</source>
-        <translation type="unfinished"></translation>
+        <translation>Час зростання</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="63"/>
         <source>Decay time</source>
-        <translation type="unfinished"></translation>
+        <translation>Час спаду</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="65"/>
         <source>First decay time (t1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Перший час спаду (t1)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="69"/>
@@ -6347,38 +6393,38 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="83"/>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="95"/>
         <source>1</source>
-        <translation type="unfinished"></translation>
+        <translation>1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="73"/>
         <source>Second decay time (t2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Другий час спаду (t2)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="79"/>
         <source>Third decay time (t3)</source>
-        <translation type="unfinished"></translation>
+        <translation>Третій час спаду (t3)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="93"/>
         <source>Amplitude</source>
-        <translation type="unfinished"></translation>
+        <translation>Амплітуда</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="99"/>
         <source>Y Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>Зсув за Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="101"/>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="107"/>
         <source>0</source>
-        <translation type="unfinished"></translation>
+        <translation>0</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="104"/>
         <source>Initial time</source>
-        <translation type="unfinished"></translation>
+        <translation>Початковий час</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="110"/>
@@ -6388,22 +6434,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="117"/>
         <source>&amp;Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Апроксимувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="120"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="191"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExpDecayDialog.cpp" line="192"/>
         <source>The curve &lt;b&gt; %1 &lt;/b&gt; doesn&apos;t exist anymore! Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Кривої &lt;b&gt; %1 &lt;/b&gt; більше не існує! Операцію скасовано!</translation>
     </message>
 </context>
 <context>
@@ -6411,34 +6457,34 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="81"/>
         <source>Exponential growth</source>
-        <translation type="unfinished"></translation>
+        <translation>Експоненційне зростання</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="83"/>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="88"/>
         <source>(amplitude)</source>
-        <translation type="unfinished"></translation>
+        <translation>(амплітуда)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="83"/>
         <source>(lifetime)</source>
-        <translation type="unfinished"></translation>
+        <translation>(час життя)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="83"/>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="88"/>
         <source>(offset)</source>
-        <translation type="unfinished"></translation>
+        <translation>(зсув)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="86"/>
         <source>Exponential decay</source>
-        <translation type="unfinished"></translation>
+        <translation>Експоненційний спад</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="88"/>
         <source>(e-folding time)</source>
-        <translation type="unfinished"></translation>
+        <translation>(час спаду в e разів)</translation>
     </message>
 </context>
 <context>
@@ -6446,22 +6492,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="40"/>
         <source>Export ASCII</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт в ASCII</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="44"/>
         <source>Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="49"/>
         <source>&amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Усі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="53"/>
         <source>Separator</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільник</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="57"/>
@@ -6469,7 +6515,7 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="60"/>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="137"/>
         <source>TAB</source>
-        <translation type="unfinished"></translation>
+        <translation>TAB</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="58"/>
@@ -6477,7 +6523,7 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="62"/>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="138"/>
         <source>SPACE</source>
-        <translation type="unfinished"></translation>
+        <translation>Пробіл</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="69"/>
@@ -6485,49 +6531,51 @@ p, li { white-space: pre-wrap; }
         <source>The column separator can be customized. The following special codes can be used:
 \t for a TAB character 
 \s for a SPACE</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільник стовпців можна налаштувати. Можна використовувати такі спеціальні коди:
+\t для символу табуляції 
+\s для пробілу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="71"/>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="115"/>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="145"/>
         <source>The separator must not contain the following characters: 0-9eE.+-</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільник не повинен містити таких символів: 0-9eE.+-</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="78"/>
         <source>Include Column &amp;Names</source>
-        <translation type="unfinished"></translation>
+        <translation>Включити &amp;назви стовпців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="81"/>
         <source>Export &amp;Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати &amp;вибране</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="90"/>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="93"/>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="95"/>
         <source>&amp;Help</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Довідка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="116"/>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>Довідка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExportDialog.cpp" line="144"/>
         <source>Import options error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка параметрів імпорту</translation>
     </message>
 </context>
 <context>
@@ -6535,7 +6583,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/ExtensibleFileDialog.cpp" line="43"/>
         <source>&lt;&lt; &amp;Advanced</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;&lt; &amp;Додатково</translation>
     </message>
 </context>
 <context>
@@ -6543,74 +6591,75 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="62"/>
         <source>FFT</source>
-        <translation type="unfinished"></translation>
+        <translation>ШПФ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="85"/>
         <location filename="../../libscidavis/src/FFT.cpp" line="207"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="85"/>
         <location filename="../../libscidavis/src/FFT.cpp" line="207"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="86"/>
         <source>Could not allocate memory, operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося виділити пам&apos;ять, операцію скасовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="99"/>
         <location filename="../../libscidavis/src/FFT.cpp" line="181"/>
         <source>Frequency</source>
-        <translation type="unfinished"></translation>
+        <translation>Частота</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="102"/>
         <location filename="../../libscidavis/src/FFT.cpp" line="183"/>
         <source>Time</source>
-        <translation type="unfinished"></translation>
+        <translation>Час</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="131"/>
         <source>Real</source>
-        <translation type="unfinished"></translation>
+        <translation>Дійсна частина</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="132"/>
         <source>Imaginary</source>
-        <translation type="unfinished"></translation>
+        <translation>Уявна частина</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="133"/>
         <location filename="../../libscidavis/src/FFT.cpp" line="170"/>
         <location filename="../../libscidavis/src/FFT.cpp" line="185"/>
         <source>Amplitude</source>
-        <translation type="unfinished"></translation>
+        <translation>Амплітуда</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="134"/>
         <source>Angle</source>
-        <translation type="unfinished"></translation>
+        <translation>Кут</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="181"/>
         <source>Hz</source>
-        <translation type="unfinished"></translation>
+        <translation>Гц</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="183"/>
         <source>s</source>
-        <translation type="unfinished"></translation>
+        <translation>с</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="208"/>
         <source>Could not allocate memory, operation aborted!
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося виділити пам&apos;ять, операцію скасовано!
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="209"/>
@@ -6623,78 +6672,78 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="53"/>
         <source>FFT Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри ШПФ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="59"/>
         <source>&amp;Forward</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Прямий</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="61"/>
         <source>&amp;Inverse</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Зворотний</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="72"/>
         <source>Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Крива</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="74"/>
         <source>Sampling</source>
-        <translation type="unfinished"></translation>
+        <translation>Дискретизація</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="81"/>
         <source>Real</source>
-        <translation type="unfinished"></translation>
+        <translation>Дійсна частина</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="85"/>
         <source>Imaginary</source>
-        <translation type="unfinished"></translation>
+        <translation>Уявна частина</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="89"/>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="92"/>
         <source>Sampling Interval</source>
-        <translation type="unfinished"></translation>
+        <translation>Інтервал дискретизації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="98"/>
         <source>&amp;Normalize Amplitude</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Нормувати амплітуду</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="101"/>
         <source>&amp;Shift Results</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Зсунути результати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="111"/>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="113"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="141"/>
         <source>Sampling value error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка значення дискретизації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="152"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTDialog.cpp" line="153"/>
         <source>Please choose a column for the real part of the data!</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть стовпець для дійсної частини даних!</translation>
     </message>
 </context>
 <context>
@@ -6702,64 +6751,64 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="55"/>
         <source>FFT</source>
-        <translation type="unfinished"></translation>
+        <translation>ШПФ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="55"/>
         <source>Filtered</source>
-        <translation type="unfinished"></translation>
+        <translation>Відфільтровано</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="66"/>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="88"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="66"/>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="88"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="67"/>
         <source>Unknown filter type. Valid values are: 1 - Low pass, 2 - High Pass, 3 - Band Pass, 4 - Band block.</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідомий тип фільтра. Допустимі значення: 1 — нижніх частот, 2 — верхніх частот, 3 — смуговий, 4 — режекторний.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="89"/>
         <source>Please enter different values for the band limits.</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть різні значення меж смуги.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="132"/>
         <source>to</source>
-        <translation type="unfinished"></translation>
+        <translation>до</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="133"/>
         <source>Hz</source>
-        <translation type="unfinished"></translation>
+        <translation>Гц</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="137"/>
         <source>Low Pass FFT Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>Фільтр ШПФ нижніх частот</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="143"/>
         <source>High Pass FFT Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>Фільтр ШПФ верхніх частот</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="149"/>
         <source>Band Pass FFT Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>Смуговий фільтр ШПФ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FFTFilter.cpp" line="156"/>
         <source>Band Block FFT Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>Режекторний фільтр ШПФ</translation>
     </message>
 </context>
 <context>
@@ -6770,24 +6819,24 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/Filter.cpp" line="123"/>
         <location filename="../../libscidavis/src/Filter.cpp" line="158"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="79"/>
         <location filename="../../libscidavis/src/Filter.cpp" line="123"/>
         <location filename="../../libscidavis/src/Filter.cpp" line="158"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="80"/>
         <source>Please assign a curve first!</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу вкажіть криву!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="101"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="102"/>
@@ -6798,7 +6847,8 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/Filter.cpp" line="124"/>
         <source>Could not allocate memory, operation aborted!
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося виділити пам&apos;ять, операцію скасовано!
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="125"/>
@@ -6808,44 +6858,44 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="159"/>
         <source>You need at least %1 points in order to perform this operation!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї операції потрібно щонайменше %1 точок!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="169"/>
         <source>Filter Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка фільтра</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="170"/>
         <source>Please enter a valid curve name!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть коректну назву кривої!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="221"/>
         <source>Color Name Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка назви кольору</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="222"/>
         <source>The color name &apos;%1&apos; is not valid, a default color (red) will be used instead!</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва кольору «%1» недійсна, замість неї буде використано колір за замовчуванням (червоний)!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="273"/>
         <source>1</source>
         <comment>filter table x column name</comment>
-        <translation type="unfinished"></translation>
+        <translation>1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="274"/>
         <source>2</source>
         <comment>filter table y column name</comment>
-        <translation type="unfinished"></translation>
+        <translation>2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="284"/>
         <source>of</source>
-        <translation type="unfinished"></translation>
+        <translation>з</translation>
     </message>
 </context>
 <context>
@@ -6853,43 +6903,43 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="46"/>
         <source>Filter options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри фільтра</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="51"/>
         <source>Filter curve: </source>
-        <translation type="unfinished"></translation>
+        <translation>Фільтрувати криву: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="57"/>
         <source>Frequency cutoff (Hz)</source>
-        <translation type="unfinished"></translation>
+        <translation>Частота зрізу (Гц)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="59"/>
         <source>Low Frequency (Hz)</source>
-        <translation type="unfinished"></translation>
+        <translation>Нижня частота (Гц)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="62"/>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="71"/>
         <source>0</source>
-        <translation type="unfinished"></translation>
+        <translation>0</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="68"/>
         <source>High Frequency (Hz)</source>
-        <translation type="unfinished"></translation>
+        <translation>Верхня частота (Гц)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="75"/>
         <source>Add DC Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати постійну складову</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="77"/>
         <source>Substract DC Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>Відняти постійну складову</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="82"/>
@@ -6900,36 +6950,36 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="91"/>
         <source>&amp;Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Фільтр</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="93"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="116"/>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="122"/>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="148"/>
         <source>Frequency input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення частоти</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="123"/>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="142"/>
         <source>Please enter positive frequency values!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть додатні значення частоти!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="134"/>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="141"/>
         <source>High Frequency input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення верхньої частоти</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FilterDialog.cpp" line="149"/>
         <source>Please enter frequency limits that satisfy: Low &lt; High !</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть межі частоти, що задовольняють умову: нижня &lt; верхньої!</translation>
     </message>
 </context>
 <context>
@@ -6937,68 +6987,68 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="45"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="45"/>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="57"/>
         <source>Find</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайти</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="51"/>
         <source>Start From</source>
-        <translation type="unfinished"></translation>
+        <translation>Почати з</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="67"/>
         <source>Search in</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукати в</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="70"/>
         <source>&amp;Window Names</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Назви вікон</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="74"/>
         <source>Window &amp;Labels</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Мітки вікон</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="78"/>
         <source>Folder &amp;Names</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Назви тек</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="84"/>
         <source>Case &amp;Sensitive</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Враховувати регістр</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="88"/>
         <source>&amp;Partial Match Allowed</source>
-        <translation type="unfinished"></translation>
+        <translation>Дозволити &amp;часткові збіги</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="92"/>
         <source>&amp;Include Subfolders</source>
-        <translation type="unfinished"></translation>
+        <translation>Включати &amp;підтеки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="96"/>
         <source>&amp;Find</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Знайти</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="100"/>
         <source>&amp;Update Start Path</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Оновити початковий шлях</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FindDialog.cpp" line="102"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
 </context>
 <context>
@@ -7006,103 +7056,103 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="222"/>
         <source>Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="223"/>
         <source>fit of dataset</source>
-        <translation type="unfinished"></translation>
+        <translation>апроксимація набору даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="225"/>
         <source>using function</source>
-        <translation type="unfinished"></translation>
+        <translation>за функцією</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="229"/>
         <source>Y standard errors</source>
-        <translation type="unfinished"></translation>
+        <translation>Стандартні похибки Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="232"/>
         <source>Unknown</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідомо</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="235"/>
         <source>Associated dataset (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Пов&apos;язаний набір даних (%1)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="238"/>
         <source>Statistical (assuming Poisson distribution)</source>
-        <translation type="unfinished"></translation>
+        <translation>Статистична (за припущення розподілу Пуассона)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="241"/>
         <source>Arbitrary Dataset</source>
-        <translation type="unfinished"></translation>
+        <translation>Довільний набір даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="248"/>
         <source>Nelder-Mead Simplex</source>
-        <translation type="unfinished"></translation>
+        <translation>Симплекс Нелдера—Міда</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="250"/>
         <source>Unscaled Levenberg-Marquardt</source>
-        <translation type="unfinished"></translation>
+        <translation>Немасштабований Левенберга—Марквардта</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="252"/>
         <source>Scaled Levenberg-Marquardt</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштабований Левенберга—Марквардта</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="254"/>
         <source> algorithm with tolerance = </source>
-        <translation type="unfinished"></translation>
+        <translation> алгоритм із допуском = </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="257"/>
         <source>From x</source>
-        <translation type="unfinished"></translation>
+        <translation>Від x</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="257"/>
         <source>to x</source>
-        <translation type="unfinished"></translation>
+        <translation>до x</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="273"/>
         <location filename="../../libscidavis/src/Fit.cpp" line="313"/>
         <source>R^2</source>
-        <translation type="unfinished"></translation>
+        <translation>R^2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="277"/>
         <source>Iterations</source>
-        <translation type="unfinished"></translation>
+        <translation>Ітерацій</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="278"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>Стан</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="308"/>
         <source>Dataset</source>
-        <translation type="unfinished"></translation>
+        <translation>Набір даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="309"/>
         <source>Function</source>
-        <translation type="unfinished"></translation>
+        <translation>Функція</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="335"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="335"/>
@@ -7110,13 +7160,14 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/Fit.cpp" line="393"/>
         <location filename="../../libscidavis/src/Fit.cpp" line="414"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="336"/>
         <source>Could not allocate memory, operation aborted!
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося виділити пам&apos;ять, операцію скасовано!
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="337"/>
@@ -7126,22 +7177,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="368"/>
         <source>The curve %1 has no associated Y error bars.</source>
-        <translation type="unfinished"></translation>
+        <translation>Крива %1 не має пов&apos;язаних смуг похибок Y.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="394"/>
         <source>The column %1 has less points than the fitted data set. Please choose another column!</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпець %1 має менше точок, ніж апроксимований набір даних. Виберіть інший стовпець!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="414"/>
         <source>Parameter</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметр</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="414"/>
         <source>Value</source>
-        <translation type="unfinished"></translation>
+        <translation>Значення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="467"/>
@@ -7149,47 +7200,47 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/Fit.cpp" line="480"/>
         <location filename="../../libscidavis/src/Fit.cpp" line="487"/>
         <source>Fit Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="468"/>
         <source>You didn&apos;t specify a valid data set for this fit operation. Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви не вказали коректний набір даних для цієї апроксимації. Операцію скасовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="475"/>
         <source>There are no parameters specified for this fit operation. Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї апроксимації не вказано параметрів. Операцію скасовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="481"/>
         <source>You need at least %1 data points for this fit operation. Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї апроксимації потрібно щонайменше %1 точок даних. Операцію скасовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="488"/>
         <source>You must specify a valid fit function first. Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу потрібно вказати коректну функцію апроксимації. Операцію скасовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="519"/>
         <source>Input function error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення функції</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="610"/>
         <source>Fit failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація не вдалася</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="610"/>
         <source>An error occurred during fit!</source>
-        <translation type="unfinished"></translation>
+        <translation>Під час апроксимації сталася помилка!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="615"/>
         <source>Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація</translation>
     </message>
 </context>
 <context>
@@ -7197,58 +7248,58 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="68"/>
         <source>Fit Wizard</source>
-        <translation type="unfinished"></translation>
+        <translation>Майстер апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="99"/>
         <source>Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Крива</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="102"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="235"/>
         <source>Function</source>
-        <translation type="unfinished"></translation>
+        <translation>Функція</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="112"/>
         <source>Initial guesses</source>
-        <translation type="unfinished"></translation>
+        <translation>Початкові наближення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="129"/>
         <source>Parameter</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметр</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="129"/>
         <source>Value</source>
-        <translation type="unfinished"></translation>
+        <translation>Значення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="129"/>
         <source>Constant</source>
-        <translation type="unfinished"></translation>
+        <translation>Константа</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="134"/>
         <source>Algorithm</source>
-        <translation type="unfinished"></translation>
+        <translation>Алгоритм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="136"/>
         <source>Scaled Levenberg-Marquardt</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштабований Левенберга—Марквардта</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="137"/>
         <source>Unscaled Levenberg-Marquardt</source>
-        <translation type="unfinished"></translation>
+        <translation>Немасштабований Левенберга—Марквардта</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="138"/>
         <source>Nelder-Mead Simplex</source>
-        <translation type="unfinished"></translation>
+        <translation>Симплекс Нелдера—Міда</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="141"/>
@@ -7258,247 +7309,247 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="150"/>
         <source>From x=</source>
-        <translation type="unfinished"></translation>
+        <translation>Від x=</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="153"/>
         <source>To x=</source>
-        <translation type="unfinished"></translation>
+        <translation>До x=</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="160"/>
         <source>Iterations</source>
-        <translation type="unfinished"></translation>
+        <translation>Ітерацій</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="166"/>
         <source>Tolerance</source>
-        <translation type="unfinished"></translation>
+        <translation>Допуск</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="177"/>
         <source>Y Error Source</source>
-        <translation type="unfinished"></translation>
+        <translation>Джерело похибок Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="179"/>
         <source>Errors Unknown</source>
-        <translation type="unfinished"></translation>
+        <translation>Похибки невідомі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="180"/>
         <source>Associated</source>
-        <translation type="unfinished"></translation>
+        <translation>Пов&apos;язані</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="181"/>
         <source>Statistical (Poisson)</source>
-        <translation type="unfinished"></translation>
+        <translation>Статистичні (Пуассон)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="182"/>
         <source>Arbitrary Dataset</source>
-        <translation type="unfinished"></translation>
+        <translation>Довільний набір даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="195"/>
         <source>&lt;&lt; &amp;Edit function</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;&lt; &amp;Редагувати функцію</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="197"/>
         <source>&amp;Delete Fit Curves</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити криві апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="199"/>
         <source>&amp;Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Апроксимувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="202"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="304"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="417"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="204"/>
         <source>Custom &amp;Output &gt;&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Власний вивід &gt;&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="234"/>
         <source>Category</source>
-        <translation type="unfinished"></translation>
+        <translation>Категорія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="236"/>
         <source>Expression</source>
-        <translation type="unfinished"></translation>
+        <translation>Вираз</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="239"/>
         <source>User defined</source>
-        <translation type="unfinished"></translation>
+        <translation>Задані користувачем</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="240"/>
         <source>Built-in</source>
-        <translation type="unfinished"></translation>
+        <translation>Вбудовані</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="241"/>
         <source>Basic</source>
-        <translation type="unfinished"></translation>
+        <translation>Основні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="242"/>
         <source>Plugins</source>
-        <translation type="unfinished"></translation>
+        <translation>Плагіни</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="252"/>
         <source>Fit with &amp;built-in function</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація &amp;вбудованою функцією</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="259"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="964"/>
         <source>Polynomial Order</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядок полінома</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="270"/>
         <source>&amp;Choose plugins folder...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вибрати теку плагінів...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="274"/>
         <source>Clear user &amp;list</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити &amp;список користувача</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="279"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="280"/>
         <source>user1</source>
-        <translation type="unfinished"></translation>
+        <translation>user1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="282"/>
         <source>&amp;Save</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Зберегти</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="284"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="382"/>
         <source>Parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="287"/>
         <source>&amp;Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вилучити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="298"/>
         <source>Add &amp;expression</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати &amp;вираз</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="300"/>
         <source>Add &amp;name</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати &amp;назву</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="302"/>
         <source>Rese&amp;t</source>
-        <translation type="unfinished"></translation>
+        <translation>С&amp;кинути</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="306"/>
         <source>&amp;Fit &gt;&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Апроксимувати &gt;&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="342"/>
         <source>&amp;Uniform X Function</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Рівномірна X-функція</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="349"/>
         <source>Points</source>
-        <translation type="unfinished"></translation>
+        <translation>Точок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="364"/>
         <source>Same X as Fitting &amp;Data</source>
-        <translation type="unfinished"></translation>
+        <translation>Те саме X, що й у &amp;даних апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="369"/>
         <source>Generated Fit Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудована крива апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="373"/>
         <source>Significant Digits</source>
-        <translation type="unfinished"></translation>
+        <translation>Значущі цифри</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="379"/>
         <source>Parameters &amp;Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця &amp;параметрів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="381"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="386"/>
         <source>Name: </source>
-        <translation type="unfinished"></translation>
+        <translation>Назва: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="384"/>
         <source>Covariance &amp;Matrix</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Матриця коваріації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="387"/>
         <source>CovMatrix</source>
-        <translation type="unfinished"></translation>
+        <translation>МатрКов</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="390"/>
         <source>Scale Errors with sqrt(Chi^2/doF)</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштабувати похибки за sqrt(Chi^2/doF)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="394"/>
         <source>Parameters Output</source>
-        <translation type="unfinished"></translation>
+        <translation>Вивід параметрів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="397"/>
         <source>&amp;Write Parameters to Result Log</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Записати параметри в журнал результатів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="401"/>
         <source>&amp;Paste Parameters to Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити параметри на графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="407"/>
         <source>&lt;&lt; &amp;Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;&lt; &amp;Апроксимація</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="412"/>
         <source>&amp;Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Застосувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="458"/>
@@ -7506,23 +7557,23 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/FitDialog.cpp" line="477"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="483"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="459"/>
         <source>Please enter a valid name for the parameters table.</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть коректну назву таблиці параметрів.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="464"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="483"/>
         <source>Please perform a fit first and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу виконайте апроксимацію й повторіть спробу.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="478"/>
         <source>Please enter a valid name for the covariance matrix.</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть коректну назву матриці коваріації.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="538"/>
@@ -7530,122 +7581,122 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/FitDialog.cpp" line="548"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="563"/>
         <source>Input function error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення функції</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="539"/>
         <source>Please enter a valid function!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть коректну функцію!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="544"/>
         <source>Please enter a function name!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть назву функції!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="549"/>
         <source>Please enter at least one parameter name!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть назву щонайменше одного параметра!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="555"/>
         <source>Error: function name</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка: назва функції</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="557"/>
         <source> is a built-in function name&lt;p&gt;You must choose another name for your function!</source>
-        <translation type="unfinished"></translation>
+        <translation> є назвою вбудованої функції&lt;p&gt;Виберіть для своєї функції іншу назву!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="564"/>
         <source>You can&apos;t define functions recursively!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не можна визначати функції рекурсивно!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="826"/>
         <source>Fit with selected &amp;user function</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація вибраною &amp;користувацькою функцією</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="833"/>
         <source>Fit using &amp;built-in function</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація &amp;вбудованою функцією</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="845"/>
         <source>Fit using &amp;plugin function</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація функцією з &amp;плагіна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="860"/>
         <source>Choose the plugins folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть теку плагінів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="954"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="959"/>
         <source>Peaks</source>
-        <translation type="unfinished"></translation>
+        <translation>Піки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1020"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1021"/>
         <source>The curve &lt;b&gt; %1 &lt;/b&gt; doesn&apos;t exist anymore! Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Кривої &lt;b&gt; %1 &lt;/b&gt; більше не існує! Операцію скасовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1039"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1250"/>
         <source>Start limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка початкової межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1049"/>
         <source>End limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка кінцевої межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1055"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1239"/>
         <source>Input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1056"/>
         <source>Please enter x limits that satisfy: from &lt; end!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть межі x, що задовольняють умову: від &lt; до!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1066"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1072"/>
         <source>Tolerance input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення допуску</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1073"/>
         <source>The tolerance value must be positive and less than 1!</source>
-        <translation type="unfinished"></translation>
+        <translation>Значення допуску має бути додатним і меншим за 1!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1172"/>
         <source>MultiPeak</source>
-        <translation type="unfinished"></translation>
+        <translation>Багатопікова</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1240"/>
         <source>Please enter initial guesses for your parameters!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть початкові наближення для параметрів!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1269"/>
         <location filename="../../libscidavis/src/FitDialog.cpp" line="1270"/>
         <source>No data tables</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає таблиць даних</translation>
     </message>
 </context>
 <context>
@@ -7653,7 +7704,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/FunctionCurve.cpp" line="147"/>
         <source>Input function error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення функції</translation>
     </message>
 </context>
 <context>
@@ -7661,55 +7712,55 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="48"/>
         <source>Add function curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати криву функції</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="52"/>
         <source>Curve type </source>
-        <translation type="unfinished"></translation>
+        <translation>Тип кривої </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="54"/>
         <source>Function</source>
-        <translation type="unfinished"></translation>
+        <translation>Функція</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="55"/>
         <source>Parametric plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметричний графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="56"/>
         <source>Polar plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Полярний графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="64"/>
         <source>f(x)= </source>
-        <translation type="unfinished"></translation>
+        <translation>f(x)= </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="68"/>
         <source>From x= </source>
-        <translation type="unfinished"></translation>
+        <translation>Від x= </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="72"/>
         <source>To x= </source>
-        <translation type="unfinished"></translation>
+        <translation>До x= </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="76"/>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="108"/>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="140"/>
         <source>Points</source>
-        <translation type="unfinished"></translation>
+        <translation>Точок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="88"/>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="120"/>
         <source>Parameter</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметр</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="92"/>
@@ -7726,80 +7777,80 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="100"/>
         <source>x = </source>
-        <translation type="unfinished"></translation>
+        <translation>x = </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="104"/>
         <source>y = </source>
-        <translation type="unfinished"></translation>
+        <translation>y = </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="132"/>
         <source>R =</source>
-        <translation type="unfinished"></translation>
+        <translation>R =</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="136"/>
         <source>Theta =</source>
-        <translation type="unfinished"></translation>
+        <translation>Тета =</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="151"/>
         <source>&amp;Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Застосувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="152"/>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="187"/>
         <source>Clear Function</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити функцію</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="153"/>
         <source>Ok</source>
-        <translation type="unfinished"></translation>
+        <translation>Гаразд</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="155"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="185"/>
         <source>Clear List</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити список</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="268"/>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="328"/>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="393"/>
         <source>Start limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка початкової межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="277"/>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="338"/>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="403"/>
         <source>End limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка кінцевої межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="283"/>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="344"/>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="409"/>
         <source>Input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="284"/>
         <source>Please enter x limits that satisfy: from &lt; end!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть межі x, що задовольняють умову: від &lt; до!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="345"/>
         <location filename="../../libscidavis/src/FunctionDialog.cpp" line="410"/>
         <source>Please enter parameter limits that satisfy: from &lt; end!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть межі параметра, що задовольняють умову: від &lt; до!</translation>
     </message>
 </context>
 <context>
@@ -7807,27 +7858,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="491"/>
         <source>(offset)</source>
-        <translation type="unfinished"></translation>
+        <translation>(зсув)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="491"/>
         <source>(height)</source>
-        <translation type="unfinished"></translation>
+        <translation>(висота)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="491"/>
         <source>(center)</source>
-        <translation type="unfinished"></translation>
+        <translation>(центр)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="491"/>
         <source>(width)</source>
-        <translation type="unfinished"></translation>
+        <translation>(ширина)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="496"/>
         <source>GaussAmp Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація амплітудним гаусіаном</translation>
     </message>
 </context>
 <context>
@@ -7836,31 +7887,31 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="426"/>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="448"/>
         <source>Gauss</source>
-        <translation type="unfinished"></translation>
+        <translation>Гаус</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="427"/>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="449"/>
         <source>(area)</source>
-        <translation type="unfinished"></translation>
+        <translation>(площа)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="427"/>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="449"/>
         <source>(center)</source>
-        <translation type="unfinished"></translation>
+        <translation>(центр)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="427"/>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="449"/>
         <source>(width)</source>
-        <translation type="unfinished"></translation>
+        <translation>(ширина)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="427"/>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="449"/>
         <source>(offset)</source>
-        <translation type="unfinished"></translation>
+        <translation>(зсув)</translation>
     </message>
 </context>
 <context>
@@ -7868,12 +7919,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="773"/>
         <source>Internal Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Внутрішня помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="774"/>
         <source>&lt;html&gt;Failed to set axis labels on Graph %1. Maybe you&apos;re trying to open a corrupted project file; or there&apos;s some problem within SciDAVis. Please report this as a bug (together with detailed instructions how to reproduce this message or the corrupted file).&lt;p&gt;&lt;a href=&quot;https://sourceforge.net/tracker/?group_id=199120&amp;atid=968214&gt;&quot;&gt;bug tracker: https://sourceforge.net/tracker/?group_id=199120&amp;atid=968214&lt;/a&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;Не вдалося встановити підписи осей на графіку %1. Можливо, ви намагаєтеся відкрити пошкоджений файл проєкту, або в SciDAVis є якась проблема. Повідомте про це як про помилку (разом з докладними інструкціями, як відтворити це повідомлення, або з пошкодженим файлом).&lt;p&gt;&lt;a href=&quot;https://sourceforge.net/tracker/?group_id=199120&amp;atid=968214&gt;&quot;&gt;трекер помилок: https://sourceforge.net/tracker/?group_id=199120&amp;atid=968214&lt;/a&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="814"/>
@@ -7882,23 +7933,23 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/Graph.cpp" line="1375"/>
         <location filename="../../libscidavis/src/Graph.cpp" line="5066"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="815"/>
         <source>Couldn&apos;t change the axis type to the requested format!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося змінити тип осі на потрібний формат!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="1342"/>
         <location filename="../../libscidavis/src/Graph.cpp" line="1375"/>
         <source>Please provide a valid file name!</source>
-        <translation type="unfinished"></translation>
+        <translation>Вкажіть коректне ім&apos;я файлу!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="1360"/>
         <source>File format not handled, operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Формат файлу не підтримується, операцію скасовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="1386"/>
@@ -7906,89 +7957,89 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/Graph.cpp" line="4268"/>
         <location filename="../../libscidavis/src/Graph.cpp" line="5054"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="1387"/>
         <source>Output in postscript format is not available for Qt5, using PDF</source>
-        <translation type="unfinished"></translation>
+        <translation>Вивід у форматі PostScript недоступний у Qt5, використовується PDF</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="1717"/>
         <source>Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="3703"/>
         <location filename="../../libscidavis/src/Graph.cpp" line="3733"/>
         <source>File open error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка відкриття файлу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="3704"/>
         <location filename="../../libscidavis/src/Graph.cpp" line="3734"/>
         <source>Image file: &lt;p&gt;&lt;b&gt; %1 &lt;/b&gt;&lt;p&gt;does not exist anymore!</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл зображення &lt;p&gt;&lt;b&gt; %1 &lt;/b&gt;&lt;p&gt;більше не існує!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="3945"/>
         <source>1</source>
         <comment>curve data table x column name</comment>
-        <translation type="unfinished"></translation>
+        <translation>1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="3946"/>
         <source>2</source>
         <comment>curve data table y column name</comment>
-        <translation type="unfinished"></translation>
+        <translation>2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="3953"/>
         <source>Data set generated from curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Набір даних, побудований за кривою</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="3954"/>
         <source>Curve data %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Дані кривої %1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="4265"/>
         <source>The columns</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="4266"/>
         <source>are empty and will not be added to the plot!</source>
-        <translation type="unfinished"></translation>
+        <translation>порожні й не будуть додані до графіка!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="4269"/>
         <source>The column</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпець</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="4270"/>
         <source>is empty and will not be added to the plot!</source>
-        <translation type="unfinished"></translation>
+        <translation>порожній і не буде доданий до графіка!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="4276"/>
         <location filename="../../libscidavis/src/Graph.cpp" line="4322"/>
         <source>&amp;Cut</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вирізати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="4277"/>
         <location filename="../../libscidavis/src/Graph.cpp" line="4323"/>
         <source>&amp;Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Копіювати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="4278"/>
         <location filename="../../libscidavis/src/Graph.cpp" line="4324"/>
         <source>&amp;Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="4280"/>
@@ -7998,47 +8049,47 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/Graph.cpp" line="4340"/>
         <location filename="../../libscidavis/src/Graph.cpp" line="4368"/>
         <source>&amp;Properties...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Властивості...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="4352"/>
         <source>&amp;Rescale to show all</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Масштабувати, щоб показати все</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="4353"/>
         <source>Ctrl+Shift+R</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Shift+R</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="4355"/>
         <source>&amp;Hide axis</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Сховати вісь</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="4357"/>
         <source>&amp;Show grids</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Показати сітки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="4367"/>
         <source>&amp;Scale...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Масштаб...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="5055"/>
         <source>There are no curves available on this plot!</source>
-        <translation type="unfinished"></translation>
+        <translation>На цьому графіку немає жодної кривої!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.cpp" line="5067"/>
         <source>There are no curves with more than two points on this plot. Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>На цьому графіку немає кривих із понад двома точками. Операцію скасовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph.h" line="661"/>
         <source>F</source>
-        <translation type="unfinished"></translation>
+        <translation>F</translation>
     </message>
 </context>
 <context>
@@ -8046,42 +8097,42 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Graph3D.cpp" line="187"/>
         <source>X axis</source>
-        <translation type="unfinished"></translation>
+        <translation>Вісь X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph3D.cpp" line="194"/>
         <source>Y axis</source>
-        <translation type="unfinished"></translation>
+        <translation>Вісь Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph3D.cpp" line="201"/>
         <source>Z axis</source>
-        <translation type="unfinished"></translation>
+        <translation>Вісь Z</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph3D.cpp" line="1941"/>
         <source>IO Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка вводу/виводу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph3D.cpp" line="1942"/>
         <source>Could not print: &lt;h4&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося надрукувати: &lt;h4&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph3D.cpp" line="1994"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph3D.cpp" line="1994"/>
         <source>Please provide a valid file name!</source>
-        <translation type="unfinished"></translation>
+        <translation>Вкажіть коректне ім&apos;я файлу!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Graph3D.cpp" line="2006"/>
         <source> not supported</source>
-        <translation type="unfinished"></translation>
+        <translation> не підтримується</translation>
     </message>
 </context>
 <context>
@@ -8089,12 +8140,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="37"/>
         <source>Image Geometry</source>
-        <translation type="unfinished"></translation>
+        <translation>Геометрія зображення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="39"/>
         <source>Origin</source>
-        <translation type="unfinished"></translation>
+        <translation>Початок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="42"/>
@@ -8102,52 +8153,52 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="58"/>
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="62"/>
         <source> pixels</source>
-        <translation type="unfinished"></translation>
+        <translation> пікселів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="49"/>
         <source>X= </source>
-        <translation type="unfinished"></translation>
+        <translation>X= </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="51"/>
         <source>Y= </source>
-        <translation type="unfinished"></translation>
+        <translation>Y= </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="55"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="65"/>
         <source>width= </source>
-        <translation type="unfinished"></translation>
+        <translation>ширина= </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="68"/>
         <source>height= </source>
-        <translation type="unfinished"></translation>
+        <translation>висота= </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="71"/>
         <source>Keep aspect ratio</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберігати співвідношення сторін</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="81"/>
         <source>&amp;Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Застосувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="82"/>
         <source>&amp;Ok</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Гаразд</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageDialog.cpp" line="83"/>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
 </context>
 <context>
@@ -8155,199 +8206,199 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="48"/>
         <source>Choose a filename to save under</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть ім&apos;я файлу для збереження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="92"/>
         <source>Resolution (DPI)</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільна здатність (DPI)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="100"/>
         <source>Export in &amp;color</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт у &amp;кольорі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="105"/>
         <source>Export to &amp;standard page size</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт зі &amp;стандартним розміром сторінки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="109"/>
         <source>A0 - 841 x 1189 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>A0 - 841 x 1189 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="110"/>
         <source>A1 - 594 x 841 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>A1 - 594 x 841 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="111"/>
         <source>A2 - 420 x 594 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>A2 - 420 x 594 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="112"/>
         <source>A3 - 297 x 420 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>A3 - 297 x 420 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="113"/>
         <source>A4 - 210 x 297 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>A4 - 210 x 297 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="114"/>
         <source>A5 - 148 x 210 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>A5 - 148 x 210 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="115"/>
         <source>A6 - 105 x 148 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>A6 - 105 x 148 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="116"/>
         <source>A7 - 74 x 105 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>A7 - 74 x 105 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="117"/>
         <source>A8 - 52 x 74 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>A8 - 52 x 74 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="118"/>
         <source>A9 - 37 x 52 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>A9 - 37 x 52 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="119"/>
         <source>B0 - 1030 x 1456 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>B0 - 1030 x 1456 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="120"/>
         <source>B1 - 728 x 1030 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>B1 - 728 x 1030 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="121"/>
         <source>B2 - 515 x 728 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>B2 - 515 x 728 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="122"/>
         <source>B3 - 364 x 515 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>B3 - 364 x 515 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="123"/>
         <source>B4 - 257 x 364 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>B4 - 257 x 364 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="124"/>
         <source>B5 - 182 x 257 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>B5 - 182 x 257 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="125"/>
         <source>B6 - 128 x 182 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>B6 - 128 x 182 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="126"/>
         <source>B7 - 91 x 128 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>B7 - 91 x 128 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="127"/>
         <source>B8 - 64 x 91 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>B8 - 64 x 91 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="128"/>
         <source>B9 - 45 x 64 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>B9 - 45 x 64 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="129"/>
         <source>B10 - 32 x 45 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>B10 - 32 x 45 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="130"/>
         <source>C5E - 163 x 226 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>C5E - 163 x 226 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="131"/>
         <source>Comm10E - 105 x 241 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Comm10E - 105 x 241 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="132"/>
         <source>DLE - 110 x 220 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>DLE - 110 x 220 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="133"/>
         <source>Executive - 191 x 254 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Executive - 191 x 254 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="134"/>
         <source>Folio 210 x 330 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Folio 210 x 330 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="135"/>
         <source>Ledger 432 x 279 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Ledger 432 x 279 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="136"/>
         <source>Legal 216 x 356 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Legal 216 x 356 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="137"/>
         <source>Letter 216 x 279 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Letter 216 x 279 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="138"/>
         <source>Tabloid 279 x 432 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabloid 279 x 432 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="140"/>
         <source>Page size</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір сторінки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="146"/>
         <source>Orientation</source>
-        <translation type="unfinished"></translation>
+        <translation>Орієнтація</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="148"/>
         <source>Portrait</source>
         <comment>page orientation</comment>
-        <translation type="unfinished"></translation>
+        <translation>Книжкова</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="150"/>
         <source>Landscape</source>
         <comment>page orientation</comment>
-        <translation type="unfinished"></translation>
+        <translation>Альбомна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="160"/>
         <source>&amp;Keep aspect ratio</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Зберігати співвідношення сторін</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="165"/>
@@ -8392,7 +8443,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="208"/>
         <source>Image quality</source>
-        <translation type="unfinished"></translation>
+        <translation>Якість зображення</translation>
     </message>
 </context>
 <context>
@@ -8405,52 +8456,52 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="51"/>
         <source>All files</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі файли</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="52"/>
         <source>Text files</source>
-        <translation type="unfinished"></translation>
+        <translation>Текстові файли</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="53"/>
         <source>Data files</source>
-        <translation type="unfinished"></translation>
+        <translation>Файли даних</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="54"/>
         <source>Comma Separated Values</source>
-        <translation type="unfinished"></translation>
+        <translation>Значення, розділені комами</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="90"/>
         <source>Import each file as: </source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати кожен файл як: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="93"/>
         <source>New Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова таблиця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="94"/>
         <source>New Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>Нові стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="95"/>
         <source>New Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Нові рядки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="96"/>
         <source>Overwrite Current Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Перезаписати поточну таблицю</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="99"/>
         <source>Separator:</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільник:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="102"/>
@@ -8459,7 +8510,7 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="228"/>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="230"/>
         <source>TAB</source>
-        <translation type="unfinished"></translation>
+        <translation>TAB</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="103"/>
@@ -8467,7 +8518,7 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="107"/>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="232"/>
         <source>SPACE</source>
-        <translation type="unfinished"></translation>
+        <translation>Пробіл</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="115"/>
@@ -8475,33 +8526,37 @@ p, li { white-space: pre-wrap; }
 The following special codes can be used:
 \t for a TAB character 
 \s for a SPACE</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільник стовпців можна налаштувати. 
+Можна використовувати такі спеціальні коди:
+\t для символу табуляції 
+\s для пробілу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="118"/>
         <source>The separator must not contain the following characters: 
 0-9eE.+-</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільник не повинен містити таких символів: 
+0-9eE.+-</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="124"/>
         <source>Ignore first</source>
-        <translation type="unfinished"></translation>
+        <translation>Пропустити перші</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="128"/>
         <source>lines</source>
-        <translation type="unfinished"></translation>
+        <translation>рядків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="132"/>
         <source>Use first row to &amp;name columns</source>
-        <translation type="unfinished"></translation>
+        <translation>Перший рядок — &amp;назви стовпців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="135"/>
         <source>&amp;Remove white spaces from line ends</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вилучати пробіли наприкінці рядків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="139"/>
@@ -8510,14 +8565,18 @@ removed from the beginning and the end of
 the lines in the ASCII file.</source>
         <comment>when translating this check the what&apos;s this functions and tool tips to place the &apos;
 &apos;s correctly</comment>
-        <translation type="unfinished"></translation>
+        <translation>Якщо вибрати цей параметр, усі пробіли на початку та в кінці 
+рядків у файлі 
+ASCII буде вилучено.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="144"/>
         <source>Warning: checking this option leads to column 
 overlaping if the columns in the ASCII file don&apos;t 
 have the same number of rows.</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження: вибір цього параметра призводить до накладання 
+стовпців, якщо стовпці у файлі ASCII мають 
+різну кількість рядків.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="147"/>
@@ -8527,12 +8586,14 @@ define the column separator using TAB and
 SPACE characters.</source>
         <comment>when translating this check the what&apos;s this functions and tool tips to place the &apos;
 &apos;s correctly</comment>
-        <translation type="unfinished"></translation>
+        <translation>Щоб уникнути цієї проблеми, точно 
+визначте роздільник стовпців за допомогою символів TAB і 
+пробілу.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="154"/>
         <source>&amp;Simplify white spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Спрощувати пробіли</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="158"/>
@@ -8543,7 +8604,11 @@ whitespaces (including the TAB character) will
 be replaced with a single space.</source>
         <comment>when translating this check the what&apos;s this functions and tool tips to place the &apos;
 &apos;s correctly</comment>
-        <translation type="unfinished"></translation>
+        <translation>Якщо вибрати цей параметр, усі пробіли на початку та в кінці 
+рядків буде вилучено, а кожну послідовність 
+внутрішніх пробілів (разом із символом табуляції) 
+буде замінено 
+одним пробілом.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="164"/>
@@ -8552,84 +8617,88 @@ overlaping if the columns in the ASCII file don&apos;t
 have the same number of rows.</source>
         <comment>when translating this check the what&apos;s this functions and tool tips to place the &apos;
 &apos;s correctly</comment>
-        <translation type="unfinished"></translation>
+        <translation>Попередження: вибір цього параметра призводить до накладання 
+стовпців, якщо стовпці у файлі ASCII мають 
+різну кількість рядків.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="176"/>
         <source>&amp;Numeric data</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Числові дані</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="179"/>
         <source>Decimal Separators</source>
-        <translation type="unfinished"></translation>
+        <translation>Десятковий роздільник</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="181"/>
         <source>default</source>
-        <translation type="unfinished"></translation>
+        <translation>за замовчуванням</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="190"/>
         <source>Re&amp;member the above options</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Запам&apos;ятати наведені параметри</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="192"/>
         <source>&amp;Help</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Довідка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="248"/>
         <source>The column separator can be customized. The following special codes can be used:
 \t for a TAB character 
 \s for a SPACE</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільник стовпців можна налаштувати. Можна використовувати такі спеціальні коди:
+\t для символу табуляції 
+\s для пробілу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="250"/>
         <source>The separator must not contain the following characters: 0-9eE.+-</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільник не повинен містити таких символів: 0-9eE.+-</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="251"/>
         <source>Remove white spaces from line ends</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучати пробіли наприкінці рядків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="252"/>
         <source>By checking this option all white spaces will be removed from the beginning and the end of the lines in the ASCII file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Якщо вибрати цей параметр, усі пробіли на початку та в кінці рядків у файлі ASCII буде вилучено.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="255"/>
         <source>Simplify white spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>Спрощувати пробіли</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="256"/>
         <source>By checking this option each sequence of internal whitespaces (including the TAB character) will be replaced with a single space.</source>
-        <translation type="unfinished"></translation>
+        <translation>Якщо вибрати цей параметр, кожну послідовність внутрішніх пробілів (разом із символом табуляції) буде замінено одним пробілом.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="258"/>
         <source>By checking this option all white spaces will be removed from the beginning and the end of the lines and each sequence of internal whitespaces (including the TAB character) will be replaced with a single space.</source>
-        <translation type="unfinished"></translation>
+        <translation>Якщо вибрати цей параметр, усі пробіли на початку та в кінці рядків буде вилучено, а кожну послідовність внутрішніх пробілів (разом із символом табуляції) буде замінено одним пробілом.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="263"/>
         <source>Warning: using these two last options leads to column overlaping if the columns in the ASCII file don&apos;t have the same number of rows.</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження: використання двох останніх параметрів призводить до накладання стовпців, якщо стовпці у файлі ASCII мають різну кількість рядків.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="266"/>
         <source>To avoid this problem you should precisely define the column separator using TAB and SPACE characters.</source>
-        <translation type="unfinished"></translation>
+        <translation>Щоб уникнути цієї проблеми, точно визначте роздільник стовпців за допомогою символів TAB і пробілу.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImportASCIIDialog.cpp" line="269"/>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>Довідка</translation>
     </message>
 </context>
 <context>
@@ -8637,112 +8706,115 @@ have the same number of rows.</source>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="48"/>
         <source>Integration Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри інтегрування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="53"/>
         <source>Integration of</source>
-        <translation type="unfinished"></translation>
+        <translation>Інтегрування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="57"/>
         <source>Interpolation</source>
-        <translation type="unfinished"></translation>
+        <translation>Інтерполяція</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="59"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінійна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="60"/>
         <source>Cubic</source>
-        <translation type="unfinished"></translation>
+        <translation>Кубічна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="61"/>
         <source>Non-rounded Akima</source>
-        <translation type="unfinished"></translation>
+        <translation>Сплайн Акіми без округлення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="64"/>
         <source>Lower limit</source>
-        <translation type="unfinished"></translation>
+        <translation>Нижня межа</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="68"/>
         <source>Upper limit</source>
-        <translation type="unfinished"></translation>
+        <translation>Верхня межа</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="73"/>
         <source>&amp;Integrate</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Інтегрувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="75"/>
         <source>&amp;Help</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Довідка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="76"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="101"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="101"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="102"/>
         <source>The curve &lt;b&gt; %1 &lt;/b&gt; doesn&apos;t exist anymore! Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Кривої &lt;b&gt; %1 &lt;/b&gt; більше не існує! Операцію скасовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="128"/>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="137"/>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="179"/>
         <source>Input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="129"/>
         <source>Please give a number larger or equal to the minimum value of X, for the lower limit.
  If you do not know that value, type min in the box.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вкажіть для нижньої межі число, не менше за мінімальне значення X.
+ Якщо ви не знаєте цього значення, введіть min у поле.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="138"/>
         <source>Please give a number smaller or equal to the maximum value of X, for the lower limit.
  If you do not know that value, type max in the box.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вкажіть для нижньої межі число, не більше за максимальне значення X.
+ Якщо ви не знаєте цього значення, введіть max у поле.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="146"/>
         <source>Start limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка початкової межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="180"/>
         <source>Please give a number larger or equal to the minimum value of X, for the upper limit.
  If you do not know that value, type min in the box.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вкажіть для верхньої межі число, не менше за мінімальне значення X.
+ Якщо ви не знаєте цього значення, введіть min у поле.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="188"/>
         <source>End limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка кінцевої межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="250"/>
         <source>Help for Integration</source>
-        <translation type="unfinished"></translation>
+        <translation>Довідка з інтегрування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/IntDialog.cpp" line="251"/>
@@ -8756,7 +8828,16 @@ have the same number of rows.</source>
  Because, sometimes we ask for too much accuracy, the number of iterations makes sure that the solver will not work for ever.
  IMPORTANT 
 The limits must be within the range of x; If you do not know the maximum (minimum) value of x, type max (min) in the boxes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Інтегрування кривої складається з п&apos;яти кроків:
+ 1) Виберіть криву, яку потрібно проінтегрувати
+ 2) Задайте порядок інтегрування. Що він вищий, то точніший обчислення
+ 3) Виберіть кількість ітерацій 
+ 4) Виберіть допуск 
+ 5) Виберіть нижню та верхню межі.
+ Код інтегрує криву ітераційним алгоритмом. Допуск визначає критерій завершення розв&apos;язувача.
+ Оскільки іноді вимагають надто високої точності, кількість ітерацій гарантує, що розв&apos;язувач не працюватиме вічно.
+ ВАЖЛИВО 
+Межі мають лежати в діапазоні x; якщо ви не знаєте максимального (мінімального) значення x, введіть у поля max (min).</translation>
     </message>
 </context>
 <context>
@@ -8764,96 +8845,96 @@ The limits must be within the range of x; If you do not know the maximum (minimu
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="66"/>
         <source>Integration</source>
-        <translation type="unfinished"></translation>
+        <translation>Інтегрування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="99"/>
         <location filename="../../libscidavis/src/Integration.cpp" line="109"/>
         <location filename="../../libscidavis/src/Integration.cpp" line="140"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="99"/>
         <location filename="../../libscidavis/src/Integration.cpp" line="109"/>
         <location filename="../../libscidavis/src/Integration.cpp" line="140"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="100"/>
         <source>Unknown interpolation method. Valid values are: 0 - Linear, 1 - Cubic, 2 - Akima.</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідомий метод інтерполяції. Допустимі значення: 0 — лінійна, 1 — кубічна, 2 — Акіми.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="110"/>
         <source>Several data points have the same x value causing divisions by zero, operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Кілька точок даних мають однакове значення x, що спричиняє ділення на нуль, операцію скасовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="125"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінійна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="129"/>
         <source>Cubic</source>
-        <translation type="unfinished"></translation>
+        <translation>Кубічна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="133"/>
         <source>Akima</source>
-        <translation type="unfinished"></translation>
+        <translation>Акіма</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="141"/>
         <source>You need at least %1 points in order to perform this operation!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї операції потрібно щонайменше %1 точок!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="150"/>
         <source>Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="152"/>
         <source>Numerical integration of</source>
-        <translation type="unfinished"></translation>
+        <translation>Чисельне інтегрування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="153"/>
         <source> using </source>
-        <translation type="unfinished"></translation>
+        <translation> методом </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="153"/>
         <source>Interpolation</source>
-        <translation type="unfinished"></translation>
+        <translation>Інтерполяція</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="157"/>
         <source>Points</source>
-        <translation type="unfinished"></translation>
+        <translation>Точок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="157"/>
         <source>from</source>
-        <translation type="unfinished"></translation>
+        <translation>від</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="159"/>
         <source>to</source>
-        <translation type="unfinished"></translation>
+        <translation>до</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="171"/>
         <source>Peak at</source>
-        <translation type="unfinished"></translation>
+        <translation>Пік у</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Integration.cpp" line="174"/>
         <source>Area</source>
-        <translation type="unfinished"></translation>
+        <translation>Площа</translation>
     </message>
 </context>
 <context>
@@ -8863,7 +8944,7 @@ The limits must be within the range of x; If you do not know the maximum (minimu
         <location filename="../../libscidavis/src/Interpolation.cpp" line="91"/>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="136"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="55"/>
@@ -8871,59 +8952,59 @@ The limits must be within the range of x; If you do not know the maximum (minimu
         <location filename="../../libscidavis/src/Interpolation.cpp" line="91"/>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="136"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="56"/>
         <source>Unknown interpolation method. Valid values are: 0 - Linear, 1 - Cubic, 2 - Akima.</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідомий метод інтерполяції. Допустимі значення: 0 — лінійна, 1 — кубічна, 2 — Акіми.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="64"/>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="65"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінійна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="64"/>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="68"/>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="72"/>
         <source>Int</source>
-        <translation type="unfinished"></translation>
+        <translation>Інт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="65"/>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="69"/>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="73"/>
         <source>Interpolation</source>
-        <translation type="unfinished"></translation>
+        <translation>Інтерполяція</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="68"/>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="69"/>
         <source>Cubic</source>
-        <translation type="unfinished"></translation>
+        <translation>Кубічна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="72"/>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="73"/>
         <source>Akima</source>
-        <translation type="unfinished"></translation>
+        <translation>Акіма</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="84"/>
         <source>Unknown interpolation method, valid values are: 0 - Linear, 1 - Cubic, 2 - Akima.</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідомий метод інтерполяції. Допустимі значення: 0 — лінійна, 1 — кубічна, 2 — Акіми.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="92"/>
         <source>You need at least %1 points in order to perform this operation!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї операції потрібно щонайменше %1 точок!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Interpolation.cpp" line="137"/>
         <source>Several data points have the same x value causing divisions by zero, operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Кілька точок даних мають однакове значення x, що спричиняє ділення на нуль, операцію скасовано!</translation>
     </message>
 </context>
 <context>
@@ -8931,52 +9012,52 @@ The limits must be within the range of x; If you do not know the maximum (minimu
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="46"/>
         <source>Interpolation Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри інтерполяції</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="50"/>
         <source>Make curve from</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати криву за</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="55"/>
         <source>Spline</source>
-        <translation type="unfinished"></translation>
+        <translation>Сплайн</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="57"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінійна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="58"/>
         <source>Cubic</source>
-        <translation type="unfinished"></translation>
+        <translation>Кубічна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="59"/>
         <source>Non-rounded Akima</source>
-        <translation type="unfinished"></translation>
+        <translation>Сплайн Акіми без округлення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="62"/>
         <source>Points</source>
-        <translation type="unfinished"></translation>
+        <translation>Точок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="69"/>
         <source>From Xmin</source>
-        <translation type="unfinished"></translation>
+        <translation>Від Xmin</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="71"/>
         <source>0</source>
-        <translation type="unfinished"></translation>
+        <translation>0</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="74"/>
         <source>To Xmax</source>
-        <translation type="unfinished"></translation>
+        <translation>До Xmax</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="78"/>
@@ -8986,42 +9067,42 @@ The limits must be within the range of x; If you do not know the maximum (minimu
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="85"/>
         <source>&amp;Make</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Побудувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="87"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="110"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="111"/>
         <source>The curve &lt;b&gt; %1 &lt;/b&gt; doesn&apos;t exist anymore! Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Кривої &lt;b&gt; %1 &lt;/b&gt; більше не існує! Операцію скасовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="123"/>
         <source>Start limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка початкової межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="133"/>
         <source>End limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка кінцевої межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="139"/>
         <source>Input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/InterpolationDialog.cpp" line="140"/>
         <source>Please enter x limits that satisfy: from &lt; to!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть межі x, що задовольняють умову: від &lt; до!</translation>
     </message>
 </context>
 <context>
@@ -9029,38 +9110,38 @@ The limits must be within the range of x; If you do not know the maximum (minimu
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="45"/>
         <source>Arrange Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти шари</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="47"/>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Шари</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="49"/>
         <source>Number</source>
-        <translation type="unfinished"></translation>
+        <translation>Кількість</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="54"/>
         <source>Automatic &amp;layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичне &amp;розташування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="59"/>
         <source>Alignement</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівнювання</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="61"/>
         <source>Horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation>Горизонтальна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="64"/>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="71"/>
         <source>Center</source>
-        <translation type="unfinished"></translation>
+        <translation>По центру</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="65"/>
@@ -9075,7 +9156,7 @@ The limits must be within the range of x; If you do not know the maximum (minimu
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="69"/>
         <source>Vertical</source>
-        <translation type="unfinished"></translation>
+        <translation>Вертикальна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="72"/>
@@ -9095,17 +9176,17 @@ The limits must be within the range of x; If you do not know the maximum (minimu
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="79"/>
         <source>Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="83"/>
         <source>Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Рядків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="88"/>
         <source>&amp;Layer Canvas Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір &amp;полотна шару</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="93"/>
@@ -9122,103 +9203,103 @@ The limits must be within the range of x; If you do not know the maximum (minimu
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="136"/>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="142"/>
         <source> pixels</source>
-        <translation type="unfinished"></translation>
+        <translation> пікселів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="99"/>
         <source>Height</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="106"/>
         <source>Spacing</source>
-        <translation type="unfinished"></translation>
+        <translation>Інтервал</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="108"/>
         <source>Columns gap</source>
-        <translation type="unfinished"></translation>
+        <translation>Проміжок між стовпцями</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="114"/>
         <source>Rows gap</source>
-        <translation type="unfinished"></translation>
+        <translation>Проміжок між рядками</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="120"/>
         <source>Left margin</source>
-        <translation type="unfinished"></translation>
+        <translation>Ліве поле</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="126"/>
         <source>Right margin</source>
-        <translation type="unfinished"></translation>
+        <translation>Праве поле</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="132"/>
         <source>Top margin</source>
-        <translation type="unfinished"></translation>
+        <translation>Верхнє поле</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="138"/>
         <source>Bottom margin</source>
-        <translation type="unfinished"></translation>
+        <translation>Нижнє поле</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="149"/>
         <source>&amp;Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Застосувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="150"/>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="151"/>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="210"/>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="207"/>
         <source>Delete Layers?</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити шари?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="208"/>
         <source>You are about to delete %1 existing layers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви збираєтеся видалити наявні шари (%1).</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="209"/>
         <source>Are you sure you want to continue this operation?</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви впевнені, що хочете продовжити цю операцію?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="210"/>
         <source>&amp;Continue</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Продовжити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="228"/>
         <source>Columns input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення стовпців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="229"/>
         <source>The number of columns you&apos;ve entered is greater than the number of graphs (%1)!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введена кількість стовпців більша за кількість графіків (%1)!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="238"/>
         <source>Rows input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення рядків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LayerDialog.cpp" line="239"/>
         <source>The number of rows you&apos;ve entered is greater than the number of graphs (%1)!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введена кількість рядків більша за кількість графіків (%1)!</translation>
     </message>
 </context>
 <context>
@@ -9226,99 +9307,99 @@ The limits must be within the range of x; If you do not know the maximum (minimu
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="52"/>
         <source>Line options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="64"/>
         <source>Arrow at &amp;start</source>
-        <translation type="unfinished"></translation>
+        <translation>Стрілка на &amp;початку</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="69"/>
         <source>Arrow at &amp;end</source>
-        <translation type="unfinished"></translation>
+        <translation>Стрілка в &amp;кінці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="82"/>
         <source>Opti&amp;ons</source>
-        <translation type="unfinished"></translation>
+        <translation>Па&amp;раметри</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="87"/>
         <source>Length</source>
-        <translation type="unfinished"></translation>
+        <translation>Довжина</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="92"/>
         <source>Angle</source>
-        <translation type="unfinished"></translation>
+        <translation>Кут</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="100"/>
         <source>&amp;Filled</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Заповнена</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="111"/>
         <source>Arrow &amp;Head</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Наконечник стрілки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="115"/>
         <source>Set &amp;Default</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановити за &amp;замовчуванням</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="116"/>
         <source>&amp;Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Застосувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="117"/>
         <source>&amp;Ok</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Гаразд</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="142"/>
         <source>Scale Coordinates</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштабувати координати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="143"/>
         <source>Pixels</source>
-        <translation type="unfinished"></translation>
+        <translation>Пікселі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="146"/>
         <source>Unit</source>
-        <translation type="unfinished"></translation>
+        <translation>Одиниця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="149"/>
         <source>Start Point</source>
-        <translation type="unfinished"></translation>
+        <translation>Початкова точка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="154"/>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="165"/>
         <source>X</source>
-        <translation type="unfinished"></translation>
+        <translation>X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="156"/>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="167"/>
         <source>Y</source>
-        <translation type="unfinished"></translation>
+        <translation>Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="160"/>
         <source>End Point</source>
-        <translation type="unfinished"></translation>
+        <translation>Кінцева точка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineDialog.cpp" line="181"/>
         <source>&amp;Geometry</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Геометрія</translation>
     </message>
 </context>
 <context>
@@ -9327,32 +9408,32 @@ The limits must be within the range of x; If you do not know the maximum (minimu
         <location filename="../../libscidavis/src/LineProfileTool.cpp" line="52"/>
         <location filename="../../libscidavis/src/LineProfileTool.cpp" line="64"/>
         <source>Pixel selection warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження про вибір пікселів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineProfileTool.cpp" line="90"/>
         <source>pixel</source>
-        <translation type="unfinished"></translation>
+        <translation>піксель</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineProfileTool.cpp" line="91"/>
         <source>x</source>
-        <translation type="unfinished"></translation>
+        <translation>x</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineProfileTool.cpp" line="92"/>
         <source>y</source>
-        <translation type="unfinished"></translation>
+        <translation>y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineProfileTool.cpp" line="93"/>
         <source>intensity</source>
-        <translation type="unfinished"></translation>
+        <translation>інтенсивність</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/LineProfileTool.cpp" line="145"/>
         <source>Line profile %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Профіль лінії %1</translation>
     </message>
 </context>
 <context>
@@ -9360,32 +9441,32 @@ The limits must be within the range of x; If you do not know the maximum (minimu
     <message>
         <location filename="../../libscidavis/src/PolynomialFit.cpp" line="235"/>
         <source>(y-intercept)</source>
-        <translation type="unfinished"></translation>
+        <translation>(зсув за y)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomialFit.cpp" line="235"/>
         <source>(slope)</source>
-        <translation type="unfinished"></translation>
+        <translation>(нахил)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomialFit.cpp" line="236"/>
         <source>Linear Regression</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінійна регресія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomialFit.cpp" line="237"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінійна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomialFit.cpp" line="247"/>
         <source>Fit Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomialFit.cpp" line="248"/>
         <source>You need at least %1 data points for this fit operation. Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї апроксимації потрібно щонайменше %1 точок даних. Операцію скасовано!</translation>
     </message>
 </context>
 <context>
@@ -9393,27 +9474,27 @@ The limits must be within the range of x; If you do not know the maximum (minimu
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="412"/>
         <source>Lorentz</source>
-        <translation type="unfinished"></translation>
+        <translation>Лоренц</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="413"/>
         <source>(area)</source>
-        <translation type="unfinished"></translation>
+        <translation>(площа)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="413"/>
         <source>(center)</source>
-        <translation type="unfinished"></translation>
+        <translation>(центр)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="413"/>
         <source>(width)</source>
-        <translation type="unfinished"></translation>
+        <translation>(ширина)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="413"/>
         <source>(offset)</source>
-        <translation type="unfinished"></translation>
+        <translation>(зсув)</translation>
     </message>
 </context>
 <context>
@@ -9422,52 +9503,52 @@ The limits must be within the range of x; If you do not know the maximum (minimu
         <location filename="../../libscidavis/src/Matrix.cpp" line="309"/>
         <location filename="../../libscidavis/src/Matrix.cpp" line="339"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Matrix.cpp" line="309"/>
         <source>Calculation failed, the matrix is not square!</source>
-        <translation type="unfinished"></translation>
+        <translation>Обчислення не вдалося: матриця не квадратна!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Matrix.cpp" line="339"/>
         <source>Inversion failed, the matrix is not square!</source>
-        <translation type="unfinished"></translation>
+        <translation>Інвертування не вдалося: матриця не квадратна!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Matrix.cpp" line="536"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Matrix.cpp" line="537"/>
         <source>Do you want to hide or delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати чи видалити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Matrix.cpp" line="539"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Matrix.cpp" line="539"/>
         <source>Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Matrix.cpp" line="539"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Matrix.cpp" line="715"/>
         <source>Matrix %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Матриця %1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Matrix.cpp" line="721"/>
         <source>%1: apply formula to selection</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: застосувати формулу до виділення</translation>
     </message>
 </context>
 <context>
@@ -9475,44 +9556,44 @@ The limits must be within the range of x; If you do not know the maximum (minimu
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="25"/>
         <source>Control Tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Вкладки керування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="53"/>
         <source>Coordinates</source>
-        <translation type="unfinished"></translation>
+        <translation>Координати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="59"/>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="346"/>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="502"/>
         <source>Appl&amp;y</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Застосувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="69"/>
         <source>First column X =</source>
-        <translation type="unfinished"></translation>
+        <translation>Перший стовпець X =</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="126"/>
         <source>Last column X =</source>
-        <translation type="unfinished"></translation>
+        <translation>Останній стовпець X =</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="180"/>
         <source>First row Y =</source>
-        <translation type="unfinished"></translation>
+        <translation>Перший рядок Y =</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="231"/>
         <source>Last row Y =</source>
-        <translation type="unfinished"></translation>
+        <translation>Останній рядок Y =</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="328"/>
         <source>Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Формат</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="340"/>
@@ -9520,12 +9601,15 @@ The limits must be within the range of x; If you do not know the maximum (minimu
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Apply new type and format to all selected columns&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Застосувати новий тип і формат до всіх вибраних стовпців&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="353"/>
         <source>Format:</source>
-        <translation type="unfinished"></translation>
+        <translation>Формат:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="375"/>
@@ -9533,12 +9617,15 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Choose the display format&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Вибрати формат відображення&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="388"/>
         <source>Decimal Digits:</source>
-        <translation type="unfinished"></translation>
+        <translation>Десяткові цифри:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="398"/>
@@ -9546,7 +9633,10 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Enter the number of displayed decimal digits&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Введіть кількість десяткових цифр, що відображаються&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="463"/>
@@ -9554,17 +9644,20 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Information about the selected type and format&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Відомості про вибраний тип і формат&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="480"/>
         <source>Formula</source>
-        <translation type="unfinished"></translation>
+        <translation>Формула</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="486"/>
         <source>Formula:</source>
-        <translation type="unfinished"></translation>
+        <translation>Формула:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="496"/>
@@ -9572,7 +9665,10 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Apply the formula to all selected cells&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Застосувати формулу до всіх вибраних комірок&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="528"/>
@@ -9580,7 +9676,10 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Select a column reference to insert into the formula&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Виберіть посилання на стовпець, щоб вставити його у формулу&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="538"/>
@@ -9588,13 +9687,16 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Insert the column reference into the formula&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Вставити посилання на стовпець у формулу&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="544"/>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="573"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="557"/>
@@ -9602,7 +9704,10 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Select a function to insert into the formula&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Виберіть функцію, щоб вставити її у формулу&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcontroltabs.ui" line="567"/>
@@ -9610,7 +9715,10 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Inset the function into the formula&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Вставити функцію у формулу&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
 </context>
 <context>
@@ -9619,42 +9727,42 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/future/matrix/MatrixView.cpp" line="161"/>
         <source>Ctrl+A</source>
         <comment>Matrix: select all</comment>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+A</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/MatrixView.cpp" line="216"/>
         <source>Show/hide control tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати/сховати вкладки керування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/MatrixView.cpp" line="219"/>
         <source>Decimal</source>
-        <translation type="unfinished"></translation>
+        <translation>Десятковий</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/MatrixView.cpp" line="220"/>
         <source>Scientific (e)</source>
-        <translation type="unfinished"></translation>
+        <translation>Науковий (e)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/MatrixView.cpp" line="221"/>
         <source>Scientific (E)</source>
-        <translation type="unfinished"></translation>
+        <translation>Науковий (E)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/MatrixView.cpp" line="222"/>
         <source>Automatic (e)</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичний (e)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/MatrixView.cpp" line="223"/>
         <source>Automatic (E)</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичний (E)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/MatrixView.cpp" line="559"/>
         <source>Example: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Приклад: %1</translation>
     </message>
 </context>
 <context>
@@ -9662,19 +9770,19 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="261"/>
         <source>col() works only on tables!</source>
-        <translation type="unfinished"></translation>
+        <translation>col() працює лише з таблицями!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="264"/>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="303"/>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="348"/>
         <source>There&apos;s no column %1 in table %2!</source>
-        <translation type="unfinished"></translation>
+        <translation>У таблиці %2 немає стовпця %1!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="295"/>
         <source>tablecol() works only on tables!</source>
-        <translation type="unfinished"></translation>
+        <translation>tablecol() працює лише з таблицями!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="299"/>
@@ -9682,44 +9790,44 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="454"/>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="460"/>
         <source>Couldn&apos;t find a table named %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося знайти таблицю з назвою %1.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="345"/>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="367"/>
         <source>cell() works only on tables and matrices!</source>
-        <translation type="unfinished"></translation>
+        <translation>cell() працює лише з таблицями й матрицями!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="371"/>
         <source>There&apos;s no row %1 in matrix %2!</source>
-        <translation type="unfinished"></translation>
+        <translation>У матриці %2 немає рядка %1!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="375"/>
         <source>There&apos;s no column %1 in matrix %2!</source>
-        <translation type="unfinished"></translation>
+        <translation>У матриці %2 немає стовпця %1!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="424"/>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="429"/>
         <source>Accessing table values is not (yet) supported in this context.</source>
-        <translation type="unfinished"></translation>
+        <translation>Доступ до значень таблиці в цьому контексті (поки що) не підтримується.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="467"/>
         <source>There&apos;s no column named %1 in table %2!</source>
-        <translation type="unfinished"></translation>
+        <translation>У таблиці %2 немає стовпця з назвою %1!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="582"/>
         <source>tablecol: wrong number of arguments (need 2, got %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>tablecol: неправильна кількість аргументів (потрібно 2, отримано %1)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScript.cpp" line="611"/>
         <source>cell: wrong number of arguments (need 2, got %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>cell: неправильна кількість аргументів (потрібно 2, отримано %1)</translation>
     </message>
 </context>
 <context>
@@ -9728,274 +9836,322 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="48"/>
         <source>abs(x):
  Absolute value of x.</source>
-        <translation type="unfinished"></translation>
+        <translation>abs(x):
+ Модуль x.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="49"/>
         <source>acos(x):
  Inverse cos function.</source>
-        <translation type="unfinished"></translation>
+        <translation>acos(x):
+ Арккосинус.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="51"/>
         <source>acosh(x):
  Hyperbolic inverse cos function.</source>
-        <translation type="unfinished"></translation>
+        <translation>acosh(x):
+ Гіперболічний арккосинус.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="52"/>
         <source>asin(x):
  Inverse sin function.</source>
-        <translation type="unfinished"></translation>
+        <translation>asin(x):
+ Арксинус.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="54"/>
         <source>asinh(x):
  Hyperbolic inverse sin function.</source>
-        <translation type="unfinished"></translation>
+        <translation>asinh(x):
+ Гіперболічний арксинус.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="55"/>
         <source>atan(x):
  Inverse tan function.</source>
-        <translation type="unfinished"></translation>
+        <translation>atan(x):
+ Арктангенс.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="57"/>
         <source>atanh(x):
   Hyperbolic inverse tan function.</source>
-        <translation type="unfinished"></translation>
+        <translation>atanh(x):
+  Гіперболічний арктангенс.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="59"/>
         <source>avg(x,y,...):
   Mean value of all arguments.</source>
-        <translation type="unfinished"></translation>
+        <translation>avg(x,y,...):
+  Середнє значення всіх аргументів.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="61"/>
         <source>bessel_j0(x):
   Regular cylindrical Bessel function of zeroth order, J_0(x).</source>
-        <translation type="unfinished"></translation>
+        <translation>bessel_j0(x):
+  Регулярна циліндрична функція Бесселя нульового порядку, J_0(x).</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="63"/>
         <source>bessel_j1(x):
   Regular cylindrical Bessel function of first order, J_1(x).</source>
-        <translation type="unfinished"></translation>
+        <translation>bessel_j1(x):
+  Регулярна циліндрична функція Бесселя першого порядку, J_1(x).</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="65"/>
         <source>bessel_jn(double x, int n):
  Regular cylindrical Bessel function of order n, J_n(x).</source>
-        <translation type="unfinished"></translation>
+        <translation>bessel_jn(double x, int n):
+ Регулярна циліндрична функція Бесселя порядку n, J_n(x).</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="68"/>
         <source>bessel_jn_zero(double n, unsigned int s):
  s-th positive zero x_s of regular cylindrical Bessel function of order n, J_n(x_s)=0</source>
-        <translation type="unfinished"></translation>
+        <translation>bessel_jn_zero(double n, unsigned int s):
+ s-й додатний нуль x_s регулярної циліндричної функції Бесселя порядку n, J_n(x_s)=0</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="71"/>
         <source>bessel_y0(x):
  Irregular cylindrical Bessel function of zeroth order, Y_0(x), for x&gt;0.</source>
-        <translation type="unfinished"></translation>
+        <translation>bessel_y0(x):
+ Нерегулярна циліндрична функція Бесселя нульового порядку, Y_0(x), для x&gt;0.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="74"/>
         <source>bessel_y1(x):
  Irregular cylindrical Bessel function of first order, Y_1(x), for x&gt;0.</source>
-        <translation type="unfinished"></translation>
+        <translation>bessel_y1(x):
+ Нерегулярна циліндрична функція Бесселя першого порядку, Y_1(x), для x&gt;0.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="77"/>
         <source>bessel_yn(double x, int n):
  Irregular cylindrical Bessel function of order n, Y_n(x), for x&gt;0.</source>
-        <translation type="unfinished"></translation>
+        <translation>bessel_yn(double x, int n):
+ Нерегулярна циліндрична функція Бесселя порядку n, Y_n(x), для x&gt;0.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="80"/>
         <source>beta(a,b):
  Computes the Beta Function, B(a,b) = Gamma(a)*Gamma(b)/Gamma(a+b) for a &gt; 0, b &gt; 0.</source>
-        <translation type="unfinished"></translation>
+        <translation>beta(a,b):
+ Обчислює бета-функцію, B(a,b) = Gamma(a)*Gamma(b)/Gamma(a+b) для a &gt; 0, b &gt; 0.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="83"/>
         <source>ceil(x):
  Round to the next larger integer,
  smallest integer larger or equal to x.</source>
-        <translation type="unfinished"></translation>
+        <translation>ceil(x):
+ Округлення до наступного більшого цілого,
+ найменше ціле, не менше за x.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="85"/>
         <source>cos(x):
  Calculate cosine.</source>
-        <translation type="unfinished"></translation>
+        <translation>cos(x):
+ Косинус.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="86"/>
         <source>cosh(x):
  Hyperbolic cos function.</source>
-        <translation type="unfinished"></translation>
+        <translation>cosh(x):
+ Гіперболічний косинус.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="87"/>
         <source>erf(x):
   The error function.</source>
-        <translation type="unfinished"></translation>
+        <translation>erf(x):
+  Функція помилок.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="89"/>
         <source>erfc(x):
  Complementary error function erfc(x) = 1 - erf(x).</source>
-        <translation type="unfinished"></translation>
+        <translation>erfc(x):
+ Додаткова функція помилок erfc(x) = 1 - erf(x).</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="91"/>
         <source>erfz(x):
  The Gaussian probability density function Z(x).</source>
-        <translation type="unfinished"></translation>
+        <translation>erfz(x):
+ Функція густини ймовірності Гауса Z(x).</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="93"/>
         <source>erfq(x):
  The upper tail of the Gaussian probability function Q(x).</source>
-        <translation type="unfinished"></translation>
+        <translation>erfq(x):
+ Верхній хвіст функції ймовірності Гауса Q(x).</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="95"/>
         <source>exp(x):
  Exponential function: e raised to the power of x.</source>
-        <translation type="unfinished"></translation>
+        <translation>exp(x):
+ Експоненційна функція: e в степені x.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="97"/>
         <source>floor(x):
  Round to the next smaller integer,
  largest integer smaller or equal to x.</source>
-        <translation type="unfinished"></translation>
+        <translation>floor(x):
+ Округлення до наступного меншого цілого,
+ найбільше ціле, не більше за x.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="100"/>
         <source>gamma(x):
  Computes the Gamma function, subject to x not being a negative integer.</source>
-        <translation type="unfinished"></translation>
+        <translation>gamma(x):
+ Обчислює гамма-функцію, за умови, що x не є від&apos;ємним цілим.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="103"/>
         <source>gammaln(x):
  Computes the logarithm of the Gamma function, subject to x not a being negative integer. For x&lt;0, log(|Gamma(x)|) is returned.</source>
-        <translation type="unfinished"></translation>
+        <translation>gammaln(x):
+ Обчислює логарифм гамма-функції, за умови, що x не є від&apos;ємним цілим. Для x&lt;0 повертається log(|Gamma(x)|).</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="106"/>
         <source>hazard(x):
  Computes the hazard function for the normal distribution h(x) = erfz(x)/erfq(x).</source>
-        <translation type="unfinished"></translation>
+        <translation>hazard(x):
+ Обчислює функцію ризику для нормального розподілу h(x) = erfz(x)/erfq(x).</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="108"/>
         <source>(e1)?(e2):(e3):
  if e1 then e2 else e3.</source>
-        <translation type="unfinished"></translation>
+        <translation>(e1)?(e2):(e3):
+ якщо e1, то e2, інакше e3.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="109"/>
         <source>ln(x):
  Calculate natural logarithm log_e.</source>
-        <translation type="unfinished"></translation>
+        <translation>ln(x):
+ Натуральний логарифм log_e.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="110"/>
         <source>log(x):
  Calculate decimal logarithm log_10.</source>
-        <translation type="unfinished"></translation>
+        <translation>log(x):
+ Десятковий логарифм log_10.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="112"/>
         <source>log10(x):
  Calculate decimal logarithm log_10.</source>
-        <translation type="unfinished"></translation>
+        <translation>log10(x):
+ Десятковий логарифм log_10.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="113"/>
         <source>log2(x):
  Calculate binary logarithm log_2.</source>
-        <translation type="unfinished"></translation>
+        <translation>log2(x):
+ Двійковий логарифм log_2.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="115"/>
         <source>min(x,y,...):
  Calculate minimum of all arguments.</source>
-        <translation type="unfinished"></translation>
+        <translation>min(x,y,...):
+ Мінімум з усіх аргументів.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="117"/>
         <source>max(x,y,...):
  Calculate maximum of all arguments.</source>
-        <translation type="unfinished"></translation>
+        <translation>max(x,y,...):
+ Максимум з усіх аргументів.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="119"/>
         <source>mod(x,y):
  Calculate rest of integer division x/y,
  x modulo y.</source>
-        <translation type="unfinished"></translation>
+        <translation>mod(x,y):
+ Остача від цілочисельного ділення x/y,
+ x за модулем y.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="120"/>
         <source>pow(x,y):
  Raise x to the power of y, x^y.</source>
-        <translation type="unfinished"></translation>
+        <translation>pow(x,y):
+ Піднесення x до степеня y, x^y.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="121"/>
         <source>rint(x):
  Round to nearest integer.</source>
-        <translation type="unfinished"></translation>
+        <translation>rint(x):
+ Округлення до найближчого цілого.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="123"/>
         <source>sign(x):
  Sign function: -1 if x&lt;0; 1 if x&gt;0.</source>
-        <translation type="unfinished"></translation>
+        <translation>sign(x):
+ Сигнум: -1, якщо x&lt;0; 1, якщо x&gt;0.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="124"/>
         <source>sin(x):
  Calculate sine.</source>
-        <translation type="unfinished"></translation>
+        <translation>sin(x):
+ Синус.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="125"/>
         <source>sinh(x):
  Hyperbolic sin function.</source>
-        <translation type="unfinished"></translation>
+        <translation>sinh(x):
+ Гіперболічний синус.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="126"/>
         <source>sqrt(x):
  Square root function.</source>
-        <translation type="unfinished"></translation>
+        <translation>sqrt(x):
+ Квадратний корінь.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="128"/>
         <source>sum(x,y,...):
  Calculate sum of all arguments.</source>
-        <translation type="unfinished"></translation>
+        <translation>sum(x,y,...):
+ Сума всіх аргументів.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="129"/>
         <source>tan(x):
  Calculate tangent function.</source>
-        <translation type="unfinished"></translation>
+        <translation>tan(x):
+ Тангенс.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="130"/>
         <source>tanh(x):
  Hyperbolic tan function.</source>
-        <translation type="unfinished"></translation>
+        <translation>tanh(x):
+ Гіперболічний тангенс.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="132"/>
@@ -10003,7 +10159,10 @@ p, li { white-space: pre-wrap; }
  Compute the principal branch of Lambert&apos;s W function, W_0(x).
  W is defined as a solution to the equation W(x)*exp(W(x))=x.
  For x&lt;0, there are two real-valued branches; this function computes the one where W&gt;-1 for x&lt;0 (also see wm1(x)).</source>
-        <translation type="unfinished"></translation>
+        <translation>w0(x):
+ Обчислює головну гілку W-функції Ламберта, W_0(x).
+ W визначається як розв&apos;язок рівняння W(x)*exp(W(x))=x.
+ Для x&lt;0 є дві дійснозначні гілки; ця функція обчислює ту, де W&gt;-1 для x&lt;0 (див. також wm1(x)).</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="137"/>
@@ -10011,7 +10170,10 @@ p, li { white-space: pre-wrap; }
  Compute the secondary branch of Lambert&apos;s W function, W_{-1}(x).
  W is defined as a solution to the equation W(x)*exp(W(x))=x.
  For x&lt;0, there are two real-valued branches; this function computes the one where W&lt;-1 for x&lt;0. (also see w0(x)).</source>
-        <translation type="unfinished"></translation>
+        <translation>wm1(x):
+ Обчислює другорядну гілку W-функції Ламберта, W_{-1}(x).
+ W визначається як розв&apos;язок рівняння W(x)*exp(W(x))=x.
+ Для x&lt;0 є дві дійснозначні гілки; ця функція обчислює ту, де W&lt;-1 для x&lt;0 (див. також w0(x)).</translation>
     </message>
 </context>
 <context>
@@ -10019,55 +10181,55 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="306"/>
         <source>Guess best layout?</source>
-        <translation type="unfinished"></translation>
+        <translation>Підібрати найкраще розташування?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="307"/>
         <source>Do you want SciDAVis to rearrange the remaining layers?</source>
-        <translation type="unfinished"></translation>
+        <translation>Дозволити SciDAVis перерозташувати решту шарів?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="307"/>
         <source>&amp;Yes</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Так</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="308"/>
         <source>&amp;No</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Ні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="308"/>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="651"/>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="669"/>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="689"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="651"/>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="689"/>
         <source>Please provide a valid file name!</source>
-        <translation type="unfinished"></translation>
+        <translation>Вкажіть коректне ім&apos;я файлу!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="669"/>
         <source>File format not handled, operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Формат файлу не підтримується, операцію скасовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="700"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="701"/>
         <source>Output in postscript format is not available for Qt5, using PDF</source>
-        <translation type="unfinished"></translation>
+        <translation>Вивід у форматі PostScript недоступний у Qt5, використовується PDF</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="798"/>
@@ -10082,7 +10244,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="1030"/>
         <source>enter your text here</source>
-        <translation type="unfinished"></translation>
+        <translation>введіть свій текст тут</translation>
     </message>
 </context>
 <context>
@@ -10090,119 +10252,119 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="44"/>
         <source>MultiPeak</source>
-        <translation type="unfinished"></translation>
+        <translation>Багатопікова</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="71"/>
         <source>Gauss Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація гаусіаном</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="73"/>
         <source>Lorentz Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація лоренціаном</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="75"/>
         <source>multi-peak</source>
-        <translation type="unfinished"></translation>
+        <translation>багатопікова</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="117"/>
         <source>(amplitude)</source>
-        <translation type="unfinished"></translation>
+        <translation>(амплітуда)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="117"/>
         <source>(center)</source>
-        <translation type="unfinished"></translation>
+        <translation>(центр)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="117"/>
         <source>(width)</source>
-        <translation type="unfinished"></translation>
+        <translation>(ширина)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="118"/>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="127"/>
         <source>(offset)</source>
-        <translation type="unfinished"></translation>
+        <translation>(зсув)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="123"/>
         <source>(amplitude %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>(амплітуда %1)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="124"/>
         <source>(center %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>(центр %1)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="125"/>
         <source>(width %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>(ширина %1)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="205"/>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="208"/>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="361"/>
         <source>Peak</source>
-        <translation type="unfinished"></translation>
+        <translation>Пік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="239"/>
         <source>Fit Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="240"/>
         <source>Could not allocate enough memory for the fit curves!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося виділити достатньо пам&apos;яті для кривих апроксимації!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="273"/>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="275"/>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="286"/>
         <source>Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="287"/>
         <source>fit of</source>
-        <translation type="unfinished"></translation>
+        <translation>апроксимація</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="290"/>
         <source>1</source>
         <comment>multipeak fit table first column name</comment>
-        <translation type="unfinished"></translation>
+        <translation>1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="293"/>
         <source>peak%1</source>
-        <translation type="unfinished"></translation>
+        <translation>пік%1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="295"/>
         <source>2</source>
         <comment>multipeak fit table last column name</comment>
-        <translation type="unfinished"></translation>
+        <translation>2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="339"/>
         <source>peak</source>
-        <translation type="unfinished"></translation>
+        <translation>пік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="361"/>
         <source>Area</source>
-        <translation type="unfinished"></translation>
+        <translation>Площа</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="362"/>
         <source>Center</source>
-        <translation type="unfinished"></translation>
+        <translation>По центру</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="362"/>
@@ -10212,7 +10374,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/MultiPeakFit.cpp" line="362"/>
         <source>Height</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота</translation>
     </message>
 </context>
 <context>
@@ -10220,12 +10382,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/MultiPeakFitTool.cpp" line="58"/>
         <source>Move cursor and click to select a point and double-click/press &apos;Enter&apos; to set the position of a peak!</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістіть курсор і клацніть, щоб вибрати точку; двічі клацніть або натисніть Enter, щоб задати положення піка!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiPeakFitTool.cpp" line="92"/>
         <source>Peak %1 selected! Click to select a point and double-click/press &apos;Enter&apos; to set the position of the next peak!</source>
-        <translation type="unfinished"></translation>
+        <translation>Пік %1 вибрано! Клацніть, щоб вибрати точку; двічі клацніть або натисніть Enter, щоб задати положення наступного піка!</translation>
     </message>
 </context>
 <context>
@@ -10233,47 +10395,47 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/MyWidget.cpp" line="95"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MyWidget.cpp" line="96"/>
         <source>Do you want to hide or delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати чи видалити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MyWidget.cpp" line="98"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MyWidget.cpp" line="98"/>
         <source>Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MyWidget.cpp" line="98"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MyWidget.cpp" line="121"/>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>Звичайне</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MyWidget.cpp" line="124"/>
         <source>Hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>Приховане</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MyWidget.cpp" line="131"/>
         <source>Minimized</source>
-        <translation type="unfinished"></translation>
+        <translation>Згорнуте</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MyWidget.cpp" line="135"/>
         <source>Maximized</source>
-        <translation type="unfinished"></translation>
+        <translation>Розгорнуте</translation>
     </message>
 </context>
 <context>
@@ -10281,22 +10443,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/NonLinearFit.cpp" line="58"/>
         <source>NonLinear</source>
-        <translation type="unfinished"></translation>
+        <translation>Нелінійна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/NonLinearFit.cpp" line="64"/>
         <source>Non-linear</source>
-        <translation type="unfinished"></translation>
+        <translation>Нелінійна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/NonLinearFit.cpp" line="76"/>
         <source>Fit Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/NonLinearFit.cpp" line="77"/>
         <source>You must provide a list containing at least one parameter for this type of fit. Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цього типу апроксимації потрібно вказати список принаймні з одного параметра. Операцію скасовано!</translation>
     </message>
 </context>
 <context>
@@ -10304,12 +10466,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/future/core/datatypes/NumericDateTimeBaseFilter.cpp" line="51"/>
         <source>NumericDateTimeBaseFilter: invalid unit, defaulting to years</source>
-        <translation type="unfinished"></translation>
+        <translation>NumericDateTimeBaseFilter: недійсна одиниця, використовуються роки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/datatypes/NumericDateTimeBaseFilter.cpp" line="58"/>
         <source>NumericDateTimeBaseFilter: invalid offset, defaulting to zero</source>
-        <translation type="unfinished"></translation>
+        <translation>NumericDateTimeBaseFilter: недійсний зсув, використовується нуль</translation>
     </message>
 </context>
 <context>
@@ -10317,82 +10479,82 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="42"/>
         <source>Open Project</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити проєкт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="45"/>
         <source>SciDAVis project</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="46"/>
         <source>Compressed SciDAVis project</source>
-        <translation type="unfinished"></translation>
+        <translation>Стиснений проєкт SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="47"/>
         <source>QtiPlot project</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт QtiPlot</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="48"/>
         <source>Compressed QtiPlot project</source>
-        <translation type="unfinished"></translation>
+        <translation>Стиснений проєкт QtiPlot</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="50"/>
         <source>Origin project</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт Origin</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="50"/>
         <source>Origin matrix</source>
-        <translation type="unfinished"></translation>
+        <translation>Матриця Origin</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="51"/>
         <source>Origin worksheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця Origin</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="51"/>
         <source>Origin graph</source>
-        <translation type="unfinished"></translation>
+        <translation>Графік Origin</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="52"/>
         <source>Origin 3.5 project</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт Origin 3.5</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="54"/>
         <source>Backup files</source>
-        <translation type="unfinished"></translation>
+        <translation>Резервні копії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="56"/>
         <source>All files</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі файли</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="66"/>
         <source>Open As</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити як</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="70"/>
         <source>New Project Window</source>
-        <translation type="unfinished"></translation>
+        <translation>Нове вікно проєкту</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="71"/>
         <source>New Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова тека</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="75"/>
         <source>Codepage</source>
-        <translation type="unfinished"></translation>
+        <translation>Кодова сторінка</translation>
     </message>
 </context>
 <context>
@@ -10405,67 +10567,67 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PatternBox.cpp" line="71"/>
         <source>Horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation>Горизонтальна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PatternBox.cpp" line="77"/>
         <source>Vertical</source>
-        <translation type="unfinished"></translation>
+        <translation>Вертикальна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PatternBox.cpp" line="83"/>
         <source>Cross</source>
-        <translation type="unfinished"></translation>
+        <translation>Хрест</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PatternBox.cpp" line="89"/>
         <source>BDiagonal</source>
-        <translation type="unfinished"></translation>
+        <translation>Зворотна діагональ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PatternBox.cpp" line="95"/>
         <source>FDiagonal</source>
-        <translation type="unfinished"></translation>
+        <translation>Пряма діагональ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PatternBox.cpp" line="101"/>
         <source>DiagCross</source>
-        <translation type="unfinished"></translation>
+        <translation>Діагональна сітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PatternBox.cpp" line="107"/>
         <source>Dense1</source>
-        <translation type="unfinished"></translation>
+        <translation>Щільність 1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PatternBox.cpp" line="113"/>
         <source>Dense2</source>
-        <translation type="unfinished"></translation>
+        <translation>Щільність 2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PatternBox.cpp" line="119"/>
         <source>Dense3</source>
-        <translation type="unfinished"></translation>
+        <translation>Щільність 3</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PatternBox.cpp" line="125"/>
         <source>Dense4</source>
-        <translation type="unfinished"></translation>
+        <translation>Щільність 4</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PatternBox.cpp" line="131"/>
         <source>Dense5</source>
-        <translation type="unfinished"></translation>
+        <translation>Щільність 5</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PatternBox.cpp" line="137"/>
         <source>Dense6</source>
-        <translation type="unfinished"></translation>
+        <translation>Щільність 6</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PatternBox.cpp" line="143"/>
         <source>Dense7</source>
-        <translation type="unfinished"></translation>
+        <translation>Щільність 7</translation>
     </message>
 </context>
 <context>
@@ -10473,58 +10635,58 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="65"/>
         <source>1</source>
-        <translation type="unfinished"></translation>
+        <translation>1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="66"/>
         <source>2</source>
-        <translation type="unfinished"></translation>
+        <translation>2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="67"/>
         <source>3</source>
-        <translation type="unfinished"></translation>
+        <translation>3</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="68"/>
         <source>4</source>
-        <translation type="unfinished"></translation>
+        <translation>4</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="69"/>
         <source>5</source>
-        <translation type="unfinished"></translation>
+        <translation>5</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="96"/>
         <source>Dash pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Шаблон штриха</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="107"/>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Плоский</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="108"/>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="116"/>
         <source>Round</source>
-        <translation type="unfinished"></translation>
+        <translation>Круглий</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="109"/>
         <source>Square</source>
-        <translation type="unfinished"></translation>
+        <translation>Квадратний</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="114"/>
         <source>Bevel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скіс</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="115"/>
         <source>Miter</source>
-        <translation type="unfinished"></translation>
+        <translation>Мітра</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="125"/>
@@ -10539,17 +10701,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="137"/>
         <source>Line width</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="140"/>
         <source>Cap style</source>
-        <translation type="unfinished"></translation>
+        <translation>Стиль кінців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PenWidget.cpp" line="143"/>
         <source>Join style</source>
-        <translation type="unfinished"></translation>
+        <translation>Стиль з&apos;єднання</translation>
     </message>
 </context>
 <context>
@@ -10557,12 +10719,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Plot.cpp" line="60"/>
         <source>Y Axis Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок осі Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot.cpp" line="61"/>
         <source>X Axis Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок осі X</translation>
     </message>
 </context>
 <context>
@@ -10570,40 +10732,40 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="58"/>
         <source>Surface Plot Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри графіка поверхні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="68"/>
         <source>&amp;Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Застосувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="70"/>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="73"/>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="97"/>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="148"/>
         <source>X</source>
-        <translation type="unfinished"></translation>
+        <translation>X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="98"/>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="149"/>
         <source>Y</source>
-        <translation type="unfinished"></translation>
+        <translation>Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="99"/>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="150"/>
         <source>Z</source>
-        <translation type="unfinished"></translation>
+        <translation>Z</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="104"/>
@@ -10618,228 +10780,228 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="112"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="114"/>
         <source>linear</source>
-        <translation type="unfinished"></translation>
+        <translation>лінійна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="115"/>
         <source>logarithmic</source>
-        <translation type="unfinished"></translation>
+        <translation>логарифмічна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="124"/>
         <source>Major Ticks</source>
-        <translation type="unfinished"></translation>
+        <translation>Основні поділки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="127"/>
         <source>Minor Ticks</source>
-        <translation type="unfinished"></translation>
+        <translation>Допоміжні поділки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="142"/>
         <source>&amp;Scale</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Масштаб</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="155"/>
         <source>Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="158"/>
         <source>Axis Font</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифт осі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="161"/>
         <source>&amp;Choose font</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вибрати шрифт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="170"/>
         <source>Major Ticks Length</source>
-        <translation type="unfinished"></translation>
+        <translation>Довжина основних поділок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="173"/>
         <source>Minor Ticks Length</source>
-        <translation type="unfinished"></translation>
+        <translation>Довжина допоміжних поділок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="187"/>
         <source>&amp;Axis</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вісь</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="204"/>
         <source>&amp;Color</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Колір</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="206"/>
         <source>&amp;Font</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Шрифт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="218"/>
         <source>&amp;Title</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Заголовок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="229"/>
         <source>Ma&amp;x</source>
-        <translation type="unfinished"></translation>
+        <translation>Ма&amp;кс</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="231"/>
         <source>&amp;Min</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Мін</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="233"/>
         <source>Color Ma&amp;p</source>
-        <translation type="unfinished"></translation>
+        <translation>Кольорова &amp;шкала</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="237"/>
         <source>Data</source>
-        <translation type="unfinished"></translation>
+        <translation>Дані</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="241"/>
         <source>&amp;Line</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Лінія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="243"/>
         <source>&amp;Background</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Тло</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="247"/>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translation>Загальні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="251"/>
         <source>&amp;Axes</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Осі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="253"/>
         <source>Lab&amp;els</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Мітки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="255"/>
         <source>&amp;Numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Числа</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="257"/>
         <source>&amp;Grid</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Сітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="261"/>
         <source>Coordinate System</source>
-        <translation type="unfinished"></translation>
+        <translation>Система координат</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="271"/>
         <source>Opacity</source>
-        <translation type="unfinished"></translation>
+        <translation>Непрозорість</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="283"/>
         <source>&amp;Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Кольори</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="300"/>
         <source>Show Legend</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати легенду</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="302"/>
         <source>Orthogonal</source>
-        <translation type="unfinished"></translation>
+        <translation>Ортогональна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="305"/>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="416"/>
         <source>Line Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="310"/>
         <source>Resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільна здатність</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="316"/>
         <source>Numbers Font</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифт чисел</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="317"/>
         <source>&amp;Choose Font</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вибрати шрифт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="320"/>
         <source>Distance labels - axis</source>
-        <translation type="unfinished"></translation>
+        <translation>Відстань від підписів до осі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="331"/>
         <source>Zoom (%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштабування (%)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="338"/>
         <source>X Zoom (%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштабування за X (%)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="345"/>
         <source>Y Zoom (%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштабування за Y (%)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="352"/>
         <source>Z Zoom (%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштабування за Z (%)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="369"/>
         <source>&amp;General</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Загальні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="387"/>
         <source>Style</source>
-        <translation type="unfinished"></translation>
+        <translation>Стиль</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="389"/>
         <source>Dot</source>
-        <translation type="unfinished"></translation>
+        <translation>Точка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="390"/>
         <source>Cross Hair</source>
-        <translation type="unfinished"></translation>
+        <translation>Перехрестя</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="391"/>
         <source>Cone</source>
-        <translation type="unfinished"></translation>
+        <translation>Конус</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="399"/>
@@ -10851,62 +11013,62 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="403"/>
         <source>Smooth angles</source>
-        <translation type="unfinished"></translation>
+        <translation>Згладжувати кути</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="413"/>
         <source>Radius</source>
-        <translation type="unfinished"></translation>
+        <translation>Радіус</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="419"/>
         <source>Smooth line</source>
-        <translation type="unfinished"></translation>
+        <translation>Гладка лінія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="423"/>
         <source>Boxed</source>
-        <translation type="unfinished"></translation>
+        <translation>У рамці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="436"/>
         <source>Quality</source>
-        <translation type="unfinished"></translation>
+        <translation>Якість</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="453"/>
         <source>Points</source>
-        <translation type="unfinished"></translation>
+        <translation>Точок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="524"/>
         <source>Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпчики</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="572"/>
         <source>Colormap files</source>
-        <translation type="unfinished"></translation>
+        <translation>Файли кольорових шкал</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="838"/>
         <source>Start limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка початкової межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="848"/>
         <source>End limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка кінцевої межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="855"/>
         <source>Input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Plot3DDialog.cpp" line="856"/>
         <source>Please enter scale limits that satisfy: from &lt; to!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть межі масштабу, що задовольняють умову: від &lt; до!</translation>
     </message>
 </context>
 <context>
@@ -10914,92 +11076,92 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="79"/>
         <source>Plot details</source>
-        <translation type="unfinished"></translation>
+        <translation>Деталі побудови</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="95"/>
         <source>Plot type</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип графіка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="127"/>
         <source>&amp;Worksheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Робоча &amp;таблиця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="129"/>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="132"/>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="134"/>
         <source>&amp;Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Застосувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="136"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1323"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1794"/>
         <source>&amp;Plot Associations...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Зв&apos;язки графіка...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="291"/>
         <source>Titles</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="292"/>
         <source>Axes Labels</source>
-        <translation type="unfinished"></translation>
+        <translation>Підписи осей</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="293"/>
         <source>Axes Numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Числа на осях</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="294"/>
         <source>Legends</source>
-        <translation type="unfinished"></translation>
+        <translation>Легенди</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="306"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1482"/>
         <source>Fonts</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифти</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="321"/>
         <source>Background Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір тла</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="324"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="335"/>
         <source>Opacity</source>
-        <translation type="unfinished"></translation>
+        <translation>Непрозорість</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="329"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="340"/>
         <source>Transparent</source>
-        <translation type="unfinished"></translation>
+        <translation>Прозорий</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="332"/>
         <source>Canvas Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір полотна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="343"/>
         <source>Border Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="347"/>
@@ -11013,12 +11175,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="355"/>
         <source>Margin</source>
-        <translation type="unfinished"></translation>
+        <translation>Поле</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="361"/>
         <source>Antialiasing</source>
-        <translation type="unfinished"></translation>
+        <translation>Згладжування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="364"/>
@@ -11032,7 +11194,7 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1220"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1473"/>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="394"/>
@@ -11100,17 +11262,17 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="978"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1042"/>
         <source>Style</source>
-        <translation type="unfinished"></translation>
+        <translation>Стиль</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="600"/>
         <source>Border</source>
-        <translation type="unfinished"></translation>
+        <translation>Межа</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="604"/>
         <source>First color</source>
-        <translation type="unfinished"></translation>
+        <translation>Перший колір</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="609"/>
@@ -11118,50 +11280,50 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1518"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1536"/>
         <source>Pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Візерунок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="612"/>
         <source>Pie radius</source>
-        <translation type="unfinished"></translation>
+        <translation>Радіус сектора</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="621"/>
         <source>Fill</source>
-        <translation type="unfinished"></translation>
+        <translation>Заливка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="629"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1495"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1599"/>
         <source>Pie</source>
-        <translation type="unfinished"></translation>
+        <translation>Кругова діаграма</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="636"/>
         <source>&amp;Scale layers to paper size</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Масштабувати шари до розміру паперу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="638"/>
         <source>Print Crop &amp;Marks</source>
-        <translation type="unfinished"></translation>
+        <translation>Друкувати &amp;позначки обрізання</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="645"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1481"/>
         <source>Print</source>
-        <translation type="unfinished"></translation>
+        <translation>Друк</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="650"/>
         <source>Attach curve to: </source>
-        <translation type="unfinished"></translation>
+        <translation>Прикріпити криву до: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="652"/>
         <source>x Axis</source>
-        <translation type="unfinished"></translation>
+        <translation>Вісь x</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="440"/>
@@ -11180,7 +11342,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="658"/>
         <source>y Axis</source>
-        <translation type="unfinished"></translation>
+        <translation>Вісь y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="440"/>
@@ -11207,52 +11369,52 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="677"/>
         <source>Connect</source>
-        <translation type="unfinished"></translation>
+        <translation>З&apos;єднати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="681"/>
         <source>No line</source>
-        <translation type="unfinished"></translation>
+        <translation>Без лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="682"/>
         <source>Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="683"/>
         <source>Sticks</source>
-        <translation type="unfinished"></translation>
+        <translation>Стрижні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="684"/>
         <source>Horizontal Steps</source>
-        <translation type="unfinished"></translation>
+        <translation>Горизонтальні сходинки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="685"/>
         <source>Dots</source>
-        <translation type="unfinished"></translation>
+        <translation>Точки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="686"/>
         <source>Spline</source>
-        <translation type="unfinished"></translation>
+        <translation>Сплайн</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="687"/>
         <source>Vertical Steps</source>
-        <translation type="unfinished"></translation>
+        <translation>Вертикальні сходинки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="693"/>
         <source>Fill area under curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Залити область під кривою</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="696"/>
         <source>Fill color</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір заливки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="708"/>
@@ -11260,31 +11422,31 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1512"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1617"/>
         <source>Line</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="724"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="883"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="729"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="889"/>
         <source>Fill Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір заливки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="733"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="894"/>
         <source>Edge Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="736"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="898"/>
         <source>Edge Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="747"/>
@@ -11292,231 +11454,231 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1508"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1513"/>
         <source>Symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>Символ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="755"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1612"/>
         <source>Box</source>
-        <translation type="unfinished"></translation>
+        <translation>Короб</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="757"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="857"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="761"/>
         <source>No Box</source>
-        <translation type="unfinished"></translation>
+        <translation>Без рамки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="762"/>
         <source>Rectangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Прямокутник</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="763"/>
         <source>Diamond</source>
-        <translation type="unfinished"></translation>
+        <translation>Ромб</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="764"/>
         <source>Perc 10, 25, 75, 90</source>
-        <translation type="unfinished"></translation>
+        <translation>Перц. 10, 25, 75, 90</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="765"/>
         <source>Notch</source>
-        <translation type="unfinished"></translation>
+        <translation>Виїмка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="768"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="805"/>
         <source>Range</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмах</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="772"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="811"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1289"/>
         <source>Standard Deviation</source>
-        <translation type="unfinished"></translation>
+        <translation>Стандартне відхилення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="773"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="812"/>
         <source>Standard Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Стандартна похибка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="774"/>
         <source>Perc 25, 75</source>
-        <translation type="unfinished"></translation>
+        <translation>Перц. 25, 75</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="775"/>
         <source>Perc 10, 90</source>
-        <translation type="unfinished"></translation>
+        <translation>Перц. 10, 90</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="776"/>
         <source>Perc 5, 95</source>
-        <translation type="unfinished"></translation>
+        <translation>Перц. 5, 95</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="777"/>
         <source>Perc 1, 99</source>
-        <translation type="unfinished"></translation>
+        <translation>Перц. 1, 99</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="778"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="817"/>
         <source>Max-Min</source>
-        <translation type="unfinished"></translation>
+        <translation>Макс–мін</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="779"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="818"/>
         <source>Constant</source>
-        <translation type="unfinished"></translation>
+        <translation>Константа</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="782"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="821"/>
         <source>Percentile (%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Перцентиль (%)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="789"/>
         <source>Coefficient</source>
-        <translation type="unfinished"></translation>
+        <translation>Коефіцієнт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="797"/>
         <source>Box Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина ящика</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="803"/>
         <source>Whiskers</source>
-        <translation type="unfinished"></translation>
+        <translation>Вуса</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="810"/>
         <source>No Whiskers</source>
-        <translation type="unfinished"></translation>
+        <translation>Без вусів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="813"/>
         <source>75-25</source>
-        <translation type="unfinished"></translation>
+        <translation>75-25</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="814"/>
         <source>90-10</source>
-        <translation type="unfinished"></translation>
+        <translation>90-10</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="815"/>
         <source>95-5</source>
-        <translation type="unfinished"></translation>
+        <translation>95-5</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="816"/>
         <source>99-1</source>
-        <translation type="unfinished"></translation>
+        <translation>99-1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="828"/>
         <source>Coef</source>
-        <translation type="unfinished"></translation>
+        <translation>Коеф.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="848"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1537"/>
         <source>Box/Whiskers</source>
-        <translation type="unfinished"></translation>
+        <translation>Ящик/вуса</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="859"/>
         <source>Max</source>
-        <translation type="unfinished"></translation>
+        <translation>Макс</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="864"/>
         <source>99%</source>
-        <translation type="unfinished"></translation>
+        <translation>99%</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="868"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1288"/>
         <source>Mean</source>
-        <translation type="unfinished"></translation>
+        <translation>Середнє</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="872"/>
         <source>1%</source>
-        <translation type="unfinished"></translation>
+        <translation>1%</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="876"/>
         <source>Min</source>
-        <translation type="unfinished"></translation>
+        <translation>Мін</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="908"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1538"/>
         <source>Percentile</source>
-        <translation type="unfinished"></translation>
+        <translation>Перцентиль</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="923"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1013"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1615"/>
         <source>Image</source>
-        <translation type="unfinished"></translation>
+        <translation>Зображення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="927"/>
         <source>&amp;Gray Scale</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Сірі тони</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="930"/>
         <source>&amp;Default Color Map</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Типова кольорова карта</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="933"/>
         <source>&amp;Custom Color Map</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Користувацька кольорова карта</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="942"/>
         <source>Contour Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінії контуру</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="946"/>
         <source>Levels</source>
-        <translation type="unfinished"></translation>
+        <translation>Рівні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="956"/>
         <source>Use &amp;Color Map</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовувати кольорову &amp;шкалу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="960"/>
         <source>Use Default &amp;Pen</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовувати &amp;перо за замовчуванням</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="989"/>
         <source>Color Bar Scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Шкала кольорів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="436"/>
@@ -11589,261 +11751,261 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1542"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1615"/>
         <source>Contour</source>
-        <translation type="unfinished"></translation>
+        <translation>Контур</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1030"/>
         <source>Direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Напрямок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1033"/>
         <source>Plus</source>
-        <translation type="unfinished"></translation>
+        <translation>Плюс</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1035"/>
         <source>Minus</source>
-        <translation type="unfinished"></translation>
+        <translation>Мінус</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1037"/>
         <source>&amp;X Error Bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Смуга похибок за &amp;X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1049"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1146"/>
         <source>Line Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина лінії</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1051"/>
         <source>1</source>
-        <translation type="unfinished"></translation>
+        <translation>1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1052"/>
         <source>2</source>
-        <translation type="unfinished"></translation>
+        <translation>2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1053"/>
         <source>3</source>
-        <translation type="unfinished"></translation>
+        <translation>3</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1054"/>
         <source>4</source>
-        <translation type="unfinished"></translation>
+        <translation>4</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1055"/>
         <source>5</source>
-        <translation type="unfinished"></translation>
+        <translation>5</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1059"/>
         <source>Cap Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина засічки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1061"/>
         <source>8</source>
-        <translation type="unfinished"></translation>
+        <translation>8</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1062"/>
         <source>10</source>
-        <translation type="unfinished"></translation>
+        <translation>10</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1063"/>
         <source>12</source>
-        <translation type="unfinished"></translation>
+        <translation>12</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1064"/>
         <source>16</source>
-        <translation type="unfinished"></translation>
+        <translation>16</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1065"/>
         <source>20</source>
-        <translation type="unfinished"></translation>
+        <translation>20</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1069"/>
         <source>Through Symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>Крізь символ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1077"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1532"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1597"/>
         <source>Error Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Смуги похибок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1089"/>
         <source>Automatic Binning</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичні інтервали</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1092"/>
         <source>&amp;Show statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Показати статистику</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1097"/>
         <source>Bin Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір інтервалу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1100"/>
         <source>Begin</source>
-        <translation type="unfinished"></translation>
+        <translation>Початок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1103"/>
         <source>End</source>
-        <translation type="unfinished"></translation>
+        <translation>Кінець</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1113"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1522"/>
         <source>Histogram Data</source>
-        <translation type="unfinished"></translation>
+        <translation>Дані гістограми</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1124"/>
         <source>Gap Between Bars (in %)</source>
-        <translation type="unfinished"></translation>
+        <translation>Проміжок між стовпчиками (у %)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1129"/>
         <source>Offset (in %)</source>
-        <translation type="unfinished"></translation>
+        <translation>Зсув (у %)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1136"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1519"/>
         <source>Spacing</source>
-        <translation type="unfinished"></translation>
+        <translation>Інтервал</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1151"/>
         <source>Arrowheads</source>
-        <translation type="unfinished"></translation>
+        <translation>Наконечники стрілок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1153"/>
         <source>Length</source>
-        <translation type="unfinished"></translation>
+        <translation>Довжина</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1157"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2353"/>
         <source>Angle</source>
-        <translation type="unfinished"></translation>
+        <translation>Кут</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1162"/>
         <source>&amp;Filled</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Заповнена</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1166"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2358"/>
         <source>End Point</source>
-        <translation type="unfinished"></translation>
+        <translation>Кінцева точка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1168"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2359"/>
         <source>X End</source>
-        <translation type="unfinished"></translation>
+        <translation>Кінець X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1173"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2360"/>
         <source>Y End</source>
-        <translation type="unfinished"></translation>
+        <translation>Кінець Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1178"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>Положення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1181"/>
         <source>Tail</source>
-        <translation type="unfinished"></translation>
+        <translation>Хвіст</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1182"/>
         <source>Middle</source>
-        <translation type="unfinished"></translation>
+        <translation>Середина</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1183"/>
         <source>Head</source>
-        <translation type="unfinished"></translation>
+        <translation>Голова</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1197"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1528"/>
         <source>Vector</source>
-        <translation type="unfinished"></translation>
+        <translation>Вектор</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1265"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1281"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1292"/>
         <source>Bins</source>
-        <translation type="unfinished"></translation>
+        <translation>Інтервали</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1267"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1286"/>
         <source>Histogram and Probabilities for</source>
-        <translation type="unfinished"></translation>
+        <translation>Гістограма та ймовірності для</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1281"/>
         <source>Quantity</source>
-        <translation type="unfinished"></translation>
+        <translation>Кількість</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1281"/>
         <source>Sum</source>
-        <translation type="unfinished"></translation>
+        <translation>Сума</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1281"/>
         <source>Percent</source>
-        <translation type="unfinished"></translation>
+        <translation>Відсоток</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1290"/>
         <source>Minimum</source>
-        <translation type="unfinished"></translation>
+        <translation>Мінімум</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1291"/>
         <source>Maximum</source>
-        <translation type="unfinished"></translation>
+        <translation>Максимум</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1317"/>
         <source>&amp;Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1321"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1792"/>
         <source>&amp;Edit...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Редагувати...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1474"/>
@@ -11853,42 +12015,42 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1542"/>
         <source>Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Кольори</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1601"/>
         <source>Vertical Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Вертикальні стовпчики</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1603"/>
         <source>Horizontal Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Горизонтальні стовпчики</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1605"/>
         <source>Histogram</source>
-        <translation type="unfinished"></translation>
+        <translation>Гістограма</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1607"/>
         <source>Vector XYXY</source>
-        <translation type="unfinished"></translation>
+        <translation>Вектор XYXY</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1608"/>
         <source>Vector XYAM</source>
-        <translation type="unfinished"></translation>
+        <translation>Вектор XYAM</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1618"/>
         <source>Scatter</source>
-        <translation type="unfinished"></translation>
+        <translation>Точки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="1619"/>
         <source>Line + Symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінія + символ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2190"/>
@@ -11896,58 +12058,58 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2202"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2250"/>
         <source>Input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2190"/>
         <source>Please enter a valid start limit!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть коректну початкову межу!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2196"/>
         <source>Please enter a valid end limit!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть коректну кінцеву межу!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2202"/>
         <source>Please enter a valid bin size value!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть коректне значення розміру інтервалу!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2227"/>
         <source>Start limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка початкової межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2241"/>
         <source>End limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка кінцевої межі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2251"/>
         <source>Please enter limits that satisfy: begin &lt; end!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть межі, що задовольняють умову: початок &lt; кінець!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2262"/>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2271"/>
         <source>Bin size input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення розміру інтервалу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2272"/>
         <source>Please enter a positive bin size value!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть додатне значення розміру інтервалу!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2352"/>
         <source>Vector Data</source>
-        <translation type="unfinished"></translation>
+        <translation>Дані вектора</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2354"/>
         <source>Magnitude</source>
-        <translation type="unfinished"></translation>
+        <translation>Модуль</translation>
     </message>
 </context>
 <context>
@@ -11955,57 +12117,57 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="48"/>
         <source>Select Columns to Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть стовпці для побудови</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="56"/>
         <source>&amp;X</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="60"/>
         <source>x&amp;Err</source>
-        <translation type="unfinished"></translation>
+        <translation>x&amp;Err</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="64"/>
         <source>&amp;Y</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="68"/>
         <source>yE&amp;rr</source>
-        <translation type="unfinished"></translation>
+        <translation>yE&amp;rr</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="72"/>
         <source>&amp;Z</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Z</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="78"/>
         <source>&amp;New curve</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Нова крива</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="83"/>
         <source>&amp;Delete curve</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити криву</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="93"/>
         <source>Worksheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Робоча таблиця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="107"/>
         <source>&amp;Plot</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Графік</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="111"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="145"/>
@@ -12025,17 +12187,17 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="283"/>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="322"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="146"/>
         <source>Please define a Y column for the following curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Вкажіть стовпець Y для такої кривої</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="206"/>
         <source>You have already defined a X column!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви вже задали стовпець X!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="219"/>
@@ -12043,41 +12205,41 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="257"/>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="279"/>
         <source>You must define a X column first!</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу потрібно задати стовпець X!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="221"/>
         <source>You have already defined a Y column!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви вже задали стовпець Y!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="236"/>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="255"/>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="277"/>
         <source>This kind of curve is not handled by SciDAVis!</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis не обробляє цей тип кривих!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="240"/>
         <source>You have already defined a Z column!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви вже задали стовпець Z!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="259"/>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="281"/>
         <source>You must define a Y column first!</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу потрібно задати стовпець Y!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="262"/>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="284"/>
         <source>You have already defined an error-bars column!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви вже задали стовпець похибок!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PlotWizard.cpp" line="322"/>
         <source>You must add a new curve first!</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу потрібно додати нову криву!</translation>
     </message>
 </context>
 <context>
@@ -12085,17 +12247,17 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PluginFit.cpp" line="57"/>
         <source>Plugin Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація плагіном</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PluginFit.cpp" line="64"/>
         <source>File not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл не знайдено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PluginFit.cpp" line="65"/>
         <source>Plugin file: &lt;p&gt;&lt;b&gt; %1 &lt;/b&gt; &lt;p&gt;not found. Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл плагіна &lt;p&gt;&lt;b&gt; %1 &lt;/b&gt; &lt;p&gt;не знайдено. Операцію скасовано!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PluginFit.cpp" line="75"/>
@@ -12103,19 +12265,19 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/PluginFit.cpp" line="92"/>
         <location filename="../../libscidavis/src/PluginFit.cpp" line="101"/>
         <source>Plugin Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка плагіна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PluginFit.cpp" line="76"/>
         <source>The plugin does not implement a %1 method necessary for simplex fitting.</source>
-        <translation type="unfinished"></translation>
+        <translation>Плагін не реалізує метод %1, потрібний для симплексної апроксимації.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PluginFit.cpp" line="84"/>
         <location filename="../../libscidavis/src/PluginFit.cpp" line="93"/>
         <location filename="../../libscidavis/src/PluginFit.cpp" line="102"/>
         <source>The plugin does not implement a %1 method necessary for Levenberg-Marquardt fitting.</source>
-        <translation type="unfinished"></translation>
+        <translation>Плагін не реалізує метод %1, потрібний для апроксимації Левенберга—Марквардта.</translation>
     </message>
 </context>
 <context>
@@ -12123,32 +12285,32 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PolynomFitDialog.cpp" line="47"/>
         <source>Polynomial Fit Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри поліноміальної апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomFitDialog.cpp" line="52"/>
         <source>Polynomial Fit of</source>
-        <translation type="unfinished"></translation>
+        <translation>Поліноміальна апроксимація</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomFitDialog.cpp" line="57"/>
         <source>Order (1 - 9, 1 = linear)</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядок (1–9, 1 = лінійна)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomFitDialog.cpp" line="63"/>
         <source>Fit curve Xmin</source>
-        <translation type="unfinished"></translation>
+        <translation>Xmin кривої апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomFitDialog.cpp" line="64"/>
         <source>0</source>
-        <translation type="unfinished"></translation>
+        <translation>0</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomFitDialog.cpp" line="67"/>
         <source>Fit curve Xmax</source>
-        <translation type="unfinished"></translation>
+        <translation>Xmax кривої апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomFitDialog.cpp" line="71"/>
@@ -12158,27 +12320,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PolynomFitDialog.cpp" line="76"/>
         <source>Show Formula on Graph?</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати формулу на графіку?</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomFitDialog.cpp" line="81"/>
         <source>&amp;Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Апроксимувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomFitDialog.cpp" line="84"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomFitDialog.cpp" line="106"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomFitDialog.cpp" line="107"/>
         <source>The curve &lt;b&gt; %1 &lt;/b&gt; doesn&apos;t exist anymore! Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Кривої &lt;b&gt; %1 &lt;/b&gt; більше не існує! Операцію скасовано!</translation>
     </message>
 </context>
 <context>
@@ -12186,22 +12348,22 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PolynomialFit.cpp" line="62"/>
         <source>Poly</source>
-        <translation type="unfinished"></translation>
+        <translation>Полі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomialFit.cpp" line="64"/>
         <source>Polynomial</source>
-        <translation type="unfinished"></translation>
+        <translation>Поліноміальна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomialFit.cpp" line="122"/>
         <source>Fit Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка апроксимації</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PolynomialFit.cpp" line="123"/>
         <source>You need at least %1 data points for this fit operation. Operation aborted!</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї апроксимації потрібно щонайменше %1 точок даних. Операцію скасовано!</translation>
     </message>
 </context>
 <context>
@@ -12209,27 +12371,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/future/core/Project.cpp" line="78"/>
         <source>Unnamed</source>
-        <translation type="unfinished"></translation>
+        <translation>Без назви</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/Project.cpp" line="194"/>
         <source>invalid or missing project version</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсна або відсутня версія проєкту</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/Project.cpp" line="218"/>
         <source>unknown element &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>невідомий елемент «%1»</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/Project.cpp" line="225"/>
         <source>no scidavis_project element found</source>
-        <translation type="unfinished"></translation>
+        <translation>елемент scidavis_project не знайдено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/Project.cpp" line="227"/>
         <source>no valid XML document found</source>
-        <translation type="unfinished"></translation>
+        <translation>не знайдено коректного документа XML</translation>
     </message>
 </context>
 <context>
@@ -12237,27 +12399,27 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/future/core/ProjectConfigPage.ui" line="13"/>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation>Форма</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/ProjectConfigPage.ui" line="21"/>
         <source>By default, show the subwindows ...</source>
-        <translation type="unfinished"></translation>
+        <translation>За замовчуванням показувати підвікна ...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/ProjectConfigPage.ui" line="41"/>
         <source>in the current folder</source>
-        <translation type="unfinished"></translation>
+        <translation>у поточній теці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/ProjectConfigPage.ui" line="46"/>
         <source>in the current folder and its subfolders</source>
-        <translation type="unfinished"></translation>
+        <translation>у поточній теці та її підтеках</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/ProjectConfigPage.ui" line="51"/>
         <source>all subwindows in the project</source>
-        <translation type="unfinished"></translation>
+        <translation>усі підвікна проєкту</translation>
     </message>
 </context>
 <context>
@@ -12265,12 +12427,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/PythonScripting.cpp" line="283"/>
         <source>Failed to export SciDAVis API</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося експортувати API SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PythonScripting.cpp" line="284"/>
         <source>Accessing SciDAVis functions or objects from Python code won&apos;t work.Probably your version of SIP differs from the one SciDAVis was compiled against;try updating SIP or recompiling SciDAVis.</source>
-        <translation type="unfinished"></translation>
+        <translation>Доступ до функцій чи об&apos;єктів SciDAVis із коду Python не працюватиме. Імовірно, ваша версія SIP відрізняється від тієї, з якою компілювали SciDAVis; спробуйте оновити SIP або перекомпілювати SciDAVis.</translation>
     </message>
 </context>
 <context>
@@ -12278,62 +12440,62 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12544"/>
         <source>Released</source>
-        <translation type="unfinished"></translation>
+        <translation>Випущено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractAspect.cpp" line="318"/>
         <source>&amp;Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вилучити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/AbstractFilter.cpp" line="122"/>
         <source>In%1</source>
-        <translation type="unfinished"></translation>
+        <translation>У %1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/Project.cpp" line="156"/>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translation>Загальні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/aspectcommands.h" line="41"/>
         <source>%1: rename to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: перейменувати на %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/aspectcommands.h" line="64"/>
         <source>%1: change comment</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: змінити коментар</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/aspectcommands.h" line="87"/>
         <source>%1: change caption</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: змінити заголовок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/aspectcommands.h" line="110"/>
         <source>%1: set creation time</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити час створення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/aspectcommands.h" line="133"/>
         <source>%1: remove %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: видалити %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/aspectcommands.h" line="169"/>
         <source>%1: add %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: додати %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/aspectcommands.h" line="184"/>
         <source>%1: move child from position %2 to %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: перемістити дочірній елемент із позиції %2 на %3.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/aspectcommands.h" line="222"/>
         <source>%1: move %2 to %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: перемістити %2 у %3.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/Column.cpp" line="87"/>
@@ -12341,13 +12503,13 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="690"/>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="714"/>
         <source>%1: change column type</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: змінити тип стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="119"/>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="174"/>
         <source>%1: change cell value(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: змінити значення комірок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="219"/>
@@ -12355,7 +12517,7 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="64"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="229"/>
         <source>%1: insert %2 row(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: вставити рядків: %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="245"/>
@@ -12363,137 +12525,137 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="122"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="214"/>
         <source>%1: remove %2 row(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: видалити рядків: %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="295"/>
         <source>%1: set plot designation</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити призначення стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="321"/>
         <source>%1: clear column</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: очистити стовпець</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="383"/>
         <source>%1: mark all cells valid</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: позначити всі комірки як дійсні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="413"/>
         <source>%1: clear masks</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: очистити маски</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="445"/>
         <source>%1: mark cells invalid</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: позначити комірки як недійсні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="447"/>
         <source>%1: mark cells valid</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: позначити комірки як дійсні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="479"/>
         <source>%1: mask cells</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: замаскувати комірки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="481"/>
         <source>%1: unmask cells</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: зняти маску з комірок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="512"/>
         <source>%1: set cell formula</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити формулу комірки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="542"/>
         <source>%1: clear all formulas</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: очистити всі формули</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="573"/>
         <source>%1: set text for row %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити текст для рядка %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="604"/>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="635"/>
         <source>%1: set value for row %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити значення для рядка %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="666"/>
         <source>%1: replace the texts for rows %2 to %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: замінити тексти рядків з %2 по %3</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="706"/>
         <location filename="../../libscidavis/src/future/core/column/columncommands.cpp" line="746"/>
         <source>%1: replace the values for rows %2 to %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: замінити значення рядків з %2 по %3</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/datatypes/DateTime2StringFilter.cpp" line="45"/>
         <location filename="../../libscidavis/src/future/core/datatypes/String2DateTimeFilter.cpp" line="137"/>
         <source>%1: set date-time format to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити формат дати й часу %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/datatypes/DateTime2StringFilter.cpp" line="49"/>
         <location filename="../../libscidavis/src/future/core/datatypes/String2DateTimeFilter.cpp" line="141"/>
         <source>set date-time format to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>встановити формат дати й часу %1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/datatypes/Double2StringFilter.cpp" line="76"/>
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="283"/>
         <source>%1: set numeric format to &apos;%2&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити числовий формат «%2»</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/datatypes/Double2StringFilter.cpp" line="80"/>
         <source>set numeric format to &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>встановити числовий формат «%1»</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/datatypes/Double2StringFilter.cpp" line="101"/>
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="310"/>
         <source>%1: set decimal digits to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити десяткових цифр: %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/datatypes/Double2StringFilter.cpp" line="105"/>
         <source>set decimal digits to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>встановити десяткових цифр: %1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/lib/XmlStreamReader.cpp" line="60"/>
         <source>XML reader error: </source>
         <comment>prefix for XML error messages</comment>
-        <translation type="unfinished"></translation>
+        <translation>Помилка читача XML: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/lib/XmlStreamReader.cpp" line="61"/>
         <source> (loading failed)</source>
         <comment>postfix for XML error messages</comment>
-        <translation type="unfinished"></translation>
+        <translation> (завантаження не вдалося)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/lib/XmlStreamReader.cpp" line="62"/>
         <source>XML reader warning: </source>
         <comment>prefix for XML warning messages</comment>
-        <translation type="unfinished"></translation>
+        <translation>Попередження читача XML: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/lib/XmlStreamReader.cpp" line="79"/>
         <location filename="../../libscidavis/src/future/lib/XmlStreamReader.cpp" line="86"/>
         <source>line %1, column %2: </source>
-        <translation type="unfinished"></translation>
+        <translation>рядок %1, стовпець %2: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/lib/XmlStreamReader.cpp" line="93"/>
@@ -12501,7 +12663,7 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/future/lib/XmlStreamReader.cpp" line="132"/>
         <location filename="../../libscidavis/src/future/lib/XmlStreamReader.cpp" line="143"/>
         <source>unexpected end of document</source>
-        <translation type="unfinished"></translation>
+        <translation>несподіваний кінець документа</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="122"/>
@@ -12509,7 +12671,7 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="179"/>
         <location filename="../../libscidavis/src/future/table/tablecommands.cpp" line="45"/>
         <source>%1: insert %2 column(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: вставити стовпців: %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="133"/>
@@ -12517,175 +12679,176 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="193"/>
         <location filename="../../libscidavis/src/future/table/tablecommands.cpp" line="100"/>
         <source>%1: remove %2 column(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: видалити стовпців: %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="166"/>
         <source>%1: set matrix size to %2x%3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити розмір матриці %2x%3</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="194"/>
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="154"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="307"/>
         <source>%1: clear</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: очистити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="345"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="776"/>
         <source>%1: insert empty column(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: вставити порожні стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="372"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="804"/>
         <source>%1: remove selected column(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: видалити вибрані стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="385"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="819"/>
         <source>%1: clear selected column(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: очистити вибрані стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="405"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="980"/>
         <source>%1: insert empty rows(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: вставити порожні рядки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="432"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1003"/>
         <source>%1: remove selected rows(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: видалити вибрані рядки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="450"/>
         <source>%1: clear selected rows(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: очистити вибрані рядки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="903"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1919"/>
         <source>%1: copy %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: копіювати %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1051"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1062"/>
         <source>%1: add %2 rows(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: додати рядків: %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1063"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="343"/>
         <source>%1: add %2 column(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: додати стовпців: %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="187"/>
         <source>%1: clear column %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: очистити стовпець %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="216"/>
         <source>%1: set cell value</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити значення комірки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="248"/>
         <source>%1: set matrix coordinates</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити координати матриці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="335"/>
         <source>%1: set formula</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити формулу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="367"/>
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="400"/>
         <source>%1: set cell values</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити значення комірок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="426"/>
         <source>%1: transpose</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: транспонувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="471"/>
         <source>%1: mirror horizontally</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: віддзеркалити горизонтально</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="507"/>
         <source>%1: mirror vertically</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: віддзеркалити вертикально</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/matrixcommands.cpp" line="548"/>
         <source>%1: set values for multiple cells</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити значення кількох комірок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/AsciiTableImportFilter.h" line="68"/>
         <source>ASCII table</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця ASCII</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="243"/>
         <location filename="../../libscidavis/src/future/table/tablecommands.cpp" line="71"/>
         <source>%1: set the number of rows to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити кількість рядків %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="319"/>
         <source>%1: clear all masks</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: очистити всі маски</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="331"/>
         <source>%1: add column</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: додати стовпець</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="839"/>
         <source>%1: set plot designation(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: встановити призначення стовпців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="885"/>
         <source>%1: normalize column(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: нормувати стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="915"/>
         <source>%1: normalize selection</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: нормувати вибране</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1021"/>
         <source>%1: clear selected cell(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: очистити вибрані комірки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/tablecommands.cpp" line="124"/>
         <source>%1: move column %2 from position %3 to %4</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: перемістити стовпець %2 з позиції %3 на %4</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/globals.cpp" line="158"/>
         <source>About SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>Про SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/globals.cpp" line="168"/>
         <source>
 Released</source>
-        <translation type="unfinished"></translation>
+        <translation>
+Випущено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/GnuplotExport.cpp" line="200"/>
@@ -12714,7 +12877,8 @@ Released</source>
         <location filename="../../libscidavis/src/GnuplotExport.cpp" line="226"/>
         <source>gnuplot was not found in PATH.
 Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnuplot.</source>
-        <translation type="unfinished"></translation>
+        <translation>gnuplot не знайдено в PATH.
+Вкажіть його розташування: Правка &gt; Параметри &gt; Загальні &gt; Програма &gt; gnuplot.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/PgfplotsExport.cpp" line="235"/>
@@ -12727,17 +12891,17 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/RangeSelectorTool.cpp" line="56"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/RangeSelectorTool.cpp" line="56"/>
         <source>All the curves on this plot are empty!</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі криві на цьому графіку порожні!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/RangeSelectorTool.cpp" line="93"/>
         <source>Click or use Ctrl+arrow key to select range (arrows select active cursor)!</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть або натисніть Ctrl+стрілка, щоб вибрати діапазон (стрілки вибирають активний курсор)!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/RangeSelectorTool.cpp" line="181"/>
@@ -12757,47 +12921,47 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/RenameWindowDialog.cpp" line="46"/>
         <source>Rename Window</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати вікно</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/RenameWindowDialog.cpp" line="51"/>
         <source>Window Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок вікна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/RenameWindowDialog.cpp" line="54"/>
         <source>&amp;Name (single word)</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Назва (одне слово)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/RenameWindowDialog.cpp" line="60"/>
         <source>&amp;Label</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Мітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/RenameWindowDialog.cpp" line="67"/>
         <source>&amp;Both Name and Label</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Назва й мітка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/RenameWindowDialog.cpp" line="75"/>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/RenameWindowDialog.cpp" line="80"/>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/RenameWindowDialog.cpp" line="140"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/RenameWindowDialog.cpp" line="141"/>
         <source>For internal consistency reasons the underscore character is replaced with a minus sign.</source>
-        <translation type="unfinished"></translation>
+        <translation>З міркувань внутрішньої узгодженості символ підкреслення замінено знаком мінус.</translation>
     </message>
 </context>
 <context>
@@ -12805,22 +12969,22 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/SciDAVisAbout.ui" line="25"/>
         <source>Dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>Діалог</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SciDAVisAbout.ui" line="49"/>
         <source>SciDAVis XX.XX.XX-betaXX</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis XX.XX.XX-betaXX</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SciDAVisAbout.ui" line="67"/>
         <source>Released XXXX-XX-XX</source>
-        <translation type="unfinished"></translation>
+        <translation>Випущено XXXX-XX-XX</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SciDAVisAbout.ui" line="130"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
 </context>
 <context>
@@ -12828,7 +12992,7 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/ScreenPickerTool.cpp" line="52"/>
         <source>Click on plot or move cursor to display coordinates!</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть на графіку або перемістіть курсор, щоб побачити координати!</translation>
     </message>
 </context>
 <context>
@@ -12836,32 +13000,32 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="69"/>
         <source>E&amp;xecute</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Виконати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="70"/>
         <source>Ctrl+J</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+J</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="73"/>
         <source>Execute &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконати &amp;все</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="74"/>
         <source>Ctrl+Shift+J</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Shift+J</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="77"/>
         <source>&amp;Evaluate Expression</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Обчислити вираз</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="78"/>
         <source>Ctrl+Return</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Return</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="81"/>
@@ -12871,7 +13035,7 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="82"/>
         <source>Alt+Return</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt+Return</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="85"/>
@@ -12881,7 +13045,7 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="86"/>
         <source>Shift+Return</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift+Return</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="89"/>
@@ -12891,74 +13055,74 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="90"/>
         <source>Ctrl+Alt+Return</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Alt+Return</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="93"/>
         <source>&amp;Print</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Друк</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="96"/>
         <source>&amp;Import</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Імпорт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="99"/>
         <source>&amp;Export</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Експортувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="164"/>
         <source>Auto&amp;exec</source>
-        <translation type="unfinished"></translation>
+        <translation>Авто&amp;виконання</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="198"/>
         <source>&amp;Functions</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Функції</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="469"/>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="496"/>
         <source>Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="471"/>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="498"/>
         <source>All Files</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі файли</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="475"/>
         <source>Import Text From File</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт тексту з файлу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="482"/>
         <source>Error Opening File</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка відкриття файлу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="483"/>
         <source>Could not open file &quot;%1&quot; for reading.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відкрити файл «%1» для читання.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="503"/>
         <source>Save Text to File</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти текст у файл</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="520"/>
         <source>File Save Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка збереження файлу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptEdit.cpp" line="521"/>
         <source>Could not write to file: &lt;br&gt;&lt;h4&gt; %1 &lt;/h4&gt;&lt;p&gt;Please verify that you have the right to write to this location!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося записати у файл: &lt;br&gt;&lt;h4&gt; %1 &lt;/h4&gt;&lt;p&gt;Перевірте, чи маєте ви право запису в це розташування!</translation>
     </message>
 </context>
 <context>
@@ -12966,7 +13130,7 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/ScriptingEnv.cpp" line="57"/>
         <source>%1 Source (*.%2);;</source>
-        <translation type="unfinished"></translation>
+        <translation>Вихідний код %1 (*.%2);;</translation>
     </message>
 </context>
 <context>
@@ -12974,27 +13138,27 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/ScriptingLangDialog.cpp" line="42"/>
         <source>Select scripting language</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть скриптову мову</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptingLangDialog.cpp" line="46"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptingLangDialog.cpp" line="47"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptingLangDialog.cpp" line="81"/>
         <source>Scripting Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка скриптування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ScriptingLangDialog.cpp" line="82"/>
         <source>Scripting language &quot;%1&quot; failed to initialize.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося ініціалізувати скриптову мову «%1».</translation>
     </message>
 </context>
 <context>
@@ -13002,27 +13166,27 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/SigmoidalFit.cpp" line="70"/>
         <source>(init value)</source>
-        <translation type="unfinished"></translation>
+        <translation>(початкове значення)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SigmoidalFit.cpp" line="70"/>
         <source>(final value)</source>
-        <translation type="unfinished"></translation>
+        <translation>(кінцеве значення)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SigmoidalFit.cpp" line="70"/>
         <source>(center)</source>
-        <translation type="unfinished"></translation>
+        <translation>(центр)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SigmoidalFit.cpp" line="71"/>
         <source>(time constant)</source>
-        <translation type="unfinished"></translation>
+        <translation>(стала часу)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SigmoidalFit.cpp" line="76"/>
         <source>Boltzmann (Sigmoidal) Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Апроксимація за Больцманом (сигмоїдальна)</translation>
     </message>
 </context>
 <context>
@@ -13030,27 +13194,27 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/SmoothCurveDialog.cpp" line="49"/>
         <source>Smoothing Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри згладжування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothCurveDialog.cpp" line="53"/>
         <source>Curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Крива</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothCurveDialog.cpp" line="62"/>
         <source>Polynomial Order</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядок полінома</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothCurveDialog.cpp" line="68"/>
         <source>Points to the Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Точок ліворуч</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothCurveDialog.cpp" line="74"/>
         <source>Points to the Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Точок праворуч</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothCurveDialog.cpp" line="80"/>
@@ -13061,17 +13225,17 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/SmoothCurveDialog.cpp" line="84"/>
         <source>Points</source>
-        <translation type="unfinished"></translation>
+        <translation>Точок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothCurveDialog.cpp" line="97"/>
         <source>&amp;Smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Згладжування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothCurveDialog.cpp" line="99"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
 </context>
 <context>
@@ -13079,7 +13243,7 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="58"/>
         <source>Smoothed</source>
-        <translation type="unfinished"></translation>
+        <translation>Згладжено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="69"/>
@@ -13094,7 +13258,7 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="420"/>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="427"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="69"/>
@@ -13109,34 +13273,34 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="420"/>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="427"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="70"/>
         <source>Unknown smooth filter. Valid values are: 1 - Savitky-Golay, 2 - FFT, 3 - Moving Window Average.</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідомий фільтр згладжування. Допустимі значення: 1 — Савіцький-Голей, 2 — ШПФ, 3 — ковзне середнє.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="87"/>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="93"/>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="97"/>
         <source>points</source>
-        <translation type="unfinished"></translation>
+        <translation>точки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="88"/>
         <source>Savitzky-Golay smoothing</source>
-        <translation type="unfinished"></translation>
+        <translation>Згладжування Савіцького-Голея</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="93"/>
         <source>FFT smoothing</source>
-        <translation type="unfinished"></translation>
+        <translation>Згладжування ШПФ</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="98"/>
         <source>average smoothing</source>
-        <translation type="unfinished"></translation>
+        <translation>згладжування усередненням</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="247"/>
@@ -13144,40 +13308,43 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="407"/>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="428"/>
         <source>The polynomial order must be lower than the number of left points plus the number of right points!</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядок полінома має бути меншим за суму кількості точок ліворуч і праворуч!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="255"/>
         <source>Tried to smooth over more points (left+right+1=%1) than given as input (%2).</source>
-        <translation type="unfinished"></translation>
+        <translation>Спроба згладити більше точок (ліворуч+праворуч+1=%1), ніж задано на вході (%2).</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="265"/>
         <source>Internal error in Savitzky-Golay algorithm.
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Внутрішня помилка в алгоритмі Савіцького-Голея.
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="372"/>
         <source>Internal error in Savitzky-Golay algorithm: QR decomposition failed.
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Внутрішня помилка в алгоритмі Савіцького-Голея: QR-розклад не вдався.
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="380"/>
         <source>Internal error in Savitzky-Golay algorithm: least-squares solution failed.
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Внутрішня помилка в алгоритмі Савіцького-Голея: розв&apos;язок методом найменших квадратів не вдався.
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="402"/>
         <source>The number of points must be positive!</source>
-        <translation type="unfinished"></translation>
+        <translation>Кількість точок має бути додатною!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SmoothFilter.cpp" line="421"/>
         <source>Setting polynomial order is only available for Savitzky-Golay smooth filters! Ignored option!</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановлення порядку полінома доступне лише для фільтрів згладжування Савіцького-Голея! Параметр проігноровано!</translation>
     </message>
 </context>
 <context>
@@ -13185,31 +13352,31 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="43"/>
         <source>Define surface plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Задати поверхню для побудови</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="50"/>
         <source>f(x,y)=</source>
-        <translation type="unfinished"></translation>
+        <translation>f(x,y)=</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="53"/>
         <source>X - axis</source>
-        <translation type="unfinished"></translation>
+        <translation>Вісь X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="56"/>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="71"/>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="86"/>
         <source>-1</source>
-        <translation type="unfinished"></translation>
+        <translation>-1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="59"/>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="74"/>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="89"/>
         <source>1</source>
-        <translation type="unfinished"></translation>
+        <translation>1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="62"/>
@@ -13228,72 +13395,72 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="69"/>
         <source>Y - axis</source>
-        <translation type="unfinished"></translation>
+        <translation>Вісь Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="84"/>
         <source>Z - axis</source>
-        <translation type="unfinished"></translation>
+        <translation>Вісь Z</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="104"/>
         <source>Clear &amp;list</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити &amp;список</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="105"/>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="107"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="165"/>
         <source>X Start limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка початкової межі за X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="174"/>
         <source>X End limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка кінцевої межі за X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="184"/>
         <source>Y Start limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка початкової межі за Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="193"/>
         <source>Y End limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка кінцевої межі за Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="202"/>
         <source>Z Start limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка початкової межі за Z</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="211"/>
         <source>Z End limit error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка кінцевої межі за Z</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="217"/>
         <source>Input error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="218"/>
         <source>Please enter limits that satisfy: from &lt; end!</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть межі, що задовольняють умову: від &lt; до!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SurfaceDialog.cpp" line="239"/>
         <source>Input function error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка введення функції</translation>
     </message>
 </context>
 <context>
@@ -13301,82 +13468,82 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="65"/>
         <source>No Symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>Без символу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="69"/>
         <source>Ellipse</source>
-        <translation type="unfinished"></translation>
+        <translation>Еліпс</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="74"/>
         <source>Rectangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Прямокутник</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="79"/>
         <source>Diamond</source>
-        <translation type="unfinished"></translation>
+        <translation>Ромб</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="84"/>
         <source>Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Трикутник</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="89"/>
         <source>Down Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Трикутник вершиною вниз</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="94"/>
         <source>Up Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Трикутник вершиною вгору</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="99"/>
         <source>Left Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Трикутник вершиною вліво</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="104"/>
         <source>Right Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Трикутник вершиною вправо</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="109"/>
         <source>Cross</source>
-        <translation type="unfinished"></translation>
+        <translation>Хрест</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="114"/>
         <source>Diagonal Cross</source>
-        <translation type="unfinished"></translation>
+        <translation>Діагональний хрест</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="119"/>
         <source>Horizontal Line</source>
-        <translation type="unfinished"></translation>
+        <translation>Горизонтальна лінія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="124"/>
         <source>Vertical Line</source>
-        <translation type="unfinished"></translation>
+        <translation>Вертикальна лінія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="129"/>
         <source>Star 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Зірка 1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="134"/>
         <source>Star 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Зірка 2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolBox.cpp" line="139"/>
         <source>Hexagon</source>
-        <translation type="unfinished"></translation>
+        <translation>Шестикутник</translation>
     </message>
 </context>
 <context>
@@ -13384,12 +13551,12 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/SymbolDialog.cpp" line="58"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/SymbolDialog.cpp" line="362"/>
         <source>Choose Symbol</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть символ</translation>
     </message>
 </context>
 <context>
@@ -13397,47 +13564,47 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/Table.cpp" line="1008"/>
         <source>ASCII Export Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка експорту в ASCII</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Table.cpp" line="1009"/>
         <source>Could not write to file: &lt;br&gt;&lt;h4&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося записати у файл: &lt;br&gt;&lt;h4&gt;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Table.cpp" line="1010"/>
         <source>&lt;/h4&gt;&lt;p&gt;Please verify that you have the right to write to this location!</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;/h4&gt;&lt;p&gt;Перевірте, чи маєте ви право запису в це розташування!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Table.cpp" line="1105"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Table.cpp" line="1106"/>
         <source>Do you want to hide or delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати чи видалити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Table.cpp" line="1108"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Table.cpp" line="1108"/>
         <source>Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Table.cpp" line="1108"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Table.cpp" line="1328"/>
         <source>%1: apply formula to column</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: застосувати формулу до стовпця</translation>
     </message>
 </context>
 <context>
@@ -13445,12 +13612,12 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/future/table/TableConfigPage.ui" line="13"/>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation>Форма</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableConfigPage.ui" line="19"/>
         <source>TODO</source>
-        <translation type="unfinished"></translation>
+        <translation>TODO</translation>
     </message>
 </context>
 <context>
@@ -13458,19 +13625,19 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/future/table/TableModel.cpp" line="99"/>
         <source>(masked)</source>
-        <translation type="unfinished"></translation>
+        <translation>(замасковано)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableModel.cpp" line="101"/>
         <source>invalid cell (ignored in all operations)</source>
         <comment>tooltip string for invalid rows</comment>
-        <translation type="unfinished"></translation>
+        <translation>недійсна комірка (ігнорується в усіх операціях)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableModel.cpp" line="113"/>
         <source>-</source>
         <comment>string for invalid rows</comment>
-        <translation type="unfinished"></translation>
+        <translation>-</translation>
     </message>
 </context>
 <context>
@@ -13478,93 +13645,93 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="85"/>
         <source>RowStats</source>
-        <translation type="unfinished"></translation>
+        <translation>СтатистикаРядків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="86"/>
         <source>Row Statistics of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Статистика рядків %1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="89"/>
         <source>Row</source>
-        <translation type="unfinished"></translation>
+        <translation>Рядок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="90"/>
         <source>Cols</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="91"/>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="124"/>
         <source>Mean</source>
-        <translation type="unfinished"></translation>
+        <translation>Середнє</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="92"/>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="125"/>
         <source>StandardDev</source>
-        <translation type="unfinished"></translation>
+        <translation>СтандартнеВідхилення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="93"/>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="126"/>
         <source>Variance</source>
-        <translation type="unfinished"></translation>
+        <translation>Дисперсія</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="94"/>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="127"/>
         <source>Sum</source>
-        <translation type="unfinished"></translation>
+        <translation>Сума</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="95"/>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="129"/>
         <source>Max</source>
-        <translation type="unfinished"></translation>
+        <translation>Макс</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="96"/>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="131"/>
         <source>Min</source>
-        <translation type="unfinished"></translation>
+        <translation>Мін</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="118"/>
         <source>ColStats</source>
-        <translation type="unfinished"></translation>
+        <translation>СтатистикаСтовпців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="119"/>
         <source>Column Statistics of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Статистика стовпців %1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="122"/>
         <source>Col</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпець</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="123"/>
         <source>Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Рядків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="128"/>
         <source>iMax</source>
-        <translation type="unfinished"></translation>
+        <translation>iMax</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="130"/>
         <source>iMin</source>
-        <translation type="unfinished"></translation>
+        <translation>iMin</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TableStatistics.cpp" line="348"/>
         <source>S&amp;et Column(s) As</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Встановити стовпці як</translation>
     </message>
 </context>
 <context>
@@ -13573,181 +13740,189 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="192"/>
         <source>Ctrl+A</source>
         <comment>Table: select all</comment>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+A</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="266"/>
         <source>Show/hide control tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати/сховати вкладки керування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="274"/>
         <source>Numeric</source>
-        <translation type="unfinished"></translation>
+        <translation>Числовий</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="275"/>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="490"/>
         <source>Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="276"/>
         <source>Month names</source>
-        <translation type="unfinished"></translation>
+        <translation>Назви місяців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="277"/>
         <source>Day names</source>
-        <translation type="unfinished"></translation>
+        <translation>Назви днів</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="278"/>
         <source>Date and time</source>
-        <translation type="unfinished"></translation>
+        <translation>Дата й час</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="286"/>
         <source>years</source>
-        <translation type="unfinished"></translation>
+        <translation>роки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="287"/>
         <source>months</source>
-        <translation type="unfinished"></translation>
+        <translation>місяці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="289"/>
         <source>days</source>
-        <translation type="unfinished"></translation>
+        <translation>дні</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="290"/>
         <source>hours</source>
-        <translation type="unfinished"></translation>
+        <translation>години</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="291"/>
         <source>minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>хвилини</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="293"/>
         <source>seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>секунди</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="295"/>
         <source>milliseconds</source>
-        <translation type="unfinished"></translation>
+        <translation>мілісекунди</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="394"/>
         <source>Current column:
 Name: %1
 Position: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Поточний стовпець:
+Назва: %1
+Позиція: %2</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="483"/>
         <source>Decimal</source>
-        <translation type="unfinished"></translation>
+        <translation>Десятковий</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="484"/>
         <source>Scientific (e)</source>
-        <translation type="unfinished"></translation>
+        <translation>Науковий (e)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="485"/>
         <source>Scientific (E)</source>
-        <translation type="unfinished"></translation>
+        <translation>Науковий (E)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="486"/>
         <source>Automatic (e)</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичний (e)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="487"/>
         <source>Automatic (E)</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичний (E)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="493"/>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="499"/>
         <source>Number without leading zero</source>
-        <translation type="unfinished"></translation>
+        <translation>Число без початкового нуля</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="494"/>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="500"/>
         <source>Number with leading zero</source>
-        <translation type="unfinished"></translation>
+        <translation>Число з початковим нулем</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="495"/>
         <source>Abbreviated month name</source>
-        <translation type="unfinished"></translation>
+        <translation>Скорочена назва місяця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="496"/>
         <source>Full month name</source>
-        <translation type="unfinished"></translation>
+        <translation>Повна назва місяця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="501"/>
         <source>Abbreviated day name</source>
-        <translation type="unfinished"></translation>
+        <translation>Скорочена назва дня</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="502"/>
         <source>Full day name</source>
-        <translation type="unfinished"></translation>
+        <translation>Повна назва дня</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="539"/>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="616"/>
         <source>Predefined:</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередньо визначені:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="541"/>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="618"/>
         <source>Format:</source>
-        <translation type="unfinished"></translation>
+        <translation>Формат:</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="553"/>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="628"/>
         <source>Selected column type:
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Тип вибраного стовпця:
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="558"/>
         <source>Double precision
 floating point values
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Подвійна точність
+значення з плаваючою комою
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="562"/>
         <source>Text
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Текст
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="565"/>
         <source>Month names
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Назви місяців
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="568"/>
         <source>Days of the week
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Дні тижня
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="571"/>
@@ -13755,20 +13930,22 @@ floating point values
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="629"/>
         <source>Dates and/or times
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Дати та/або час
+</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="575"/>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="605"/>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="630"/>
         <source>Example: </source>
-        <translation type="unfinished"></translation>
+        <translation>Приклад: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="583"/>
         <source>Hello world!
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Привіт, світе!
+</translation>
     </message>
 </context>
 <context>
@@ -13776,7 +13953,7 @@ floating point values
     <message>
         <location filename="../../libscidavis/src/TeXTableExportDialog.cpp" line="35"/>
         <source>TeX table export dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>Діалог експорту таблиці в TeX</translation>
     </message>
 </context>
 <context>
@@ -13784,17 +13961,17 @@ floating point values
     <message>
         <location filename="../../libscidavis/src/TeXTableSettingsWidget.cpp" line="40"/>
         <source>Table caption</source>
-        <translation type="unfinished"></translation>
+        <translation>Підпис таблиці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TeXTableSettingsWidget.cpp" line="41"/>
         <source>Table labes</source>
-        <translation type="unfinished"></translation>
+        <translation>Мітки таблиці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TeXTableSettingsWidget.cpp" line="43"/>
         <source>TeX table columns alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівнювання стовпців таблиці TeX</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TeXTableSettingsWidget.cpp" line="45"/>
@@ -13804,7 +13981,7 @@ floating point values
     <message>
         <location filename="../../libscidavis/src/TeXTableSettingsWidget.cpp" line="46"/>
         <source>Center</source>
-        <translation type="unfinished"></translation>
+        <translation>По центру</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TeXTableSettingsWidget.cpp" line="47"/>
@@ -13817,42 +13994,42 @@ floating point values
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="49"/>
         <source>Text options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри тексту</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="60"/>
         <source>Text Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір тексту</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="66"/>
         <source>&amp;OK</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;OK</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="74"/>
         <source>Font</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="76"/>
         <source>&amp;Font</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Шрифт</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="81"/>
         <source>&amp;Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Застосувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="89"/>
         <source>Alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівнювання</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="91"/>
         <source>Center</source>
-        <translation type="unfinished"></translation>
+        <translation>По центру</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="92"/>
@@ -13867,7 +14044,7 @@ floating point values
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="98"/>
         <source>Frame</source>
-        <translation type="unfinished"></translation>
+        <translation>Рамка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="100"/>
@@ -13877,37 +14054,37 @@ floating point values
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="101"/>
         <source>Rectangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Прямокутник</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="102"/>
         <source>Shadow</source>
-        <translation type="unfinished"></translation>
+        <translation>Тінь</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="106"/>
         <source>&amp;Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скасувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="112"/>
         <source>Opacity</source>
-        <translation type="unfinished"></translation>
+        <translation>Непрозорість</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="117"/>
         <source>Transparent</source>
-        <translation type="unfinished"></translation>
+        <translation>Прозорий</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="122"/>
         <source>Background color</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір тла</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextDialog.cpp" line="133"/>
         <source>Set As &amp;Default</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановити за &amp;замовчуванням</translation>
     </message>
 </context>
 <context>
@@ -13916,19 +14093,19 @@ floating point values
         <location filename="../../libscidavis/src/TextFormatButtons.cpp" line="91"/>
         <source>B</source>
         <comment>Button bold</comment>
-        <translation type="unfinished"></translation>
+        <translation>Ж</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextFormatButtons.cpp" line="100"/>
         <source>It</source>
         <comment>Button italics</comment>
-        <translation type="unfinished"></translation>
+        <translation>К</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TextFormatButtons.cpp" line="109"/>
         <source>U</source>
         <comment>Button underline</comment>
-        <translation type="unfinished"></translation>
+        <translation>П</translation>
     </message>
 </context>
 <context>
@@ -13936,42 +14113,42 @@ floating point values
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="225"/>
         <source>Exponential decay</source>
-        <translation type="unfinished"></translation>
+        <translation>Експоненційний спад</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="227"/>
         <source>(first amplitude)</source>
-        <translation type="unfinished"></translation>
+        <translation>(перша амплітуда)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="227"/>
         <source>(first lifetime)</source>
-        <translation type="unfinished"></translation>
+        <translation>(перший час життя)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="227"/>
         <source>(second amplitude)</source>
-        <translation type="unfinished"></translation>
+        <translation>(друга амплітуда)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="228"/>
         <source>(second lifetime)</source>
-        <translation type="unfinished"></translation>
+        <translation>(другий час життя)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="228"/>
         <source>(third amplitude)</source>
-        <translation type="unfinished"></translation>
+        <translation>(третя амплітуда)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="228"/>
         <source>(third lifetime)</source>
-        <translation type="unfinished"></translation>
+        <translation>(третій час життя)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="229"/>
         <source>(offset)</source>
-        <translation type="unfinished"></translation>
+        <translation>(зсув)</translation>
     </message>
 </context>
 <context>
@@ -13979,23 +14156,23 @@ floating point values
     <message>
         <location filename="../../libscidavis/src/TranslateCurveTool.cpp" line="72"/>
         <source>Curve selected! Move cursor and click to choose a point and double-click/press &apos;Enter&apos; to finish!</source>
-        <translation type="unfinished"></translation>
+        <translation>Криву вибрано! Перемістіть курсор і клацніть, щоб вибрати точку; двічі клацніть або натисніть Enter, щоб завершити!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TranslateCurveTool.cpp" line="86"/>
         <location filename="../../libscidavis/src/TranslateCurveTool.cpp" line="125"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередження</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TranslateCurveTool.cpp" line="87"/>
         <source>This operation cannot be performed on function curves.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цю операцію не можна виконати над кривими функцій.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/TranslateCurveTool.cpp" line="126"/>
         <source>This operation cannot be performed on curves plotted from columns having a non-numerical format.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цю операцію не можна виконати над кривими, побудованими зі стовпців із нечисловим форматом.</translation>
     </message>
 </context>
 <context>
@@ -14003,32 +14180,32 @@ floating point values
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="156"/>
         <source>Exponential decay</source>
-        <translation type="unfinished"></translation>
+        <translation>Експоненційний спад</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="158"/>
         <source>(first amplitude)</source>
-        <translation type="unfinished"></translation>
+        <translation>(перша амплітуда)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="158"/>
         <source>(first lifetime)</source>
-        <translation type="unfinished"></translation>
+        <translation>(перший час життя)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="158"/>
         <source>(second amplitude)</source>
-        <translation type="unfinished"></translation>
+        <translation>(друга амплітуда)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="159"/>
         <source>(second lifetime)</source>
-        <translation type="unfinished"></translation>
+        <translation>(другий час життя)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ExponentialFit.cpp" line="159"/>
         <source>(offset)</source>
-        <translation type="unfinished"></translation>
+        <translation>(зсув)</translation>
     </message>
 </context>
 <context>
@@ -14036,32 +14213,32 @@ floating point values
     <message>
         <location filename="../../libscidavis/src/future/core/future_Folder.cpp" line="102"/>
         <source>unknown element &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>невідомий елемент «%1»</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/future_Folder.cpp" line="109"/>
         <source>no folder element found</source>
-        <translation type="unfinished"></translation>
+        <translation>елемент теки не знайдено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/future_Folder.cpp" line="125"/>
         <source>Folder %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Тека %1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/future_Folder.cpp" line="133"/>
         <source>Column %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпець %1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/future_Folder.cpp" line="151"/>
         <source>creation of aspect from element &apos;%1&apos; failed</source>
-        <translation type="unfinished"></translation>
+        <translation>не вдалося створити аспект з елемента «%1»</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/core/future_Folder.cpp" line="158"/>
         <source>no plugin to load element &apos;%1&apos; found</source>
-        <translation type="unfinished"></translation>
+        <translation>не знайдено плагіна для завантаження елемента «%1»</translation>
     </message>
 </context>
 <context>
@@ -14069,356 +14246,356 @@ floating point values
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="216"/>
         <source>%1: cut selected cell(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: вирізати вибрані комірки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="269"/>
         <source>%1: paste from clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: вставити з буфера обміну</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="474"/>
         <source>%1: clear selected cell(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: очистити вибрані комірки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="565"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="785"/>
         <source>Cu&amp;t</source>
-        <translation type="unfinished"></translation>
+        <translation>В&amp;ирізати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="568"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="786"/>
         <source>&amp;Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Копіювати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="571"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="787"/>
         <source>Past&amp;e</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="577"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="788"/>
         <source>Clea&amp;r</source>
         <comment>clear selection</comment>
-        <translation type="unfinished"></translation>
+        <translation>О&amp;чистити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="585"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="789"/>
         <source>Assign &amp;Formula</source>
-        <translation type="unfinished"></translation>
+        <translation>Призначити &amp;формулу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="586"/>
         <source>Alt+Q</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt+Q</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="593"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="790"/>
         <source>Recalculate</source>
-        <translation type="unfinished"></translation>
+        <translation>Перерахувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="594"/>
         <source>Ctrl+Return</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Return</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="603"/>
         <source>F12</source>
-        <translation type="unfinished"></translation>
+        <translation>F12</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="610"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="791"/>
         <source>Select All</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати все</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="617"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="792"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="838"/>
         <source>Clear Matrix</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити матрицю</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="624"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="793"/>
         <source>&amp;Go to Cell</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Перейти до комірки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="625"/>
         <source>Ctrl+Alt+G</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Alt+G</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="629"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="794"/>
         <source>&amp;Transpose</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Транспонувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="632"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="795"/>
         <source>Mirror &amp;Horizontally</source>
-        <translation type="unfinished"></translation>
+        <translation>Віддзеркалити &amp;горизонтально</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="635"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="796"/>
         <source>Mirror &amp;Vertically</source>
-        <translation type="unfinished"></translation>
+        <translation>Віддзеркалити &amp;вертикально</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="638"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="797"/>
         <source>&amp;Import Image</source>
         <comment>import image as matrix</comment>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Імпортувати зображення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="642"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="799"/>
         <source>&amp;Duplicate</source>
         <comment>duplicate matrix</comment>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Дублювати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="646"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="801"/>
         <source>&amp;Dimensions</source>
         <comment>matrix size</comment>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Розміри</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="649"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="802"/>
         <source>Set &amp;Coordinates</source>
-        <translation type="unfinished"></translation>
+        <translation>Задати &amp;координати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="652"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="803"/>
         <source>Set Display &amp;Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Задати &amp;формат відображення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="659"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="804"/>
         <source>&amp;Insert Empty Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити порожні стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="666"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="805"/>
         <source>Remo&amp;ve Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="673"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="806"/>
         <source>Clea&amp;r Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Очистити стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="680"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="807"/>
         <source>&amp;Add Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Додати стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="688"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="808"/>
         <source>&amp;Insert Empty Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити порожні рядки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="696"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="809"/>
         <source>Remo&amp;ve Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити рядки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="704"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="810"/>
         <source>Clea&amp;r Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Очистити рядки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="712"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="811"/>
         <source>&amp;Add Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Додати рядки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="816"/>
         <source>&amp;Matrix</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Матриця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="888"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="893"/>
         <source>Go to Cell</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейти до комірки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="888"/>
         <source>Enter column</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть стовпець</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="893"/>
         <source>Enter row</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть рядок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="971"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="976"/>
         <source>Set Matrix Dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>Задати розміри матриці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="971"/>
         <source>Enter number of columns</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть кількість стовпців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="976"/>
         <source>Enter number of rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть кількість рядків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="987"/>
         <source>Images</source>
-        <translation type="unfinished"></translation>
+        <translation>Зображення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="996"/>
         <source>Import image from file</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт зображення з файлу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1009"/>
         <source>Error importing image</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка імпорту зображення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1010"/>
         <source>Import of image &apos;%1&apos; failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося імпортувати зображення &apos;%1&apos;</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1229"/>
         <source>invalid row or column count</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсна кількість рядків або стовпців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1260"/>
         <source>unknown element &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>невідомий елемент «%1»</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1270"/>
         <source>no matrix element found</source>
-        <translation type="unfinished"></translation>
+        <translation>елемент матриці не знайдено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1282"/>
         <source>invalid or missing numeric format</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсний або відсутній числовий формат</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1290"/>
         <source>invalid or missing number of displayed digits</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсна або відсутня кількість відображуваних цифр</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1309"/>
         <source>invalid x start value</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсне початкове значення x</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1316"/>
         <source>invalid x end value</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсне кінцеве значення x</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1323"/>
         <source>invalid y start value</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсне початкове значення y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1330"/>
         <source>invalid y end value</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсне кінцеве значення y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1353"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1402"/>
         <source>invalid or missing row index</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсний або відсутній індекс рядка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1359"/>
         <source>invalid row height</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсна висота рядка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1375"/>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1407"/>
         <source>invalid or missing column index</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсний або відсутній індекс стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1381"/>
         <source>invalid column width</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсна ширина стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1414"/>
         <source>invalid cell value</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсне значення комірки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1445"/>
         <source>Hide Controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати елементи керування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1447"/>
         <source>Show Controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати елементи керування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1525"/>
         <source>%1: apply formula to selection</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: застосувати формулу до виділення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1548"/>
         <source>Matrix</source>
-        <translation type="unfinished"></translation>
+        <translation>Матриця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1560"/>
         <source>SciDAVis</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1560"/>
         <source>Import image...</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт зображення...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="1563"/>
         <source>Matrix %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Матриця %1</translation>
     </message>
 </context>
 <context>
@@ -14426,52 +14603,52 @@ floating point values
     <message>
         <location filename="../../libscidavis/src/future/table/future_SortDialog.cpp" line="43"/>
         <source>Sorting Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри сортування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_SortDialog.cpp" line="51"/>
         <source>Sort columns</source>
-        <translation type="unfinished"></translation>
+        <translation>Сортувати стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_SortDialog.cpp" line="53"/>
         <source>Separately</source>
-        <translation type="unfinished"></translation>
+        <translation>Окремо</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_SortDialog.cpp" line="54"/>
         <source>Together</source>
-        <translation type="unfinished"></translation>
+        <translation>Разом</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_SortDialog.cpp" line="58"/>
         <source>Order</source>
-        <translation type="unfinished"></translation>
+        <translation>Порядок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_SortDialog.cpp" line="60"/>
         <source>Ascending</source>
-        <translation type="unfinished"></translation>
+        <translation>За зростанням</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_SortDialog.cpp" line="61"/>
         <source>Descending</source>
-        <translation type="unfinished"></translation>
+        <translation>За спаданням</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_SortDialog.cpp" line="64"/>
         <source>Leading column</source>
-        <translation type="unfinished"></translation>
+        <translation>Провідний стовпець</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_SortDialog.cpp" line="69"/>
         <source>&amp;Sort</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Сортувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_SortDialog.cpp" line="73"/>
         <source>&amp;Close</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закрити</translation>
     </message>
 </context>
 <context>
@@ -14479,48 +14656,48 @@ floating point values
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="358"/>
         <source>%1: cut selected cell(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: вирізати вибрані комірки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="432"/>
         <source>%1: paste from clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: вставити з буфера обміну</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="571"/>
         <source>%1: mask selected cell(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: замаскувати вибрані комірки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="593"/>
         <source>%1: unmask selected cell(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: зняти маску з вибраних комірок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="619"/>
         <source>%1: apply formula to selection</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: застосувати формулу до виділення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="638"/>
         <source>%1: fill cells with row numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: заповнити комірки номерами рядків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="682"/>
         <source>%1: fill cells with random values</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: заповнити комірки випадковими значеннями</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1070"/>
         <source>&amp;Table</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Таблиця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1072"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1783"/>
         <source>S&amp;et Column(s) As</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Встановити стовпці як</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1084"/>
@@ -14528,227 +14705,227 @@ floating point values
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1795"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1859"/>
         <source>Fi&amp;ll Selection with</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Заповнити виділення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1110"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1374"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1563"/>
         <source>Edit Column &amp;Description</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати &amp;опис стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1153"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1526"/>
         <source>Cu&amp;t</source>
-        <translation type="unfinished"></translation>
+        <translation>В&amp;ирізати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1156"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1527"/>
         <source>&amp;Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Копіювати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1159"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1528"/>
         <source>Past&amp;e</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1163"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1529"/>
         <source>Paste transposed</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити транспоновано</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1167"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1531"/>
         <source>&amp;Mask</source>
         <comment>mask selection</comment>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Замаскувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1171"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1532"/>
         <source>&amp;Unmask</source>
         <comment>unmask selection</comment>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Зняти маску</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1178"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1535"/>
         <source>Assign &amp;Formula</source>
-        <translation type="unfinished"></translation>
+        <translation>Призначити &amp;формулу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1179"/>
         <source>Alt+Q</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt+Q</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1186"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1536"/>
         <source>Clea&amp;r</source>
         <comment>clear selection</comment>
-        <translation type="unfinished"></translation>
+        <translation>О&amp;чистити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1193"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1537"/>
         <source>Recalculate</source>
-        <translation type="unfinished"></translation>
+        <translation>Перерахувати</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1194"/>
         <source>Ctrl+Return</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Return</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1199"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1538"/>
         <source>Row Numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Номери рядків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1203"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1539"/>
         <source>Random Values</source>
-        <translation type="unfinished"></translation>
+        <translation>Випадкові значення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1220"/>
         <source>F12</source>
-        <translation type="unfinished"></translation>
+        <translation>F12</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1224"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1540"/>
         <source>Formula Edit Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Режим редагування формули</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1231"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1541"/>
         <source>Select All</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати все</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1238"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1542"/>
         <source>&amp;Add Column</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Додати стовпець</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1239"/>
         <source>append a new column to the table</source>
-        <translation type="unfinished"></translation>
+        <translation>додати новий стовпець до таблиці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1246"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1543"/>
         <source>Clear Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити таблицю</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1253"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1544"/>
         <source>Export to TeX...</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт у TeX...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1258"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1533"/>
         <source>Clear Masks</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити маски</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1265"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1545"/>
         <source>&amp;Sort Table</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Сортувати таблицю</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1272"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1546"/>
         <source>&amp;Go to Cell</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Перейти до комірки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1273"/>
         <source>Ctrl+Alt+G</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Alt+G</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1278"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1547"/>
         <source>&amp;Dimensions</source>
         <comment>table size</comment>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Розміри</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1279"/>
         <source>change the table size</source>
-        <translation type="unfinished"></translation>
+        <translation>змінити розмір таблиці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1286"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1548"/>
         <source>&amp;Insert Empty Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити порожні стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1293"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1549"/>
         <source>Remo&amp;ve Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1300"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1550"/>
         <source>Clea&amp;r Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Очистити стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1307"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1551"/>
         <source>&amp;Add Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Додати стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1311"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1552"/>
         <source>X</source>
         <comment>plot designation</comment>
-        <translation type="unfinished"></translation>
+        <translation>X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1314"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1553"/>
         <source>Y</source>
         <comment>plot designation</comment>
-        <translation type="unfinished"></translation>
+        <translation>Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1317"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1554"/>
         <source>Z</source>
         <comment>plot designation</comment>
-        <translation type="unfinished"></translation>
+        <translation>Z</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1323"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1555"/>
         <source>X Error</source>
         <comment>plot designation</comment>
-        <translation type="unfinished"></translation>
+        <translation>Похибки X</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1330"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1556"/>
         <source>Y Error</source>
         <comment>plot designation</comment>
-        <translation type="unfinished"></translation>
+        <translation>Похибки Y</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1334"/>
@@ -14761,177 +14938,177 @@ floating point values
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1340"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1558"/>
         <source>&amp;Normalize Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Нормувати стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1347"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1559"/>
         <source>&amp;Normalize Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Нормувати виділення</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1354"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1560"/>
         <source>&amp;Sort Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Сортувати стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1359"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1561"/>
         <source>Column Statisti&amp;cs</source>
-        <translation type="unfinished"></translation>
+        <translation>Статистика &amp;стовпців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1360"/>
         <source>statistics on columns</source>
-        <translation type="unfinished"></translation>
+        <translation>статистика за стовпцями</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1366"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1562"/>
         <source>Change &amp;Type &amp;&amp; Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити &amp;тип і формат</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1367"/>
         <source>Ctrl+Alt+O</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Alt+O</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1382"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1564"/>
         <source>&amp;Insert Empty Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Вставити порожні рядки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1389"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1565"/>
         <source>Remo&amp;ve Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Видалити рядки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1396"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1566"/>
         <source>Clea&amp;r Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Очистити рядки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1403"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1567"/>
         <source>&amp;Add Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Додати рядки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1408"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1568"/>
         <source>Row Statisti&amp;cs</source>
-        <translation type="unfinished"></translation>
+        <translation>Статистика &amp;рядків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1409"/>
         <source>statistics on rows</source>
-        <translation type="unfinished"></translation>
+        <translation>статистика за рядками</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1665"/>
         <source>TeX Export Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка експорту в TeX</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1666"/>
         <source>Could not write to file: &lt;br&gt;&lt;h4&gt;%1&lt;/h4&gt;&lt;p&gt;Please verify that you have the right to write to this location!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося записати у файл: &lt;br&gt;&lt;h4&gt;%1&lt;/h4&gt;&lt;p&gt;Перевірте, чи маєте ви право запису в це розташування!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1875"/>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1880"/>
         <source>Go to Cell</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейти до комірки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1875"/>
         <source>Enter column</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть стовпець</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1880"/>
         <source>Enter row</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть рядок</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1892"/>
         <source>Set Table Dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>Задати розміри таблиці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1906"/>
         <source>%1: move column %2 from position %3 to %4.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: перемістити стовпець %2 з позиції %3 на %4.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="2046"/>
         <source>%1: sort column(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: сортувати стовпці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="2402"/>
         <source>invalid row or column count</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсна кількість рядків або стовпців</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="2419"/>
         <source>Column %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Стовпець %1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="2432"/>
         <source>unknown element &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>невідомий елемент «%1»</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="2439"/>
         <source>columns attribute and number of read columns do not match</source>
-        <translation type="unfinished"></translation>
+        <translation>атрибут columns і кількість прочитаних стовпців не збігаються</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="2441"/>
         <source>no table element found</source>
-        <translation type="unfinished"></translation>
+        <translation>елемент таблиці не знайдено</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="2453"/>
         <source>Hide Comments</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати коментарі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="2455"/>
         <source>Show Comments</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати коментарі</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="2459"/>
         <source>Hide Controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати елементи керування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="2461"/>
         <source>Show Controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати елементи керування</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="2471"/>
         <source>invalid or missing column index</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсний або відсутній індекс стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="2477"/>
         <source>invalid column width</source>
-        <translation type="unfinished"></translation>
+        <translation>недійсна ширина стовпця</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="2513"/>
         <source>Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця</translation>
     </message>
 </context>
 </TS>

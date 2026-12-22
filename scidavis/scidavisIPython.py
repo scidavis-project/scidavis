@@ -65,7 +65,22 @@ def _create():
 		pass
 
 	km = QtInProcessKernelManager()
-	km.start_kernel(show_banner=False)
+	try:
+		# The stock in-process kernel sends the output of print() from a background IO thread to the
+		# GUI, and part of it gets lost. Without that thread (never started) every message is sent
+		# at once in the calling thread, so the output always arrives, in order.
+		from ipykernel.inprocess.ipkernel import InProcessKernel
+		from ipykernel.iostream import IOPubThread
+		from traitlets import default
+
+		class _SyncKernel(InProcessKernel):
+			@default("iopub_thread")
+			def _default_iopub_thread(self):
+				return IOPubThread(self._underlying_iopub_socket)
+
+		km.kernel = _SyncKernel(parent=km, session=km.session)
+	except Exception:
+		km.start_kernel(show_banner=False)
 	kernel = km.kernel
 	kernel.gui = "qt"
 	kc = km.client()

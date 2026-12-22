@@ -37,6 +37,9 @@ if [ "${WITH_PYTHON:-1}" = 1 ] && ldd dist/scidavis.exe | grep -qi libpython; th
   done
 fi
 
+# the handbook (Help > Manual): one HTML page and its pictures, built from doc/
+python doc/build-manual.py dist/manual > /dev/null 2>&1 || echo "warning: handbook not built"
+
 cd dist
 # copy every MinGW DLL that an exe / dll / .pyd needs (objdump also works on .pyd, ldd does not)
 for i in 1 2 3 4; do
