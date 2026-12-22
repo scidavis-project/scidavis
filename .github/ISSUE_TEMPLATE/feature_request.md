@@ -4,7 +4,7 @@ about: Suggest an idea for this project
 
 ---
 
-<! Please file Feature requests at https://sourceforge.net/p/scidavis/scidavis-feature-requests/>
+<! Please describe the feature you would like to have. >
 
 **Is your feature request related to a problem? Please describe.**
 A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]

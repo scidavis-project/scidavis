@@ -1,5 +1,83 @@
 # SciDAVis changelog (main changes)
 
+=== Release 3.0 - 2026-12-22 ===
+The first release of the continued project: development goes on from SciDAVis 2.8 (the last release
+of the original team, April 2022) under sergiokapone. Same license and same project file format.
+
+Windows build and distribution
+- Built with MSYS2 UCRT64 (build.cmd, dist.sh); the result is a portable folder dist/ with the
+  program, Qt, the translations and the manual. Settings are kept in scidavis.ini next to the
+  program, nothing is written to AppData or the registry.
+- Optional bundled Python 3.14 (PyQt5, numpy, scipy, IPython and qtconsole; matplotlib with
+  WITH_MATPLOTLIB=1). Without the dist/python folder the program works without Python scripting.
+- Help > Search for Updates: looks at the latest GitHub release when you choose it (nothing is
+  checked or sent by itself), downloads the portable zip, replaces the program files after the
+  program has quit (scidavis.ini is kept) and starts it again.
+- All links in the Help menu, in the issue templates and in the About box point to this
+  repository.
+- The About box is rewritten (version 3, who continues the project, licence, links that can be clicked,
+  components used); README-portable.txt and THIRD-PARTY-NOTICES.md (licences of everything bundled)
+  are part of the zip.
+
+Interface
+- HiDPI scaling; light and dark theme (Preferences), also for tables, menus, tool tips and tab
+  close buttons; plots stay light in the dark theme.
+- Windows as tabs along the bottom edge (Windows > Windows as tabs), optionally with fixed-width
+  tabs and a close button; tab titles show file names; the main window title shows the project
+  and its folder. In tab mode every window fills the whole area (windows no longer turn into
+  floating frames after create, folder switch or script), a window hidden with Windows > Hide
+  Window loses its tab and gets it back when shown again, and Cascade and Tile are disabled
+  because they have no meaning for tabs.
+- Hidden windows are shown dimmed and in italics in the project explorer.
+- File > Recent Projects with "Reopen last project at startup" and "Clear list"; File > Recent
+  Data Files.
+- Drag and drop of data and project files onto the window.
+- Grid: defaults in Preferences > 2D Plots > Grid (major and minor lines per axis, colour, line
+  type, width) and a Grid tab in Plot Details, optionally for all layers. A new Axes tab in Plot
+  Details (range, tick types, colours, tick lengths, line width). OK and Apply close the dialog
+  correctly on the Grid and Axes tabs.
+
+Plots
+- New defaults: Okabe-Ito colours, thicker lines, better fonts and ticks, grid.
+- LaTeX formulas ($...$) in titles, axis labels and legends (MicroTeX).
+- Export as a gnuplot script (and open in gnuplot; the path is set in Preferences) and as
+  pgfplots / LaTeX.
+- Image export with figure-size presets for journals (width in mm); Python: Graph.exportFigure.
+
+Data
+- Text import: UTF-8 with or without BOM (falls back to the system code page), lines starting
+  with #, % or // are comments, column names are taken from a "# x y" header comment; menu
+  entries renamed to text/CSV.
+- Decimal numbers are read with the dot first; the dot is the default decimal separator.
+- Fixed an unbalanced QSettings group in ColumnPrivate.
+
+Scripting
+- Scripting Console: input line, history, persistent namespace, print output, the built-in
+  round() is kept.
+- Python helpers for tables: t.col(), t.setCol(), t.array(), t.setArray(), t.names(),
+  t.setNames(), all without deprecated calls; quick(x, y) plots arrays in one call.
+- IPython console (Scripts > IPython console) as a separate window, a tab or a panel at the
+  bottom; the mode is remembered; the console keeps the focus after each command; the in-process
+  kernel is synchronous, so printed output, tracebacks and results are never lost.
+- Notes: cells separated by "# %%" run with Shift+Enter (and move on), Alt+Enter (stay) or are
+  sent to the IPython console with Ctrl+Alt+Enter; the output is written as "#>" comment lines
+  under the cell and replaced on the next run.
+- Syntax highlighting in the script editor.
+- Python API: MDIWindow.hideWindow().
+- matplotlib (optional): run %matplotlib qt once in the IPython console to get interactive figure
+  windows.
+
+Documentation
+- The handbook is built from doc/*.tex into one HTML page (doc/build-manual.py, run by dist.sh) and
+  is opened by Help > Manual.
+- New: "Interactive work" (console, cells, IPython), "Moving data between tables and numpy" and a
+  tutorial "From a table to a figure in IPython" with tested examples; the wrong export method
+  names in the scripting chapter are corrected.
+
+Translations
+- Full Ukrainian translation (new). Russian translation brought up to date. Strings added in
+  this release are translated into both.
+
 === Release 2.1 ===
 - Qt4 support was dropped
 

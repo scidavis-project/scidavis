@@ -4,7 +4,7 @@ about: Create a report to help us improve
 
 ---
 
-<! Please file bug reports at: https://sourceforge.net/p/scidavis/scidavis-bugs/> 
+<! Please describe the problem below. Version, operating system and steps to reproduce help most. > 
 
 **Describe the bug**
 A clear and concise description of what the bug is.

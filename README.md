@@ -4,6 +4,28 @@ SciDAVis is a free application for <i>Sci</i>entific <i>D</i>ata <i>A</i>nalysis
 
 [![Build Status](https://travis-ci.org/highperformancecoder/scidavis.svg?branch=master)](https://travis-ci.org/highperformancecoder/scidavis)
 
+# About this fork
+
+SciDAVis was developed by the original team until release 2.8 (April 2022) and then stopped.
+**This repository continues it: since version 3.0 SciDAVis is developed further by
+[sergiokapone](https://github.com/sergiokapone)**, starting from the source of 2.8, with the
+same license (GPL-2.0-or-later) and the same project file format (older projects open as before).
+
+What 3.0 brings, in short (details in [ChangeLog.md](ChangeLog.md)):
+
+- a portable Windows build: one folder, settings next to the program, no installer;
+- a modern interface: HiDPI, light and dark theme, windows as tabs, better plot defaults;
+- LaTeX in plot labels; export to gnuplot and pgfplots, figure sizes for journals;
+- Python 3 scripting with an interactive console, an IPython console, numpy helpers and
+  `# %%` cells in notes (the Python part is optional and bundled in the portable build);
+- a handbook as a single HTML page and a tutorial from a table to a figure;
+- Russian and Ukrainian translations;
+- *Help > Search for Updates* installs new releases from GitHub by itself.
+
+Download the latest portable build from the
+[Releases](https://github.com/sergiokapone/scidavis/releases/latest) page: unpack the zip anywhere
+and run `scidavis.exe`. Bugs and wishes: [Issues](https://github.com/sergiokapone/scidavis/issues).
+
 # License
 
 This program is free software; you can redistribute it and/or modify
