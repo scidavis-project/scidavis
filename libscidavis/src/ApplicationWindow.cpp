@@ -844,6 +844,7 @@ void ApplicationWindow::initMainMenu()
     file->addSeparator();
 
     exportPlot = file->addMenu(tr("&Export Graph"));
+    exportPlot->setIcon(QIcon(":/export.png"));
     exportPlot->addAction(actionExportGraph);
     exportPlot->addAction(actionExportAllGraphs);
     exportPlot->addSeparator();
@@ -7883,6 +7884,10 @@ void ApplicationWindow::windowsMenuAboutToShow()
         cascadeAction->setToolTip(hint);
         tileAction->setToolTip(hint);
     }
+    // position and size of a tab are fixed by the tab view
+    actionResizeActiveWindow->setEnabled(!tabbedWindows);
+    actionResizeActiveWindow->setToolTip(
+            tabbedWindows ? tr("Not available while windows are shown as tabs") : QString());
     windowsMenu->addSeparator();
     windowsMenu->addAction(actionNextWindow);
     windowsMenu->addAction(actionPrevWindow);
@@ -10790,6 +10795,30 @@ void ApplicationWindow::setAppColors(const QColor &wc, const QColor &pc, const Q
 // appTheme: 0 = light (style + colours chosen by the user), 1 = dark (Fusion + dark palette).
 namespace {
 // Tabs of equal width; a title that does not fit is elided with "...".
+// double click on a tab renames its window
+class TabBarDoubleClick : public QObject
+{
+public:
+    TabBarDoubleClick(QTabBar *tb, ApplicationWindow *app) : QObject(tb), d_tb(tb), d_app(app) { }
+    bool eventFilter(QObject *, QEvent *e) override
+    {
+        if (e->type() == QEvent::MouseButtonDblClick) {
+            auto *me = static_cast<QMouseEvent *>(e);
+            const int i = d_tb->tabAt(me->pos());
+            if (me->button() == Qt::LeftButton && i >= 0) {
+                d_tb->setCurrentIndex(i);
+                QMetaObject::invokeMethod(d_app, "renameActiveWindow", Qt::QueuedConnection);
+                return true;
+            }
+        }
+        return false;
+    }
+
+private:
+    QTabBar *d_tb;
+    ApplicationWindow *d_app;
+};
+
 class FixedTabStyle : public QProxyStyle
 {
 public:
@@ -11009,6 +11038,21 @@ void ApplicationWindow::applyTabbedWindows(bool on)
                 tb->setProperty("scidavisHooked", true);
                 connect(tb, &QTabBar::currentChanged, this,
                         [this](int) { windowActivated(currentWindow()); });
+                // right click on a tab: rename / hide / close; double click: rename
+                tb->setContextMenuPolicy(Qt::CustomContextMenu);
+                connect(tb, &QTabBar::customContextMenuRequested, this, [this, tb](const QPoint &pos) {
+                    const int i = tb->tabAt(pos);
+                    if (i < 0)
+                        return;
+                    tb->setCurrentIndex(i);
+                    QMenu m(this);
+                    m.addAction(tr("&Rename Window"), this, SLOT(renameActiveWindow()));
+                    m.addAction(tr("&Hide Window"), this, SLOT(hideActiveWindow()));
+                    m.addAction(QPixmap(":/close.xpm"), tr("Close &Window"), this,
+                                SLOT(closeActiveWindow()));
+                    m.exec(tb->mapToGlobal(pos));
+                });
+                tb->installEventFilter(new TabBarDoubleClick(tb, this));
             }
         }
     }
