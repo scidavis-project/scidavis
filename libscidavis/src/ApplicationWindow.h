@@ -1240,6 +1240,9 @@ private:
     QAction *actionPrevWindow;
     QMenu *ipythonMenu = nullptr;
     QAction *ipythonModeActions[3] = { nullptr, nullptr, nullptr };
+    QAction *ipythonPanelAction = nullptr; //!< shows the side panel (project, variables, cheat sheet)
+    bool ipythonPanelVisible();
+    void toggleIPythonPanel();
     QDockWidget *ipythonDock = nullptr; //!< holds the console as a floating window or a bottom panel
     QPointer<QMdiSubWindow> ipythonTab; //!< holds it when it is shown as a tab
     QPointer<QWidget> ipythonWidget; //!< the qtconsole widget, created by scidavisIPython.py

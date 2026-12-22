@@ -9,7 +9,7 @@ PREFIX=/ucrt64
 mkdir -p dist
 cp -ru 3rdparty/microtex/res dist/
 cp -f $BUILD/scidavis/scidavis_*.qm dist/translations/ 2>/dev/null; cp -ruf $BUILD/scidavis/{scidavis.exe,*.dll,iconengines,imageformats,platforms,printsupport,styles,translations} dist/ 2>/dev/null
-cp -u scidavis/scidavisrc.py scidavis/scidavisUtil.py scidavis/scidavisIPython.py dist/
+cp -u scidavis/scidavisrc.py scidavis/scidavisUtil.py scidavis/scidavisIPython.py scidavis/scidavisPanel.py dist/
 cp -f THIRD-PARTY-NOTICES.md README-portable.txt dist/
 
 if [ "${WITH_PYTHON:-1}" = 1 ] && ldd dist/scidavis.exe | grep -qi libpython; then

@@ -45,6 +45,11 @@ def create():
 		import sys
 		sys.excepthook = _excepthook
 		_window = _create()
+		try:
+			import scidavisPanel
+			scidavisPanel.create(_window)       # the side panel; hidden until it is asked for
+		except Exception:
+			_excepthook(*__import__("sys").exc_info())
 	return _window
 
 

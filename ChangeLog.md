@@ -1,5 +1,11 @@
 # SciDAVis changelog (main changes)
 
+=== Release 3.1 (in progress) ===
+- Scripts > IPython Console > Side panel: a panel on the right with three tabs. Project lists the
+  tables (with their columns), matrices, graphs and notes; Variables shows what the console has
+  defined (name, type, size); Cheat sheet has the commands for tables, graphs, fits, matrices and
+  export with a filter. A double click inserts the code into the console input line.
+
 === Release 3.0 - 2026-12-22 ===
 The first release of the continued project: development goes on from SciDAVis 2.8 (the last release
 of the original team, April 2022) under sergiokapone. Same license and same project file format.

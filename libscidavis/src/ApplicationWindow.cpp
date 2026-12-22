@@ -4199,6 +4199,36 @@ void ApplicationWindow::runInIPython(const QString &code)
     delete s;
 }
 
+bool ApplicationWindow::ipythonPanelVisible()
+{
+    if (!ipythonWidget)
+        return false;
+    Script *s = scriptEnv->newScript("__import__('scidavisPanel').visible()", this, "<ipython>");
+    if (!s)
+        return false;
+    s->setEmitErrors(false);
+    const bool v = s->eval().toBool();
+    delete s;
+    return v;
+}
+
+void ApplicationWindow::toggleIPythonPanel()
+{
+    if (!ipythonWidget)
+        openIPythonConsole(ipythonMode); // the panel belongs to the console
+    if (!ipythonWidget)
+        return;
+    Script *s = scriptEnv->newScript("__import__('scidavisPanel').toggle()", this, "<ipython>");
+    if (!s)
+        return;
+    s->setEmitErrors(true);
+    connect(s, &Script::error, this, [this](const QString &msg, const QString &, int) {
+        QMessageBox::critical(this, tr("IPython Console"), msg);
+    });
+    s->exec();
+    delete s;
+}
+
 void ApplicationWindow::openIPythonConsole(int mode)
 {
     mode = qBound(0, mode, 2);
@@ -11577,6 +11607,15 @@ void ApplicationWindow::createActions()
             connect(ipythonModeActions[i], &QAction::triggered, this,
                     [this, i]() { openIPythonConsole(i); });
         }
+        ipythonMenu->addSeparator();
+        ipythonPanelAction = ipythonMenu->addAction(tr("Side pa&nel: project, variables, cheat sheet"));
+        ipythonPanelAction->setCheckable(true);
+        ipythonPanelAction->setToolTip(
+                tr("A panel on the right with the tables and graphs of the project, the variables "
+                   "of the console and the commands to copy into it"));
+        connect(ipythonPanelAction, &QAction::triggered, this, [this]() { toggleIPythonPanel(); });
+        connect(ipythonMenu, &QMenu::aboutToShow, this,
+                [this]() { ipythonPanelAction->setChecked(ipythonPanelVisible()); });
         ipythonMode = qBound(0, getSettings().value("/General/IPythonMode", 0).toInt(), 2);
     }
 #endif
@@ -11975,6 +12014,7 @@ void ApplicationWindow::translateActionsStrings()
         ipythonModeActions[0]->setText(tr("In a separate &window"));
         ipythonModeActions[1]->setText(tr("In a &tab"));
         ipythonModeActions[2]->setText(tr("In a &panel at the bottom"));
+        ipythonPanelAction->setText(tr("Side pa&nel: project, variables, cheat sheet"));
     }
 
     actionNoteExecute->setText(tr("E&xecute"));
