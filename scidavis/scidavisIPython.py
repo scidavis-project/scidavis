@@ -78,4 +78,22 @@ def _create():
 	w.banner = ("IPython console of SciDAVis. The project is live: "
 	            "t = table('Table1'); t.col(2); newTable(...); plot(...)\n")
 	kernel.shell.push(_namespace())
+	w.executed.connect(lambda *a: _refocus(w))
 	return w
+
+
+def _refocus(w):
+	"""A command may open a table or a graph, which takes the focus; give it back to the console."""
+	from PyQt5 import QtCore, QtWidgets
+
+	def back():
+		if not w.isVisible():
+			return
+		p = QtWidgets.QWidget.parentWidget(w)
+		while p is not None and not isinstance(p, QtWidgets.QMdiSubWindow):
+			p = p.parentWidget()
+		if p is not None and p.mdiArea() is not None:      # console shown as a tab
+			p.mdiArea().setActiveSubWindow(p)
+		w._control.setFocus()
+	QtCore.QTimer.singleShot(0, back)
+	QtCore.QTimer.singleShot(200, back)    # once more, after a new window has finished appearing
