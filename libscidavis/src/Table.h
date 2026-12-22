@@ -119,6 +119,7 @@ public:
     }
 
     void closeEvent(QCloseEvent *);
+    void changeEvent(QEvent *e) override;
 public slots:
     void copy(Table *m);
     int numRows();

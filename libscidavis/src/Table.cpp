@@ -1102,6 +1102,13 @@ void Table::customEvent(QEvent *e)
     }
 }
 
+void Table::changeEvent(QEvent *e)
+{
+    TableView::changeEvent(e); // retranslates the labels
+    if (e->type() == QEvent::LanguageChange)
+        updateFormulaLabel();
+}
+
 //! Show which scripting language the formula of a column is written in.
 void Table::updateFormulaLabel()
 {
