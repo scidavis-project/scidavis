@@ -125,6 +125,12 @@ void TableView::init()
     connect(d_hide_button, SIGNAL(pressed()), this, SLOT(toggleControlTabBar()));
     d_control_tabs = new QWidget();
     ui.setupUi(d_control_tabs);
+    {
+        // the .ui hard-codes a light-grey background for this box: keep its text dark whatever the theme
+        QPalette tp = ui.type_info->palette();
+        tp.setColor(QPalette::Text, QColor(20, 20, 20));
+        ui.type_info->setPalette(tp);
+    }
     d_main_layout->addWidget(d_control_tabs);
 
     d_delegate = new TableItemDelegate(d_view_widget);

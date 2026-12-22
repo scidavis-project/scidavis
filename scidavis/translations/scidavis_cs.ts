@@ -2725,6 +2725,14 @@ Jste si jist, že chcete pokračovat?</translation>
         <source>Fixed-width tabs with &amp;close button</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Reopen last project at &amp;startup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Clear list</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AsciiTableImportFilter</name>

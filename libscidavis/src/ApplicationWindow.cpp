@@ -37,6 +37,7 @@
 
 #include "globals.h"
 #include "ApplicationWindow.h"
+#include <QToolTip>
 #include <QTabBar>
 #include <QProxyStyle>
 #include <QStyleOptionTab>
@@ -2360,12 +2361,26 @@ void ApplicationWindow::customizeTables(const QColor &bgColor, const QColor &tex
     }
 }
 
+static QStyle *makeTableGridStyle(const QString &baseKey); // defined with the other theme helpers
+
 void ApplicationWindow::customTable(Table *w)
 {
     QPalette cg;
     cg.setColor(QPalette::Base, QColor(tableBkgdColor));
     cg.setColor(QPalette::Text, QColor(tableTextColor));
     w->setPalette(cg);
+
+    if (QTableView *tv = w->findChild<QTableView *>()) {
+        delete tv->findChild<QStyle *>("gridStyle");
+        if (appTheme == 1) {
+            QStyle *gs = makeTableGridStyle(qApp->style()->objectName());
+            gs->setObjectName("gridStyle");
+            gs->setParent(tv);
+            tv->setStyle(gs);
+        } else {
+            tv->setStyle(nullptr);
+        }
+    }
 
     w->setHeaderColor(tableHeaderColor);
     w->setTextFont(tableTextFont);
@@ -4148,6 +4163,7 @@ void ApplicationWindow::readSettings()
             (ShowWindowsPolicy)settings.value("/ShowWindowsPolicy", ApplicationWindow::ActiveFolder)
                     .toInt();
 
+    reopenLastProject = settings.value("/ReopenLastProject", false).toBool();
     recentProjects = settings.value("/RecentProjects").toStringList();
     // Follows an ugly hack added by Ion in order to fix Qt4 porting issues
     //(only needed on Windows due to a Qt bug?)
@@ -4445,6 +4461,7 @@ void ApplicationWindow::saveSettings()
     settings.setValue("/Language", appLanguage);
     settings.setValue("/ShowWindowsPolicy", show_windows_policy);
     settings.setValue("/RecentProjects", recentProjects);
+    settings.setValue("/ReopenLastProject", reopenLastProject);
     settings.setValue("/Style", appStyle);
     settings.setValue("/Theme", appTheme);
     settings.setValue("/TabbedWindows", tabbedWindows);
@@ -10301,6 +10318,32 @@ public:
             return QTabBar::RightSide;
         return QProxyStyle::styleHint(hint, opt, w, ret);
     }
+    void drawPrimitive(PrimitiveElement pe, const QStyleOption *opt, QPainter *p,
+                       const QWidget *w) const override
+    {
+        if (pe == PE_IndicatorTabClose) {
+            // own "x": the stock one is dark and disappears on the dark theme
+            p->save();
+            p->setRenderHint(QPainter::Antialiasing);
+            const QRectF r = QRectF(opt->rect).adjusted(1, 1, -1, -1);
+            const qreal side = qMin(r.width(), r.height());
+            const QRectF sq(r.center().x() - side / 2, r.center().y() - side / 2, side, side);
+            if (opt->state & State_MouseOver) {
+                p->setPen(Qt::NoPen);
+                p->setBrush(QColor(200, 60, 60, 200));
+                p->drawRoundedRect(sq, 3, 3);
+            }
+            QColor c = (opt->state & State_MouseOver) ? QColor(Qt::white)
+                                                      : opt->palette.color(QPalette::WindowText);
+            p->setPen(QPen(c, 1.4, Qt::SolidLine, Qt::RoundCap));
+            const qreal m = side * 0.3;
+            p->drawLine(QPointF(sq.left() + m, sq.top() + m), QPointF(sq.right() - m, sq.bottom() - m));
+            p->drawLine(QPointF(sq.right() - m, sq.top() + m), QPointF(sq.left() + m, sq.bottom() - m));
+            p->restore();
+            return;
+        }
+        QProxyStyle::drawPrimitive(pe, opt, p, w);
+    }
     void drawControl(ControlElement el, const QStyleOption *opt, QPainter *p,
                      const QWidget *w) const override
     {
@@ -10316,7 +10359,55 @@ public:
         QProxyStyle::drawControl(el, opt, p, w);
     }
 };
+
+// Table grid lines: the Fusion default is nearly the window colour, i.e. invisible on the dark theme.
+class TableGridStyle : public QProxyStyle
+{
+public:
+    explicit TableGridStyle(const QString &baseKey) : QProxyStyle(baseKey) { }
+    int styleHint(StyleHint hint, const QStyleOption *opt, const QWidget *w,
+                  QStyleHintReturn *ret) const override
+    {
+        if (hint == SH_Table_GridLineColor)
+            return int(QColor(95, 95, 103).rgb());
+        return QProxyStyle::styleHint(hint, opt, w, ret);
+    }
+};
+
+// The close buttons of a QTabBar are children drawn with the application style, not the tab
+// bar's own: hand them the same proxy style so our "x" is used (also for tabs added later).
+class CloseButtonStyler : public QObject
+{
+public:
+    CloseButtonStyler(QTabBar *tb, QStyle *st) : QObject(tb), d_style(st)
+    {
+        setObjectName("closeStyler");
+        tb->installEventFilter(this);
+        applyAll(tb);
+    }
+    void applyAll(QTabBar *tb)
+    {
+        for (QAbstractButton *b : tb->findChildren<QAbstractButton *>())
+            b->setStyle(d_style);
+    }
+    bool eventFilter(QObject *o, QEvent *e) override
+    {
+        if (e->type() == QEvent::ChildPolished || e->type() == QEvent::LayoutRequest
+            || e->type() == QEvent::Show)
+            if (auto *tb = qobject_cast<QTabBar *>(o))
+                applyAll(tb);
+        return false;
+    }
+
+private:
+    QStyle *d_style;
+};
 } // namespace
+
+static QStyle *makeTableGridStyle(const QString &baseKey)
+{
+    return new TableGridStyle(baseKey);
+}
 
 // Fixed-width tabs with a close button (when enabled), or the plain QMdiArea tab bar.
 void ApplicationWindow::applyTabBarStyle()
@@ -10328,9 +10419,12 @@ void ApplicationWindow::applyTabBarStyle()
             auto *st = new FixedTabStyle(qApp->style()->objectName());
             st->setParent(tb); // freed with the tab bar
             tb->setStyle(st);
+            delete tb->findChild<QObject *>("closeStyler");
+            new CloseButtonStyler(tb, st);
             tb->setElideMode(Qt::ElideRight);
             tb->setExpanding(false); // otherwise a lone tab is stretched over the whole bar
         } else {
+            delete tb->findChild<QObject *>("closeStyler");
             tb->setStyle(nullptr);
             tb->setExpanding(true);
         }
@@ -10403,6 +10497,19 @@ void ApplicationWindow::applyTheme()
     }
     qApp->setPalette(pal);
 
+    // Tooltips: always a pale-yellow card with dark text and a clear frame, so they stand out on
+    // the dark theme as well (the window-coloured default is nearly invisible there).
+    {
+        QPalette tp = QToolTip::palette();
+        tp.setColor(QPalette::ToolTipBase, QColor(255, 250, 205));
+        tp.setColor(QPalette::ToolTipText, QColor(20, 20, 20));
+        tp.setColor(QPalette::Window, QColor(255, 250, 205));
+        tp.setColor(QPalette::WindowText, QColor(20, 20, 20));
+        tp.setColor(QPalette::Inactive, QPalette::ToolTipBase, QColor(255, 250, 205));
+        tp.setColor(QPalette::Inactive, QPalette::ToolTipText, QColor(20, 20, 20));
+        QToolTip::setPalette(tp);
+    }
+
     QPalette cg = pal;
     cg.setColor(QPalette::Text, text);
     cg.setColor(QPalette::WindowText, text);
@@ -10412,6 +10519,21 @@ void ApplicationWindow::applyTheme()
 
     d_workspace.setBackground(dark ? QColor(28, 28, 30) : workspaceColor);
     applyTabBarStyle(); // the tab bar keeps its own copy of the base style
+
+    // Most toolbar icons are dark artwork: on the dark theme give every button a light "chip"
+    // so they stay readable (and clear it again for the light theme).
+    const QString chips = dark ? QStringLiteral(
+        "QToolButton { background: #cdd1d8; border: 1px solid #9aa0aa; border-radius: 3px; margin: 1px; }"
+        "QToolButton:hover { background: #e6e9ee; }"
+        "QToolButton:checked, QToolButton:pressed { background: #8fb4e8; border-color: #4f7fc4; }"
+        "QToolButton:disabled { background: #6a6d72; border-color: #55585c; }"
+        "QToolButton::menu-indicator { image: none; }") : QString();
+    for (QToolBar *tb : findChildren<QToolBar *>())
+        tb->setStyleSheet(chips);
+
+    for (MyWidget *w : windowsList())
+        if (w->inherits("Table"))
+            customTable(static_cast<Table *>(w));
 }
 
 void ApplicationWindow::setPlot3DOptions()
@@ -11718,11 +11840,34 @@ QList<MyWidget *> ApplicationWindow::windowsList()
     return lst;
 }
 
+void ApplicationWindow::openLastProject()
+{
+    if (!reopenLastProject || recentProjects.isEmpty())
+        return;
+    const QString fn = recentProjects.first();
+    if (!QFile::exists(fn))
+        return;
+    open(fn);
+    // a project file is opened in a new window and this (empty) one is closed
+    if (fn.endsWith(".sciprj", Qt::CaseInsensitive) || fn.endsWith(".sciprj.gz", Qt::CaseInsensitive)
+        || fn.endsWith(".qti", Qt::CaseInsensitive) || fn.endsWith(".qti.gz", Qt::CaseInsensitive)
+        || fn.endsWith(".opj", Qt::CaseInsensitive))
+        close();
+}
+
+void ApplicationWindow::clearRecentProjects()
+{
+    recentProjects.clear();
+    updateRecentProjectsList();
+}
+
+void ApplicationWindow::setReopenLastProject(bool on)
+{
+    reopenLastProject = on;
+}
+
 void ApplicationWindow::updateRecentProjectsList()
 {
-    if (recentProjects.isEmpty())
-        return;
-
     while ((int)recentProjects.size() > MaxRecentProjects)
         recentProjects.pop_back();
 
@@ -11732,6 +11877,16 @@ void ApplicationWindow::updateRecentProjectsList()
     for (int i = 0; i < (int)recentProjects.size(); i++)
         connect(recent->addAction("&" + QString::number(i + 1) + " " + recentProjects[i]),
                 SIGNAL(triggered()), this, SLOT(openRecentProject()));
+
+    if (!recentProjects.isEmpty())
+        recent->addSeparator();
+    QAction *reopen = recent->addAction(tr("Reopen last project at &startup"));
+    reopen->setCheckable(true);
+    reopen->setChecked(reopenLastProject);
+    connect(reopen, SIGNAL(toggled(bool)), this, SLOT(setReopenLastProject(bool)));
+    QAction *clr = recent->addAction(tr("&Clear list"));
+    clr->setEnabled(!recentProjects.isEmpty());
+    connect(clr, SIGNAL(triggered()), this, SLOT(clearRecentProjects()));
 }
 
 void ApplicationWindow::translateCurveHor()

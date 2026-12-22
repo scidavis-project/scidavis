@@ -542,6 +542,9 @@ public slots:
     Graph *openGraph(ApplicationWindow *app, MultiLayer *plot, const QStringList &list);
 
     void openRecentProject();
+    void openLastProject(); // at startup, if "reopen last project" is on
+    void clearRecentProjects();
+    void setReopenLastProject(bool on);
     //@}
 
     //! \name Initialization
@@ -1004,6 +1007,7 @@ public:
     QString appStyle, workingDir;
     int appTheme = 0; // 0 = light, 1 = dark
     bool fixedWidthTabs = true; // equal-width tabs with a close button
+    bool reopenLastProject = false;
     bool tabbedWindows = true; // MDI sub-windows as tabs at the bottom
 
     //! Path to the folder where the last template file was opened/saved

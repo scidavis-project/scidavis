@@ -199,6 +199,8 @@ int main(int argc, char **argv)
         }
 #endif
         mw->parseCommandLineArguments(args);
+        if (args.isEmpty())
+            QTimer::singleShot(0, mw, SLOT(openLastProject()));
     }
     app.connect(&app, SIGNAL(lastWindowClosed()), &app, SLOT(quit()));
     return app.exec();

@@ -26,6 +26,8 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include <QStyleFactory>
+#include <QStyle>
 #include <QVector>
 #include <QWidgetList>
 #include <QPrinter>
@@ -88,6 +90,18 @@ MultiLayer::MultiLayer(const QString &label, QWidget *parent, const QString name
 {
     if (name.isEmpty())
         setObjectName("multilayer plot");
+
+    // The plot is "paper": keep it light (dark text on white) even in the dark UI theme,
+    // otherwise axis labels take the light window-text colour and vanish on the white canvas.
+    {
+        static const QPalette paper = [] {
+            QStyle *fusion = QStyleFactory::create("Fusion");
+            QPalette p = fusion ? fusion->standardPalette() : QPalette();
+            delete fusion;
+            return p;
+        }();
+        setPalette(paper);
+    }
 
     QDateTime dt = QDateTime::currentDateTime();
     setBirthDate(QLocale().toString(dt));

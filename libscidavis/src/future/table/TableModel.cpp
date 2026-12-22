@@ -118,7 +118,7 @@ QVariant TableModel::data(const QModelIndex &index, int role) const
         if (col_ptr->isInvalid(index.row()))
             return QVariant(QBrush(QColor(0xff, 0, 0))); // invalid -> red letters
         else
-            return QVariant(QBrush(QColor(0, 0, 0)));
+            return QVariant(); // use the table palette (the text colour follows the theme)
     }
     case MaskingRole:
         return QVariant(col_ptr->isMasked(row));
