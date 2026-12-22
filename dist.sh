@@ -10,7 +10,7 @@ mkdir -p dist
 cp -ru 3rdparty/microtex/res dist/
 cp -f $BUILD/scidavis/scidavis_*.qm dist/translations/ 2>/dev/null; cp -ruf $BUILD/scidavis/{scidavis.exe,*.dll,iconengines,imageformats,platforms,printsupport,styles,translations} dist/ 2>/dev/null
 cp -u scidavis/scidavisrc.py scidavis/scidavisUtil.py scidavis/scidavisIPython.py dist/
-cp -f gpl.txt dist/LICENSE.txt; cp -f THIRD-PARTY-NOTICES.md README-portable.txt dist/
+cp -f THIRD-PARTY-NOTICES.md README-portable.txt dist/
 
 if [ "${WITH_PYTHON:-1}" = 1 ] && ldd dist/scidavis.exe | grep -qi libpython; then
   PYV=$(ls $PREFIX/lib | grep -E '^python3\.[0-9]+$' | sort -V | tail -1)
@@ -50,4 +50,5 @@ for i in 1 2 3 4; do
     [ -f "$n" ] || { [ -f "$PREFIX/bin/$n" ] && cp "$PREFIX/bin/$n" . ; }
   done
 done
+(cd .. && bash tools/collect-licenses.sh)
 echo "dist ready: $(ls | wc -l) entries, $(du -sh . | cut -f1)"

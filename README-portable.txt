@@ -26,5 +26,5 @@ signed: choose "More info" and "Run anyway". The zip can be checked with the SHA
 published with each release.
 
 Source code, bug reports and wishes: https://github.com/sergiokapone/scidavis
-Licence: GNU GPL version 2 or later (see LICENSE.txt); third-party components:
+Licence: GNU GPL version 2 or later (see LICENSE-GPL-2.0.txt and LICENSE-GPL-3.0.txt); third-party components:
 THIRD-PARTY-NOTICES.md.

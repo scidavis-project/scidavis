@@ -1,19 +1,38 @@
-# Third-party components
+# Licence and third-party components
 
-SciDAVis itself is free software under the GNU General Public License, version 2 or (at your
-option) any later version (see `gpl.txt` / `LICENSE`). The source code of every release is the
-tagged state of <https://github.com/sergiokapone/scidavis>.
+## SciDAVis
 
-The portable Windows build bundles the components below. Each keeps its own licence; the exact
-terms are in the files named here, in the component's own folder (for the Python packages, in
-its `*.dist-info` folder) or at the given address.
+SciDAVis is free software: you can redistribute it and modify it under the terms of the GNU
+General Public License as published by the Free Software Foundation, either version 2 of the
+License, or (at your option) any later version. It comes WITHOUT ANY WARRANTY.
 
-**Note on the licence of the binary.** The portable build includes PyQt5 and GSL, which are
-available under the GNU GPL version 3. SciDAVis allows "version 2 or any later version", so the
-build as a whole is distributed under the GPL version 3. If you build SciDAVis yourself without
-the optional Python part (`WITH_PYTHON=0`), PyQt5 is not part of it.
+- `LICENSE-GPL-2.0.txt` and `LICENSE-GPL-3.0.txt` are the texts of both versions.
+- Original SciDAVis (up to 2.8) was written by the team named in *Help > About SciDAVis* and is
+  based on QtiPlot. Since release 3.0 it is developed further by
+  [sergiokapone](https://github.com/sergiokapone/scidavis).
 
-## Compiled into the program (source in `3rdparty/`)
+**Licence of the portable build as a whole.** The zip contains PyQt5, GNU Scientific Library
+(libgsl), libimagequant and other parts that are available under the GNU GPL version 3 only (or
+version 3 or later). SciDAVis allows "version 2 or any later version", so the build as a whole is
+distributed under the **GNU GPL version 3**. Every component keeps its own licence, listed below.
+If you build SciDAVis yourself without the optional Python part, PyQt5 is not included.
+
+## Source code
+
+- **SciDAVis:** the source of each release is the tag of the same name in
+  <https://github.com/sergiokapone/scidavis> (3.0: tag `v3.0`). It also contains the built-in
+  libraries in `3rdparty/` (Qwt 5 Qt5 port, QwtPlot3D with gl2ps, liborigin, MicroTeX).
+- **Everything else** in the zip is an unmodified build of an MSYS2 / MinGW-w64 (UCRT64) package or
+  a PyPI / MSYS2 Python package. The exact package versions are in `licenses/PACKAGES.md`. Sources
+  and build recipes of the MSYS2 packages are public at <https://github.com/msys2/MINGW-packages>
+  (and <https://repo.msys2.org/mingw/sources/>); sources of the Python packages are on
+  <https://pypi.org/>. Qt 5.15 sources are at <https://download.qt.io/>.
+- **Written offer:** if you cannot get the source of a GPL or LGPL component from these places,
+  open an issue at <https://github.com/sergiokapone/scidavis/issues> and the source of the exact
+  version in this release will be provided. Qt is used as a dynamically linked library (the Qt
+  DLLs next to `scidavis.exe`), so you can replace them with your own build of Qt 5.15.
+
+## Built-in libraries (source in `3rdparty/`)
 
 | Component | Licence | Where |
 |---|---|---|
@@ -21,38 +40,18 @@ the optional Python part (`WITH_PYTHON=0`), PyQt5 is not part of it.
 | QwtPlot3D (with gl2ps) | QwtPlot3D licence (zlib-like); gl2ps: GL2PS licence or LGPL | `3rdparty/qwtplot3d/LICENSE`, `COPYING.GL2PS` |
 | liborigin (Origin project import) | GPL 3 | `3rdparty/liborigin/COPYING` |
 | MicroTeX (LaTeX in plots) | MIT | `3rdparty/microtex/LICENSE` |
-| MicroTeX fonts and symbol sets | Knuth licence, SIL OFL, and the licences next to them | `res/fonts/licences/`, `res/*/LICENSE` |
-| minigzip / zlib code | zlib licence | `3rdparty/minigzip/` |
+| MicroTeX fonts and symbol sets (`res/`) | Knuth licence, SIL OFL and the others next to them | `res/fonts/licences/`, `res/*/LICENSE` |
+| minigzip (zlib example code) | zlib licence | `3rdparty/minigzip/` |
 
-## Libraries next to the program (`*.dll`)
+## Libraries and Python packages in the zip
 
-| Component | Licence |
-|---|---|
-| Qt 5 (Core, Gui, Widgets, Network, Svg, OpenGL, PrintSupport, Xml, ...) | LGPL 3 / GPL, dynamically linked; sources: <https://download.qt.io/> |
-| GNU Scientific Library (libgsl) | GPL 3 |
-| muParser | MIT |
-| GCC runtime (libgcc, libstdc++, libgomp, libgfortran), mingw-w64 runtime (winpthreads) | GPL 3 with the GCC Runtime Library Exception; MIT/ZPL |
-| zlib, libpng, libjpeg-turbo, libtiff, libwebp, libzstd, libbrotli, libdeflate, libLerc, libaom, libdav1d, SVT-AV1, libavif | zlib, libpng, IJG/BSD, libtiff, BSD, BSD, MIT, BSD |
-| FreeType, HarfBuzz, FriBidi, ICU, PCRE2, SQLite, expat, libffi, OpenSSL | FreeType licence, MIT, LGPL, ICU licence, BSD, public domain, MIT, MIT, Apache 2.0 |
+The complete, generated list with versions and licences is in **`licenses/PACKAGES.md`**; the
+licence texts of the MSYS2 packages are in the folders of `licenses/`, those of the Python
+packages in their `*.dist-info` folders under `python/lib/python3.14/site-packages/`. In short:
 
-These DLLs are the unmodified builds of the MSYS2 / MinGW-w64 UCRT64 packages; the sources and
-exact licences of each package are listed at <https://packages.msys2.org/>.
-
-## Python (optional, `python/`)
-
-| Component | Licence |
-|---|---|
-| Python 3.14 | PSF licence (`python/lib/python3.14/LICENSE.txt`) |
-| PyQt5, sip | GPL 3 (Riverbank Computing) |
-| numpy, scipy | BSD 3-clause |
-| IPython, ipykernel, jupyter_client, jupyter_core, traitlets, comm, qtconsole, qtpy | BSD 3-clause / MIT |
-| matplotlib, contourpy, cycler, kiwisolver, fonttools, pyparsing, python-dateutil, Pillow | Matplotlib (PSF-style), BSD, MIT, HPND and similar |
-| prompt_toolkit, Pygments, jedi, parso, tornado, pyzmq, psutil, six, packaging, platformdirs, ... | BSD, Apache 2.0, MIT, LGPL (libzmq) |
-
-The licence file of each package is in `python/lib/python3.14/site-packages/<package>*.dist-info/`.
-
-## Original SciDAVis and QtiPlot
-
-SciDAVis was written by the original team up to release 2.8 and is based on QtiPlot; the credits
-are in *Help > About SciDAVis*. Since release 3.0 it is developed further by
-[sergiokapone](https://github.com/sergiokapone).
+- **Qt 5.15** (LGPL 3 with the Qt GPL exception), **GCC runtime** (GPL 3 with the GCC Runtime
+  Library Exception), **libzmq** (MPL 2.0), **GLib, FriBidi, libiconv, libquadmath** (LGPL 2.1+) are
+  dynamically linked libraries.
+- **GSL, PyQt5, libimagequant, libtasn1, gettext-runtime** are GPL 3 (or later) and are the reason
+  why the zip as a whole is GPL 3.
+- The rest are permissive licences (MIT, BSD, zlib, Apache 2.0, PSF, ICU, public domain ...).
