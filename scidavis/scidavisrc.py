@@ -402,7 +402,9 @@ def quick(x, y=None, name="Quick", style=2):
 		x = numpy.arange(len(y))
 	x = numpy.asarray(x, dtype=float)
 	y = numpy.asarray(y, dtype=float)
-	t = newTable(name, 2, len(x))
+	# a column is addressed as "<table>_<column>" and split at the first underscore,
+	# so an underscore in the table name would make the curve find no data
+	t = newTable(str(name).replace("_", "-"), 2, len(x))
 	t.setNames(["x", "y"])
 	t.setCol(1, x)
 	t.setCol(2, y)
