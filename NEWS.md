@@ -1,3 +1,6 @@
+=== Release 3.3 ===
+Fixes: crash in Matrix.recalculate() from scripts, results in muParser notes, the scripting language shown on the Formula tab, Fit Wizard function selection, quick() with underscores. See ChangeLog.md.
+
 === Release 3.2 ===
 Data tools in the Analysis menu: digitize a graph from a picture, statistical tests, LOWESS smoothing,
 baseline correction; a "Changed" column in the project explorer; an example of nonlinear regression

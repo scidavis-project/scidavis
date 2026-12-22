@@ -1,5 +1,17 @@
 # SciDAVis changelog (main changes)
 
+=== Release 3.3 - 2026-12-23 ===
+Fixes found while recording the tutorial videos.
+
+- Fixed a crash: Matrix.recalculate() called from a script with nothing selected now calculates the
+  whole matrix.
+- Notes in muParser now show the value of an executed line (Execute, Ctrl+J), as Python notes do.
+- Table formulas: the label of the Formula tab shows the scripting language, for example
+  "Formula (muParser):" or "Formula (Python):".
+- Fit Wizard: choosing a function in the list now selects it for the fit (the "Fit using built-in
+  function" box is ticked automatically); before, the fit silently used the default function.
+- quick(): a table name with an underscore produced an empty graph; fixed.
+
 === Release 3.2 - 2026-12-22 ===
 New data tools, written in Python (numpy / scipy), in the Analysis menu of tables and graphs. They
 are also available as functions for scripts and the IPython console (import scidavisTools).
