@@ -62,6 +62,12 @@ public:
 
 public slots:
     void execute();
+    //! Run the cell (the text between two "# %%" lines; all text if there are none) with the cursor.
+    void executeCell();
+    //! Run the cell and move the cursor to the next one.
+    void executeCellAndAdvance();
+    //! Send the selection, or else the cell, to the IPython console.
+    void sendToIPython();
     bool executeAll();
     void evaluate();
     void print();
@@ -74,16 +80,30 @@ public slots:
     void scriptPrint(const QString &);
     void updateIndentation();
 
+signals:
+    //! Code that should be run in the IPython console (the application connects this).
+    void ipythonRequested(const QString &code);
+
 protected:
     virtual void contextMenuEvent(QContextMenuEvent *e);
     virtual void keyPressEvent(QKeyEvent *e);
 
 private:
+    //! The cell around \a at: from the line after the previous "# %%" to the line before the next
+    //! one. \a next is set to the block number where the next cell starts (-1 if there is none).
+    QTextCursor cellCursor(const QTextCursor &at, int *next = nullptr) const;
+    //! Run the selected text of \a codeCursor in the note's script and mark it green or red.
+    void runCursor(QTextCursor codeCursor, bool cell = false);
+    //! Remove the "#>" lines (output of an earlier run) inside \a cell, so they are not run again.
+    void clearCellOutput(QTextCursor cell);
+    //! True while a cell runs: printed text is written as "#>" comment lines.
+    bool d_cell_run = false;
+    bool d_line_start = true;
     ScriptHighlighter *d_highlighter = nullptr;
     //! Script used for executing/evaluating code or expressions.
     Script *myScript;
     QAction *actionExecute, *actionExecuteAll, *actionEval, *actionPrint, *actionImport,
-            *actionExport;
+            *actionExport, *actionRunCell, *actionRunCellAdvance, *actionToIPython;
     //! Submenu of context menu with mathematical functions.
     QMenu *functionsMenu;
     //! Cursor used for output of evaluation results and error messages.

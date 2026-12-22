@@ -24,6 +24,11 @@ if [ "${WITH_PYTHON:-1}" = 1 ] && ldd dist/scidavis.exe | grep -qi libpython; th
   if [ "${WITH_IPYTHON:-1}" = 1 ]; then
     IPK="IPython ipython-* ipython_pygments_lexers* ipykernel ipykernel-* jupyter_client* jupyter_core* qtconsole* qtpy* traitlets* zmq pyzmq-* tornado* pygments* prompt_toolkit* wcwidth* asttokens* executing* pure_eval* stack_data* jedi* parso* decorator* comm* matplotlib_inline* nest_asyncio* psutil* dateutil python_dateutil* six* colorama* platformdirs* packaging* typing_extensions*"
   fi
+  # matplotlib is optional (about 60 MB more): WITH_MATPLOTLIB=1 bash dist.sh
+  # (pacman -S mingw-w64-ucrt-x86_64-python-matplotlib first)
+  if [ "${WITH_MATPLOTLIB:-0}" = 1 ]; then
+    IPK="$IPK matplotlib matplotlib-* mpl_toolkits PIL pillow-* kiwisolver* contourpy* fonttools* fontTools cycler* pyparsing*"
+  fi
   for pkg in PyQt5 numpy scipy sip* PyQt5_sip* numpy-* scipy-* $IPK; do
     for d in $SP/$pkg; do
       [ -e "$d" ] && tar -C $SP --exclude='__pycache__' --exclude='tests' --exclude='test' \

@@ -78,6 +78,18 @@ ScriptEdit::ScriptEdit(ScriptingEnv *env, QWidget *parent, QString name)
     actionEval->setShortcut(tr("Ctrl+Return"));
     connect(actionEval, SIGNAL(triggered()), this, SLOT(evaluate()));
 
+    actionRunCell = new QAction(tr("Run &Cell"), this);
+    actionRunCell->setShortcut(tr("Alt+Return"));
+    connect(actionRunCell, SIGNAL(triggered()), this, SLOT(executeCell()));
+
+    actionRunCellAdvance = new QAction(tr("Run Cell and &Advance"), this);
+    actionRunCellAdvance->setShortcut(tr("Shift+Return"));
+    connect(actionRunCellAdvance, SIGNAL(triggered()), this, SLOT(executeCellAndAdvance()));
+
+    actionToIPython = new QAction(tr("Send to &IPython Console"), this);
+    actionToIPython->setShortcut(tr("Ctrl+Alt+Return"));
+    connect(actionToIPython, SIGNAL(triggered()), this, SLOT(sendToIPython()));
+
     actionPrint = new QAction(tr("&Print"), this);
     connect(actionPrint, SIGNAL(triggered()), this, SLOT(print()));
 
@@ -110,6 +122,19 @@ void ScriptEdit::customEvent(QEvent *e)
 
 void ScriptEdit::keyPressEvent(QKeyEvent *e)
 {
+    if (e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter) {
+        const Qt::KeyboardModifiers m = e->modifiers() & ~Qt::KeypadModifier;
+        if (m == Qt::ShiftModifier) {
+            executeCellAndAdvance();
+            return;
+        } else if (m == Qt::AltModifier) {
+            executeCell();
+            return;
+        } else if (m == (Qt::ControlModifier | Qt::AltModifier)) {
+            sendToIPython();
+            return;
+        }
+    }
     QTextEdit::keyPressEvent(e);
     if (e->key() == Qt::Key_Return)
         updateIndentation();
@@ -128,6 +153,11 @@ void ScriptEdit::contextMenuEvent(QContextMenuEvent *e)
     menu->addAction(actionExecute);
     menu->addAction(actionExecuteAll);
     menu->addAction(actionEval);
+    menu->addSeparator();
+    menu->addAction(actionRunCell);
+    menu->addAction(actionRunCellAdvance);
+    menu->addAction(actionToIPython);
+    menu->addSeparator();
 
     if (parent()->inherits("Note")) {
         Note *sp = (Note *)parent();
@@ -185,7 +215,24 @@ void ScriptEdit::insertErrorMsg(const QString &message)
 
 void ScriptEdit::scriptPrint(const QString &text)
 {
-    printCursor.insertText(text);
+    if (!d_cell_run) {
+        printCursor.insertText(text);
+        return;
+    }
+    // output of a cell becomes comment lines, so that running the cell again is harmless
+    const QStringList parts = text.split('\n');
+    for (int i = 0; i < parts.size(); ++i) {
+        if (!parts[i].isEmpty()) {
+            if (d_line_start)
+                printCursor.insertText("#> ");
+            printCursor.insertText(parts[i]);
+            d_line_start = false;
+        }
+        if (i < parts.size() - 1) {
+            printCursor.insertText("\n");
+            d_line_start = true;
+        }
+    }
 }
 
 void ScriptEdit::insertFunction(const QString &fname)
@@ -229,13 +276,20 @@ void ScriptEdit::handleContentsChange(int position, int, int)
 
 void ScriptEdit::execute()
 {
-    QString fname = "<%1:%2>";
-    fname = fname.arg(objectName());
     QTextCursor codeCursor = textCursor();
     if (codeCursor.selectedText().isEmpty()) {
         codeCursor.movePosition(QTextCursor::StartOfLine, QTextCursor::MoveAnchor);
         codeCursor.movePosition(QTextCursor::EndOfLine, QTextCursor::KeepAnchor);
     }
+    runCursor(codeCursor);
+}
+
+void ScriptEdit::runCursor(QTextCursor codeCursor, bool cell)
+{
+    d_cell_run = cell;
+    d_line_start = true;
+    QString fname = "<%1:%2>";
+    fname = fname.arg(objectName());
     fname = fname.arg(lineNumber(codeCursor.selectionStart()));
 
     myScript->setName(fname);
@@ -244,6 +298,7 @@ void ScriptEdit::execute()
     printCursor.movePosition(QTextCursor::EndOfLine, QTextCursor::MoveAnchor);
     printCursor.insertText("\n");
     myScript->exec();
+    d_cell_run = false;
     d_changing_fmt = true;
     if (d_error)
         codeCursor.mergeBlockFormat(d_fmt_failure);
@@ -251,6 +306,90 @@ void ScriptEdit::execute()
         codeCursor.mergeBlockFormat(d_fmt_success);
     d_changing_fmt = false;
     d_error = false;
+}
+
+void ScriptEdit::clearCellOutput(QTextCursor cell)
+{
+    // walk the blocks backwards so that removing one does not shift the others
+    const int first = document()->findBlock(cell.selectionStart()).blockNumber();
+    const int last = document()->findBlock(cell.selectionEnd()).blockNumber();
+    QTextCursor edit(document());
+    edit.beginEditBlock();
+    for (int n = last; n >= first; --n) {
+        QTextBlock b = document()->findBlockByNumber(n);
+        if (b.text().startsWith("#>")) {
+            QTextCursor r(b);
+            r.select(QTextCursor::BlockUnderCursor);
+            if (b.blockNumber() == 0) // no previous line break to take along
+                r.select(QTextCursor::LineUnderCursor);
+            r.removeSelectedText();
+        }
+    }
+    edit.endEditBlock();
+}
+
+QTextCursor ScriptEdit::cellCursor(const QTextCursor &at, int *next) const
+{
+    QTextBlock first = at.block();
+    // the first line of the cell: the line after the nearest marker at or above the cursor
+    while (first.isValid() && !ScriptHighlighter::isCellMarker(first.text()))
+        first = first.previous();
+    first = first.isValid() ? first.next() : document()->begin();
+    // the line after the last one: the next marker below
+    QTextBlock end = first;
+    while (end.isValid() && !ScriptHighlighter::isCellMarker(end.text()))
+        end = end.next();
+    if (next)
+        *next = end.isValid() ? end.blockNumber() : -1;
+    QTextBlock last = end.isValid() ? end.previous() : document()->lastBlock();
+    QTextCursor c(document());
+    if (!first.isValid() || last.blockNumber() < first.blockNumber()) {
+        c.setPosition(first.isValid() ? first.position() : document()->characterCount() - 1);
+        return c; // an empty cell
+    }
+    c.setPosition(first.position());
+    c.setPosition(last.position() + last.length() - 1, QTextCursor::KeepAnchor);
+    return c;
+}
+
+void ScriptEdit::executeCell()
+{
+    QTextCursor c = cellCursor(textCursor());
+    clearCellOutput(c);
+    c = cellCursor(textCursor());
+    if (c.selectedText().trimmed().isEmpty())
+        return;
+    runCursor(c, true);
+}
+
+void ScriptEdit::executeCellAndAdvance()
+{
+    clearCellOutput(cellCursor(textCursor()));
+    int next = -1;
+    QTextCursor c = cellCursor(textCursor(), &next);
+    // a cursor on the next marker follows the text that the run inserts above it
+    QTextCursor marker(document());
+    if (next >= 0)
+        marker = QTextCursor(document()->findBlockByNumber(next));
+    if (!c.selectedText().trimmed().isEmpty())
+        runCursor(c, true);
+    if (next >= 0) {
+        QTextBlock b = marker.block();
+        if (b.next().isValid())
+            b = b.next();
+        setTextCursor(QTextCursor(b));
+        ensureCursorVisible();
+    }
+}
+
+void ScriptEdit::sendToIPython()
+{
+    QString code = textCursor().selectedText();
+    if (code.trimmed().isEmpty())
+        code = cellCursor(textCursor()).selectedText();
+    code.replace(QChar::ParagraphSeparator, "\n");
+    if (!code.trimmed().isEmpty())
+        emit ipythonRequested(code);
 }
 
 bool ScriptEdit::executeAll()

@@ -2640,6 +2640,8 @@ void ApplicationWindow::initNote(Note *m, const QString &caption)
         name = generateUniqueName(tr("Notes"));
 
     d_workspace.addSubWindow(m);
+    if (ScriptEdit *se = qobject_cast<ScriptEdit *>(m->textWidget()))
+        connect(se, &ScriptEdit::ipythonRequested, this, &ApplicationWindow::runInIPython);
     m->setWindowTitle(name);
     m->setName(name);
     m->setWindowIcon(QPixmap(":/note.xpm"));
@@ -4144,6 +4146,26 @@ void ApplicationWindow::dropIPythonTab()
     d_workspace.removeSubWindow(ipythonTab);
     delete ipythonTab;
     ipythonTab = nullptr;
+}
+
+void ApplicationWindow::runInIPython(const QString &code)
+{
+    if (!ipythonWidget || !ipythonWidget->isVisible())
+        openIPythonConsole(ipythonMode);
+    if (!ipythonWidget)
+        return;
+    // the text goes through base64, so quotes and line breaks need no escaping
+    const QString b64 = QString::fromLatin1(code.toUtf8().toBase64());
+    Script *s = scriptEnv->newScript("import scidavisIPython\nscidavisIPython.run_b64('" + b64 + "')", this,
+                                     "<ipython>");
+    if (!s)
+        return;
+    s->setEmitErrors(true);
+    connect(s, &Script::error, this, [this](const QString &msg, const QString &, int) {
+        QMessageBox::critical(this, tr("IPython Console"), msg);
+    });
+    s->exec();
+    delete s;
 }
 
 void ApplicationWindow::openIPythonConsole(int mode)

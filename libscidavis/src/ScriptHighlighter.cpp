@@ -65,8 +65,23 @@ void ScriptHighlighter::rebuild()
     }
 }
 
+bool ScriptHighlighter::isCellMarker(const QString &line)
+{
+    static const QRegularExpression re(R"(^\s*#\s*%%)");
+    return re.match(line).hasMatch();
+}
+
 void ScriptHighlighter::highlightBlock(const QString &text)
 {
+    if (d_python && previousBlockState() <= 0 && isCellMarker(text)) {
+        // a cell separator: bold, in the colour of keywords, so the cells stand out in the text
+        QTextCharFormat f;
+        f.setForeground(d_dark ? QColor(86, 156, 214) : QColor(0, 0, 192));
+        f.setFontWeight(QFont::Bold);
+        setFormat(0, text.length(), f);
+        setCurrentBlockState(0);
+        return;
+    }
     for (const Rule &r : d_rules) {
         QRegularExpressionMatchIterator it = r.re.globalMatch(text);
         while (it.hasNext()) {

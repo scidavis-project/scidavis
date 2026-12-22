@@ -948,6 +948,8 @@ public slots:
     void runConsoleLine();
     //! open the IPython console window (needs the bundled Python with IPython and qtconsole)
     void openIPythonConsole(int mode);
+    //! Run code (from a note) in the IPython console, opening the console if it is not shown.
+    void runInIPython(const QString &code);
     //! remove the tab that held the IPython console (the console itself lives on)
     void dropIPythonTab();
 

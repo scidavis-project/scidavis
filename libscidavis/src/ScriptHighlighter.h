@@ -17,6 +17,8 @@ public:
     //! "Python" gets keywords, comments, strings, decorators; anything else (muParser) only
     //! numbers, strings and function names.
     void setLanguage(const QString &lang);
+    //! True for a line that starts a cell: "# %%" with an optional title (as in Spyder / VS Code).
+    static bool isCellMarker(const QString &line);
 
 protected:
     void highlightBlock(const QString &text) override;

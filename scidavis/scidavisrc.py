@@ -390,3 +390,21 @@ __main__.scidavis.Table.array = __table_array
 __main__.scidavis.Table.setArray = __table_setArray
 __main__.scidavis.Table.names = __table_names
 __main__.scidavis.Table.setNames = __table_setNames
+
+
+def quick(x, y=None, name="Quick", style=2):
+	"""One-call draft plot: quick(x, y) or quick(y). Puts the data into a new table and plots it
+	with the program's own graph (so it stays connected to the table).
+	style: 0 line, 1 symbols, 2 line and symbols. Returns the graph."""
+	import numpy
+	if y is None:
+		y = x
+		x = numpy.arange(len(y))
+	x = numpy.asarray(x, dtype=float)
+	y = numpy.asarray(y, dtype=float)
+	t = newTable(name, 2, len(x))
+	t.setNames(["x", "y"])
+	t.setCol(1, x)
+	t.setCol(2, y)
+	return plot(t, t.name() + "_y", style)
+__main__.quick = quick

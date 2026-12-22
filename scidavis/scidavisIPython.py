@@ -82,9 +82,35 @@ def _create():
 	return w
 
 
+def run_b64(data):
+	"""Run code sent from a note (base64 of UTF-8 text): it is shown and executed as if typed.
+	The focus stays where it is, so the note can be edited on."""
+	import base64
+	from PyQt5 import QtCore
+	global _keep_focus, _first_run
+	code = base64.b64decode(data).decode("utf-8")
+	_keep_focus = True
+
+	def go():
+		_window.execute(code, interactive=True)
+
+	# Not from inside this call: while a script runs, sys.stdout belongs to the script and the
+	# console would lose the output of the code. The first time, the console is still starting.
+	QtCore.QTimer.singleShot(1200 if _first_run else 0, go)
+	_first_run = False
+
+
+_keep_focus = False
+_first_run = True
+
+
 def _refocus(w):
 	"""A command may open a table or a graph, which takes the focus; give it back to the console."""
 	from PyQt5 import QtCore, QtWidgets
+	global _keep_focus
+	if _keep_focus:      # code sent from a note: leave the focus in the note
+		_keep_focus = False
+		return
 
 	def back():
 		if not w.isVisible():

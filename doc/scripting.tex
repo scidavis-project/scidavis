@@ -1489,6 +1489,20 @@ t.setNames(["x", "y"])
 g = plot(t, "demo_y", 2)
 	     </programlisting></para>
 
+	     <para>For a quick look at some numbers there is
+	     <function>quick(x, y)</function> (or <function>quick(y)</function>,
+	     with the index as x). It puts the data into a new table and draws a
+	     graph of the program, in one call, and returns the graph. The
+	     optional arguments are <varname>name</varname> (the table name,
+	     default <literal>Quick</literal>) and <varname>style</varname> (0
+	     line, 1 symbols, 2 line and symbols, the default).
+	     <programlisting width="40">
+x = np.linspace(0, 10, 200)
+quick(x, np.sinc(x))                       # table "Quick" and its graph
+quick(np.cumsum(np.random.randn(500)), name="walk", style=0)
+	     </programlisting> Because the result is an ordinary table and
+	     graph, it can be edited, fitted and exported like any other.</para>
+
 	     <para>The older methods <function>cell()</function>,
 	     <function>setCell()</function>, <function>text()</function>,
 	     <function>colName()</function> and
@@ -1499,6 +1513,71 @@ g = plot(t, "demo_y", 2)
 	     Numeric changes made from a script appear in the table at once;
 	     call <function>t.notifyChanges()</function> if other windows should
 	     be told that the table was changed.</para>
+	   </sect3>
+
+	   <sect3 id="Python-cells">
+	     <title>Cells in notes</title>
+
+	     <para>A longer script in a note can be cut into <emphasis>cells</emphasis>
+	     and run piece by piece, as in Spyder or Visual Studio Code. A cell
+	     starts with a line that begins with <literal># %%</literal>, optionally
+	     followed by a title, and lasts until the next such line (or the end of
+	     the note). The separator lines are shown in bold, the code before the
+	     first one is a cell as well. A note without any <literal># %%</literal>
+	     line is a single cell.
+	     <programlisting width="40">
+# %% Load the data
+t = table("Table1")
+y = t.col(2)
+
+# %% Smooth it
+k = np.ones(5) / 5
+t.setCol(3, np.convolve(y, k, mode="same"))
+
+# %% Look at it
+g = plot(t, "Table1_3", 2)
+	     </programlisting></para>
+
+	     <para>The commands work on the cell that holds the text cursor (they
+	     are in the context menu of the note):</para>
+
+	     <variablelist>
+	       <varlistentry>
+	         <term><keycap>Shift+Enter</keycap>: Run Cell and Advance</term>
+	         <listitem><para>Runs the cell and puts the cursor in the next one,
+	         so repeated presses walk through the script.</para></listitem>
+	       </varlistentry>
+	       <varlistentry>
+	         <term><keycap>Alt+Enter</keycap>: Run Cell</term>
+	         <listitem><para>Runs the cell and leaves the cursor where it
+	         is.</para></listitem>
+	       </varlistentry>
+	       <varlistentry>
+	         <term><keycap>Ctrl+Alt+Enter</keycap>: Send to IPython Console</term>
+	         <listitem><para>Sends the selected text, or else the cell, to the
+	         IPython console, where it is shown and run as if typed; see below.
+	         The console is opened if it is not shown, and the keyboard
+	         focus stays in the note.</para></listitem>
+	       </varlistentry>
+	     </variablelist>
+
+	     <para>The existing commands remain: <keycap>Ctrl+J</keycap> runs the
+	     current line or the selection, <keycap>Ctrl+Shift+J</keycap> the whole
+	     note, <keycap>Ctrl+Enter</keycap> evaluates an expression.</para>
+
+	     <para>The text that a cell prints is written into the note, below
+	     the cell, as comment lines that start with <literal>#&gt;</literal>
+	     (errors as well). A cell that ran without an error is shaded green,
+	     one that failed red. When the cell is run again, its old
+	     <literal>#&gt;</literal> lines are removed first, so the output
+	     does not pile up and is never run as code. Cells run in the note's own
+	     namespace, which is kept between runs: a variable made in one cell is
+	     visible in the next one. This namespace is <emphasis>not</emphasis> the
+	     one of the IPython console: to continue in IPython with what is
+	     written in a note, send the cells there with
+	     <keycap>Ctrl+Alt+Enter</keycap>. The note stays the place where the
+	     script is kept (it is saved with the project), and the console
+	     the place to try things out.</para>
 	   </sect3>
 
 	   <sect3 id="Python-ipython">
@@ -1585,10 +1664,13 @@ In [5]: g.setTitle("damped oscillation")
 	       restart the program.</para></listitem>
 	       <listitem><para>The colors follow the light or dark theme that was
 	       active when the console was first opened.</para></listitem>
-	       <listitem><para>matplotlib is not included. Plots are made with
-	       the program's own graphs (<function>plot()</function>), which keep
-	       their connection to the table; for a quick look at a function
-	       create a table with <function>newTable</function> and plot it.</para></listitem>
+	       <listitem><para>matplotlib is not part of the standard bundle (it
+	       adds about 60 MB). Plots are made with the program's own graphs
+	       (<function>plot()</function>, <function>quick()</function>), which
+	       keep their connection to the table. A build that wants matplotlib
+	       can include it, see below. That option only copies the
+	       packages into the bundle; it is optional and has not been tested
+	       with every matplotlib backend.</para></listitem>
 	     </itemizedlist>
 
 	     <para><emphasis>If the item is missing or does not start.</emphasis>
@@ -1619,6 +1701,8 @@ pacman -S mingw-w64-ucrt-x86_64-python-ipython \
           mingw-w64-ucrt-x86_64-python-ipykernel \
           mingw-w64-ucrt-x86_64-python-jupyter_client
 WITH_IPYTHON=0 bash dist.sh      # leave IPython out (about 30 MB smaller)
+WITH_MATPLOTLIB=1 bash dist.sh   # add matplotlib (about 60 MB more; needs
+                                 # pacman -S mingw-w64-ucrt-x86_64-python-matplotlib)
 WITH_PYTHON=0  bash dist.sh      # no Python at all
 	     </programlisting> The files <filename>scidavisrc.py</filename>
 	     (the table helpers above are defined there),
