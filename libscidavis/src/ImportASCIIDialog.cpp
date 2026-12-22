@@ -45,7 +45,7 @@ ImportASCIIDialog::ImportASCIIDialog(bool import_mode_enabled, QWidget *parent, 
                                      Qt::WindowFlags flags)
     : ExtensibleFileDialog(parent, extended, flags)
 {
-    setWindowTitle(tr("Import ASCII File(s)"));
+    setWindowTitle(tr("Import text / CSV file(s)"));
 
     QStringList filters;
     filters << tr("All files") + " (*)";

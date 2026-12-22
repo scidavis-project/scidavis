@@ -34,6 +34,7 @@
 #include "core/datatypes/String2DoubleFilter.h"
 
 #include <QTextStream>
+#include <QTextCodec>
 #include <QStringList>
 #include <QLocale>
 
@@ -57,15 +58,60 @@ struct SciDaVisTextStream
     operator bool() const { return good; }
     enum { none, simplify, trim } whiteSpaceTreatment;
     QString separator;
+    bool first = true;
     SciDaVisTextStream(QIODevice &inp, const QString &sep)
         : input(inp), good(true), whiteSpaceTreatment(none), separator(sep)
     {
     }
 
+    // comment lines (# ..., % ..., // ...) are skipped while skipComments is set; the last one seen
+    // is kept: gnuplot/matlab style files often put the column names there
+    bool skipComments = false;
+    QString lastComment;
+    bool seenData = false;
+    static bool isComment(const QString &line)
+    {
+        const QString t = line.trimmed();
+        return t.startsWith('#') || t.startsWith('%') || t.startsWith(QLatin1String("//"));
+    }
+
+    // column names from the header comment, or an empty list if it does not fit n columns
+    QStringList commentNames(int n) const
+    {
+        QString h = lastComment.trimmed();
+        while (!h.isEmpty() && (h[0] == '#' || h[0] == '%' || h[0] == '/'))
+            h.remove(0, 1);
+        h = h.trimmed();
+        QStringList names = h.split(separator);
+        if (names.size() != n)
+            names = h.simplified().split(' ');
+        if (names.size() != n)
+            return QStringList();
+        for (QString &s : names)
+            s = s.trimmed();
+        return names;
+    }
+
     QStringList readRow()
     {
+        for (;;) {
+            bool eof = false;
+            QString raw;
+            QStringList row = readRawRow(raw, eof);
+            if (skipComments && !eof && isComment(raw)) {
+                if (!seenData)
+                    lastComment = raw;
+                continue;
+            }
+            seenData = true;
+            return row;
+        }
+    }
+
+    QStringList readRawRow(QString &raw, bool &eof)
+    {
         char c;
-        QString r;
+        QByteArray bytes;
 
         while ((good = input.getChar(&c)))
             switch (c) {
@@ -76,9 +122,25 @@ struct SciDaVisTextStream
             case '\n':
                 goto breakLoop;
             default:
-                r += c;
+                bytes += c;
             };
     breakLoop:
+        // UTF-8 (with or without BOM) is read as UTF-8; a file that is not valid UTF-8 falls back
+        // to the system 8-bit code page (old cp1251 / latin1 data files)
+        if (first) {
+            first = false;
+            if (bytes.startsWith("\xEF\xBB\xBF"))
+                bytes.remove(0, 3);
+        }
+        QString r;
+        {
+            QTextCodec::ConverterState st;
+            r = QTextCodec::codecForName("UTF-8")->toUnicode(bytes.constData(), bytes.size(), &st);
+            if (st.invalidChars > 0)
+                r = QString::fromLocal8Bit(bytes);
+        }
+        raw = r;
+        eof = !good && bytes.isEmpty();
         switch (whiteSpaceTreatment) {
         case none:
             return r.split(separator);
@@ -146,7 +208,14 @@ void readCols(QList<Column *> &cols, SciDaVisTextStream &stream, bool readColNam
     vector<AP<C>> data(dataSize);
     vector<IntervalAttribute<bool>> invalid_cells(row.size());
 
-    if (readColNames)
+    // a "# x y" header comment in front of the data names the columns, so the first row is data
+    if (readColNames && !stream.lastComment.isEmpty()
+        && !stream.commentNames(row.size()).isEmpty()) {
+        column_names = stream.commentNames(row.size());
+        readColNames = false;
+        for (i = 0; i < row.size(); ++i)
+            *data[i] << conv<typename C::value_type>(row[i], loc);
+    } else if (readColNames)
         column_names = row;
     else
         for (i = 0; i < row.size(); ++i) {
@@ -191,6 +260,7 @@ AbstractAspect *AsciiTableImportFilter::importAspect(QIODevice &input)
     // skip ignored lines
     for (int i = 0; i < d_ignored_lines; i++)
         stream.readRow();
+    stream.skipComments = true;
 
     // build a Table from the gathered data
     QList<Column *> cols;
@@ -198,6 +268,21 @@ AbstractAspect *AsciiTableImportFilter::importAspect(QIODevice &input)
         readCols<QVector<qreal>>(cols, stream, d_first_row_names_columns, d_numeric_locale);
     else
         readCols<QStringList>(cols, stream, d_first_row_names_columns, d_numeric_locale);
+
+    // "# x  y  err" header comment: use it for the column names when the first row is data
+    if (!d_first_row_names_columns && !stream.lastComment.isEmpty()) {
+        QString h = stream.lastComment.trimmed();
+        while (!h.isEmpty() && (h[0] == '#' || h[0] == '%' || h[0] == '/'))
+            h.remove(0, 1);
+        h = h.trimmed();
+        QStringList names = h.split(d_separator);
+        if (names.size() != cols.size())
+            names = h.simplified().split(' ');
+        if (names.size() == cols.size())
+            for (int i = 0; i < cols.size(); ++i)
+                if (!names[i].trimmed().isEmpty())
+                    cols[i]->setName(names[i].trimmed());
+    }
 
     // renaming will be done by the kernel
     future::Table *result = new future::Table(0, 0, tr("Table"));

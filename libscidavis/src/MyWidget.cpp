@@ -28,6 +28,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include <QFileInfo>
 #include "MyWidget.h"
 #include "Folder.h"
 
@@ -49,26 +50,42 @@ MyWidget::MyWidget(const QString &label, QWidget *parent, const QString name, Qt
     setObjectName(QString(name));
 }
 
+// a window label is often a file path: tabs and captions show just the file name
+static QString shortLabel(const QString &label)
+{
+    if (label.contains('/') || label.contains('\\'))
+        return QFileInfo(label).fileName();
+    return label;
+}
+
 void MyWidget::updateCaption()
 {
+    const QString lbl = shortLabel(windowLabel());
     switch (caption_policy) {
     case Name:
         setWindowTitle(name());
         break;
 
     case Label:
-        if (!windowLabel().isEmpty())
-            setWindowTitle(windowLabel());
+        if (!lbl.isEmpty())
+            setWindowTitle(lbl);
         else
             setWindowTitle(name());
         break;
 
     case Both:
-        if (!windowLabel().isEmpty())
-            setWindowTitle(name() + " - " + windowLabel());
+        if (!lbl.isEmpty() && lbl != name())
+            setWindowTitle(name() + " - " + lbl);
         else
             setWindowTitle(name());
         break;
+    }
+    // the main window title shows the folder of the active file
+    if (QWidget *top = window()) {
+        const QString full = windowLabel();
+        if (full.contains('/') || full.contains('\\'))
+            top->setProperty("lastFileDir", QFileInfo(full).absolutePath());
+        QMetaObject::invokeMethod(top, "updateMainTitle", Qt::QueuedConnection);
     }
 }
 

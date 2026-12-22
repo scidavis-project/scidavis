@@ -566,6 +566,8 @@ public slots:
     void customToolBars(MyWidget *w);
     void customMenu(MyWidget *w);
     void windowActivated(QMdiSubWindow *w);
+    //! "SciDAVis - project [folder of the active file]"
+    void updateMainTitle();
     //@}
 
     //! \name Table Tools

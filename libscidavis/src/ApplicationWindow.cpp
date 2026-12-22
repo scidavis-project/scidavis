@@ -1553,6 +1553,7 @@ void ApplicationWindow::setListViewLabel(const QString &caption, const QString &
     QTreeWidgetItem *it = lv.findItems(caption, Qt::MatchExactly | Qt::MatchCaseSensitive).value(0);
     if (it)
         it->setText(4, label);
+    updateMainTitle(); // the label of a window is usually the file it came from
 }
 
 void ApplicationWindow::setListViewDate(const QString &caption, const QString &date)
@@ -2809,10 +2810,36 @@ Matrix *ApplicationWindow::matrix(const QString &name)
     return 0;
 }
 
+void ApplicationWindow::updateMainTitle()
+{
+    // "SciDAVis - project.sciprj   [project folder]"; an unsaved project shows the folder of the
+    // active file instead (windows opened from different folders: it follows the active tab)
+    QString name = tr("untitled"), dir;
+    if (projectname != "untitled") {
+        const QFileInfo pi(projectname);
+        name = pi.fileName();
+        dir = pi.absolutePath();
+    }
+    if (dir.isEmpty()) {
+        // graphs have no file of their own: the folder of the last file window is kept
+        if (MyWidget *mw = qobject_cast<MyWidget *>(d_workspace.currentSubWindow())) {
+            const QString lbl = mw->windowLabel();
+            if (lbl.contains('/') || lbl.contains('\\'))
+                setProperty("lastFileDir", QFileInfo(lbl).absolutePath());
+        }
+        dir = property("lastFileDir").toString();
+    }
+    QString t = tr("SciDAVis") + " - " + name;
+    if (!dir.isEmpty())
+        t += "   [" + QDir::toNativeSeparators(dir) + "]";
+    setWindowTitle(t);
+}
+
 void ApplicationWindow::windowActivated(QMdiSubWindow *w)
 {
     if (!w || !w->inherits("MyWidget"))
         return;
+    QTimer::singleShot(0, this, SLOT(updateMainTitle()));
 
     if (tabbedWindows && !w->isMaximized())
         w->showMaximized(); // a tab fills the whole work area
@@ -3307,7 +3334,7 @@ void ApplicationWindow::importASCII(const QStringList &files, int import_mode,
             if (local_convert_to_numeric) {
                 for (int col = 0; col < qMin(temp->columnCount(), table->columnCount()); col++)
                     if (table->column(col)->columnMode() != SciDAVis::ColumnMode::Numeric) {
-                        QMessageBox::critical(this, tr("ASCII Import Failed"),
+                        QMessageBox::critical(this, tr("Text import failed"),
                                               tr("Numeric data cannot be imported into non-numeric "
                                                  "column \"%1\".")
                                                       .arg(table->column(col)->name()));
@@ -3317,7 +3344,7 @@ void ApplicationWindow::importASCII(const QStringList &files, int import_mode,
             } else {
                 for (int col = 0; col < qMin(temp->columnCount(), table->columnCount()); col++)
                     if (table->column(col)->columnMode() != SciDAVis::ColumnMode::Text) {
-                        QMessageBox::critical(this, tr("ASCII Import Failed"),
+                        QMessageBox::critical(this, tr("Text import failed"),
                                               tr("Non-numeric data cannot be imported into "
                                                  "non-text column \"%1\".")
                                                       .arg(table->column(col)->name()));
@@ -3653,7 +3680,7 @@ bool ApplicationWindow::loadProject(const QString &fn)
         d_file_version = ((vl[0]).toInt() << 16) + ((vl[1]).toInt() << 8) + (vl[2]).toInt();
 
     projectname = fn;
-    setWindowTitle(tr("SciDAVis") + " - " + fn);
+    updateMainTitle();
 
     QFileInfo fi(fn);
     QString baseName = fi.fileName();
@@ -5088,7 +5115,7 @@ bool ApplicationWindow::saveProject()
     if (compress)
         file_compress(QFile::encodeName(fn).constData(), "wb9");
 
-    setWindowTitle("SciDAVis - " + projectname);
+    updateMainTitle();
     savedProject();
     actionUndo->setEnabled(false);
     actionRedo->setEnabled(false);
@@ -10747,7 +10774,7 @@ void ApplicationWindow::createActions()
     actionSaveNote = new QAction(tr("Save Note As..."), this);
     connect(actionSaveNote, SIGNAL(triggered()), this, SLOT(saveNoteAs()));
 
-    actionLoad = new QAction(QIcon(QPixmap(":/import.xpm")), tr("&Import ASCII..."), this);
+    actionLoad = new QAction(QIcon(QPixmap(":/import.xpm")), tr("&Import text / CSV..."), this);
     connect(actionLoad, SIGNAL(triggered()), this, SLOT(importASCII()));
 
     actionUndo = new QAction(IconLoader::load("edit-undo"), tr("&Undo"), this);
@@ -10837,7 +10864,7 @@ void ApplicationWindow::createActions()
     connect(actionPrintAllPlots, SIGNAL(triggered()), this, SLOT(printAllPlots()));
 
     // FIXME: "..." should be added before translating, but this would break translations
-    actionShowExportASCIIDialog = new QAction(tr("E&xport ASCII") + "...", this);
+    actionShowExportASCIIDialog = new QAction(tr("E&xport table to text / CSV") + "...", this);
     connect(actionShowExportASCIIDialog, SIGNAL(triggered()), this, SLOT(showExportASCIIDialog()));
 
     actionCloseAllWindows = new QAction(QIcon(QPixmap(":/quit.xpm")), tr("&Quit"), this);
@@ -11342,7 +11369,7 @@ void ApplicationWindow::translateActionsStrings()
     actionSaveTemplate->setText(tr("Save As &Template..."));
     actionSaveTemplate->setToolTip(tr("Save window as template"));
 
-    actionLoad->setText(tr("&Import ASCII..."));
+    actionLoad->setText(tr("&Import text / CSV..."));
     actionLoad->setToolTip(tr("Import data file(s)"));
     actionLoad->setShortcut(tr("Ctrl+K"));
 
@@ -11420,7 +11447,7 @@ void ApplicationWindow::translateActionsStrings()
     // FIXME: "..." should be added before translating, but this would break translations
     actionPrintAllPlots->setText(tr("Print All Plo&ts") + "...");
     // FIXME: "..." should be added before translating, but this would break translations
-    actionShowExportASCIIDialog->setText(tr("E&xport ASCII") + "...");
+    actionShowExportASCIIDialog->setText(tr("E&xport table to text / CSV") + "...");
 
     actionCloseAllWindows->setText(tr("&Quit"));
     actionCloseAllWindows->setShortcut(tr("Ctrl+Q"));

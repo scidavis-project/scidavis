@@ -547,7 +547,7 @@
     </message>
     <message>
         <source>ASCII Import Failed</source>
-        <translation>ASCII 导入失败</translation>
+        <translation type="vanished">ASCII 导入失败</translation>
     </message>
     <message>
         <source>Numeric data cannot be imported into non-numeric column &quot;%1&quot;.</source>
@@ -1308,7 +1308,7 @@ Are you sure you want to continue?</source>
     </message>
     <message>
         <source>&amp;Import ASCII...</source>
-        <translation>导入 ASCII (&amp;I)...</translation>
+        <translation type="vanished">导入 ASCII (&amp;I)...</translation>
     </message>
     <message>
         <source>&amp;Undo</source>
@@ -1421,7 +1421,7 @@ Are you sure you want to continue?</source>
     </message>
     <message>
         <source>E&amp;xport ASCII</source>
-        <translation>导出 ASCII (&amp;X）</translation>
+        <translation type="vanished">导出 ASCII (&amp;X）</translation>
     </message>
     <message>
         <source>&amp;Quit</source>
@@ -2781,6 +2781,22 @@ in file %2.</source>
     </message>
     <message>
         <source>Export to pgfplots</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text import failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Import text / CSV...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>E&amp;xport table to text / CSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>untitled</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6167,7 +6183,7 @@ p, li { white-space: pre-wrap; }
     <name>ImportASCIIDialog</name>
     <message>
         <source>Import ASCII File(s)</source>
-        <translation>导入 ASCII 文件</translation>
+        <translation type="vanished">导入 ASCII 文件</translation>
     </message>
     <message>
         <source>All files</source>
@@ -6388,6 +6404,10 @@ overlaping if the columns in the ASCII file don&apos;t
 have the same number of rows.</source>
         <comment>when translating this check the what&apos;s this functions and tool tips to place the &apos;
 &apos;s correctly</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import text / CSV file(s)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

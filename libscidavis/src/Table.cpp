@@ -1414,7 +1414,8 @@ void Table::importASCII(const QString &fname, const QString &sep, int ignoredLin
         int overwritten_cols = qMin(temp->columnCount(), preexisting_cols);
         for (int i = 0; i < overwritten_cols; i++) {
             column(i)->asStringColumn()->copy(temp->column(i));
-            if (renameCols)
+            // names from the first row, or from a "# x y" header comment (anything but 1,2,3...)
+            if (renameCols || temp->column(i)->name() != QString::number(i + 1))
                 column(i)->setName(temp->column(i)->name());
         }
         for (int i = overwritten_cols; i < preexisting_cols; i++)

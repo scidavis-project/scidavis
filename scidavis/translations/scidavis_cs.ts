@@ -524,7 +524,7 @@
     </message>
     <message>
         <source>ASCII Import Failed</source>
-        <translation>ASCII import se nezdařil</translation>
+        <translation type="vanished">ASCII import se nezdařil</translation>
     </message>
     <message>
         <source>Numeric data cannot be imported into non-numeric column &quot;%1&quot;.</source>
@@ -1292,7 +1292,7 @@ Jste si jist, že chcete pokračovat?</translation>
     </message>
     <message>
         <source>&amp;Import ASCII...</source>
-        <translation>&amp;Zavedení ASCII...</translation>
+        <translation type="vanished">&amp;Zavedení ASCII...</translation>
     </message>
     <message>
         <source>&amp;Undo</source>
@@ -1405,7 +1405,7 @@ Jste si jist, že chcete pokračovat?</translation>
     </message>
     <message>
         <source>E&amp;xport ASCII</source>
-        <translation>&amp;Vyvést jako ASCII</translation>
+        <translation type="vanished">&amp;Vyvést jako ASCII</translation>
     </message>
     <message>
         <source>&amp;Quit</source>
@@ -2759,6 +2759,22 @@ Jste si jist, že chcete pokračovat?</translation>
     </message>
     <message>
         <source>Export to pgfplots</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text import failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Import text / CSV...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>E&amp;xport table to text / CSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>untitled</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6080,7 +6096,7 @@ p, li { white-space: pre-wrap; }
     <name>ImportASCIIDialog</name>
     <message>
         <source>Import ASCII File(s)</source>
-        <translation>Zavést ASCII soubor(y)</translation>
+        <translation type="vanished">Zavést ASCII soubor(y)</translation>
     </message>
     <message>
         <source>All files</source>
@@ -6281,6 +6297,10 @@ stejný počet řádků.</translation>
     <message>
         <source>Help</source>
         <translation>Nápověda</translation>
+    </message>
+    <message>
+        <source>Import text / CSV file(s)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

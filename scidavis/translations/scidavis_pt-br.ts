@@ -528,7 +528,7 @@
     </message>
     <message>
         <source>ASCII Import Failed</source>
-        <translation>Falha ao importar ASCII</translation>
+        <translation type="vanished">Falha ao importar ASCII</translation>
     </message>
     <message>
         <source>Numeric data cannot be imported into non-numeric column &quot;%1&quot;.</source>
@@ -1298,7 +1298,7 @@ Aviso: esta operação irá reorganizar as camadas existentes!</translation>
     </message>
     <message>
         <source>&amp;Import ASCII...</source>
-        <translation>Importar arquivo ASCII...</translation>
+        <translation type="vanished">Importar arquivo ASCII...</translation>
     </message>
     <message>
         <source>&amp;Undo</source>
@@ -1411,7 +1411,7 @@ Aviso: esta operação irá reorganizar as camadas existentes!</translation>
     </message>
     <message>
         <source>E&amp;xport ASCII</source>
-        <translation>E&amp;xportar para ASCII</translation>
+        <translation type="vanished">E&amp;xportar para ASCII</translation>
     </message>
     <message>
         <source>&amp;Quit</source>
@@ -2764,6 +2764,22 @@ Aviso: esta operação irá reorganizar as camadas existentes!</translation>
     </message>
     <message>
         <source>Export to pgfplots</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text import failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Import text / CSV...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>E&amp;xport table to text / CSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>untitled</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6113,7 +6129,7 @@ p, li { white-space: pre-wrap; }
     <name>ImportASCIIDialog</name>
     <message>
         <source>Import ASCII File(s)</source>
-        <translation>Importar arquivo(s) ASCII</translation>
+        <translation type="vanished">Importar arquivo(s) ASCII</translation>
     </message>
     <message>
         <source>All files</source>
@@ -6313,6 +6329,10 @@ ASCII não tiverem o mesmo número de linhas.</translation>
     <message>
         <source>Help</source>
         <translation>Ajuda</translation>
+    </message>
+    <message>
+        <source>Import text / CSV file(s)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
