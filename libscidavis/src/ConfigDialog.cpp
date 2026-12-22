@@ -46,6 +46,7 @@
 #include <QWidget>
 #include <QComboBox>
 #include <QSpinBox>
+#include <QDoubleSpinBox>
 #include <QRadioButton>
 #include <QStyleFactory>
 #include <QRegExp>
@@ -354,6 +355,46 @@ void ConfigDialog::initPlotsPage()
     ticksLayout->setRowStretch(4, 1);
 
     plotsTabWidget->addTab(plotTicks, QString());
+
+    // Grid tab: like pgfplots, major and minor lines with their own colour, dash pattern, width
+    plotGrid = new QWidget();
+    QVBoxLayout *gridPageLayout = new QVBoxLayout(plotGrid);
+    auto makeGridGroup = [&](const QString &title, bool major, QCheckBox *&cx, QCheckBox *&cy,
+                             ColorButton *&col, QComboBox *&sty, QDoubleSpinBox *&wid) {
+        const auto &gd = app->gridDef;
+        QGroupBox *box = new QGroupBox(title);
+        QGridLayout *gl = new QGridLayout(box);
+        cx = new QCheckBox(tr("Vertical lines (X axis)"));
+        cx->setChecked(major ? gd.majX : gd.minX);
+        cy = new QCheckBox(tr("Horizontal lines (Y axis)"));
+        cy->setChecked(major ? gd.majY : gd.minY);
+        gl->addWidget(cx, 0, 0, 1, 2);
+        gl->addWidget(cy, 1, 0, 1, 2);
+        gl->addWidget(new QLabel(tr("Color")), 2, 0);
+        col = new ColorButton();
+        col->setColor(major ? gd.majColor : gd.minColor);
+        gl->addWidget(col, 2, 1);
+        gl->addWidget(new QLabel(tr("Line type")), 3, 0);
+        sty = new QComboBox();
+        sty->addItems({ tr("Solid"), tr("Dashed"), tr("Dotted"), tr("Dash-dotted"),
+                        tr("Dash-dot-dotted") });
+        sty->setCurrentIndex((major ? gd.majStyle : gd.minStyle) - 1);
+        gl->addWidget(sty, 3, 1);
+        gl->addWidget(new QLabel(tr("Width")), 4, 0);
+        wid = new QDoubleSpinBox();
+        wid->setRange(0.1, 10);
+        wid->setSingleStep(0.1);
+        wid->setValue(major ? gd.majWidth : gd.minWidth);
+        gl->addWidget(wid, 4, 1);
+        gl->setColumnStretch(1, 1);
+        gridPageLayout->addWidget(box);
+    };
+    makeGridGroup(tr("Major grid"), true, gridMajX, gridMajY, gridMajColor, gridMajStyle,
+                  gridMajWidth);
+    makeGridGroup(tr("Minor grid"), false, gridMinX, gridMinY, gridMinColor, gridMinStyle,
+                  gridMinWidth);
+    gridPageLayout->addStretch(1);
+    plotsTabWidget->addTab(plotGrid, QString());
 
     plotFonts = new QWidget();
     QVBoxLayout *plotFontsLayout = new QVBoxLayout(plotFonts);
@@ -856,6 +897,7 @@ void ConfigDialog::languageChange()
     plotsTabWidget->setTabText(plotsTabWidget->indexOf(plotOptions), tr("Options"));
     plotsTabWidget->setTabText(plotsTabWidget->indexOf(curves), tr("Curves"));
     plotsTabWidget->setTabText(plotsTabWidget->indexOf(plotTicks), tr("Ticks"));
+    plotsTabWidget->setTabText(plotsTabWidget->indexOf(plotGrid), tr("Grid"));
     plotsTabWidget->setTabText(plotsTabWidget->indexOf(plotFonts), tr("Fonts"));
 
     boxResize->setText(tr("Do not &resize layers when window size changes"));
@@ -1118,6 +1160,17 @@ void ConfigDialog::apply()
     app->defaultCurveLineWidth = boxCurveLineWidth->value();
     app->defaultSymbolSize = 2 * boxSymbolSize->value() + 1;
     // 2D plots page: ticks tab
+    // 2D plots page: grid tab
+    app->gridDef.majX = gridMajX->isChecked();
+    app->gridDef.majY = gridMajY->isChecked();
+    app->gridDef.minX = gridMinX->isChecked();
+    app->gridDef.minY = gridMinY->isChecked();
+    app->gridDef.majColor = gridMajColor->color();
+    app->gridDef.minColor = gridMinColor->color();
+    app->gridDef.majStyle = gridMajStyle->currentIndex() + 1;
+    app->gridDef.minStyle = gridMinStyle->currentIndex() + 1;
+    app->gridDef.majWidth = gridMajWidth->value();
+    app->gridDef.minWidth = gridMinWidth->value();
     app->majTicksLength = boxMajTicksLength->value();
     app->minTicksLength = boxMinTicksLength->value();
     app->majTicksStyle = boxMajTicks->currentIndex();

@@ -123,6 +123,7 @@ protected slots:
     void updateBackgroundTransparency(int alpha);
     void updateCanvasTransparency(int alpha);
     void updateAntialiasing(bool on);
+    void applyGrid(); // grid page: write the controls to the layer(s)
     void updateBorder(int width);
     void pickBackgroundColor(QColor);
     void pickCanvasColor(QColor);
@@ -161,6 +162,12 @@ private:
 
     QPushButton *btnTitle, *btnAxesLabels, *btnAxesNumbers, *btnLegend;
     ColorMapEditor *colorMapEditor;
+    void initGridPage();
+    QWidget *gridPage;
+    QCheckBox *gridMajX, *gridMajY, *gridMinX, *gridMinY, *gridAllLayers;
+    ColorButton *gridMajColor, *gridMinColor;
+    QComboBox *gridMajStyle, *gridMinStyle;
+    QDoubleSpinBox *gridMajWidth, *gridMinWidth;
     QWidget *curvePlotTypeBox, *layerPage, *piePage, *fontsPage, *printPage;
     QTreeWidget *listBox;
     QCheckBox *boxAntialiasing, *boxAll, *boxScaleLayers, *boxPrintCrops;

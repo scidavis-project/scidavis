@@ -3884,6 +3884,58 @@ The following special codes can be used:
         <source>Dark</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Vertical lines (X axis)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horizontal lines (Y axis)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation type="unfinished">颜色</translation>
+    </message>
+    <message>
+        <source>Line type</source>
+        <translation type="unfinished">线型</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation type="unfinished">实心</translation>
+    </message>
+    <message>
+        <source>Dashed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dotted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dash-dotted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dash-dot-dotted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Major grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minor grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation type="unfinished">栅格</translation>
+    </message>
 </context>
 <context>
     <name>ControlTabs</name>
@@ -8832,6 +8884,50 @@ n 阶正则圆柱贝塞尔函数的第 s 个正零 x_s，J_n（x_s）= 0</transl
     <message>
         <source>Magnitude</source>
         <translation>数量级</translation>
+    </message>
+    <message>
+        <source>Vertical lines (X axis)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horizontal lines (Y axis)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line type</source>
+        <translation type="unfinished">线型</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation type="unfinished">实心</translation>
+    </message>
+    <message>
+        <source>Dashed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dotted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dash-dotted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dash-dot-dotted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Major grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minor grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation type="unfinished">栅格</translation>
     </message>
 </context>
 <context>

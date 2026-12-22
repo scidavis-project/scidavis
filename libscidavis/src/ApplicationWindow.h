@@ -1018,7 +1018,13 @@ public:
 #endif
     bool confirmCloseTable, confirmCloseMatrix, confirmClosePlot2D, confirmClosePlot3D;
     bool confirmCloseFolder, confirmCloseNotes;
-    bool defaultGridOn = true;
+    //! Default grid of new 2D plots (major / minor lines per axis, pen of each kind).
+    struct GridDefaults {
+        bool majX = true, majY = true, minX = false, minY = false;
+        QColor majColor = QColor(205, 205, 205), minColor = QColor(225, 225, 225);
+        int majStyle = Qt::SolidLine, minStyle = Qt::DotLine; // Qt::PenStyle
+        double majWidth = 1.0, minWidth = 1.0;
+    } gridDef;
     bool canvasFrameOn, titleOn, autoSave, drawBackbones, allAxesOn, autoscale2DPlots,
             antialiasing2DPlots;
     int majTicksStyle, minTicksStyle, legendFrameStyle, autoSaveTime, axesLineWidth,

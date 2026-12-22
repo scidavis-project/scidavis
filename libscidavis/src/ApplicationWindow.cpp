@@ -2428,14 +2428,19 @@ void ApplicationWindow::setPreferences(Graph *g)
     g->setIgnoreResizeEvents(!autoResizeLayers);
     g->setAntialiasing(antialiasing2DPlots);
 
-    // light major grid on both axes (can be switched off per plot in the Grid dialog)
-    if (defaultGridOn) {
+    // default grid (Preferences > 2D Plots > Grid); can still be changed per plot
+    {
         Grid *grid = g->plotWidget()->grid();
-        const QPen gridPen(QColor(205, 205, 205), 0, Qt::SolidLine);
-        grid->enableX(true);
-        grid->enableY(true);
-        grid->setMajPenX(gridPen);
-        grid->setMajPenY(gridPen);
+        const QPen maj(gridDef.majColor, gridDef.majWidth, Qt::PenStyle(gridDef.majStyle));
+        const QPen min(gridDef.minColor, gridDef.minWidth, Qt::PenStyle(gridDef.minStyle));
+        grid->enableX(gridDef.majX);
+        grid->enableY(gridDef.majY);
+        grid->enableXMin(gridDef.minX);
+        grid->enableYMin(gridDef.minY);
+        grid->setMajPenX(maj);
+        grid->setMajPenY(maj);
+        grid->setMinPenX(min);
+        grid->setMinPenY(min);
     }
 }
 
@@ -4319,7 +4324,19 @@ void ApplicationWindow::readSettings()
     settings.beginGroup("/General");
     titleOn = settings.value("/Title", true).toBool();
     allAxesOn = settings.value("/AllAxes", true).toBool();
-    defaultGridOn = settings.value("/ShowGrid", true).toBool();
+    {
+        const bool legacy = settings.value("/ShowGrid", true).toBool();
+        gridDef.majX = settings.value("/GridMajorX", legacy).toBool();
+        gridDef.majY = settings.value("/GridMajorY", legacy).toBool();
+        gridDef.minX = settings.value("/GridMinorX", false).toBool();
+        gridDef.minY = settings.value("/GridMinorY", false).toBool();
+        gridDef.majColor = QColor(settings.value("/GridMajorColor", "#cdcdcd").toString());
+        gridDef.minColor = QColor(settings.value("/GridMinorColor", "#e1e1e1").toString());
+        gridDef.majStyle = settings.value("/GridMajorStyle", int(Qt::SolidLine)).toInt();
+        gridDef.minStyle = settings.value("/GridMinorStyle", int(Qt::DotLine)).toInt();
+        gridDef.majWidth = settings.value("/GridMajorWidth", 1.0).toDouble();
+        gridDef.minWidth = settings.value("/GridMinorWidth", 1.0).toDouble();
+    }
     canvasFrameOn = settings.value("/CanvasFrame", false).toBool();
     canvasFrameWidth = settings.value("/CanvasFrameWidth", 0).toInt();
     defaultPlotMargin = settings.value("/Margin", 0).toInt();
@@ -4564,7 +4581,16 @@ void ApplicationWindow::saveSettings()
     settings.beginGroup("/General");
     settings.setValue("/Title", titleOn);
     settings.setValue("/AllAxes", allAxesOn);
-    settings.setValue("/ShowGrid", defaultGridOn);
+    settings.setValue("/GridMajorX", gridDef.majX);
+    settings.setValue("/GridMajorY", gridDef.majY);
+    settings.setValue("/GridMinorX", gridDef.minX);
+    settings.setValue("/GridMinorY", gridDef.minY);
+    settings.setValue("/GridMajorColor", gridDef.majColor.name());
+    settings.setValue("/GridMinorColor", gridDef.minColor.name());
+    settings.setValue("/GridMajorStyle", gridDef.majStyle);
+    settings.setValue("/GridMinorStyle", gridDef.minStyle);
+    settings.setValue("/GridMajorWidth", gridDef.majWidth);
+    settings.setValue("/GridMinorWidth", gridDef.minWidth);
     settings.setValue("/CanvasFrame", canvasFrameOn);
     settings.setValue("/CanvasFrameWidth", canvasFrameWidth);
     settings.setValue("/Margin", defaultPlotMargin);
@@ -10360,6 +10386,49 @@ public:
     }
 };
 
+// Gives every popup menu a dark look with light icon chips while the dark theme is on.
+class MenuChipFilter : public QObject
+{
+public:
+    static void install(bool dark)
+    {
+        static MenuChipFilter *f = nullptr;
+        if (!f) {
+            f = new MenuChipFilter(qApp);
+            qApp->installEventFilter(f);
+        }
+        f->d_dark = dark;
+        for (QWidget *w : QApplication::allWidgets())
+            if (auto *m = qobject_cast<QMenu *>(w))
+                f->style(m);
+    }
+    bool eventFilter(QObject *o, QEvent *e) override
+    {
+        if (e->type() == QEvent::Polish || e->type() == QEvent::Show)
+            if (auto *m = qobject_cast<QMenu *>(o))
+                style(m);
+        return false;
+    }
+
+private:
+    explicit MenuChipFilter(QObject *parent) : QObject(parent) { }
+    void style(QMenu *m)
+    {
+        if (m->property("chipDark").toBool() == d_dark)
+            return;
+        m->setProperty("chipDark", d_dark);
+        m->setStyleSheet(d_dark ? QStringLiteral(
+            "QMenu { background: #2d2d30; border: 1px solid #5a5a60; }"
+            "QMenu::item { padding: 4px 26px 4px 8px; color: #e1e1e1; }"
+            "QMenu::item:selected { background: #2a6ebe; color: white; }"
+            "QMenu::item:disabled { color: #7f7f7f; }"
+            "QMenu::icon { background: #cdd1d8; border-radius: 3px; padding: 1px; margin-left: 2px; }"
+            "QMenu::separator { height: 1px; background: #5a5a60; margin: 3px 6px; }")
+                                : QString());
+    }
+    bool d_dark = false;
+};
+
 // Table grid lines: the Fusion default is nearly the window colour, i.e. invisible on the dark theme.
 class TableGridStyle : public QProxyStyle
 {
@@ -10530,6 +10599,11 @@ void ApplicationWindow::applyTheme()
         "QToolButton::menu-indicator { image: none; }") : QString();
     for (QToolBar *tb : findChildren<QToolBar *>())
         tb->setStyleSheet(chips);
+
+    // Menus (also the drop-down menus of toolbar buttons): dark-artwork icons need a light chip
+    // here as well. Styled per menu: an application-wide style sheet would override the palettes
+    // of every widget (tables, tab bar, ...).
+    MenuChipFilter::install(dark);
 
     for (MyWidget *w : windowsList())
         if (w->inherits("Table"))

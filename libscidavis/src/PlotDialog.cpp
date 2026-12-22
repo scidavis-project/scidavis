@@ -29,6 +29,9 @@
 #include "ApplicationWindow.h"
 #include "PlotDialog.h"
 #include "ColorButton.h"
+#include "Grid.h"
+#include "Graph.h"
+#include "Plot.h"
 #include "PenWidget.h"
 #include "PatternBox.h"
 #include "SymbolBox.h"
@@ -104,6 +107,7 @@ PlotDialog::PlotDialog(bool showExtended, QWidget *parent, Qt::WindowFlags fl)
     initPiePage();
     initLayerPage();
     initFontsPage();
+    initGridPage();
     initPrintPage();
 
     clearTabWidget();
@@ -372,6 +376,78 @@ void PlotDialog::initLayerPage()
     connect(boxBackgroundColor, SIGNAL(changed(QColor)), this, SLOT(pickBackgroundColor(QColor)));
     connect(boxCanvasColor, SIGNAL(changed(QColor)), this, SLOT(pickCanvasColor(QColor)));
     connect(boxBorderWidth, SIGNAL(valueChanged(int)), this, SLOT(updateBorder(int)));
+}
+
+void PlotDialog::initGridPage()
+{
+    gridPage = new QWidget();
+    QVBoxLayout *vl = new QVBoxLayout(gridPage);
+    auto group = [&](const QString &title, QCheckBox *&cx, QCheckBox *&cy, ColorButton *&col,
+                     QComboBox *&sty, QDoubleSpinBox *&wid) {
+        QGroupBox *box = new QGroupBox(title);
+        QGridLayout *gl = new QGridLayout(box);
+        cx = new QCheckBox(tr("Vertical lines (X axis)"));
+        cy = new QCheckBox(tr("Horizontal lines (Y axis)"));
+        gl->addWidget(cx, 0, 0);
+        gl->addWidget(cy, 1, 0);
+        gl->addWidget(new QLabel(tr("Color")), 0, 1);
+        col = new ColorButton();
+        gl->addWidget(col, 0, 2);
+        gl->addWidget(new QLabel(tr("Line type")), 1, 1);
+        sty = new QComboBox();
+        sty->addItems({ tr("Solid"), tr("Dashed"), tr("Dotted"), tr("Dash-dotted"),
+                        tr("Dash-dot-dotted") });
+        gl->addWidget(sty, 1, 2);
+        gl->addWidget(new QLabel(tr("Width")), 2, 1);
+        wid = new QDoubleSpinBox();
+        wid->setRange(0.1, 10);
+        wid->setSingleStep(0.1);
+        gl->addWidget(wid, 2, 2);
+        gl->setColumnStretch(0, 1);
+        vl->addWidget(box);
+        connect(cx, SIGNAL(toggled(bool)), this, SLOT(applyGrid()));
+        connect(cy, SIGNAL(toggled(bool)), this, SLOT(applyGrid()));
+        connect(col, SIGNAL(changed(QColor)), this, SLOT(applyGrid()));
+        connect(sty, SIGNAL(currentIndexChanged(int)), this, SLOT(applyGrid()));
+        connect(wid, SIGNAL(valueChanged(double)), this, SLOT(applyGrid()));
+    };
+    group(tr("Major grid"), gridMajX, gridMajY, gridMajColor, gridMajStyle, gridMajWidth);
+    group(tr("Minor grid"), gridMinX, gridMinY, gridMinColor, gridMinStyle, gridMinWidth);
+    gridAllLayers = new QCheckBox(tr("Apply to all layers"));
+    vl->addWidget(gridAllLayers);
+    vl->addStretch(1);
+}
+
+void PlotDialog::applyGrid()
+{
+    if (privateTabWidget->currentWidget() != gridPage)
+        return;
+    QList<Graph *> targets;
+    if (gridAllLayers->isChecked()) {
+        for (QWidget *w : d_ml->graphPtrs())
+            if (Graph *g = qobject_cast<Graph *>(w))
+                targets << g;
+    } else if (LayerItem *item = (LayerItem *)listBox->currentItem()) {
+        if (item->graph())
+            targets << item->graph();
+    }
+    const QPen maj(gridMajColor->color(), gridMajWidth->value(),
+                   Qt::PenStyle(gridMajStyle->currentIndex() + 1));
+    const QPen min(gridMinColor->color(), gridMinWidth->value(),
+                   Qt::PenStyle(gridMinStyle->currentIndex() + 1));
+    for (Graph *g : targets) {
+        Grid *grid = g->plotWidget()->grid();
+        grid->enableX(gridMajX->isChecked());
+        grid->enableY(gridMajY->isChecked());
+        grid->enableXMin(gridMinX->isChecked());
+        grid->enableYMin(gridMinY->isChecked());
+        grid->setMajPenX(maj);
+        grid->setMajPenY(maj);
+        grid->setMinPenX(min);
+        grid->setMinPenY(min);
+        g->plotWidget()->replot();
+    }
+    d_ml->notifyChanges();
 }
 
 void PlotDialog::initPiePage()
@@ -1272,6 +1348,7 @@ void PlotDialog::updateTabWindow(QTreeWidgetItem *currentItem, QTreeWidgetItem *
         if (previousItem->type() != LayerItem::LayerTreeItem) {
             clearTabWidget();
             privateTabWidget->addTab(layerPage, tr("Layer"));
+            privateTabWidget->addTab(gridPage, tr("Grid"));
             privateTabWidget->setCurrentIndex(privateTabWidget->indexOf(layerPage));
         }
         setActiveLayer((LayerItem *)currentItem);
@@ -1358,6 +1435,7 @@ void PlotDialog::clearTabWidget()
     privateTabWidget->removeTab(privateTabWidget->indexOf(piePage));
 
     privateTabWidget->removeTab(privateTabWidget->indexOf(layerPage));
+    privateTabWidget->removeTab(privateTabWidget->indexOf(gridPage));
     privateTabWidget->removeTab(privateTabWidget->indexOf(fontsPage));
     privateTabWidget->removeTab(privateTabWidget->indexOf(printPage));
 }
@@ -1469,6 +1547,27 @@ void PlotDialog::setActiveLayer(LayerItem *item)
     boxCanvasColor->setColor(c);
 
     boxAntialiasing->setChecked(g->antialiasing());
+
+    {   // grid page: show the state of this layer without triggering applyGrid()
+        Grid *grid = p->grid();
+        const QList<QObject *> ctl = { gridMajX, gridMajY, gridMinX, gridMinY, gridMajColor,
+                                       gridMinColor, gridMajStyle, gridMinStyle, gridMajWidth,
+                                       gridMinWidth };
+        for (QObject *o : ctl)
+            o->blockSignals(true);
+        gridMajX->setChecked(grid->xEnabled());
+        gridMajY->setChecked(grid->yEnabled());
+        gridMinX->setChecked(grid->xMinEnabled());
+        gridMinY->setChecked(grid->yMinEnabled());
+        gridMajColor->setColor(grid->majPenX().color());
+        gridMinColor->setColor(grid->minPenX().color());
+        gridMajStyle->setCurrentIndex(qBound(1, int(grid->majPenX().style()), 5) - 1);
+        gridMinStyle->setCurrentIndex(qBound(1, int(grid->minPenX().style()), 5) - 1);
+        gridMajWidth->setValue(grid->majPenX().widthF());
+        gridMinWidth->setValue(grid->minPenX().widthF());
+        for (QObject *o : ctl)
+            o->blockSignals(false);
+    }
 
     boxBackgroundTransparency->blockSignals(false);
     boxCanvasTransparency->blockSignals(false);
