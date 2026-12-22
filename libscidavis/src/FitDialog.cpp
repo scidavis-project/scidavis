@@ -943,6 +943,10 @@ void FitDialog::showExpression(int function)
     if (function < 0)
         return;
 
+    // choosing a function in the list means that it is the one to fit with
+    if (sender() == funcBox && categoryBox->currentRow() != 2 && !boxUseBuiltIn->isChecked())
+        boxUseBuiltIn->setChecked(true);
+
     if (categoryBox->currentRow() == 2) {
         explainBox->setText(MyParser::explainFunction(function));
     } else if (categoryBox->currentRow() == 1) {
