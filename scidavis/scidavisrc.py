@@ -335,9 +335,16 @@ except(ImportError): pass
 
 # ---- numpy helpers for tables: t.col(c), t.setCol(c, values), t.array(), t.setArray(a) ----
 # c is a column number (1-based, as in cell()) or a column name; rows are always all rows.
+def __table_column(self, c):
+	"""Column object for a 1-based column number or a column name."""
+	return self.column(c - 1) if isinstance(c, int) else self.column(c)
+
 def __table_col(self, c):
 	"""Column c of the table as a numpy array (a list if numpy is not installed)."""
-	vals = [self.cell(c, i) for i in range(1, self.numRows() + 1)]
+	col = __table_column(self, c)
+	n = col.rowCount()
+	# a column can be shorter than the table (empty cells): pad with nan
+	vals = [col.valueAt(i) if i < n else float("nan") for i in range(max(n, self.numRows()))]
 	try:
 		import numpy
 		return numpy.array(vals, dtype=float)
@@ -349,8 +356,9 @@ def __table_setCol(self, c, values):
 	values = [float(v) for v in values]
 	if len(values) > self.numRows():
 		self.setNumRows(len(values))
-	for i, v in enumerate(values, 1):
-		self.setCell(c, i, v)
+	col = __table_column(self, c)
+	for i, v in enumerate(values):
+		col.setValueAt(i, v)
 
 def __table_array(self):
 	"""The whole table as a 2-D numpy array (rows x columns)."""
@@ -369,10 +377,16 @@ def __table_setArray(self, a):
 
 def __table_names(self):
 	"""List of column names."""
-	return [self.colName(j) for j in range(1, self.numCols() + 1)]
+	return [self.column(i).name() for i in range(self.numCols())]
+
+def __table_setNames(self, names):
+	"""Rename the first len(names) columns: t.setNames(["x", "y"]). Needs no deprecated calls."""
+	for i, name in enumerate(names):
+		self.column(i).setName(str(name))
 
 __main__.scidavis.Table.col = __table_col
 __main__.scidavis.Table.setCol = __table_setCol
 __main__.scidavis.Table.array = __table_array
 __main__.scidavis.Table.setArray = __table_setArray
 __main__.scidavis.Table.names = __table_names
+__main__.scidavis.Table.setNames = __table_setNames
