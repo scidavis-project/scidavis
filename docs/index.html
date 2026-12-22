@@ -67,6 +67,9 @@ code{font:14px ui-monospace,Consolas,monospace}
   <h2>See it in one minute</h2>
   <figure class="shot"><video controls preload="metadata" poster="video/poster.jpg" style="width:100%;border:1px solid var(--line);border-radius:10px;background:#000"><source src="video/SciDAVis-3-promo.mp4" type="video/mp4">Your browser does not play this video. <a href="video/SciDAVis-3-promo.mp4">Download it</a>.</video>
   <figcaption>From a table to a plot, and the IPython console with the side panel (with English narration).</figcaption></figure>
+  <h2 style="margin-top:42px">Nonlinear regression with Python</h2>
+  <figure class="shot"><video controls preload="metadata" poster="video/poster-fit.jpg" style="width:100%;border:1px solid var(--line);border-radius:10px;background:#000"><source src="video/SciDAVis-3-nonlinear-fit.mp4" type="video/mp4">Your browser does not play this video. <a href="video/SciDAVis-3-nonlinear-fit.mp4">Download it</a>.</video>
+  <figcaption>A damped oscillation fitted with scipy in the IPython console: parameters with errors, R&sup2; and the fitted curve in a graph. The script is in <a class="repo" data-path="blob/main/examples/nonlinear_fit.py" href="#">examples/nonlinear_fit.py</a> and in the zip.</figcaption></figure>
 </div></section>
 
 <section id="features"><div class="wrap">
@@ -75,6 +78,7 @@ code{font:14px ui-monospace,Consolas,monospace}
     <div class="card"><h3>Tables and matrices</h3><p>Spreadsheet-like worksheets with formulas, column roles, sorting, statistics and import of text and CSV (UTF-8, comments, header names).</p></div>
     <div class="card"><h3>2D and 3D plots</h3><p>Line, symbol, bar, pie, vector and contour plots, surfaces and colour maps, with a grid and axes you can control in detail.</p></div>
     <div class="card"><h3>LaTeX in labels</h3><p>Write <code>$e^{-t/4}\cos 5t$</code> in titles, axis labels and legends. Rendered with MicroTeX, no TeX installation needed.</p></div>
+    <div class="card"><h3>Data tools</h3><p>Digitize a graph from a picture, statistical tests (t-tests, ANOVA, Mann-Whitney and more), LOWESS smoothing and baseline correction, with a live preview.</p></div>
     <div class="card"><h3>Curve fitting</h3><p>Built-in linear, polynomial, exponential, Gaussian and many other fits, user-defined functions, and scipy if you prefer it.</p></div>
     <div class="card"><h3>Ready for papers</h3><p>Export as PNG, PDF, SVG, EPS, with journal-width presets in millimetres. Export plots as gnuplot or pgfplots / LaTeX code.</p></div>
     <div class="card"><h3>Portable</h3><p>Unzip and run. Settings stay in one file next to the program. Updates are checked only when you ask, and installed in one click.</p></div>
@@ -128,7 +132,7 @@ g.exportFigure("fig.pdf", 86)  # 86 mm wide</pre>
 // the only place that knows the address of the project; change it when the repository moves
 var REPO = "scidavis-project/scidavis";
 var base = "https://github.com/" + REPO;
-document.querySelectorAll("a.repo").forEach(function(a){a.href = base;});
+document.querySelectorAll("a.repo").forEach(function(a){a.href = base + (a.dataset.path ? "/" + a.dataset.path : "");});
 document.querySelectorAll("a.dl").forEach(function(a){a.href = base + "/releases/latest";});
 document.querySelectorAll("a.issues").forEach(function(a){a.href = base + "/issues";});
 document.querySelectorAll("a.notices").forEach(function(a){a.href = base + "/blob/main/THIRD-PARTY-NOTICES.md";});
