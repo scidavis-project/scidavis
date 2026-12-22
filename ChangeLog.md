@@ -1,10 +1,20 @@
 # SciDAVis changelog (main changes)
 
-=== Release 3.1 (in progress) ===
+=== Release 3.1 - 2026-12-22 ===
+Side panel and fixes after 3.0; the project moved to https://github.com/scidavis-project/scidavis
+(the old address is redirected).
+
 - Scripts > IPython Console > Side panel: a panel on the right with three tabs. Project lists the
   tables (with their columns), matrices, graphs and notes; Variables shows what the console has
   defined (name, type, size); Cheat sheet has the commands for tables, graphs, fits, matrices and
-  export with a filter. A double click inserts the code into the console input line.
+  export, with a filter. A double click inserts the code into the console input line. The texts
+  follow the language of the program (English, Russian, Ukrainian).
+- Help > Search for Updates follows redirects (the repository was moved) and shows the release
+  notes as plain text instead of Markdown marks.
+- Licences: the zip now contains both GPL texts, licenses/PACKAGES.md (every bundled library with
+  version and licence), the licence texts of the libraries and a source offer.
+- Project web page: https://scidavis-project.github.io/scidavis/ (sources in docs/).
+- Cheat sheet: the plot styles are 0 line, 1 symbols, 2 line and symbols.
 
 === Release 3.0 - 2026-12-22 ===
 The first release of the continued project: development goes on from SciDAVis 2.8 (the last release

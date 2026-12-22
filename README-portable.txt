@@ -1,4 +1,4 @@
-SciDAVis 3.0 - portable build for Windows 10/11 (64 bit)
+SciDAVis 3.1 - portable build for Windows 10/11 (64 bit)
 =========================================================
 
 Run scidavis.exe. There is no installer: unpack this folder anywhere (a USB stick works too)

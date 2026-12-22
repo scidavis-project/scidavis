@@ -20,7 +20,7 @@ If you build SciDAVis yourself without the optional Python part, PyQt5 is not in
 ## Source code
 
 - **SciDAVis:** the source of each release is the tag of the same name in
-  <https://github.com/scidavis-project/scidavis> (3.0: tag `v3.0`). It also contains the built-in
+  <https://github.com/scidavis-project/scidavis> (each release has a tag, for example `v3.1`). It also contains the built-in
   libraries in `3rdparty/` (Qwt 5 Qt5 port, QwtPlot3D with gl2ps, liborigin, MicroTeX).
 - **Everything else** in the zip is an unmodified build of an MSYS2 / MinGW-w64 (UCRT64) package or
   a PyPI / MSYS2 Python package. The exact package versions are in `licenses/PACKAGES.md`. Sources
