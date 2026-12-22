@@ -9,7 +9,7 @@ License, or (at your option) any later version. It comes WITHOUT ANY WARRANTY.
 - `LICENSE-GPL-2.0.txt` and `LICENSE-GPL-3.0.txt` are the texts of both versions.
 - Original SciDAVis (up to 2.8) was written by the team named in *Help > About SciDAVis* and is
   based on QtiPlot. Since release 3.0 it is developed further by
-  [sergiokapone](https://github.com/sergiokapone/scidavis).
+  [sergiokapone](https://github.com/sergiokapone).
 
 **Licence of the portable build as a whole.** The zip contains PyQt5, GNU Scientific Library
 (libgsl), libimagequant and other parts that are available under the GNU GPL version 3 only (or
@@ -20,7 +20,7 @@ If you build SciDAVis yourself without the optional Python part, PyQt5 is not in
 ## Source code
 
 - **SciDAVis:** the source of each release is the tag of the same name in
-  <https://github.com/sergiokapone/scidavis> (3.0: tag `v3.0`). It also contains the built-in
+  <https://github.com/scidavis-project/scidavis> (3.0: tag `v3.0`). It also contains the built-in
   libraries in `3rdparty/` (Qwt 5 Qt5 port, QwtPlot3D with gl2ps, liborigin, MicroTeX).
 - **Everything else** in the zip is an unmodified build of an MSYS2 / MinGW-w64 (UCRT64) package or
   a PyPI / MSYS2 Python package. The exact package versions are in `licenses/PACKAGES.md`. Sources
@@ -28,7 +28,7 @@ If you build SciDAVis yourself without the optional Python part, PyQt5 is not in
   (and <https://repo.msys2.org/mingw/sources/>); sources of the Python packages are on
   <https://pypi.org/>. Qt 5.15 sources are at <https://download.qt.io/>.
 - **Written offer:** if you cannot get the source of a GPL or LGPL component from these places,
-  open an issue at <https://github.com/sergiokapone/scidavis/issues> and the source of the exact
+  open an issue at <https://github.com/scidavis-project/scidavis/issues> and the source of the exact
   version in this release will be provided. Qt is used as a dynamically linked library (the Qt
   DLLs next to `scidavis.exe`), so you can replace them with your own build of Qt 5.15.
 

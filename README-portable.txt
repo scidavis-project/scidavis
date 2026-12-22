@@ -15,7 +15,7 @@ Folders
   translations\  languages (Preferences > Language)
 
 Updates
-  Help > Search for Updates looks at https://github.com/sergiokapone/scidavis/releases when you
+  Help > Search for Updates looks at https://github.com/scidavis-project/scidavis/releases when you
   choose it (it does not check by itself). If a newer version exists it can download it,
   replace the program files after the program has quit and start it again. scidavis.ini is
   never touched. If something goes wrong, see update\update.log; or simply download the zip
@@ -25,6 +25,6 @@ Windows may show "Windows protected your PC" (SmartScreen) for a program that is
 signed: choose "More info" and "Run anyway". The zip can be checked with the SHA-256 sum
 published with each release.
 
-Source code, bug reports and wishes: https://github.com/sergiokapone/scidavis
+Source code, bug reports and wishes: https://github.com/scidavis-project/scidavis
 Licence: GNU GPL version 2 or later (see LICENSE-GPL-2.0.txt and LICENSE-GPL-3.0.txt); third-party components:
 THIRD-PARTY-NOTICES.md.

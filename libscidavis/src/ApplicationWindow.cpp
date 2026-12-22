@@ -29,12 +29,12 @@
  *                                                                         *
  ***************************************************************************/
 
-#define HOMEPAGE_URI "https://github.com/sergiokapone/scidavis"
-#define MANUAL_URI "https://github.com/sergiokapone/scidavis/releases/latest"
-#define FORUM_URI "https://github.com/sergiokapone/scidavis/issues"
-#define BUGREPORT_URI "https://github.com/sergiokapone/scidavis/issues/new/choose"
-#define DOWNLOAD_URI "https://github.com/sergiokapone/scidavis/releases/latest"
-#define UPDATE_REPO "sergiokapone/scidavis"
+#define HOMEPAGE_URI "https://github.com/scidavis-project/scidavis"
+#define MANUAL_URI "https://github.com/scidavis-project/scidavis/releases/latest"
+#define FORUM_URI "https://github.com/scidavis-project/scidavis/issues"
+#define BUGREPORT_URI "https://github.com/scidavis-project/scidavis/issues/new/choose"
+#define DOWNLOAD_URI "https://github.com/scidavis-project/scidavis/releases/latest"
+#define UPDATE_REPO "scidavis-project/scidavis"
 
 #include "globals.h"
 #include "ApplicationWindow.h"
@@ -135,6 +135,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
+#include <QTextDocument>
 #include <QPrintDialog>
 #include <QPixmapCache>
 #include <QMenuBar>
@@ -14148,6 +14149,9 @@ void ApplicationWindow::searchForUpdates()
                                      ? qEnvironmentVariable("SCIDAVIS_UPDATE_TEST_API")
                                      : QString("https://api.github.com/repos/" UPDATE_REPO
                                                "/releases/latest")));
+    // the repository may be moved or renamed: GitHub answers the old address with a redirect
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                     QNetworkRequest::NoLessSafeRedirectPolicy);
     req.setRawHeader("Accept", "application/vnd.github+json");
     req.setRawHeader("User-Agent", "SciDAVis-updater");
     statusBar()->showMessage(tr("Looking for a newer version..."), 5000);
@@ -14216,8 +14220,14 @@ void ApplicationWindow::updateFound(const QString &tag, const QString &url, cons
     }
     QString text = tr("A newer version of SciDAVis is available: %1 (you have %2).")
                            .arg(tag, current);
-    if (!notes.trimmed().isEmpty())
-        text += "\n\n" + notes.trimmed().left(700) + (notes.trimmed().size() > 700 ? " ..." : "");
+    if (!notes.trimmed().isEmpty()) {
+        // the release notes on GitHub are Markdown: show them as plain text, without the marks
+        QTextDocument md;
+        md.setMarkdown(notes);
+        QString plain = md.toPlainText().trimmed();
+        plain.replace(QRegExp("\n{3,}"), "\n\n");
+        text += "\n\n" + plain.left(700) + (plain.size() > 700 ? " ..." : "");
+    }
     QMessageBox box(QMessageBox::Question, tr("Updates Available"), text, QMessageBox::NoButton,
                     this);
     QPushButton *install = nullptr;

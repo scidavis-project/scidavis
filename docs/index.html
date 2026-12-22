@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
 <title>SciDAVis 3 - scientific data analysis and plotting</title>
 <meta name="description" content="SciDAVis 3: free, portable software for scientific data analysis and plotting on Windows. Tables, 2D and 3D plots, fits, LaTeX labels, Python and IPython scripting.">
 <style>
@@ -42,7 +43,7 @@ code{font:14px ui-monospace,Consolas,monospace}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <b>SciDAVis 3</b>
+  <img src="img/logo.svg" alt="" width="30" height="30"><b>SciDAVis 3</b>
   <nav>
     <a href="#features">Features</a><a href="#scripting">Scripting</a><a href="#download">Download</a>
     <a class="repo" href="#">GitHub</a>
@@ -119,7 +120,7 @@ g.exportFigure("fig.pdf", 86)  # 86 mm wide</pre>
 
 <script>
 // the only place that knows the address of the project; change it when the repository moves
-var REPO = "sergiokapone/scidavis";
+var REPO = "scidavis-project/scidavis";
 var base = "https://github.com/" + REPO;
 document.querySelectorAll("a.repo").forEach(function(a){a.href = base;});
 document.querySelectorAll("a.dl").forEach(function(a){a.href = base + "/releases/latest";});

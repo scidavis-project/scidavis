@@ -23,8 +23,8 @@ What 3.0 brings, in short (details in [ChangeLog.md](ChangeLog.md)):
 - *Help > Search for Updates* installs new releases from GitHub by itself.
 
 Download the latest portable build from the
-[Releases](https://github.com/sergiokapone/scidavis/releases/latest) page: unpack the zip anywhere
-and run `scidavis.exe`. Bugs and wishes: [Issues](https://github.com/sergiokapone/scidavis/issues).
+[Releases](https://github.com/scidavis-project/scidavis/releases/latest) page: unpack the zip anywhere
+and run `scidavis.exe`. Bugs and wishes: [Issues](https://github.com/scidavis-project/scidavis/issues).
 
 # License
 

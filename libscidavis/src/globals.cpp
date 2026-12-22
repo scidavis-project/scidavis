@@ -46,7 +46,7 @@ const QString SciDAVis::copyright_string = "\
 SciDAVis is free software for Scientific Data Analysis and Visualization.\n\
 \n\
 Version 3 is the continuation of SciDAVis 2.8, the last release of the original team (April 2022). \
-Since version 3.0 it is developed further by sergiokapone: https://github.com/sergiokapone/scidavis \
+Since version 3.0 it is developed further by sergiokapone: https://github.com/scidavis-project/scidavis \
 There you find the source code, the releases, the change log and the place for bug reports and wishes.\n\
 \n\
 Licence: GNU General Public License, version 2 or (at your option) any later version. \
