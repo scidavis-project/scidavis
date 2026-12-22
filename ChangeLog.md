@@ -1,5 +1,24 @@
 # SciDAVis changelog (main changes)
 
+=== Release 3.2 - 2026-12-22 ===
+New data tools, written in Python (numpy / scipy), in the Analysis menu of tables and graphs. They
+are also available as functions for scripts and the IPython console (import scidavisTools).
+
+- Digitize image: read the data points of a graph from a picture (a file or the clipboard). Mark two
+  points on each axis and type their values (linear or logarithmic axes), then click the points or
+  trace a curve by its colour. The points go into a new table and, if you wish, into a graph.
+- Statistical tests: one-sample, two-sample (also Welch) and paired t-tests, Mann-Whitney,
+  Wilcoxon signed-rank, one-way ANOVA, Kruskal-Wallis, Shapiro-Wilk, chi-square (independence and
+  goodness of fit), with the result in the window and, if you wish, in a note.
+- LOWESS smoothing (robust local regression) and baseline correction (asymmetric least squares,
+  iterative polynomial, straight line), both with a live preview; the results are added to the
+  table as new columns.
+- Project explorer: the new column "Changed" marks the windows changed since the project was saved.
+- examples/nonlinear_fit.py (also in the zip): nonlinear regression with scipy in the IPython
+  console, with parameter errors, R^2 and the fitted curve in a graph.
+- Fixed the cheat sheet: newTable(name, columns, rows) and saving a project (rootFolder().save()).
+- The fit dialog already remembers the user-defined functions (the Save button).
+
 === Release 3.1 - 2026-12-22 ===
 Side panel and fixes after 3.0; the project moved to https://github.com/scidavis-project/scidavis
 (the old address is redirected).
