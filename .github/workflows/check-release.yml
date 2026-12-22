@@ -1,0 +1,54 @@
+name: Check release
+
+# Downloads the portable zip of the latest release on a clean Windows machine (no MSYS2, no Python
+# in the path of the program), unpacks it and starts the program in script mode.
+# It catches a missing dll or a broken Python in the archive that users would meet.
+# Run it by hand after publishing a release (Actions -> Check release -> Run workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (empty = latest)"
+        required: false
+        default: ""
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    steps:
+      - name: Download the release zip
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          $repo = "${{ github.repository }}"
+          if ($env:TAG) { gh release download $env:TAG -R $repo -p "*win64-portable.zip" -D dl }
+          else { gh release download -R $repo -p "*win64-portable.zip" -D dl }
+          Get-ChildItem dl | Format-Table Name, Length
+
+      - name: Unpack
+        shell: pwsh
+        run: |
+          Expand-Archive -Path (Get-ChildItem dl\*.zip).FullName -DestinationPath app
+          Get-ChildItem app | Select-Object -First 20 | Format-Table Name
+
+      - name: Start the program and run a script
+        shell: pwsh
+        run: |
+          $out = Join-Path $PWD "result.txt"
+          @"
+          import os, sys
+          from PyQt5 import QtCore
+          with open(r'$out', 'w') as f:
+              f.write('python ' + sys.version.split()[0] + '\n')
+              f.write('qt ' + QtCore.qVersion() + '\n')
+              t = newTable('smoke', 3, 2)
+              t.setCellValue(0, 0, 1.5)
+              f.write('table ok\n')
+          os._exit(0)
+          "@ | Set-Content -Encoding utf8 smoke.py
+          $p = Start-Process -FilePath "app\scidavis.exe" -ArgumentList "-x", "$PWD\smoke.py" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "the program did not finish in 120 s" }
+          if (-not (Test-Path $out)) { throw "no result file: the program did not run the script (exit code $($p.ExitCode))" }
+          Get-Content $out
