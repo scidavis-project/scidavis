@@ -154,6 +154,8 @@ public:
     QPointer<Script> consoleScript; //!< one script object so variables survive between lines
 #endif
     QMdiArea d_workspace;
+    bool d_started = false; // set once the start-up is over (see currentWindow())
+    QMdiSubWindow *currentWindow() const;
     QToolBar *file_tools, *graph_tools, *table_tools, *plot_tools, *graph_3D_tools, *edit_tools,
             *matrix_plot_tools;
     FolderListView lv;

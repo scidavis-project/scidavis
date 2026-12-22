@@ -373,6 +373,8 @@ ApplicationWindow::ApplicationWindow()
     connect(this, SIGNAL(modified()), this, SLOT(modifiedProject()));
     connect(&d_workspace, SIGNAL(subWindowActivated(QMdiSubWindow *)), this,
             SLOT(windowActivated(QMdiSubWindow *)));
+    // from the first pass of the event loop on, currentWindow() may fall back to the selected tab
+    QTimer::singleShot(0, this, [this]() { d_started = true; });
     connect(&lv, SIGNAL(itemDoubleClicked(QTreeWidgetItem *, int)), this,
             SLOT(folderItemDoubleClicked(QTreeWidgetItem *, int)));
     connect(&lv, SIGNAL(customContextMenuRequested(const QPoint &)), this,
@@ -1431,10 +1433,10 @@ void ApplicationWindow::customToolBars(MyWidget *w)
 
 void ApplicationWindow::plot3DRibbon()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Table"))
+    if (!currentWindow() || !currentWindow()->inherits("Table"))
         return;
 
-    Table *table = static_cast<Table *>(d_workspace.activeSubWindow());
+    Table *table = static_cast<Table *>(currentWindow());
     if (table->selectedColumns().count() == 1) {
         if (!validFor3DPlot(table))
             return;
@@ -1466,7 +1468,7 @@ void ApplicationWindow::plot3DWireSurface()
 
 void ApplicationWindow::plot3DBars()
 {
-    MyWidget *w = (MyWidget *)d_workspace.activeSubWindow();
+    MyWidget *w = (MyWidget *)currentWindow();
     if (!w)
         return;
 
@@ -1486,7 +1488,7 @@ void ApplicationWindow::plot3DBars()
 
 void ApplicationWindow::plot3DScatter()
 {
-    MyWidget *w = (MyWidget *)d_workspace.activeSubWindow();
+    MyWidget *w = (MyWidget *)currentWindow();
     if (!w)
         return;
 
@@ -1506,7 +1508,7 @@ void ApplicationWindow::plot3DScatter()
 
 void ApplicationWindow::plot3DTrajectory()
 {
-    MyWidget *w = (MyWidget *)d_workspace.activeSubWindow();
+    MyWidget *w = (MyWidget *)currentWindow();
     if (!w)
         return;
 
@@ -1525,10 +1527,10 @@ void ApplicationWindow::plot3DTrajectory()
 
 void ApplicationWindow::plotPie()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Table"))
+    if (!currentWindow() || !currentWindow()->inherits("Table"))
         return;
 
-    Table *table = static_cast<Table *>(d_workspace.activeSubWindow());
+    Table *table = static_cast<Table *>(currentWindow());
 
     if (table->selectedColumns().count() != 1) {
         QMessageBox::warning(this, tr("Plot error"),
@@ -1550,10 +1552,10 @@ void ApplicationWindow::plotPie()
 
 void ApplicationWindow::plotVectXYXY()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Table"))
+    if (!currentWindow() || !currentWindow()->inherits("Table"))
         return;
 
-    Table *table = static_cast<Table *>(d_workspace.activeSubWindow());
+    Table *table = static_cast<Table *>(currentWindow());
 
     if (!validFor2DPlot(table, Graph::VectXYXY))
         return;
@@ -1569,10 +1571,10 @@ void ApplicationWindow::plotVectXYXY()
 
 void ApplicationWindow::plotVectXYAM()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Table"))
+    if (!currentWindow() || !currentWindow()->inherits("Table"))
         return;
 
-    Table *table = static_cast<Table *>(d_workspace.activeSubWindow());
+    Table *table = static_cast<Table *>(currentWindow());
 
     if (!validFor2DPlot(table, Graph::VectXYAM))
         return;
@@ -1790,7 +1792,7 @@ void ApplicationWindow::change3DMatrix()
     ad->setWindowTitle(tr("Choose matrix to plot"));
     ad->setCurveNames(matrixNames());
 
-    Graph3D *g = (Graph3D *)d_workspace.activeSubWindow();
+    Graph3D *g = (Graph3D *)currentWindow();
     if (g && g->matrix())
         ad->setCurentDataSet(g->matrix()->name());
     ad->exec();
@@ -1798,8 +1800,8 @@ void ApplicationWindow::change3DMatrix()
 
 void ApplicationWindow::change3DMatrix(const QString &matrix_name)
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D")) {
-        Graph3D *g = (Graph3D *)d_workspace.activeSubWindow();
+    if (currentWindow() && currentWindow()->inherits("Graph3D")) {
+        Graph3D *g = (Graph3D *)currentWindow();
         Matrix *m = matrix(matrix_name);
         if (m && g)
             g->changeMatrix(m);
@@ -1829,32 +1831,32 @@ void ApplicationWindow::add3DMatrixPlot()
 
 void ApplicationWindow::insert3DMatrixPlot(const QString &matrix_name)
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D")) {
-        ((Graph3D *)d_workspace.activeSubWindow())->addMatrixData(matrix(matrix_name));
+    if (currentWindow() && currentWindow()->inherits("Graph3D")) {
+        ((Graph3D *)currentWindow())->addMatrixData(matrix(matrix_name));
         emit modified();
     }
 }
 
 void ApplicationWindow::insertNew3DData(const QString &colName)
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D")) {
-        ((Graph3D *)d_workspace.activeSubWindow())->insertNewData(table(colName), colName);
+    if (currentWindow() && currentWindow()->inherits("Graph3D")) {
+        ((Graph3D *)currentWindow())->insertNewData(table(colName), colName);
         emit modified();
     }
 }
 
 void ApplicationWindow::change3DData(const QString &colName)
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D")) {
-        ((Graph3D *)d_workspace.activeSubWindow())->changeDataColumn(table(colName), colName);
+    if (currentWindow() && currentWindow()->inherits("Graph3D")) {
+        ((Graph3D *)currentWindow())->changeDataColumn(table(colName), colName);
         emit modified();
     }
 }
 
 void ApplicationWindow::editSurfacePlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D")) {
-        Graph3D *g = (Graph3D *)d_workspace.activeSubWindow();
+    if (currentWindow() && currentWindow()->inherits("Graph3D")) {
+        Graph3D *g = (Graph3D *)currentWindow();
 
         SurfaceDialog *sd = new SurfaceDialog(this);
         sd->setAttribute(Qt::WA_DeleteOnClose);
@@ -2249,10 +2251,10 @@ MultiLayer *ApplicationWindow::multilayerPlot(Table *w, const QStringList &colLi
 
 MultiLayer *ApplicationWindow::multilayerPlot(int c, int r, int style)
 { // used when plotting from the panel menu
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Table"))
+    if (!currentWindow() || !currentWindow()->inherits("Table"))
         return 0;
 
-    Table *w = (Table *)d_workspace.activeSubWindow();
+    Table *w = (Table *)currentWindow();
     if (!validFor2DPlot(w, style))
         return 0;
 
@@ -2724,7 +2726,7 @@ Matrix *ApplicationWindow::newMatrix(const QString &caption, int r, int c)
 
 void ApplicationWindow::matrixDeterminant()
 {
-    Matrix *m = (Matrix *)d_workspace.activeSubWindow();
+    Matrix *m = (Matrix *)currentWindow();
     if (!m)
         return;
 
@@ -2741,7 +2743,7 @@ void ApplicationWindow::matrixDeterminant()
 
 void ApplicationWindow::invertMatrix()
 {
-    Matrix *m = (Matrix *)d_workspace.activeSubWindow();
+    Matrix *m = (Matrix *)currentWindow();
     if (!m)
         return;
 
@@ -2750,7 +2752,7 @@ void ApplicationWindow::invertMatrix()
 
 Table *ApplicationWindow::convertMatrixToTable()
 {
-    Matrix *m = (Matrix *)d_workspace.activeSubWindow();
+    Matrix *m = (Matrix *)currentWindow();
     if (!m)
         return 0;
 
@@ -2801,7 +2803,7 @@ void ApplicationWindow::initMatrix(Matrix *m)
 
 Matrix *ApplicationWindow::convertTableToMatrix()
 {
-    Table *m = (Table *)d_workspace.activeSubWindow();
+    Table *m = (Table *)currentWindow();
     if (!m)
         return 0;
 
@@ -2919,10 +2921,10 @@ void ApplicationWindow::windowActivated(QMdiSubWindow *w)
 
 void ApplicationWindow::addErrorBars()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("<h4>There are no plot layers available in this window.</h4>"
@@ -2961,10 +2963,10 @@ void ApplicationWindow::addErrorBars()
 void ApplicationWindow::defineErrorBars(const QString &name, int type, const QString &percent,
                                         int direction)
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g)
         return;
 
@@ -3042,10 +3044,10 @@ void ApplicationWindow::defineErrorBars(const QString &curveName, const QString 
         return;
     }
 
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g)
         return;
 
@@ -5130,7 +5132,7 @@ void ApplicationWindow::saveSettings()
 
 void ApplicationWindow::exportGraph()
 {
-    QWidget *w = d_workspace.activeSubWindow();
+    QWidget *w = currentWindow();
     if (!w)
         return;
 
@@ -5205,7 +5207,7 @@ void ApplicationWindow::exportGraph()
 
 void ApplicationWindow::exportPgfplots()
 {
-    MultiLayer *ml = qobject_cast<MultiLayer *>(d_workspace.activeSubWindow());
+    MultiLayer *ml = qobject_cast<MultiLayer *>(currentWindow());
     if (ml && ml->activeGraph())
         PgfplotsExport::exportDialog(ml->activeGraph(), this);
     else
@@ -5214,7 +5216,7 @@ void ApplicationWindow::exportPgfplots()
 
 void ApplicationWindow::exportGnuplot()
 {
-    MultiLayer *ml = qobject_cast<MultiLayer *>(d_workspace.activeSubWindow());
+    MultiLayer *ml = qobject_cast<MultiLayer *>(currentWindow());
     if (ml && ml->activeGraph())
         GnuplotExport::exportDialog(ml->activeGraph(), this);
     else
@@ -5223,7 +5225,7 @@ void ApplicationWindow::exportGnuplot()
 
 void ApplicationWindow::openInGnuplot()
 {
-    MultiLayer *ml = qobject_cast<MultiLayer *>(d_workspace.activeSubWindow());
+    MultiLayer *ml = qobject_cast<MultiLayer *>(currentWindow());
     if (ml && ml->activeGraph())
         GnuplotExport::openInGnuplot(ml->activeGraph(), this);
     else
@@ -5232,7 +5234,7 @@ void ApplicationWindow::openInGnuplot()
 
 void ApplicationWindow::exportLayer()
 {
-    QWidget *w = d_workspace.activeSubWindow();
+    QWidget *w = currentWindow();
     if (!w || !w->inherits("MultiLayer"))
         return;
 
@@ -5528,7 +5530,7 @@ void ApplicationWindow::saveProjectAs()
 
 void ApplicationWindow::saveNoteAs()
 {
-    Note *w = (Note *)d_workspace.activeSubWindow();
+    Note *w = (Note *)currentWindow();
     if (!w || !w->inherits("Note"))
         return;
     w->exportASCII();
@@ -5536,7 +5538,7 @@ void ApplicationWindow::saveNoteAs()
 
 void ApplicationWindow::saveAsTemplate()
 {
-    MyWidget *w = (MyWidget *)d_workspace.activeSubWindow();
+    MyWidget *w = (MyWidget *)currentWindow();
     if (!w)
         return;
 
@@ -5584,7 +5586,7 @@ void ApplicationWindow::saveAsTemplate()
 
 void ApplicationWindow::renameActiveWindow()
 {
-    MyWidget *m = (MyWidget *)d_workspace.activeSubWindow();
+    MyWidget *m = (MyWidget *)currentWindow();
     if (!m)
         return;
 
@@ -5692,17 +5694,17 @@ QStringList ApplicationWindow::columnsList()
 
 void ApplicationWindow::showCurvesDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    if (((MultiLayer *)d_workspace.activeSubWindow())->isEmpty()) {
+    if (((MultiLayer *)currentWindow())->isEmpty()) {
         QMessageBox::warning(this, tr("Error"),
                              tr("<h4>There are no plot layers available in this window.</h4>"
                                 "<p><h4>Please add a layer and try again!</h4>"));
         return;
     }
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g)
         return;
 
@@ -5730,7 +5732,7 @@ QList<MyWidget *> *ApplicationWindow::tableList()
 
 void ApplicationWindow::showPlotAssociations(int curve)
 {
-    QWidget *w = d_workspace.activeSubWindow();
+    QWidget *w = currentWindow();
     if (!w || !w->inherits("MultiLayer"))
         return;
 
@@ -5747,7 +5749,7 @@ void ApplicationWindow::showPlotAssociations(int curve)
 
 void ApplicationWindow::showTitleDialog()
 {
-    QWidget *w = d_workspace.activeSubWindow();
+    QWidget *w = currentWindow();
     if (!w)
         return;
 
@@ -5779,10 +5781,10 @@ void ApplicationWindow::showTitleDialog()
 
 void ApplicationWindow::showXAxisTitleDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (g) {
         TextDialog *td = new TextDialog(TextDialog::AxisTitle, this, Qt::Widget);
         td->setAttribute(Qt::WA_DeleteOnClose);
@@ -5804,10 +5806,10 @@ void ApplicationWindow::showXAxisTitleDialog()
 
 void ApplicationWindow::showYAxisTitleDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (g) {
         TextDialog *td = new TextDialog(TextDialog::AxisTitle, this, Qt::Widget);
         td->setAttribute(Qt::WA_DeleteOnClose);
@@ -5829,10 +5831,10 @@ void ApplicationWindow::showYAxisTitleDialog()
 
 void ApplicationWindow::showRightAxisTitleDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (g) {
         TextDialog *td = new TextDialog(TextDialog::AxisTitle, this, Qt::Widget);
         td->setAttribute(Qt::WA_DeleteOnClose);
@@ -5856,10 +5858,10 @@ void ApplicationWindow::showRightAxisTitleDialog()
 
 void ApplicationWindow::showTopAxisTitleDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (g) {
         TextDialog *td = new TextDialog(TextDialog::AxisTitle, this, Qt::Widget);
         td->setAttribute(Qt::WA_DeleteOnClose);
@@ -5881,7 +5883,7 @@ void ApplicationWindow::showTopAxisTitleDialog()
 
 void ApplicationWindow::showExportASCIIDialog()
 {
-    Table *table = qobject_cast<Table *>(d_workspace.activeSubWindow());
+    Table *table = qobject_cast<Table *>(currentWindow());
     if (table) {
         ExportDialog *ed = new ExportDialog(this, Qt::WindowContextHelpButtonHint);
         ed->setAttribute(Qt::WA_DeleteOnClose);
@@ -5972,10 +5974,10 @@ void ApplicationWindow::exportASCII(const QString &tableName, const QString &sep
 
 void ApplicationWindow::correlate()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Table"))
+    if (!currentWindow() || !currentWindow()->inherits("Table"))
         return;
 
-    Table *t = (Table *)d_workspace.activeSubWindow();
+    Table *t = (Table *)currentWindow();
     QStringList s = t->selectedColumns();
     if ((int)s.count() != 2) {
         QMessageBox::warning(this, tr("Error"),
@@ -5990,10 +5992,10 @@ void ApplicationWindow::correlate()
 
 void ApplicationWindow::autoCorrelate()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Table"))
+    if (!currentWindow() || !currentWindow()->inherits("Table"))
         return;
 
-    Table *t = (Table *)d_workspace.activeSubWindow();
+    Table *t = (Table *)currentWindow();
     QStringList s = t->selectedColumns();
     if ((int)s.count() != 1) {
         QMessageBox::warning(this, tr("Error"),
@@ -6008,10 +6010,10 @@ void ApplicationWindow::autoCorrelate()
 
 void ApplicationWindow::convolute()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Table"))
+    if (!currentWindow() || !currentWindow()->inherits("Table"))
         return;
 
-    Table *t = (Table *)d_workspace.activeSubWindow();
+    Table *t = (Table *)currentWindow();
     QStringList s = t->selectedColumns();
     if ((int)s.count() != 2) {
         QMessageBox::warning(this, tr("Error"),
@@ -6027,10 +6029,10 @@ void ApplicationWindow::convolute()
 
 void ApplicationWindow::deconvolute()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Table"))
+    if (!currentWindow() || !currentWindow()->inherits("Table"))
         return;
 
-    Table *t = (Table *)d_workspace.activeSubWindow();
+    Table *t = (Table *)currentWindow();
     QStringList s = t->selectedColumns();
     if ((int)s.count() != 2) {
         QMessageBox::warning(this, tr("Error"),
@@ -6046,9 +6048,9 @@ void ApplicationWindow::deconvolute()
 
 void ApplicationWindow::showColStatistics()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Table"))
+    if (!currentWindow() || !currentWindow()->inherits("Table"))
         return;
-    Table *t = (Table *)d_workspace.activeSubWindow();
+    Table *t = (Table *)currentWindow();
 
     if (int(t->selectedColumns().count()) > 0) {
         QList<int> targets;
@@ -6063,9 +6065,9 @@ void ApplicationWindow::showColStatistics()
 
 void ApplicationWindow::showRowStatistics()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Table"))
+    if (!currentWindow() || !currentWindow()->inherits("Table"))
         return;
-    Table *t = (Table *)d_workspace.activeSubWindow();
+    Table *t = (Table *)currentWindow();
 
     if (t->numSelectedRows() > 0) {
         QList<int> targets;
@@ -6104,7 +6106,7 @@ void ApplicationWindow::plotStackedHistograms()
 
 void ApplicationWindow::showGeneralPlotDialog()
 {
-    MyWidget *plot = (MyWidget *)d_workspace.activeSubWindow();
+    MyWidget *plot = (MyWidget *)currentWindow();
     if (!plot)
         return;
 
@@ -6118,7 +6120,7 @@ void ApplicationWindow::showGeneralPlotDialog()
 
 void ApplicationWindow::showAxisDialog()
 {
-    QWidget *plot = (QWidget *)d_workspace.activeSubWindow();
+    QWidget *plot = (QWidget *)currentWindow();
     if (!plot)
         return;
 
@@ -6138,7 +6140,7 @@ void ApplicationWindow::showGridDialog()
 
 QDialog *ApplicationWindow::showScaleDialog()
 {
-    QWidget *w = d_workspace.activeSubWindow();
+    QWidget *w = currentWindow();
     if (!w)
         return 0;
 
@@ -6178,8 +6180,8 @@ AxesDialog *ApplicationWindow::showAxisPageFromAxisDialog(int axisPos)
 
 QDialog *ApplicationWindow::showPlot3dDialog()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D")) {
-        Graph3D *g = (Graph3D *)d_workspace.activeSubWindow();
+    if (currentWindow() && currentWindow()->inherits("Graph3D")) {
+        Graph3D *g = (Graph3D *)currentWindow();
         if (!g->hasData()) {
             QApplication::restoreOverrideCursor();
             QMessageBox::warning(this, tr("Warning"),
@@ -6301,7 +6303,7 @@ QDialog *ApplicationWindow::showPlot3dDialog()
 
 void ApplicationWindow::showPlotDialog(int curveKey)
 {
-    QWidget *w = d_workspace.activeSubWindow();
+    QWidget *w = currentWindow();
     if (!w)
         return;
 
@@ -6328,10 +6330,10 @@ void ApplicationWindow::showCurvePlotDialog()
 
 QMenu *ApplicationWindow::showCurveContextMenuImpl(int curveKey)
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return nullptr;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     DataCurve *c = (DataCurve *)g->curve(g->curveIndex(curveKey));
     if (!c || !c->isVisible())
         return nullptr;
@@ -6389,10 +6391,10 @@ QMenu *ApplicationWindow::showCurveContextMenuImpl(int curveKey)
 
 void ApplicationWindow::showAllCurves()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g)
         return;
 
@@ -6403,10 +6405,10 @@ void ApplicationWindow::showAllCurves()
 
 void ApplicationWindow::hideOtherCurves()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g)
         return;
 
@@ -6420,10 +6422,10 @@ void ApplicationWindow::hideOtherCurves()
 
 void ApplicationWindow::hideCurve()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g)
         return;
 
@@ -6433,10 +6435,10 @@ void ApplicationWindow::hideCurve()
 
 void ApplicationWindow::removeCurve()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g)
         return;
 
@@ -6465,10 +6467,10 @@ void ApplicationWindow::showCurveWorksheet(Graph *g, int curveIndex)
 
 void ApplicationWindow::showCurveWorksheet()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g)
         return;
 
@@ -6478,10 +6480,10 @@ void ApplicationWindow::showCurveWorksheet()
 
 void ApplicationWindow::zoomIn()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("<h4>There are no plot layers available in this window.</h4>"
@@ -6508,10 +6510,10 @@ void ApplicationWindow::zoomIn()
 
 void ApplicationWindow::zoomOut()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty() || (Graph *)plot->activeGraph()->isPiePlot())
         return;
 
@@ -6521,10 +6523,10 @@ void ApplicationWindow::zoomOut()
 
 void ApplicationWindow::setAutoScale()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("<h4>There are no plot layers available in this window.</h4>"));
@@ -6540,10 +6542,10 @@ void ApplicationWindow::setAutoScale()
 
 void ApplicationWindow::removePoints()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("<h4>There are no plot layers available in this window.</h4>"
@@ -6582,10 +6584,10 @@ void ApplicationWindow::removePoints()
 
 void ApplicationWindow::movePoints()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("<h4>There are no plot layers available in this window.</h4>"
@@ -6627,7 +6629,7 @@ void ApplicationWindow::movePoints()
 
 void ApplicationWindow::exportPDF()
 {
-    QWidget *w = d_workspace.activeSubWindow();
+    QWidget *w = currentWindow();
     if (!w)
         return;
 
@@ -6679,7 +6681,7 @@ void ApplicationWindow::print(MyWidget *w)
 // print active window
 void ApplicationWindow::print()
 {
-    MyWidget *w = (MyWidget *)(d_workspace.activeSubWindow());
+    MyWidget *w = (MyWidget *)(currentWindow());
     if (!w)
         return;
 
@@ -6739,10 +6741,10 @@ void ApplicationWindow::showExpDecayDialog()
 
 void ApplicationWindow::showExpDecayDialog(int type)
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g || !g->validCurvesDataSize())
         return;
 
@@ -6766,7 +6768,7 @@ void ApplicationWindow::showExpDecay3Dialog()
 
 void ApplicationWindow::showFitDialog()
 {
-    QWidget *w = d_workspace.activeSubWindow();
+    QWidget *w = currentWindow();
     if (!w)
         return;
 
@@ -6799,10 +6801,10 @@ void ApplicationWindow::showFitDialog()
 
 void ApplicationWindow::showFilterDialog(int filter)
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (g && g->validCurvesDataSize()) {
         FilterDialog *fd = new FilterDialog(filter, this);
         fd->setAttribute(Qt::WA_DeleteOnClose);
@@ -6833,7 +6835,7 @@ void ApplicationWindow::bandBlockFilterDialog()
 
 void ApplicationWindow::showFFTDialog()
 {
-    QWidget *w = d_workspace.activeSubWindow();
+    QWidget *w = currentWindow();
     if (!w)
         return;
 
@@ -6857,10 +6859,10 @@ void ApplicationWindow::showFFTDialog()
 
 void ApplicationWindow::showSmoothDialog(int m)
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g || !g->validCurvesDataSize())
         return;
 
@@ -6887,10 +6889,10 @@ void ApplicationWindow::showSmoothAverageDialog()
 
 void ApplicationWindow::showInterpolationDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g || !g->validCurvesDataSize())
         return;
 
@@ -6903,10 +6905,10 @@ void ApplicationWindow::showInterpolationDialog()
 
 void ApplicationWindow::showFitPolynomDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g || !g->validCurvesDataSize())
         return;
 
@@ -6933,10 +6935,10 @@ void ApplicationWindow::updateLog(const QString &result)
 
 void ApplicationWindow::showIntegrationDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g || !g->validCurvesDataSize())
         return;
 
@@ -6994,10 +6996,10 @@ void ApplicationWindow::showResults(const QString &s, bool ok)
 
 void ApplicationWindow::showScreenReader()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("<h4>There are no plot layers available in this window.</h4>"
@@ -7015,10 +7017,10 @@ void ApplicationWindow::showScreenReader()
 
 void ApplicationWindow::showRangeSelectors()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("There are no plot layers available in this window!"));
@@ -7047,10 +7049,10 @@ void ApplicationWindow::showRangeSelectors()
 
 void ApplicationWindow::showCursor()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("<h4>There are no plot layers available in this window.</h4>"
@@ -7078,10 +7080,10 @@ void ApplicationWindow::showCursor()
 
 void ApplicationWindow::newLegend()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("<h4>There are no plot layers available in this window.</h4>"
@@ -7096,10 +7098,10 @@ void ApplicationWindow::newLegend()
 
 void ApplicationWindow::addTimeStamp()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("<h4>There are no plot layers available in this window.</h4>"
@@ -7123,10 +7125,10 @@ void ApplicationWindow::addText()
     if (!btnPointer->isChecked())
         btnPointer->setChecked(true);
 
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
 
     switch (QMessageBox::information(
             this, tr("Add new layer?"),
@@ -7160,10 +7162,10 @@ void ApplicationWindow::addText()
 
 void ApplicationWindow::addImage()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("<h4>There are no plot layers available in this window.</h4>"
@@ -7198,10 +7200,10 @@ void ApplicationWindow::addImage()
 
 void ApplicationWindow::drawLine()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("<h4>There are no plot layers available in this window.</h4>"
@@ -7220,10 +7222,10 @@ void ApplicationWindow::drawLine()
 
 void ApplicationWindow::drawArrow()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("<h4>There are no plot layers available in this window.</h4>"
@@ -7242,10 +7244,10 @@ void ApplicationWindow::drawArrow()
 
 void ApplicationWindow::showImageDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (g) {
         ImageMarker *im = (ImageMarker *)g->selectedMarkerPtr();
         if (!im)
@@ -7264,10 +7266,10 @@ void ApplicationWindow::showImageDialog()
 
 void ApplicationWindow::showLayerDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     if (plot->isEmpty()) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("There are no plot layers available in this window."));
@@ -7282,10 +7284,10 @@ void ApplicationWindow::showLayerDialog()
 
 void ApplicationWindow::showPlotGeometryDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     Graph *g = plot->activeGraph();
     if (g) {
         ImageDialog *id = new ImageDialog(this);
@@ -7302,10 +7304,10 @@ void ApplicationWindow::showPlotGeometryDialog()
 
 void ApplicationWindow::showTextDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (g) {
         Legend *m = (Legend *)g->selectedMarkerPtr();
         if (!m)
@@ -7333,10 +7335,10 @@ void ApplicationWindow::showTextDialog()
 
 void ApplicationWindow::showLineDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (g) {
         ArrowMarker *lm = (ArrowMarker *)g->selectedMarkerPtr();
         if (!lm)
@@ -7350,7 +7352,7 @@ void ApplicationWindow::showLineDialog()
 
 void ApplicationWindow::addColToTable()
 {
-    Table *m = (Table *)d_workspace.activeSubWindow();
+    Table *m = (Table *)currentWindow();
     if (m)
         m->addCol();
 }
@@ -7362,7 +7364,7 @@ void ApplicationWindow::clearSelection()
         return;
     }
 
-    QWidget *m = (QWidget *)d_workspace.activeSubWindow();
+    QWidget *m = (QWidget *)currentWindow();
     if (!m)
         return;
 
@@ -7391,7 +7393,7 @@ void ApplicationWindow::copySelection()
         return;
     }
 
-    QWidget *m = (QWidget *)d_workspace.activeSubWindow();
+    QWidget *m = (QWidget *)currentWindow();
     if (!m)
         return;
 
@@ -7417,7 +7419,7 @@ void ApplicationWindow::copySelection()
 
 void ApplicationWindow::cutSelection()
 {
-    QWidget *m = (QWidget *)d_workspace.activeSubWindow();
+    QWidget *m = (QWidget *)currentWindow();
     if (!m)
         return;
 
@@ -7448,7 +7450,7 @@ void ApplicationWindow::cutSelection()
 
 void ApplicationWindow::copyMarker()
 {
-    QWidget *m = (QWidget *)d_workspace.activeSubWindow();
+    QWidget *m = (QWidget *)currentWindow();
     MultiLayer *plot = (MultiLayer *)m;
     Graph *g = (Graph *)plot->activeGraph();
     if (g && g->markerSelected()) {
@@ -7486,7 +7488,7 @@ void ApplicationWindow::copyMarker()
 
 void ApplicationWindow::pasteSelection()
 {
-    QWidget *m = (QWidget *)d_workspace.activeSubWindow();
+    QWidget *m = (QWidget *)currentWindow();
     if (!m)
         return;
 
@@ -7539,7 +7541,7 @@ void ApplicationWindow::pasteSelection()
 
 MyWidget *ApplicationWindow::clone()
 {
-    MyWidget *w = (MyWidget *)d_workspace.activeSubWindow();
+    MyWidget *w = (MyWidget *)currentWindow();
     if (!w) {
         QMessageBox::critical(this, tr("Duplicate window error"),
                               tr("There are no windows available in this project!"));
@@ -7669,7 +7671,7 @@ void ApplicationWindow::updateWindowStatus(MyWidget *w)
 
 void ApplicationWindow::hideActiveWindow()
 {
-    MyWidget *w = (MyWidget *)d_workspace.activeSubWindow();
+    MyWidget *w = (MyWidget *)currentWindow();
     if (!w)
         return;
 
@@ -7685,7 +7687,7 @@ void ApplicationWindow::hideWindow(MyWidget *w)
 
 void ApplicationWindow::resizeActiveWindow()
 {
-    MyWidget *w = qobject_cast<MyWidget *>(d_workspace.activeSubWindow());
+    MyWidget *w = qobject_cast<MyWidget *>(currentWindow());
     if (!w)
         return;
 
@@ -7702,7 +7704,7 @@ void ApplicationWindow::resizeActiveWindow()
 
 void ApplicationWindow::resizeWindow()
 {
-    MyWidget *w = qobject_cast<MyWidget *>(d_workspace.activeSubWindow());
+    MyWidget *w = qobject_cast<MyWidget *>(currentWindow());
     if (!w)
         return;
 
@@ -7721,7 +7723,7 @@ void ApplicationWindow::resizeWindow()
 
 void ApplicationWindow::setWindowGeometry(int x, int y, int w, int h)
 {
-    d_workspace.activeSubWindow()->setGeometry(x, y, w, h);
+    currentWindow()->setGeometry(x, y, w, h);
 }
 
 void ApplicationWindow::activateSubWindow()
@@ -7747,7 +7749,7 @@ void ApplicationWindow::activateSubWindow(MyWidget *w)
 
 void ApplicationWindow::maximizeWindow()
 {
-    MyWidget *w = qobject_cast<MyWidget *>(d_workspace.activeSubWindow());
+    MyWidget *w = qobject_cast<MyWidget *>(currentWindow());
     if (!w)
         return;
 
@@ -7758,7 +7760,7 @@ void ApplicationWindow::maximizeWindow()
 
 void ApplicationWindow::minimizeWindow()
 {
-    MyWidget *w = qobject_cast<MyWidget *>(d_workspace.activeSubWindow());
+    MyWidget *w = qobject_cast<MyWidget *>(currentWindow());
     if (!w)
         return;
 
@@ -7783,7 +7785,7 @@ void ApplicationWindow::updateWindowLists(MyWidget *w)
 
 void ApplicationWindow::closeActiveWindow()
 {
-    QWidget *w = (QWidget *)d_workspace.activeSubWindow();
+    QWidget *w = (QWidget *)currentWindow();
     if (w)
         w->close();
 }
@@ -7903,7 +7905,7 @@ void ApplicationWindow::windowsMenuAboutToShow()
                     windowsMenu->addAction(widget->name(), this, SLOT(windowsMenuActivated(bool)));
             actId->setData(i);
             actId->setCheckable(true);
-            actId->setChecked(d_workspace.activeSubWindow() == windows.at(i));
+            actId->setChecked(currentWindow() == windows.at(i));
         }
     } else if (n >= 10) {
         windowsMenu->addSeparator();
@@ -7915,7 +7917,7 @@ void ApplicationWindow::windowsMenuAboutToShow()
                     windowsMenu->addAction(widget->name(), this, SLOT(windowsMenuActivated(bool)));
             actId->setData(i);
             actId->setCheckable(true);
-            actId->setChecked(d_workspace.activeSubWindow() == windows.at(i));
+            actId->setChecked(currentWindow() == windows.at(i));
         }
         windowsMenu->addSeparator();
         windowsMenu->addAction(tr("More windows..."), this, SLOT(showMoreWindows()));
@@ -7924,10 +7926,10 @@ void ApplicationWindow::windowsMenuAboutToShow()
 
 QMenu *ApplicationWindow::showMarkerPopupMenuImpl()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return nullptr;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     auto markerMenu = new QMenu(this);
 
     if (g->imageMarkerSelected()) {
@@ -8310,7 +8312,7 @@ QStringList ApplicationWindow::multilayerDependencies(MyWidget *w)
 
 void ApplicationWindow::showGraphContextMenu()
 {
-    QWidget *w = (QWidget *)d_workspace.activeSubWindow();
+    QWidget *w = (QWidget *)currentWindow();
     if (!w)
         return;
 
@@ -8420,7 +8422,7 @@ void ApplicationWindow::showGraphContextMenu()
 
 void ApplicationWindow::showLayerButtonContextMenu()
 {
-    QWidget *w = (QWidget *)d_workspace.activeSubWindow();
+    QWidget *w = (QWidget *)currentWindow();
     if (!w)
         return;
 
@@ -8537,7 +8539,7 @@ void ApplicationWindow::showLayerButtonContextMenu()
 
 void ApplicationWindow::showWindowContextMenu()
 {
-    QWidget *w = (QWidget *)d_workspace.activeSubWindow();
+    QWidget *w = (QWidget *)currentWindow();
     if (!w)
         return;
 
@@ -8614,10 +8616,10 @@ void ApplicationWindow::showWindowContextMenu()
 
 void ApplicationWindow::showWindowTitleBarMenu()
 {
-    if (!qobject_cast<MyWidget *>(d_workspace.activeSubWindow()))
+    if (!qobject_cast<MyWidget *>(currentWindow()))
         return;
 
-    showWindowMenu(qobject_cast<MyWidget *>(d_workspace.activeSubWindow()));
+    showWindowMenu(qobject_cast<MyWidget *>(currentWindow()));
 }
 
 void ApplicationWindow::chooseHelpFolder()
@@ -8696,10 +8698,10 @@ void ApplicationWindow::showPlotWizard()
 
 void ApplicationWindow::setCurveFullRange()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g)
         return;
 
@@ -8709,10 +8711,10 @@ void ApplicationWindow::setCurveFullRange()
 
 void ApplicationWindow::showCurveRangeDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g)
         return;
 
@@ -8734,10 +8736,10 @@ CurveRangeDialog *ApplicationWindow::showCurveRangeDialog(Graph *g, int curve)
 
 void ApplicationWindow::showFunctionDialog()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g)
         return;
 
@@ -8771,7 +8773,7 @@ FunctionDialog *ApplicationWindow::functionDialog()
 
 void ApplicationWindow::addFunctionCurve()
 {
-    QWidget *w = d_workspace.activeSubWindow();
+    QWidget *w = currentWindow();
     if (!w || !w->inherits("MultiLayer"))
         return;
 
@@ -8870,128 +8872,128 @@ void ApplicationWindow::clearSurfaceFunctionsList()
 
 void ApplicationWindow::setFramed3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D")) {
-        ((Graph3D *)d_workspace.activeSubWindow())->setFramed();
+    if (currentWindow() && currentWindow()->inherits("Graph3D")) {
+        ((Graph3D *)currentWindow())->setFramed();
         actionShowAxisDialog->setEnabled(true);
     }
 }
 
 void ApplicationWindow::setBoxed3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D")) {
-        ((Graph3D *)d_workspace.activeSubWindow())->setBoxed();
+    if (currentWindow() && currentWindow()->inherits("Graph3D")) {
+        ((Graph3D *)currentWindow())->setBoxed();
         actionShowAxisDialog->setEnabled(true);
     }
 }
 
 void ApplicationWindow::removeAxes3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D")) {
-        ((Graph3D *)d_workspace.activeSubWindow())->setNoAxes();
+    if (currentWindow() && currentWindow()->inherits("Graph3D")) {
+        ((Graph3D *)currentWindow())->setNoAxes();
         actionShowAxisDialog->setEnabled(false);
     }
 }
 
 void ApplicationWindow::removeGrid3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setNoGrid();
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setNoGrid();
 }
 
 void ApplicationWindow::setHiddenLineGrid3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setHiddenLineGrid();
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setHiddenLineGrid();
 }
 
 void ApplicationWindow::setPoints3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setPointsMesh();
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setPointsMesh();
 }
 
 void ApplicationWindow::setCones3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setConesMesh();
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setConesMesh();
 }
 
 void ApplicationWindow::setCrosses3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setCrossMesh();
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setCrossMesh();
 }
 
 void ApplicationWindow::setBars3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setBarsPlot();
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setBarsPlot();
 }
 
 void ApplicationWindow::setLineGrid3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setLineGrid();
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setLineGrid();
 }
 
 void ApplicationWindow::setFilledMesh3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setFilledMesh();
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setFilledMesh();
 }
 
 void ApplicationWindow::setFloorData3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setFloorData();
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setFloorData();
 }
 
 void ApplicationWindow::setFloorIso3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setFloorIsolines();
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setFloorIsolines();
 }
 
 void ApplicationWindow::setEmptyFloor3DPlot()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setEmptyFloor();
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setEmptyFloor();
 }
 
 void ApplicationWindow::setFrontGrid3DPlot(bool on)
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setFrontGrid(on);
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setFrontGrid(on);
 }
 
 void ApplicationWindow::setBackGrid3DPlot(bool on)
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setBackGrid(on);
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setBackGrid(on);
 }
 
 void ApplicationWindow::setFloorGrid3DPlot(bool on)
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setFloorGrid(on);
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setFloorGrid(on);
 }
 
 void ApplicationWindow::setCeilGrid3DPlot(bool on)
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setCeilGrid(on);
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setCeilGrid(on);
 }
 
 void ApplicationWindow::setRightGrid3DPlot(bool on)
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setRightGrid(on);
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setRightGrid(on);
 }
 
 void ApplicationWindow::setLeftGrid3DPlot(bool on)
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->setLeftGrid(on);
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->setLeftGrid(on);
 }
 
 void ApplicationWindow::pickPlotStyle(QAction *action)
@@ -9383,10 +9385,10 @@ void ApplicationWindow::initPlot3DToolBar()
 
 void ApplicationWindow::pixelLineProfile()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g)
         return;
 
@@ -9404,10 +9406,10 @@ void ApplicationWindow::pixelLineProfile()
 
 void ApplicationWindow::intensityTable()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (g)
         g->showIntensityTable();
 }
@@ -9432,10 +9434,10 @@ Matrix *ApplicationWindow::importImage(const QString &fileName)
 
 void ApplicationWindow::autoArrangeLayers()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     plot->setMargins(5, 5, 5, 5);
     plot->setSpacing(5, 5);
     plot->arrangeLayers(true, false);
@@ -9443,10 +9445,10 @@ void ApplicationWindow::autoArrangeLayers()
 
 void ApplicationWindow::addLayer()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    MultiLayer *plot = (MultiLayer *)d_workspace.activeSubWindow();
+    MultiLayer *plot = (MultiLayer *)currentWindow();
     switch (QMessageBox::information(
             this, tr("Guess best origin for the new layer?"),
             tr("Do you want SciDAVis to guess the best position for the new layer?\n Warning: this "
@@ -9469,10 +9471,10 @@ void ApplicationWindow::addLayer()
 
 void ApplicationWindow::deleteLayer()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    ((MultiLayer *)d_workspace.activeSubWindow())->confirmRemoveLayer();
+    ((MultiLayer *)currentWindow())->confirmRemoveLayer();
 }
 
 Note *ApplicationWindow::openNote(ApplicationWindow *app, const QStringList &flist)
@@ -10563,12 +10565,12 @@ Graph3D *ApplicationWindow::openSurfacePlot(ApplicationWindow *app, const QStrin
 
 void ApplicationWindow::copyActiveLayer()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
     copiedLayer = true;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     delete lastCopiedLayer;
     lastCopiedLayer = new Graph(0, 0, Qt::Widget);
     lastCopiedLayer->setAttribute(Qt::WA_DeleteOnClose);
@@ -10579,10 +10581,10 @@ void ApplicationWindow::copyActiveLayer()
 
 void ApplicationWindow::showDataSetDialog(const QString &whichFit)
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g)
         return;
 
@@ -10632,10 +10634,10 @@ void ApplicationWindow::analyzeCurve(Graph *g, const QString &whichFit, const QS
 
 void ApplicationWindow::analysis(const QString &whichFit)
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("MultiLayer"))
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
 
-    Graph *g = ((MultiLayer *)d_workspace.activeSubWindow())->activeGraph();
+    Graph *g = ((MultiLayer *)currentWindow())->activeGraph();
     if (!g || !g->validCurvesDataSize())
         return;
 
@@ -10664,7 +10666,7 @@ void ApplicationWindow::pickDataTool(QAction *action)
     if (!action)
         return;
 
-    MultiLayer *m = qobject_cast<MultiLayer *>(d_workspace.activeSubWindow());
+    MultiLayer *m = qobject_cast<MultiLayer *>(currentWindow());
     if (!m)
         return;
 
@@ -10967,6 +10969,28 @@ void ApplicationWindow::applyTabBarStyle()
     }
 }
 
+// In tabbed mode QMdiArea often has neither an active nor a "current" sub-window although a tab is
+// shown (the table made at start-up; after a click in a toolbar or menu). Every command that acts on
+// "the active window" (plot, Del, copy, fit ...) then silently did nothing. Fall back to the tab
+// that is selected in the tab bar.
+QMdiSubWindow *ApplicationWindow::currentWindow() const
+{
+    QMdiSubWindow *w = d_workspace.activeSubWindow();
+    if (w || !d_started)
+        return w;
+    if ((w = d_workspace.currentSubWindow()))
+        return w;
+    if (tabbedWindows) {
+        if (QTabBar *tb = d_workspace.findChild<QTabBar *>()) {
+            const QList<QMdiSubWindow *> list = d_workspace.subWindowList(QMdiArea::CreationOrder);
+            const int i = tb->currentIndex();
+            if (i >= 0 && i < list.size())
+                return list.at(i);
+        }
+    }
+    return nullptr;
+}
+
 // Sub-windows (tables, graphs, notes) as tabs along the bottom edge, like a spreadsheet,
 // or the classic floating MDI windows.
 void ApplicationWindow::applyTabbedWindows(bool on)
@@ -10984,7 +11008,7 @@ void ApplicationWindow::applyTabbedWindows(bool on)
             if (!tb->property("scidavisHooked").toBool()) {
                 tb->setProperty("scidavisHooked", true);
                 connect(tb, &QTabBar::currentChanged, this,
-                        [this](int) { windowActivated(d_workspace.activeSubWindow()); });
+                        [this](int) { windowActivated(currentWindow()); });
             }
         }
     }
@@ -12284,7 +12308,7 @@ Graph3D *ApplicationWindow::openMatrixPlot3D(const QString &caption, const QStri
 
 void ApplicationWindow::plot3DMatrix(int style)
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Matrix"))
+    if (!currentWindow() || !currentWindow()->inherits("Matrix"))
         return;
 
     QApplication::setOverrideCursor(Qt::WaitCursor);
@@ -12292,7 +12316,7 @@ void ApplicationWindow::plot3DMatrix(int style)
 
     Graph3D *plot = new Graph3D("", &d_workspace, 0);
     plot->setAttribute(Qt::WA_DeleteOnClose);
-    plot->addMatrixData((Matrix *)d_workspace.activeSubWindow());
+    plot->addMatrixData((Matrix *)currentWindow());
     plot->customPlotStyle(style);
     customPlot3D(plot);
     plot->update();
@@ -12308,10 +12332,10 @@ void ApplicationWindow::plot3DMatrix(int style)
 
 void ApplicationWindow::plotGrayScale()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Matrix"))
+    if (!currentWindow() || !currentWindow()->inherits("Matrix"))
         return;
 
-    plotSpectrogram((Matrix *)d_workspace.activeSubWindow(), Graph::GrayMap);
+    plotSpectrogram((Matrix *)currentWindow(), Graph::GrayMap);
 }
 
 MultiLayer *ApplicationWindow::plotGrayScale(Matrix *m)
@@ -12324,10 +12348,10 @@ MultiLayer *ApplicationWindow::plotGrayScale(Matrix *m)
 
 void ApplicationWindow::plotContour()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Matrix"))
+    if (!currentWindow() || !currentWindow()->inherits("Matrix"))
         return;
 
-    plotSpectrogram((Matrix *)d_workspace.activeSubWindow(), Graph::ContourMap);
+    plotSpectrogram((Matrix *)currentWindow(), Graph::ContourMap);
 }
 
 MultiLayer *ApplicationWindow::plotContour(Matrix *m)
@@ -12340,10 +12364,10 @@ MultiLayer *ApplicationWindow::plotContour(Matrix *m)
 
 void ApplicationWindow::plotColorMap()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Matrix"))
+    if (!currentWindow() || !currentWindow()->inherits("Matrix"))
         return;
 
-    plotSpectrogram((Matrix *)d_workspace.activeSubWindow(), Graph::ColorMap);
+    plotSpectrogram((Matrix *)currentWindow(), Graph::ColorMap);
 }
 
 MultiLayer *ApplicationWindow::plotColorMap(Matrix *m)
@@ -12570,7 +12594,7 @@ void ApplicationWindow::updateRecentProjectsList()
 
 void ApplicationWindow::translateCurveHor()
 {
-    QWidget *w = d_workspace.activeSubWindow();
+    QWidget *w = currentWindow();
     if (!w || !w->inherits("MultiLayer"))
         return;
 
@@ -12602,7 +12626,7 @@ void ApplicationWindow::translateCurveHor()
 
 void ApplicationWindow::translateCurveVert()
 {
-    QWidget *w = d_workspace.activeSubWindow();
+    QWidget *w = currentWindow();
     if (!w || !w->inherits("MultiLayer"))
         return;
 
@@ -12644,7 +12668,7 @@ void ApplicationWindow::fitMultiPeakLorentz()
 
 void ApplicationWindow::fitMultiPeak(int profile)
 {
-    QWidget *w = d_workspace.activeSubWindow();
+    QWidget *w = currentWindow();
     if (!w || !w->inherits("MultiLayer"))
         return;
 
@@ -13790,7 +13814,7 @@ void ApplicationWindow::folderItemDoubleClicked(QTreeWidgetItem *it, int column)
         MyWidget *w = ((WindowListItem *)it)->window();
         if (!w)
             return;
-        if (d_workspace.activeSubWindow() != w)
+        if (currentWindow() != w)
             activateSubWindow(w);
         else {
             if (!w->isMaximized())
@@ -14461,8 +14485,8 @@ Start-Process -FilePath (Join-Path $App 'scidavis.exe') -WorkingDirectory $App
   */
 void ApplicationWindow::toggle3DAnimation(bool on)
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D"))
-        ((Graph3D *)d_workspace.activeSubWindow())->animate(on);
+    if (currentWindow() && currentWindow()->inherits("Graph3D"))
+        ((Graph3D *)currentWindow())->animate(on);
 }
 
 QString ApplicationWindow::generateUniqueName(const QString &name, bool increment)
@@ -14495,7 +14519,7 @@ QString ApplicationWindow::generateUniqueName(const QString &name, bool incremen
 
 void ApplicationWindow::clearTable()
 {
-    Table *t = (Table *)d_workspace.activeSubWindow();
+    Table *t = (Table *)currentWindow();
     if (!t || !t->inherits("Table"))
         return;
 
@@ -14513,8 +14537,8 @@ void ApplicationWindow::clearTable()
   */
 void ApplicationWindow::togglePerspective(bool on)
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D")) {
-        ((Graph3D *)d_workspace.activeSubWindow())->setOrtho(!on);
+    if (currentWindow() && currentWindow()->inherits("Graph3D")) {
+        ((Graph3D *)currentWindow())->setOrtho(!on);
     }
 }
 
@@ -14523,8 +14547,8 @@ void ApplicationWindow::togglePerspective(bool on)
   */
 void ApplicationWindow::resetRotation()
 {
-    if (d_workspace.activeSubWindow() && d_workspace.activeSubWindow()->inherits("Graph3D")) {
-        ((Graph3D *)d_workspace.activeSubWindow())->setRotation(30, 0, 15);
+    if (currentWindow() && currentWindow()->inherits("Graph3D")) {
+        ((Graph3D *)currentWindow())->setRotation(30, 0, 15);
     }
 }
 
@@ -14533,10 +14557,10 @@ void ApplicationWindow::resetRotation()
   */
 void ApplicationWindow::fitFrameToLayer()
 {
-    if (!d_workspace.activeSubWindow() || !d_workspace.activeSubWindow()->inherits("Graph3D"))
+    if (!currentWindow() || !currentWindow()->inherits("Graph3D"))
         return;
 
-    ((Graph3D *)d_workspace.activeSubWindow())->findBestLayout();
+    ((Graph3D *)currentWindow())->findBestLayout();
 }
 
 ApplicationWindow::~ApplicationWindow()
@@ -14810,10 +14834,10 @@ bool ApplicationWindow::validFor2DPlot(Table *table, int type)
 
 void ApplicationWindow::selectPlotType(int type)
 {
-    if (!d_workspace.activeSubWindow())
+    if (!currentWindow())
         return;
 
-    Table *table = qobject_cast<Table *>(d_workspace.activeSubWindow());
+    Table *table = qobject_cast<Table *>(currentWindow());
     if (table && validFor2DPlot(table, type)) {
         switch (type) {
         case Graph::Histogram:
@@ -14830,7 +14854,7 @@ void ApplicationWindow::selectPlotType(int type)
         return;
     }
 
-    MultiLayer *ml = qobject_cast<MultiLayer *>(d_workspace.activeSubWindow());
+    MultiLayer *ml = qobject_cast<MultiLayer *>(currentWindow());
     if (ml) {
         Graph *g = ml->activeGraph();
         if (g->curves() > 0)
