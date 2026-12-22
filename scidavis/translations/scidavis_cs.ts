@@ -2777,6 +2777,18 @@ Jste si jist, že chcete pokračovat?</translation>
         <source>untitled</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Recent &amp;Data Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recent data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File not found:</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AsciiTableImportFilter</name>

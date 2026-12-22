@@ -750,6 +750,8 @@ void ApplicationWindow::insertTranslatedStrings()
 
     type->setTitle(tr("&New"));
     recent->setTitle(tr("&Recent Projects"));
+    if (recentData)
+        recentData->setTitle(tr("Recent &Data Files"));
     exportPlot->setTitle(tr("&Export Graph"));
 
     specialPlot->setTitle(tr("Special Line/Symb&ol"));
@@ -788,6 +790,8 @@ void ApplicationWindow::initMainMenu()
 
     recent = file->addMenu(tr("&Recent Projects"));
     recent->setFont(appFont);
+    recentData = file->addMenu(tr("Recent &Data Files"));
+    recentData->setFont(appFont);
 
     file->addSeparator();
 
@@ -3292,6 +3296,7 @@ void ApplicationWindow::importASCII(const QStringList &files, int import_mode,
 {
     if (files.isEmpty())
         return;
+    addRecentData(files);
 
     // this is very much a special case, and thus is handled completely in its own block
     if (import_mode == ImportASCIIDialog::NewTables) {
@@ -4203,6 +4208,7 @@ void ApplicationWindow::readSettings()
 
     reopenLastProject = settings.value("/ReopenLastProject", false).toBool();
     recentProjects = settings.value("/RecentProjects").toStringList();
+    recentDataFiles = settings.value("/RecentDataFiles").toStringList();
     // Follows an ugly hack added by Ion in order to fix Qt4 porting issues
     //(only needed on Windows due to a Qt bug?)
 #ifdef Q_OS_WIN
@@ -4220,6 +4226,7 @@ void ApplicationWindow::readSettings()
 #endif
 
     updateRecentProjectsList();
+    updateRecentDataList();
 
     changeAppStyle(settings.value("/Style", appStyle).toString());
     appTheme = settings.value("/Theme", 0).toInt();
@@ -4514,6 +4521,7 @@ void ApplicationWindow::saveSettings()
     settings.setValue("/Language", appLanguage);
     settings.setValue("/ShowWindowsPolicy", show_windows_policy);
     settings.setValue("/RecentProjects", recentProjects);
+    settings.setValue("/RecentDataFiles", recentDataFiles);
     settings.setValue("/ReopenLastProject", reopenLastProject);
     settings.setValue("/Style", appStyle);
     settings.setValue("/Theme", appTheme);
@@ -12026,6 +12034,65 @@ void ApplicationWindow::clearRecentProjects()
 void ApplicationWindow::setReopenLastProject(bool on)
 {
     reopenLastProject = on;
+}
+
+void ApplicationWindow::addRecentData(const QStringList &files)
+{
+    for (const QString &f : files) {
+        const QString p = QDir::toNativeSeparators(QFileInfo(f).absoluteFilePath());
+        recentDataFiles.removeAll(p);
+        recentDataFiles.push_front(p);
+    }
+    while (recentDataFiles.size() > 15)
+        recentDataFiles.removeLast();
+    updateRecentDataList();
+}
+
+void ApplicationWindow::updateRecentDataList()
+{
+    if (!recentData)
+        return;
+    for (QAction *a : recentData->actions())
+        a->deleteLater();
+    recentData->clear();
+    for (int i = 0; i < recentDataFiles.size(); i++) {
+        QAction *a = recentData->addAction("&" + QString::number(i + 1) + " "
+                                           + QFileInfo(recentDataFiles[i]).fileName());
+        a->setData(recentDataFiles[i]);
+        a->setToolTip(recentDataFiles[i]);
+        connect(a, SIGNAL(triggered()), this, SLOT(openRecentData()));
+    }
+    if (!recentDataFiles.isEmpty())
+        recentData->addSeparator();
+    QAction *clr = recentData->addAction(tr("&Clear list"));
+    clr->setEnabled(!recentDataFiles.isEmpty());
+    connect(clr, SIGNAL(triggered()), this, SLOT(clearRecentData()));
+}
+
+void ApplicationWindow::openRecentData()
+{
+    QAction *a = qobject_cast<QAction *>(sender());
+    if (!a)
+        return;
+    const QString f = a->data().toString();
+    if (!QFileInfo::exists(f)) {
+        QMessageBox::warning(this, tr("Recent data"), tr("File not found:") + "\n" + f);
+        recentDataFiles.removeAll(f);
+        updateRecentDataList();
+        return;
+    }
+    QLocale save_locale = QLocale();
+    QLocale::setDefault(d_ASCII_import_locale);
+    importASCII(QStringList() << f, ImportASCIIDialog::NewTables, columnSeparator, ignoredLines,
+                renameColumns, strip_spaces, simplify_spaces, d_convert_to_numeric,
+                d_ASCII_import_locale);
+    QLocale::setDefault(save_locale);
+}
+
+void ApplicationWindow::clearRecentData()
+{
+    recentDataFiles.clear();
+    updateRecentDataList();
 }
 
 void ApplicationWindow::updateRecentProjectsList()

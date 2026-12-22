@@ -1930,6 +1930,16 @@ void PlotDialog::updateEndPointColumns(const QString &text)
 
 bool PlotDialog::acceptParams()
 {
+    // Grid and Axes tabs of a layer act directly on the layer: make sure the state is applied and
+    // report success (they have no curve item, so the code below would fail and OK would not close)
+    if (privateTabWidget->currentWidget() == gridPage) {
+        applyGrid();
+        return true;
+    }
+    if (privateTabWidget->currentWidget() == axisPage) {
+        applyAxes();
+        return true;
+    }
     if (privateTabWidget->currentWidget() == fontsPage) {
         d_ml->setFonts(titleFont, axesFont, numbersFont, legendFont);
         return true;

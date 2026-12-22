@@ -545,6 +545,10 @@ public slots:
     Graph *openGraph(ApplicationWindow *app, MultiLayer *plot, const QStringList &list);
 
     void openRecentProject();
+    void openRecentData();
+    void clearRecentData();
+    void updateRecentDataList();
+    void addRecentData(const QStringList &files);
     void openLastProject(); // at startup, if "reopen last project" is on
     void clearRecentProjects();
     void setReopenLastProject(bool on);
@@ -1053,6 +1057,8 @@ public:
             plot3DResolution;
     bool renameColumns, copiedLayer, strip_spaces, simplify_spaces;
     QStringList recentProjects;
+    QStringList recentDataFiles; //!< last imported text/CSV files
+    QMenu *recentData = nullptr;
     QStringList tableWindows();
     bool saved, showPlot3DProjection, showPlot3DLegend, orthogonal3DPlots = false, autoscale3DPlots;
     QStringList plot3DColors, locales;
