@@ -9,7 +9,7 @@ PREFIX=/ucrt64
 mkdir -p dist
 cp -ru 3rdparty/microtex/res dist/
 cp -f $BUILD/scidavis/scidavis_*.qm dist/translations/ 2>/dev/null; cp -ruf $BUILD/scidavis/{scidavis.exe,*.dll,iconengines,imageformats,platforms,printsupport,styles,translations} dist/ 2>/dev/null
-cp -u scidavis/scidavisrc.py scidavis/scidavisUtil.py dist/
+cp -u scidavis/scidavisrc.py scidavis/scidavisUtil.py scidavis/scidavisIPython.py dist/
 
 if [ "${WITH_PYTHON:-1}" = 1 ] && ldd dist/scidavis.exe | grep -qi libpython; then
   PYV=$(ls $PREFIX/lib | grep -E '^python3\.[0-9]+$' | sort -V | tail -1)
@@ -19,7 +19,12 @@ if [ "${WITH_PYTHON:-1}" = 1 ] && ldd dist/scidavis.exe | grep -qi libpython; th
       --exclude='idlelib' --exclude='tkinter' --exclude='turtledemo' --exclude='ensurepip' \
       --exclude='site-packages' --exclude='lib2to3' -cf - . | tar -C dist/python/lib/$PYV -xf -
   SP=$PREFIX/lib/$PYV/site-packages
-  for pkg in PyQt5 numpy scipy sip* PyQt5_sip* numpy-* scipy-*; do
+  # IPython console (WITH_IPYTHON=0 leaves it out); debugpy / pywin32 are not needed
+  IPK=""
+  if [ "${WITH_IPYTHON:-1}" = 1 ]; then
+    IPK="IPython ipython-* ipython_pygments_lexers* ipykernel ipykernel-* jupyter_client* jupyter_core* qtconsole* qtpy* traitlets* zmq pyzmq-* tornado* pygments* prompt_toolkit* wcwidth* asttokens* executing* pure_eval* stack_data* jedi* parso* decorator* comm* matplotlib_inline* nest_asyncio* psutil* dateutil python_dateutil* six* colorama* platformdirs* packaging* typing_extensions*"
+  fi
+  for pkg in PyQt5 numpy scipy sip* PyQt5_sip* numpy-* scipy-* $IPK; do
     for d in $SP/$pkg; do
       [ -e "$d" ] && tar -C $SP --exclude='__pycache__' --exclude='tests' --exclude='test' \
           --exclude='*.pyi' --exclude='Qt5/qml' -cf - "$(basename $d)" | tar -C dist/python/lib/$PYV/site-packages -xf -

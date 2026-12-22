@@ -42,6 +42,9 @@
 #include <QProxyStyle>
 #include <QStyleOptionTab>
 #include <QTimer>
+#ifdef SCRIPTING_PYTHON
+#include "PythonScripting.h"
+#endif
 #include <QLineEdit>
 #include <QVBoxLayout>
 #include <QKeyEvent>
@@ -1146,6 +1149,8 @@ void ApplicationWindow::customMenu(MyWidget *w)
     scriptingMenu->addAction(actionScriptingLang);
 #endif
     scriptingMenu->addAction(actionRestartScripting);
+    if (ipythonMenu)
+        scriptingMenu->addMenu(ipythonMenu);
 
     // these use the same keyboard shortcut (Ctrl+Return) and should not be enabled at the same time
     actionNoteEvaluate->setEnabled(false);
@@ -2856,6 +2861,11 @@ void ApplicationWindow::updateMainTitle()
 
 void ApplicationWindow::windowActivated(QMdiSubWindow *w)
 {
+    if (w && w == ipythonTab) {
+        if (tabbedWindows && !w->isMaximized())
+            w->showMaximized(); // like every other tab
+        return;
+    }
     if (!w || !w->inherits("MyWidget"))
         return;
     QTimer::singleShot(0, this, SLOT(updateMainTitle()));
@@ -3984,6 +3994,12 @@ void ApplicationWindow::scriptError(const QString &message, const QString &scrip
 
 bool ApplicationWindow::eventFilter(QObject *obj, QEvent *e)
 {
+    if (obj == ipythonTab && e->type() == QEvent::Close) {
+        // keep the console (and its variables), just remove the tab
+        e->ignore();
+        QTimer::singleShot(0, this, SLOT(dropIPythonTab()));
+        return true;
+    }
     if (obj == consoleInput && e->type() == QEvent::KeyPress && !consoleHistory.isEmpty()) {
         const int key = static_cast<QKeyEvent *>(e)->key();
         if (key == Qt::Key_Up || key == Qt::Key_Down) {
@@ -4114,6 +4130,107 @@ void ApplicationWindow::showScriptingLangDialog()
     ScriptingLangDialog *d = new ScriptingLangDialog(scriptEnv, this);
     d->showNormal();
     d->activateWindow();
+}
+
+void ApplicationWindow::dropIPythonTab()
+{
+    if (!ipythonTab)
+        return;
+    if (QWidget *w = ipythonTab->widget()) {
+        ipythonTab->setWidget(nullptr);
+        w->setParent(nullptr);
+        w->hide();
+    }
+    d_workspace.removeSubWindow(ipythonTab);
+    delete ipythonTab;
+    ipythonTab = nullptr;
+}
+
+void ApplicationWindow::openIPythonConsole(int mode)
+{
+    mode = qBound(0, mode, 2);
+    ipythonMode = mode;
+    getSettings().setValue("/General/IPythonMode", mode);
+
+    if (scriptEnv->objectName() != "Python" && !setScriptingLang("Python")) {
+        QMessageBox::critical(this, tr("Scripting Error"),
+                              tr("Scripting language \"%1\" failed to initialize.").arg("Python"));
+        return;
+    }
+    QString dir = qApp->applicationDirPath();
+    dir.replace("\\", "/");
+    if (!ipythonWidget) {
+        // the Python side only builds the console widget; it is placed into a window, a tab or a
+        // dock here, so that the three modes can be switched at any time
+        Script *s = scriptEnv->newScript("import sys\nif '" + dir + "' not in sys.path: sys.path.insert(0, '"
+                                                 + dir + "')\nimport scidavisIPython\nscidavisIPython.create()",
+                                         this, "<ipython>");
+        if (!s)
+            return;
+        s->setEmitErrors(true);
+        bool failed = false;
+        connect(s, &Script::error, this, [this, &failed](const QString &msg, const QString &, int) {
+            failed = true;
+            QMessageBox::critical(this, tr("IPython Console"),
+                                  tr("Could not start the IPython console "
+                                     "(is the python folder with IPython and qtconsole present?):\n%1")
+                                          .arg(msg));
+        });
+        s->exec();
+        if (!failed) {
+            s->setCode("scidavisIPython.address()");
+            const QVariant addr = s->eval();
+            if (addr.isValid())
+                ipythonWidget = reinterpret_cast<QWidget *>(addr.toString().toULongLong());
+        }
+        delete s;
+        if (!ipythonWidget)
+            return;
+    }
+    QWidget *w = ipythonWidget;
+
+    // take the console out of whatever holds it now
+    if (ipythonDock && ipythonDock->widget() == w)
+        ipythonDock->setWidget(nullptr);
+    if (mode != 1 && ipythonTab)
+        dropIPythonTab();
+
+    if (mode == 1) {
+        if (ipythonDock)
+            ipythonDock->hide();
+        if (!ipythonTab) {
+            ipythonTab = new QMdiSubWindow;
+            ipythonTab->setAttribute(Qt::WA_DeleteOnClose, false);
+            ipythonTab->installEventFilter(this); // closing only hides it
+            d_workspace.addSubWindow(ipythonTab);
+        }
+        ipythonTab->setWindowTitle(tr("IPython"));
+        ipythonTab->setWidget(w);
+        w->show();
+        ipythonTab->show();
+        if (tabbedWindows)
+            ipythonTab->showMaximized();
+        else
+            ipythonTab->resize(800, 500);
+        d_workspace.setActiveSubWindow(ipythonTab);
+    } else {
+        if (!ipythonDock) {
+            ipythonDock = new QDockWidget(tr("IPython"), this);
+            ipythonDock->setObjectName("ipythonDock");
+            addDockWidget(Qt::BottomDockWidgetArea, ipythonDock);
+        }
+        ipythonDock->setWidget(w);
+        w->show();
+        ipythonDock->setFloating(mode == 0);
+        if (mode == 0) {
+            ipythonDock->resize(900, 600);
+            const QPoint c = geometry().center();
+            ipythonDock->move(c.x() - 450, c.y() - 300);
+        }
+        ipythonDock->show();
+        ipythonDock->raise();
+    }
+    w->setFocus();
 }
 
 void ApplicationWindow::restartScriptingEnv()
@@ -11369,6 +11486,37 @@ void ApplicationWindow::createActions()
     actionRestartScripting = new QAction(tr("&Restart Scripting"), this);
     connect(actionRestartScripting, SIGNAL(triggered()), this, SLOT(restartScriptingEnv()));
 
+#ifdef SCRIPTING_PYTHON
+    if (PythonScripting::available()
+        && QFile::exists(qApp->applicationDirPath() + "/scidavisIPython.py")) {
+        ipythonMenu = new QMenu(tr("&IPython Console"), this);
+        ipythonMenu->setToolTipsVisible(true);
+        ipythonMenu->setToolTip(
+                tr("An IPython console that works with the project's tables and graphs"));
+        // the mark shows where the console is *now*; nothing is marked while it is closed
+        QActionGroup *grp = new QActionGroup(this); // radio buttons, but "none" is allowed
+        grp->setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
+        connect(ipythonMenu, &QMenu::aboutToShow, this, [this]() {
+            const bool dockOpen = ipythonDock && ipythonDock->isVisible()
+                    && ipythonDock->widget() == ipythonWidget;
+            const bool tabOpen = ipythonTab && ipythonTab->isVisible();
+            ipythonModeActions[0]->setChecked(dockOpen && ipythonDock->isFloating());
+            ipythonModeActions[1]->setChecked(tabOpen);
+            ipythonModeActions[2]->setChecked(dockOpen && !ipythonDock->isFloating());
+        });
+        const QString names[3] = { tr("In a separate &window"), tr("In a &tab"),
+                                   tr("In a &panel at the bottom") };
+        for (int i = 0; i < 3; i++) {
+            ipythonModeActions[i] = ipythonMenu->addAction(names[i]);
+            ipythonModeActions[i]->setCheckable(true);
+            grp->addAction(ipythonModeActions[i]);
+            connect(ipythonModeActions[i], &QAction::triggered, this,
+                    [this, i]() { openIPythonConsole(i); });
+        }
+        ipythonMode = qBound(0, getSettings().value("/General/IPythonMode", 0).toInt(), 2);
+    }
+#endif
+
     actionNoteExecute = new QAction(tr("E&xecute"), this);
     actionNoteExecute->setShortcut(tr("Ctrl+J"));
 
@@ -11758,6 +11906,12 @@ void ApplicationWindow::translateActionsStrings()
     actionScriptingLang->setText(tr("Scripting &Language"));
 #endif
     actionRestartScripting->setText(tr("&Restart Scripting"));
+    if (ipythonMenu) {
+        ipythonMenu->setTitle(tr("&IPython Console"));
+        ipythonModeActions[0]->setText(tr("In a separate &window"));
+        ipythonModeActions[1]->setText(tr("In a &tab"));
+        ipythonModeActions[2]->setText(tr("In a &panel at the bottom"));
+    }
 
     actionNoteExecute->setText(tr("E&xecute"));
     actionNoteExecute->setShortcut(tr("Ctrl+J"));

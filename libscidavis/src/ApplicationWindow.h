@@ -946,6 +946,10 @@ public slots:
     void scriptPrint(const QString &text);
     //! run the line typed in the console prompt in the current scripting language
     void runConsoleLine();
+    //! open the IPython console window (needs the bundled Python with IPython and qtconsole)
+    void openIPythonConsole(int mode);
+    //! remove the tab that held the IPython console (the console itself lives on)
+    void dropIPythonTab();
 
 protected:
     bool eventFilter(QObject *obj, QEvent *e) override;
@@ -1229,6 +1233,12 @@ private:
     QAction *actionShowPlotDialog, *actionShowScaleDialog, *actionOpenTemplate, *actionSaveTemplate;
     QAction *actionNextWindow;
     QAction *actionPrevWindow;
+    QMenu *ipythonMenu = nullptr;
+    QAction *ipythonModeActions[3] = { nullptr, nullptr, nullptr };
+    QDockWidget *ipythonDock = nullptr; //!< holds the console as a floating window or a bottom panel
+    QPointer<QMdiSubWindow> ipythonTab; //!< holds it when it is shown as a tab
+    QPointer<QWidget> ipythonWidget; //!< the qtconsole widget, created by scidavisIPython.py
+    int ipythonMode = 0; //!< 0 separate window, 1 tab, 2 docked panel
     QAction *actionScriptingLang, *actionRestartScripting, *actionClearTable, *actionGoToCell;
     QAction *actionNoteExecute, *actionNoteExecuteAll, *actionNoteEvaluate, *actionSaveNote;
     QAction *actionAnimate, *actionPerspective, *actionFitFrame, *actionResetRotation;

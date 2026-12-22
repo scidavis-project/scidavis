@@ -57,6 +57,9 @@ public:
     void redirectStdIO() override;
 
     void write(const QString &text) { emit print(text); }
+    //! sys.stdout / sys.stderr protocol, needed by IPython
+    void flush() { }
+    bool isatty() { return false; }
 
     //! like str(object) in Python
     /**

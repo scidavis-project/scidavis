@@ -48,6 +48,8 @@ public:
     ~PythonScript();
 
     void write(const QString &text) { emit print(text); }
+    void flush() { }
+    bool isatty() { return false; }
 
 public slots:
     bool compile(bool for_eval = true) override;

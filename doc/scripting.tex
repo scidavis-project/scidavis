@@ -1090,6 +1090,26 @@ t.setCol(3, np.sqrt(y**2))
       </sect3>
 
       <sect3>
+        <title>IPython console</title>
+
+        <para>With the bundled Python (folder <filename>python</filename> next
+        to the program, including IPython and qtconsole), the command
+        <command>Scripting &rarr; IPython Console</command> opens an IPython
+        console, either in a separate window, in a tab next to the tables and
+        graphs, or in a panel at the bottom of the main window (the choice
+        is remembered). It runs inside &appname;, so it works with the live
+        objects of the open project, not with files: tables, matrices and
+        graphs are reached with <function>table("Table1")</function>,
+        <function>matrix(...)</function>, <function>graph(...)</function>,
+        and new ones are created with <function>newTable(...)</function> or
+        <function>plot(...)</function>. numpy is available as
+        <varname>np</varname>. Changes made from the console (for example
+        <literal>t.setCol(2, t.col(1)*10)</literal>) appear in the project at
+        once. The console offers IPython's history, tab completion and
+        <literal>?</literal> help, and follows the light or dark theme.</para>
+      </sect3>
+
+      <sect3>
         <title>Working with Matrices</title>
 
         <para>We'll assume that you have assigned some matrix to the variable

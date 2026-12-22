@@ -1933,6 +1933,8 @@ class PythonScripting
 %End
 public:
   void write(const QString&);
+  void flush();
+  bool isatty();
 private:
   PythonScripting(const PythonScripting&);
 };
@@ -1943,6 +1945,8 @@ class PythonScript
 %End
 public:
   void write(const QString&);
+  void flush();
+  bool isatty();
 private:
   PythonScript(const PythonScript&);
 };
