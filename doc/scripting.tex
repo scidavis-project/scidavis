@@ -1239,15 +1239,18 @@ l.setScale(int axis, double start, double end, double step=0.0, int majorTicks=5
 type specifies the desired scale type: <varname>0</varname> for <varname>Linear</varname> or <varname>1</varname> for <varname>Log10</varname>
 and <varname>step</varname> defines the size of the interval between the major scale ticks. If not specified (default value is 0.0), the step size is calculated automatically. The other flags should be self-explanatory.</para>
 	  <para>Now, here is how you can export a layer <programlisting width="40">
-l.print()
-l.exportToSVG(filename)
-l.exportToEPS(filename)
-l.exportImage(filename, filetype="PNG", quality=100, transparent=False)
-	  </programlisting> and a graph <programlisting width="40">
-g.print()
-g.exportToSVG(filename)
-g.exportToEPS(filename)
-	  </programlisting></para>
+l.export(filename)                 # the format follows the file extension
+l.exportImage(filename, quality=-1)
+l.exportVector(filename)           # PDF, SVG, ...
+	  </programlisting> and a whole graph window <programlisting width="40">
+g.printDialog()
+g.export(filename)
+g.exportImage(filename, quality=-1)
+g.exportVector(filename)
+g.exportFigure(filename, width_mm)  # figure of a given width, for journals
+g.exportPgfplots(filename)          # LaTeX pgfplots
+	  </programlisting> For a worked example see
+	  <xref linkend="Python-tutorial"/>.</para>
       </sect3>
 
       <sect3>
@@ -1686,6 +1689,161 @@ In [5]: g.setTitle("damped oscillation")
 	     console windows (not in your commands) are written to
 	     <filename>ipython-errors.log</filename> in the program's
 	     folder.</para>
+	   </sect3>
+
+	   <sect3 id="Python-tutorial">
+	     <title>Tutorial: from a table to a figure in IPython</title>
+
+	     <para>This walk-through does a small but complete piece of work
+	     from the IPython console: it creates a table with a noisy
+	     measurement, calculates with numpy, plots the result, fits a
+	     curve, and exports the figure. Everything happens on the live
+	     project, so each step can be watched in the table and graph windows
+	     as it is typed. Open the console with
+	     <command>Scripting &rarr; IPython Console</command> and type the
+	     blocks below one after another (the same text also runs as a
+	     script in a note, or cell by cell, see
+	     <xref linkend="Python-cells"/>). The examples were run as shown.</para>
+
+	     <para><emphasis>1. A table with data.</emphasis> A new table is
+	     created, its columns are named, and two columns are filled from
+	     numpy arrays. (With your own data, take the table that is already in
+	     the project instead: <literal>t = table("Table1")</literal>, and
+	     read a column with <literal>t.col("signal")</literal>.)</para>
+	     <programlisting width="40">
+t = newTable("Decay", 4, 120)             # name, columns, rows
+t.setNames(["t", "signal", "smooth", "residual"])
+
+x = np.linspace(0, 6, 120)
+rng = np.random.default_rng(3)
+y = 2.0*np.exp(-x/1.5) + 0.1 + 0.04*rng.standard_normal(x.size)
+t.setCol("t", x)
+t.setCol("signal", y)
+	     </programlisting>
+
+	     <para>The table window <literal>Decay</literal> appears with 120
+	     rows. <function>newTable</function> takes the name, the number of
+	     columns and the number of rows; <function>setNames</function>
+	     renames the first columns; <function>setCol</function> writes a
+	     whole column, by name or by number counted from 1.</para>
+
+	     <para><emphasis>2. Calculate with numpy.</emphasis> The data are
+	     read back from the table (they could have been edited by hand in
+	     the meantime), a smoothed copy and the residual are computed, and
+	     both are stored in the empty columns.</para>
+	     <programlisting width="40">
+k = np.ones(7) / 7                       # moving average over 7 points
+padded = np.pad(y, 3, mode="edge")       # repeat the end values, so the ends do not sag
+smooth = np.convolve(padded, k, mode="valid")
+t.setCol("smooth", smooth)
+t.setCol("residual", y - smooth)
+print(y.mean(), y.std(), (y - smooth).std())
+	     </programlisting>
+
+	     <para>All numpy functions work on the columns; the results go back
+	     with <function>setCol</function>, and the table updates at once
+	     together with every graph that uses it.</para>
+
+	     <para><emphasis>3. Plot.</emphasis> <function>plot(table, column,
+	     type)</function> makes a new graph window. The column is given as
+	     <literal>tablename_columnname</literal>. The graph has one or more
+	     <emphasis>layers</emphasis>; titles, scales and curves belong to a
+	     layer, which is obtained with <function>activeLayer()</function>.</para>
+	     <programlisting width="40">
+g = plot(t, "Decay_signal", 1)            # 1 = symbols
+l = g.activeLayer()                      # the plot area inside the graph window
+l.insertCurve(t, "Decay_smooth", 0)      # add a second curve, as a line
+l.setTitle("Relaxation")
+l.setXTitle("t (s)")
+l.setYTitle("signal (a.u.)")
+l.setScale(Layer.Bottom, 0, 6)           # x axis from 0 to 6
+	     </programlisting>
+
+	     <para>The curves stay connected to the table: change a cell of
+	     <literal>signal</literal>, or run <function>setCol</function> again,
+	     and the graph redraws. <function>l.numCurves()</function> tells how
+	     many curves the layer has. To plot several columns at once, give a
+	     tuple of names: <literal>plot(t, ("Decay_signal",
+	     "Decay_smooth"), 0)</literal>.</para>
+
+	     <para><emphasis>4. Fit.</emphasis> A fit object is made for a layer
+	     and the name of a curve in it, as in the menu
+	     <command>Analysis &rarr; Fit</command>; the fitted curve is added to
+	     the graph.</para>
+	     <programlisting width="40">
+f = ExponentialFit(l, "Decay_signal")     # y0 + A*exp(-x/t)
+f.guessInitialValues()
+f.fit()
+print(f.formula())
+print(f.results())                       # (A, t, y0)
+print(f.errors())
+print(f.rSquare())
+pt = f.parametersTable("DecayFit")       # the same numbers as a table of the project
+	     </programlisting>
+
+	     <para>The numbers printed for the data above are
+	     <literal>A = 1.997 &plusmn; 0.016</literal>,
+	     <literal>t = 1.504 &plusmn; 0.014</literal>,
+	     <literal>y0 = 0.098 &plusmn; 0.010</literal>, <literal>R&sup2; =
+	     0.997</literal>, close to the values 2, 1.5 and 0.1 that were used
+	     to make the data. Other fit classes are listed in the section
+	     <emphasis>Fitting</emphasis> above (<function>LinearFit</function>,
+	     <function>GaussFit</function>, <function>PolynomialFit</function>
+	     ...); <function>f.setInitialValues(...)</function> sets the start
+	     values by hand when <function>guessInitialValues()</function> is
+	     not enough.</para>
+
+	     <para><emphasis>5. Export.</emphasis> The graph window and the
+	     table can be written to files, in the current folder of the
+	     program or at a full path. <function>exportFigure</function> sets
+	     the width of the figure in millimetres, which is the way to get
+	     the text size right for a journal; <function>exportPgfplots</function>
+	     writes a <literal>.tex</literal> file for LaTeX and the
+	     <literal>.dat</literal> files with the curves next to it.</para>
+	     <programlisting width="40">
+g.exportImage("decay.png")                # raster image
+g.exportVector("decay.pdf")              # vector graphics
+g.exportFigure("decay-journal.pdf", 80)  # 80 mm wide, for a journal column
+g.exportPgfplots("decay.tex")            # LaTeX, pgfplots
+t.exportASCII("decay.txt")               # the data
+	     </programlisting>
+
+	     <para><emphasis>6. Find existing objects.</emphasis> Windows of
+	     the project are found by the name shown in the project explorer,
+	     which is what you need when the project was opened from a file or
+	     built by hand. The default names follow the language of the
+	     program (for example <literal>Table1</literal> and
+	     <literal>Graph1</literal> in English), so ask the object for its
+	     name instead of typing it in a script that others will run.</para>
+	     <programlisting width="40">
+t = table("Decay")                       # a table of the project, by its name
+g = graph("Graph1")                      # a graph window, by its name
+print(t.numRows(), t.names(), g.name())
+	     </programlisting>
+
+	     <para><emphasis>Useful calls at a glance.</emphasis></para>
+	     <variablelist>
+	       <varlistentry><term><function>table(name)</function>, <function>matrix(name)</function>, <function>graph(name)</function>, <function>note(name)</function></term>
+	       <listitem><para>The window of the project with this name, or
+	       <literal>None</literal>.</para></listitem></varlistentry>
+	       <varlistentry><term><function>t.col(c)</function>, <function>t.setCol(c, values)</function></term>
+	       <listitem><para>A column as a numpy array and back
+	       (<xref linkend="Python-numpy"/>).</para></listitem></varlistentry>
+	       <varlistentry><term><function>plot(t, column, type)</function>, <function>quick(x, y)</function></term>
+	       <listitem><para>A graph from a column, or in one call from
+	       arrays.</para></listitem></varlistentry>
+	       <varlistentry><term><function>l.insertCurve(t, column, type)</function>, <function>l.removeCurve(name)</function></term>
+	       <listitem><para>Add or remove a curve of a layer.</para></listitem></varlistentry>
+	       <varlistentry><term><function>l.setTitle</function>, <function>setXTitle</function>, <function>setYTitle</function>, <function>setLegend</function>, <function>setScale</function></term>
+	       <listitem><para>Texts and axis scales of a layer.</para></listitem></varlistentry>
+	       <varlistentry><term><function>g.addLayer()</function>, <function>g.layer(n)</function>, <function>g.arrangeLayers(fit, userSize)</function></term>
+	       <listitem><para>Several plots in one graph window.</para></listitem></varlistentry>
+	       <varlistentry><term><function>g.exportImage</function>, <function>exportVector</function>, <function>exportFigure</function>, <function>exportPgfplots</function></term>
+	       <listitem><para>Write the graph to a file.</para></listitem></varlistentry>
+	     </variablelist>
+
+	     <para>The complete list of classes and methods is in the section
+	     <xref linkend="Python-API"/>.</para>
 	   </sect3>
 
 	   <sect3 id="Python-bundle">
