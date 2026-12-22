@@ -1,5 +1,15 @@
 # SciDAVis changelog (main changes)
 
+=== Release 3.3.1 - 2026-12-23 ===
+Replaces 3.3: in 3.3 the plot buttons and menus did nothing in the default tabbed-windows mode.
+
+- Fixed: with "Windows as tabs" (the default) commands that work on the current window did nothing
+  after a click in a toolbar or menu: no graph was drawn by Graph > Line / Points / ..., Del did not
+  clear the selected data, and about 250 more commands (copy, paste, fit, ...) were affected.
+- Tabs: double click on a tab, or right click > Rename Window / Hide Window / Close Window.
+- Window > Window Geometry is disabled while windows are tabs (it had no effect).
+- An icon for File > Export Graph.
+
 === Release 3.3 - 2026-12-23 ===
 Fixes found while recording the tutorial videos.
 

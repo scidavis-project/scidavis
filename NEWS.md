@@ -1,3 +1,6 @@
+=== Release 3.3.1 ===
+Replaces 3.3: plot commands, Del and other commands did nothing in tabbed-windows mode (the default). Also rename a window from its tab. See ChangeLog.md.
+
 === Release 3.3 ===
 Fixes: crash in Matrix.recalculate() from scripts, results in muParser notes, the scripting language shown on the Formula tab, Fit Wizard function selection, quick() with underscores. See ChangeLog.md.
 
