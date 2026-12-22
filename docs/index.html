@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SciDAVis 3 - scientific data analysis and plotting</title>
+<meta name="description" content="SciDAVis 3: free, portable software for scientific data analysis and plotting on Windows. Tables, 2D and 3D plots, fits, LaTeX labels, Python and IPython scripting.">
+<style>
+:root{--bg:#fff;--fg:#1d2430;--muted:#5b6678;--line:#e3e7ee;--accent:#0b6bcb;--accent2:#d55e00;--card:#f6f8fb}
+@media (prefers-color-scheme:dark){:root{--bg:#10141b;--fg:#e6eaf1;--muted:#9aa5b8;--line:#263041;--accent:#5aa9ff;--accent2:#ff9a4d;--card:#161c26}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:20px;height:56px}
+header.top b{font-size:18px}
+header.top nav{margin-left:auto;display:flex;gap:18px;font-size:15px}
+header.top nav a{text-decoration:none;color:var(--muted)}
+header.top nav a:hover{color:var(--fg)}
+.hero{padding:56px 0 32px;text-align:center}
+.hero h1{font-size:44px;line-height:1.15;margin:0 0 12px}
+.hero p.lead{font-size:20px;color:var(--muted);max-width:720px;margin:0 auto 26px}
+.btn{display:inline-block;padding:12px 22px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;margin:4px}
+.btn.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.small{font-size:14px;color:var(--muted)}
+.shot{margin:36px auto 0;max-width:960px}
+.shot img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.12);background:#fff}
+.shot figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+section{padding:44px 0;border-top:1px solid var(--line)}
+section h2{font-size:28px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font:14px/1.5 ui-monospace,Consolas,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:1fr}.hero h1{font-size:34px}header.top nav{display:none}}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+code{font:14px ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <b>SciDAVis 3</b>
+  <nav>
+    <a href="#features">Features</a><a href="#scripting">Scripting</a><a href="#download">Download</a>
+    <a class="repo" href="#">GitHub</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="wrap">
+  <div class="hero">
+    <h1>Scientific data analysis<br>and plotting</h1>
+    <p class="lead">SciDAVis is free software for tables, publication-quality plots, curve fitting and scripting.
+      Version 3 continues the project after 2.8: modern look, LaTeX in plots, Python with IPython, and a portable Windows build.</p>
+    <a class="btn dl" href="#">Download for Windows</a>
+    <a class="btn alt repo" href="#">View on GitHub</a>
+    <p class="small">Portable zip, no installer, no registry entries. Windows 10/11, 64 bit. Free, GPL.</p>
+    <figure class="shot"><img src="img/console-en.png" alt="SciDAVis 3 with a graph, the IPython console and the side panel"><figcaption>A graph, the IPython console and the side panel with the cheat sheet.</figcaption></figure>
+  </div>
+</div>
+
+<section id="features"><div class="wrap">
+  <h2>What you get</h2>
+  <div class="grid">
+    <div class="card"><h3>Tables and matrices</h3><p>Spreadsheet-like worksheets with formulas, column roles, sorting, statistics and import of text and CSV (UTF-8, comments, header names).</p></div>
+    <div class="card"><h3>2D and 3D plots</h3><p>Line, symbol, bar, pie, vector and contour plots, surfaces and colour maps, with a grid and axes you can control in detail.</p></div>
+    <div class="card"><h3>LaTeX in labels</h3><p>Write <code>$e^{-t/4}\cos 5t$</code> in titles, axis labels and legends. Rendered with MicroTeX, no TeX installation needed.</p></div>
+    <div class="card"><h3>Curve fitting</h3><p>Built-in linear, polynomial, exponential, Gaussian and many other fits, user-defined functions, and scipy if you prefer it.</p></div>
+    <div class="card"><h3>Ready for papers</h3><p>Export as PNG, PDF, SVG, EPS, with journal-width presets in millimetres. Export plots as gnuplot or pgfplots / LaTeX code.</p></div>
+    <div class="card"><h3>Portable</h3><p>Unzip and run. Settings stay in one file next to the program. Updates are checked only when you ask, and installed in one click.</p></div>
+    <div class="card"><h3>Dark theme and HiDPI</h3><p>Light and dark interface, sharp on high-resolution screens. Windows as tabs with a project explorer.</p></div>
+    <div class="card"><h3>Open formats</h3><p>The project file format of SciDAVis is unchanged, so your old projects open as before. Origin projects can be imported.</p></div>
+  </div>
+  <figure class="shot"><img src="img/graph-en.png" alt="Damped oscillation plot with a LaTeX title"><figcaption>Lines, grid and a LaTeX formula in the title.</figcaption></figure>
+</div></section>
+
+<section id="scripting"><div class="wrap">
+  <h2>Python and IPython inside</h2>
+  <div class="two">
+    <div>
+      <p>The program contains Python 3 with numpy, scipy and IPython. The console works with the live project: the tables and graphs you see are objects you can read and change.</p>
+      <p>A side panel lists the project (tables with their columns), the variables of the console and a cheat sheet of commands. A double click puts the code into the console.</p>
+      <p>Notes support <code># %%</code> cells, so a script can be run piece by piece, with the result written under the cell. The Python folder is optional: delete it and you get a smaller program without scripting.</p>
+    </div>
+    <pre>t = table("damped")
+x = t.col("t")            # numpy array
+t.setCol(2, np.exp(-x/4) * np.cos(5*x))
+
+g = plot(t, "y", 0)       # line plot
+l = g.activeLayer()
+l.setTitle(r"$e^{-t/4}\cos 5t$")
+
+g.exportFigure("fig.pdf", 86)  # 86 mm wide</pre>
+  </div>
+  <figure class="shot"><img src="img/project-en.png" alt="The project tab of the side panel next to the IPython console"><figcaption>The Project tab: tables, columns, matrices and graphs of the open project.</figcaption></figure>
+</div></section>
+
+<section id="download"><div class="wrap">
+  <h2>Download</h2>
+  <p><a class="btn dl" href="#">SciDAVis-3.x-win64-portable.zip</a></p>
+  <p>Unpack the zip anywhere and run <code>scidavis.exe</code>. It contains the program, Qt, Python with numpy, scipy and IPython, the fonts for LaTeX and the handbook. Later versions can be installed from the program itself: <b>Help &rarr; Search for Updates</b>.</p>
+  <p class="small">The program is new and not code-signed, so Windows SmartScreen may show a warning: choose "More info" and "Run anyway". Every release lists the SHA-256 of the zip.</p>
+  <p>The source code and the release notes are on <a class="repo" href="#">GitHub</a>. Bug reports and wishes: <a class="issues" href="#">issues</a>.</p>
+</div></section>
+
+<section id="about"><div class="wrap">
+  <h2>About this project</h2>
+  <p>SciDAVis was started in 2007 as a free alternative to commercial data analysis programs, and was developed by its original team until release 2.8 in 2022. Since 3.0 it is developed further here, with the same licence (GNU GPL, version 2 or later), the same project file format and the credits of the original authors preserved in <i>Help &rarr; About</i>.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  SciDAVis is free software under the GNU General Public License. Third-party components and their licences are listed in
+  <a class="notices" href="#">THIRD-PARTY-NOTICES</a>.
+</div></footer>
+
+<script>
+// the only place that knows the address of the project; change it when the repository moves
+var REPO = "sergiokapone/scidavis";
+var base = "https://github.com/" + REPO;
+document.querySelectorAll("a.repo").forEach(function(a){a.href = base;});
+document.querySelectorAll("a.dl").forEach(function(a){a.href = base + "/releases/latest";});
+document.querySelectorAll("a.issues").forEach(function(a){a.href = base + "/issues";});
+document.querySelectorAll("a.notices").forEach(function(a){a.href = base + "/blob/main/THIRD-PARTY-NOTICES.md";});
+</script>
+</body>
+</html>
