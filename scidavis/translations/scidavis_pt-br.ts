@@ -8937,6 +8937,54 @@ s-ésimo zero positivo x_s da função regular cilíndrica de Bessel de ordem n,
         <source>Grid</source>
         <translation type="unfinished">Grades</translation>
     </message>
+    <message>
+        <source>From</source>
+        <translation type="unfinished">De</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation type="unfinished">Até</translation>
+    </message>
+    <message>
+        <source>Major ticks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minor ticks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished">Nenhum</translation>
+    </message>
+    <message>
+        <source>Out</source>
+        <translation type="unfinished">Fora</translation>
+    </message>
+    <message>
+        <source>Both</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In</source>
+        <translation type="unfinished">Dentro</translation>
+    </message>
+    <message>
+        <source>Ticks and lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Major tick length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minor tick length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Axis line width</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PlotWizard</name>

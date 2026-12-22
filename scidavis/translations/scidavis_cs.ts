@@ -8880,6 +8880,54 @@ největší celé číslo menší nebo rovno x.</translation>
         <source>Grid</source>
         <translation type="unfinished">Mřížka</translation>
     </message>
+    <message>
+        <source>From</source>
+        <translation type="unfinished">Od</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation type="unfinished">Do</translation>
+    </message>
+    <message>
+        <source>Major ticks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minor ticks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished">Žádná</translation>
+    </message>
+    <message>
+        <source>Out</source>
+        <translation type="unfinished">Vně</translation>
+    </message>
+    <message>
+        <source>Both</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In</source>
+        <translation type="unfinished">Uvnitř</translation>
+    </message>
+    <message>
+        <source>Ticks and lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Major tick length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minor tick length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Axis line width</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PlotWizard</name>

@@ -9009,6 +9009,54 @@ n 階正則圓柱貝塞爾函數的第 s 個正零 x_s，J_n（x_s）= 0</transl
         <source>Grid</source>
         <translation type="unfinished">柵格</translation>
     </message>
+    <message>
+        <source>From</source>
+        <translation type="unfinished">從</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation type="unfinished">到</translation>
+    </message>
+    <message>
+        <source>Major ticks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minor ticks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Out</source>
+        <translation type="unfinished">外</translation>
+    </message>
+    <message>
+        <source>Both</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In</source>
+        <translation type="unfinished">內</translation>
+    </message>
+    <message>
+        <source>Ticks and lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Major tick length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minor tick length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Axis line width</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PlotWizard</name>

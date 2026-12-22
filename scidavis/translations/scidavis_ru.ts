@@ -602,12 +602,12 @@
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="812"/>
         <source>To &amp;gnuplot script...</source>
-        <translation type="unfinished"></translation>
+        <translation>В скрипт &amp;gnuplot...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="813"/>
         <source>&amp;Open in gnuplot</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Открыть в gnuplot</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="855"/>
@@ -1130,29 +1130,29 @@ in file %2.</source>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4832"/>
         <source>Export to gnuplot</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспорт в gnuplot</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4823"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4832"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4841"/>
         <source>Select a 2D graph first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сначала выберите двумерный график.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="811"/>
         <source>To &amp;pgfplots (.tex)...</source>
-        <translation type="unfinished"></translation>
+        <translation>В &amp;pgfplots (.tex)...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4823"/>
         <source>Export to pgfplots</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспорт в pgfplots</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4841"/>
         <source>Open in gnuplot</source>
-        <translation type="unfinished"></translation>
+        <translation>Открыть в gnuplot</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4895"/>
@@ -1478,12 +1478,12 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7466"/>
         <source>Windows as &amp;tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Окна как &amp;вкладки</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7471"/>
         <source>Fixed-width tabs with &amp;close button</source>
-        <translation type="unfinished"></translation>
+        <translation>Вкладки фиксированной ширины с кнопкой &amp;закрытия</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7481"/>
@@ -3594,12 +3594,12 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12018"/>
         <source>Reopen last project at &amp;startup</source>
-        <translation type="unfinished"></translation>
+        <translation>Открывать последний проект при &amp;запуске</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12022"/>
         <source>&amp;Clear list</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Очистить список</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12126"/>
@@ -4584,122 +4584,122 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="58"/>
         <source>black</source>
-        <translation type="unfinished"></translation>
+        <translation>чёрный</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="64"/>
         <source>red</source>
-        <translation type="unfinished"></translation>
+        <translation>красный</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="68"/>
         <source>green</source>
-        <translation type="unfinished"></translation>
+        <translation>зелёный</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="72"/>
         <source>blue</source>
-        <translation type="unfinished"></translation>
+        <translation>синий</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="76"/>
         <source>cyan</source>
-        <translation type="unfinished"></translation>
+        <translation>голубой</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="80"/>
         <source>magenta</source>
-        <translation type="unfinished"></translation>
+        <translation>пурпурный</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="84"/>
         <source>yellow</source>
-        <translation type="unfinished"></translation>
+        <translation>жёлтый</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="88"/>
         <source>dark yellow</source>
-        <translation type="unfinished"></translation>
+        <translation>тёмно-жёлтый</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="92"/>
         <source>navy</source>
-        <translation type="unfinished"></translation>
+        <translation>тёмно-синий</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="96"/>
         <source>purple</source>
-        <translation type="unfinished"></translation>
+        <translation>фиолетовый</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="100"/>
         <source>wine</source>
-        <translation type="unfinished"></translation>
+        <translation>винный</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="104"/>
         <source>olive</source>
-        <translation type="unfinished"></translation>
+        <translation>оливковый</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="108"/>
         <source>dark cyan</source>
-        <translation type="unfinished"></translation>
+        <translation>тёмно-голубой</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="112"/>
         <source>royal</source>
-        <translation type="unfinished"></translation>
+        <translation>королевский синий</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="116"/>
         <source>orange</source>
-        <translation type="unfinished"></translation>
+        <translation>оранжевый</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="120"/>
         <source>violet</source>
-        <translation type="unfinished"></translation>
+        <translation>сиреневый</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="124"/>
         <source>pink</source>
-        <translation type="unfinished"></translation>
+        <translation>розовый</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="128"/>
         <source>white</source>
-        <translation type="unfinished"></translation>
+        <translation>белый</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="132"/>
         <source>light gray</source>
-        <translation type="unfinished"></translation>
+        <translation>светло-серый</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="136"/>
         <source>gray</source>
-        <translation type="unfinished"></translation>
+        <translation>серый</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="140"/>
         <source>light yellow</source>
-        <translation type="unfinished"></translation>
+        <translation>светло-жёлтый</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="144"/>
         <source>light cyan</source>
-        <translation type="unfinished"></translation>
+        <translation>светло-голубой</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="148"/>
         <source>light magenta</source>
-        <translation type="unfinished"></translation>
+        <translation>светло-пурпурный</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ColorBox.cpp" line="152"/>
         <source>dark gray</source>
-        <translation type="unfinished"></translation>
+        <translation>тёмно-серый</translation>
     </message>
 </context>
 <context>
@@ -4846,77 +4846,77 @@ The following special codes can be used:
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="370"/>
         <source>Vertical lines (X axis)</source>
-        <translation type="unfinished"></translation>
+        <translation>Вертикальные линии (ось X)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="372"/>
         <source>Horizontal lines (Y axis)</source>
-        <translation type="unfinished"></translation>
+        <translation>Горизонтальные линии (ось Y)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="376"/>
         <source>Color</source>
-        <translation type="unfinished">Цвет</translation>
+        <translation>Цвет</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="380"/>
         <source>Line type</source>
-        <translation type="unfinished">Тип линии</translation>
+        <translation>Тип линии</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="382"/>
         <source>Solid</source>
-        <translation type="unfinished">Сплошной</translation>
+        <translation>Сплошная</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="382"/>
         <source>Dashed</source>
-        <translation type="unfinished"></translation>
+        <translation>Штриховая</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="382"/>
         <source>Dotted</source>
-        <translation type="unfinished"></translation>
+        <translation>Пунктирная</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="382"/>
         <source>Dash-dotted</source>
-        <translation type="unfinished"></translation>
+        <translation>Штрихпунктирная</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="383"/>
         <source>Dash-dot-dotted</source>
-        <translation type="unfinished"></translation>
+        <translation>Штрих-два-пунктира</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="386"/>
         <source>Width</source>
-        <translation type="unfinished">Ширина</translation>
+        <translation>Толщина</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="395"/>
         <source>Major grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Основная сетка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="397"/>
         <source>Minor grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Вспомогательная сетка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="617"/>
         <source>gnuplot executable (empty: search PATH)</source>
-        <translation type="unfinished"></translation>
+        <translation>Программа gnuplot (пусто: искать в PATH)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="626"/>
         <source>Browse...</source>
-        <translation type="unfinished"></translation>
+        <translation>Обзор...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="628"/>
         <source>gnuplot executable</source>
-        <translation type="unfinished"></translation>
+        <translation>Программа gnuplot</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="886"/>
@@ -4969,7 +4969,7 @@ The following special codes can be used:
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="924"/>
         <source>Grid</source>
-        <translation type="unfinished">Сетка</translation>
+        <translation>Сетка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="925"/>
@@ -5188,17 +5188,17 @@ The following special codes can be used:
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="992"/>
         <source>Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Тема</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="993"/>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Светлая</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="994"/>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>Тёмная</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="995"/>
@@ -5841,7 +5841,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="101"/>
         <source>Allocator returned: </source>
-        <translation type="unfinished"></translation>
+        <translation>Аллокатор вернул: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="139"/>
@@ -5893,7 +5893,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Correlation.cpp" line="80"/>
         <source>Allocator returned: </source>
-        <translation type="unfinished"></translation>
+        <translation>Аллокатор вернул: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Correlation.cpp" line="112"/>
@@ -6583,7 +6583,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/FFT.cpp" line="209"/>
         <source>Allocator returned: </source>
-        <translation type="unfinished"></translation>
+        <translation>Аллокатор вернул: </translation>
     </message>
 </context>
 <context>
@@ -6760,7 +6760,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="102"/>
         <source>At least one of the axis is not numerical!</source>
-        <translation type="unfinished"></translation>
+        <translation>По крайней мере одна из осей не числовая!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="124"/>
@@ -6771,7 +6771,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="125"/>
         <source>Allocator returned: </source>
-        <translation type="unfinished"></translation>
+        <translation>Аллокатор вернул: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Filter.cpp" line="159"/>
@@ -7089,7 +7089,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="337"/>
         <source>Allocator returned: </source>
-        <translation type="unfinished"></translation>
+        <translation>Аллокатор вернул: </translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="368"/>
@@ -8320,42 +8320,42 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="165"/>
         <source>Journal &amp;figure size (PDF / SVG)</source>
-        <translation type="unfinished"></translation>
+        <translation>Размер &amp;рисунка для журнала (PDF / SVG)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="169"/>
         <source>1 column - 85 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>1 колонка - 85 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="170"/>
         <source>1.5 columns - 120 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>1,5 колонки - 120 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="171"/>
         <source>2 columns - 175 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>2 колонки - 175 мм</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="172"/>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Свой</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="174"/>
         <source>Width (mm)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина (мм)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="179"/>
         <source>Height from the window aspect</source>
-        <translation type="unfinished"></translation>
+        <translation>Высота по пропорциям окна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="182"/>
         <source>Height (mm)</source>
-        <translation type="unfinished"></translation>
+        <translation>Высота (мм)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ImageExportDialog.cpp" line="208"/>
@@ -10146,12 +10146,12 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="798"/>
         <source>Export Error</source>
-        <translation type="unfinished">Ошибка экспорта</translation>
+        <translation>Ошибка экспорта</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="798"/>
         <source>No layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет слоя</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/MultiLayer.cpp" line="1030"/>
@@ -10986,971 +10986,1040 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>PlotDialog</name>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="75"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="79"/>
         <source>Plot details</source>
         <translation>Детали построения</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="91"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="95"/>
         <source>Plot type</source>
         <translation>Тип графика</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="122"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="127"/>
         <source>&amp;Worksheet</source>
         <translation>Рабочая &amp;таблица</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="124"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="129"/>
         <source>&amp;OK</source>
         <translation>&amp;OK</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="127"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="132"/>
         <source>&amp;Cancel</source>
         <translation>&amp;Отмена</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="129"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="134"/>
         <source>&amp;Apply</source>
         <translation>&amp;Применить</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="131"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1200"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1641"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="136"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1323"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1794"/>
         <source>&amp;Plot Associations...</source>
         <translation>&amp;Ассоциации графика...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="286"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="291"/>
         <source>Titles</source>
         <translation>Заголовки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="287"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="292"/>
         <source>Axes Labels</source>
         <translation>Заголовки Осей</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="288"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="293"/>
         <source>Axes Numbers</source>
         <translation>Число осей</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="289"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="294"/>
         <source>Legends</source>
         <translation>Подписи</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="301"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1358"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="306"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1482"/>
         <source>Fonts</source>
         <translation>Шрифты</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="316"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="321"/>
         <source>Background Color</source>
         <translation>Цвет фона</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="319"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="330"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="324"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="335"/>
         <source>Opacity</source>
         <translation>Прозрачность</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="324"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="335"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="329"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="340"/>
         <source>Transparent</source>
         <translation>Прозрачность</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="327"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="332"/>
         <source>Canvas Color</source>
         <translation>Цвет холста</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="338"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="343"/>
         <source>Border Color</source>
         <translation>Цвет границы</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="342"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="401"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="472"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="851"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="879"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="347"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="406"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="595"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="974"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1002"/>
         <source>Width</source>
         <translation>Ширина</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="350"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="355"/>
         <source>Margin</source>
         <translation>Край</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="356"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="361"/>
         <source>Antialiasing</source>
         <translation>Сглаживание</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="359"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="416"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="364"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="421"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="486"/>
         <source>Apply to all layers</source>
         <translation>Применить во всех слоях</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="367"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1097"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1350"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="372"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1220"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1473"/>
         <source>Layer</source>
         <translation>Слой</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="389"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="394"/>
         <source>Vertical lines (X axis)</source>
-        <translation type="unfinished"></translation>
+        <translation>Вертикальные линии (ось X)</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="390"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="395"/>
         <source>Horizontal lines (Y axis)</source>
-        <translation type="unfinished"></translation>
+        <translation>Горизонтальные линии (ось Y)</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="393"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="458"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="846"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="921"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1020"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="398"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="437"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="581"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="969"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1044"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1143"/>
         <source>Color</source>
         <translation>Цвет</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="396"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="401"/>
         <source>Line type</source>
-        <translation type="unfinished">Тип линии</translation>
+        <translation>Тип линии</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="398"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="403"/>
         <source>Solid</source>
-        <translation type="unfinished">Сплошной</translation>
+        <translation>Сплошная</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="398"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="403"/>
         <source>Dashed</source>
-        <translation type="unfinished"></translation>
+        <translation>Штриховая</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="398"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="403"/>
         <source>Dotted</source>
-        <translation type="unfinished"></translation>
+        <translation>Пунктирная</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="398"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="403"/>
         <source>Dash-dotted</source>
-        <translation type="unfinished"></translation>
+        <translation>Штрихпунктирная</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="399"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="404"/>
         <source>Dash-dot-dotted</source>
-        <translation type="unfinished"></translation>
+        <translation>Штрих-два-пунктира</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="414"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="419"/>
         <source>Major grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Основная сетка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="415"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="420"/>
         <source>Minor grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Вспомогательная сетка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="463"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="598"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="855"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="919"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="586"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="721"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="978"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1042"/>
         <source>Style</source>
         <translation>Стиль</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="477"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="600"/>
         <source>Border</source>
         <translation>Край</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="481"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="604"/>
         <source>First color</source>
         <translation>Первый цвет</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="486"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="576"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1394"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1412"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="609"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="699"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1518"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1536"/>
         <source>Pattern</source>
         <translation>Шаблон</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="489"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="612"/>
         <source>Pie radius</source>
         <translation>Радиус ломтя</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="498"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="621"/>
         <source>Fill</source>
         <translation>Заполнение</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="506"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1371"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1474"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="629"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1495"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1599"/>
         <source>Pie</source>
         <translation>Круговая диаграмма</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="513"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="636"/>
         <source>&amp;Scale layers to paper size</source>
         <translation>Ма&amp;сштабировать слои к размерам страницы</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="515"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="638"/>
         <source>Print Crop &amp;Marks</source>
         <translation>Печатать &amp;Метки Обрезки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="522"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1357"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="645"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1481"/>
         <source>Print</source>
         <translation>Печать</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="527"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="650"/>
         <source>Attach curve to: </source>
         <translation>Прикрепить кривую к: </translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="529"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="652"/>
         <source>x Axis</source>
         <translation>Ось x</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="532"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="875"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="440"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="655"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="998"/>
         <source>Bottom</source>
         <translation>Внизу</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="533"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="876"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="440"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="656"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="999"/>
         <source>Top</source>
         <translation>Вверху</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="535"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="658"/>
         <source>y Axis</source>
         <translation>Ось y</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="538"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="873"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="440"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="661"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="996"/>
         <source>Left</source>
         <translation>По левому краю</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="539"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="874"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="440"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="662"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="997"/>
         <source>Right</source>
         <translation>По правому краю</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="547"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1377"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="434"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="670"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1475"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1501"/>
         <source>Axes</source>
         <translation>Оси</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="554"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="677"/>
         <source>Connect</source>
         <translation>Соединить</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="558"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="681"/>
         <source>No line</source>
         <translation>Без линий</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="559"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="682"/>
         <source>Lines</source>
         <translation>Линии</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="560"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="683"/>
         <source>Sticks</source>
         <translation>Штанги</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="561"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="684"/>
         <source>Horizontal Steps</source>
         <translation>Горизонтальные шаги</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="562"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="685"/>
         <source>Dots</source>
         <translation>Точки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="563"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="686"/>
         <source>Spline</source>
         <translation>Сплайн</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="564"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="687"/>
         <source>Vertical Steps</source>
         <translation>Вертикальные шаги</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="570"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="693"/>
         <source>Fill area under curve</source>
         <translation>Заполнить пространство под кривой</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="573"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="696"/>
         <source>Fill color</source>
         <translation>Цвет заполнения</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="585"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1380"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1388"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1492"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="708"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1504"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1512"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1617"/>
         <source>Line</source>
         <translation>Линия</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="601"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="760"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="724"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="883"/>
         <source>Size</source>
         <translation>Размер</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="606"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="766"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="729"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="889"/>
         <source>Fill Color</source>
         <translation>Цвет заполнения</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="610"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="771"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="733"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="894"/>
         <source>Edge Color</source>
         <translation>Цвет грани</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="613"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="775"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="736"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="898"/>
         <source>Edge Width</source>
         <translation>Ширина грани</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="624"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="758"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1384"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1389"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="747"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="881"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1508"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1513"/>
         <source>Symbol</source>
         <translation>Отметка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="632"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1487"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="755"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1612"/>
         <source>Box</source>
         <translation>Короб</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="634"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="734"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="757"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="857"/>
         <source>Type</source>
         <translation>Тип</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="638"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="761"/>
         <source>No Box</source>
         <translation>Без рамки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="639"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="762"/>
         <source>Rectangle</source>
         <translation>Прямоугольник</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="640"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="763"/>
         <source>Diamond</source>
         <translation>Ромб</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="641"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="764"/>
         <source>Perc 10, 25, 75, 90</source>
         <translation>Проц 10, 25, 75, 90</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="642"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="765"/>
         <source>Notch</source>
         <translation>Катушка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="645"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="682"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="768"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="805"/>
         <source>Range</source>
         <translation>Диапазон</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="649"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="688"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1166"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="772"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="811"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1289"/>
         <source>Standard Deviation</source>
         <translation>Среднеквадратичное отклонение</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="650"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="689"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="773"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="812"/>
         <source>Standard Error</source>
         <translation>Стандартная Ошибка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="651"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="774"/>
         <source>Perc 25, 75</source>
         <translation>Проц 25, 75</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="652"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="775"/>
         <source>Perc 10, 90</source>
         <translation>Проц 10, 90</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="653"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="776"/>
         <source>Perc 5, 95</source>
         <translation>Проц 5, 95</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="654"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="777"/>
         <source>Perc 1, 99</source>
         <translation>Проц 1, 99</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="655"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="694"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="778"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="817"/>
         <source>Max-Min</source>
         <translation>Max-Min</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="656"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="695"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="779"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="818"/>
         <source>Constant</source>
         <translation>Константа</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="659"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="698"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="782"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="821"/>
         <source>Percentile (%)</source>
         <translation>Процентиль (%)</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="666"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="789"/>
         <source>Coefficient</source>
         <translation>Коэффициент</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="674"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="797"/>
         <source>Box Width</source>
         <translation>Ширина рамки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="680"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="803"/>
         <source>Whiskers</source>
         <translation>Усы</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="687"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="810"/>
         <source>No Whiskers</source>
         <translation>Без усов</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="690"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="813"/>
         <source>75-25</source>
         <translation>75-25</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="691"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="814"/>
         <source>90-10</source>
         <translation>90-10</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="692"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="815"/>
         <source>95-5</source>
         <translation>95-5</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="693"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="816"/>
         <source>99-1</source>
         <translation>99-1</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="705"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="828"/>
         <source>Coef</source>
         <translation>Коэфф</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="725"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1413"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="848"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1537"/>
         <source>Box/Whiskers</source>
         <translation>Рамка/усы</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="736"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="859"/>
         <source>Max</source>
         <translation>Макс</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="741"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="864"/>
         <source>99%</source>
         <translation>99%</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="745"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1165"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="868"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1288"/>
         <source>Mean</source>
         <translation>Среднее</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="749"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="872"/>
         <source>1%</source>
         <translation>1%</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="753"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="876"/>
         <source>Min</source>
         <translation>Мин</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="785"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1414"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="908"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1538"/>
         <source>Percentile</source>
         <translation>Процентиль</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="800"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="890"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1490"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="923"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1013"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1615"/>
         <source>Image</source>
         <translation>Изображения</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="804"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="927"/>
         <source>&amp;Gray Scale</source>
         <translation>Уровни &amp;серого</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="807"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="930"/>
         <source>&amp;Default Color Map</source>
         <translation>&amp;Цветовая карта по умолчанию</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="810"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="933"/>
         <source>&amp;Custom Color Map</source>
         <translation>&amp;Пользовательская цветовая карта</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="819"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="942"/>
         <source>Contour Lines</source>
         <translation>Линии контура</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="823"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="946"/>
         <source>Levels</source>
         <translation>Уровни</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="833"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="956"/>
         <source>Use &amp;Color Map</source>
         <translation>Использовать шкалу &amp;цветов</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="837"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="960"/>
         <source>Use Default &amp;Pen</source>
         <translation>Использовать перо по &amp;умолчанию</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="866"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="989"/>
         <source>Color Bar Scale</source>
         <translation>Шкала цветов</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="870"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="436"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="993"/>
         <source>Axis</source>
         <translation>Ось</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="890"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1418"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1490"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="436"/>
+        <source>From</source>
+        <translation>От</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="436"/>
+        <source>To</source>
+        <translation>До</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="436"/>
+        <source>Major ticks</source>
+        <translation>Основные деления</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="437"/>
+        <source>Minor ticks</source>
+        <translation>Вспомогательные деления</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="441"/>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="441"/>
+        <source>Out</source>
+        <translation>Наружу</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="441"/>
+        <source>Both</source>
+        <translation>С обеих сторон</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="441"/>
+        <source>In</source>
+        <translation>Внутрь</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="468"/>
+        <source>Ticks and lines</source>
+        <translation>Деления и линии</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="476"/>
+        <source>Major tick length</source>
+        <translation>Длина основных делений</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="478"/>
+        <source>Minor tick length</source>
+        <translation>Длина вспомогательных делений</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="480"/>
+        <source>Axis line width</source>
+        <translation>Толщина линии оси</translation>
+    </message>
+    <message>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1013"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1542"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1615"/>
         <source>Contour</source>
         <translation>Контур</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="907"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1030"/>
         <source>Direction</source>
         <translation>Направление</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="910"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1033"/>
         <source>Plus</source>
         <translation>Плюс</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="912"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1035"/>
         <source>Minus</source>
         <translation>Минус</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="914"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1037"/>
         <source>&amp;X Error Bar</source>
         <translation>Штрихи ошибок по &amp;X</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="926"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1023"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1049"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1146"/>
         <source>Line Width</source>
         <translation>Ширина линии</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="928"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1051"/>
         <source>1</source>
         <translation>1</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="929"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1052"/>
         <source>2</source>
         <translation>2</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="930"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1053"/>
         <source>3</source>
         <translation>3</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="931"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1054"/>
         <source>4</source>
         <translation>4</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="932"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1055"/>
         <source>5</source>
         <translation>5</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="936"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1059"/>
         <source>Cap Width</source>
         <translation>Ширина шляпки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="938"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1061"/>
         <source>8</source>
         <translation>8</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="939"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1062"/>
         <source>10</source>
         <translation>10</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="940"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1063"/>
         <source>12</source>
         <translation>12</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="941"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1064"/>
         <source>16</source>
         <translation>16</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="942"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1065"/>
         <source>20</source>
         <translation>20</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="946"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1069"/>
         <source>Through Symbol</source>
         <translation>Через символ</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="954"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1408"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1472"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1077"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1532"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1597"/>
         <source>Error Bars</source>
         <translation>Шкала ошибок</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="966"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1089"/>
         <source>Automatic Binning</source>
         <translation>Автоматически</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="969"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1092"/>
         <source>&amp;Show statistics</source>
         <translation>&amp;Вывести статистику</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="974"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1097"/>
         <source>Bin Size</source>
         <translation>Размер корзины</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="977"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1100"/>
         <source>Begin</source>
         <translation>Начала</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="980"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1103"/>
         <source>End</source>
         <translation>Конец</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="990"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1398"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1113"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1522"/>
         <source>Histogram Data</source>
         <translation>Данные гистограммы</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1001"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1124"/>
         <source>Gap Between Bars (in %)</source>
         <translation>Промежуток между столбиками (в %)</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1006"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1129"/>
         <source>Offset (in %)</source>
         <translation>Смещение (в %)</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1013"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1395"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1136"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1519"/>
         <source>Spacing</source>
         <translation>Интервал</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1028"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1151"/>
         <source>Arrowheads</source>
         <translation>Наконечники стрелки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1030"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1153"/>
         <source>Length</source>
         <translation>Длина</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1034"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2190"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1157"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2343"/>
         <source>Angle</source>
         <translation>Угол</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1039"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1162"/>
         <source>&amp;Filled</source>
         <translation>&amp;Заполненная</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1043"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2195"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1166"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2348"/>
         <source>End Point</source>
         <translation>Конечная точка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1045"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2196"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1168"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2349"/>
         <source>X End</source>
         <translation>Конец X</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1050"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2197"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1173"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2350"/>
         <source>Y End</source>
         <translation>Конец Y</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1055"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1178"/>
         <source>Position</source>
         <translation>Положение</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1058"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1181"/>
         <source>Tail</source>
         <translation>Хвост</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1059"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1182"/>
         <source>Middle</source>
         <translation>Середина</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1060"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1183"/>
         <source>Head</source>
         <translation>Голова</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1074"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1404"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1197"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1528"/>
         <source>Vector</source>
         <translation>Вектор</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1142"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1158"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1169"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1265"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1281"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1292"/>
         <source>Bins</source>
         <translation>Корзины</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1144"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1163"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1267"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1286"/>
         <source>Histogram and Probabilities for</source>
         <translation>Гистограмма и вероятности для</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1158"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1281"/>
         <source>Quantity</source>
         <translation>Количество</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1158"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1281"/>
         <source>Sum</source>
         <translation>Сумма</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1158"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1281"/>
         <source>Percent</source>
         <translation>Процент</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1167"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1290"/>
         <source>Minimum</source>
         <translation>Минимум</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1168"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1291"/>
         <source>Maximum</source>
         <translation>Максимум</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1194"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1317"/>
         <source>&amp;Delete</source>
         <translation>&amp;Удалить</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1198"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1639"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1321"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1792"/>
         <source>&amp;Edit...</source>
         <translation>&amp;Правка...</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1351"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1474"/>
         <source>Grid</source>
-        <translation type="unfinished">Сетка</translation>
+        <translation>Сетка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1418"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1542"/>
         <source>Colors</source>
         <translation>Цвета</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1476"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1601"/>
         <source>Vertical Bars</source>
         <translation>Вертикальные столбики</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1478"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1603"/>
         <source>Horizontal Bars</source>
         <translation>Горизонтальные столбики</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1480"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1605"/>
         <source>Histogram</source>
         <translation>Гистограмма</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1482"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1607"/>
         <source>Vector XYXY</source>
         <translation>Вектор XYXY</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1483"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1608"/>
         <source>Vector XYAM</source>
         <translation>Вектор XYAM</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1493"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1618"/>
         <source>Scatter</source>
         <translation>Отметки</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1494"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="1619"/>
         <source>Line + Symbol</source>
         <translation>Линия + Отметка</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2027"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2033"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2039"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2087"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2180"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2186"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2192"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2240"/>
         <source>Input error</source>
         <translation>Ошибка ввода</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2027"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2180"/>
         <source>Please enter a valid start limit!</source>
         <translation>Пожалуйста, введите корректную начальную границу!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2033"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2186"/>
         <source>Please enter a valid end limit!</source>
         <translation>Пожалуйста, введите корректную конечную границу!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2039"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2192"/>
         <source>Please enter a valid bin size value!</source>
         <translation>Пожалуйста, введите корректное значение размера корзины!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2064"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2217"/>
         <source>Start limit error</source>
         <translation>Ошибка начальной границы</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2078"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2231"/>
         <source>End limit error</source>
         <translation>Ошибка конечной границы</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2088"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2241"/>
         <source>Please enter limits that satisfy: begin &lt; end!</source>
         <translation>Пожалуйста, введите пределы, удовлетворяющие соотношению: от &lt; до!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2099"/>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2108"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2252"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2261"/>
         <source>Bin size input error</source>
         <translation>Ошибка ввода размера корзины</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2109"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2262"/>
         <source>Please enter a positive bin size value!</source>
         <translation>Пожалуйста, введите положительное значение размера корзины!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2189"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2342"/>
         <source>Vector Data</source>
         <translation>Данные вектора</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2191"/>
+        <location filename="../../libscidavis/src/PlotDialog.cpp" line="2344"/>
         <source>Magnitude</source>
         <translation>Величина</translation>
     </message>
@@ -12697,24 +12766,24 @@ Released</source>
         <location filename="../../libscidavis/src/GnuplotExport.cpp" line="200"/>
         <location filename="../../libscidavis/src/PgfplotsExport.cpp" line="161"/>
         <source>The layer has no curves to export.</source>
-        <translation type="unfinished"></translation>
+        <translation>В слое нет кривых для экспорта.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/GnuplotExport.cpp" line="211"/>
         <source>Export to gnuplot</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспорт в gnuplot</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/GnuplotExport.cpp" line="216"/>
         <location filename="../../libscidavis/src/GnuplotExport.cpp" line="236"/>
         <location filename="../../libscidavis/src/PgfplotsExport.cpp" line="241"/>
         <source>Export Error</source>
-        <translation type="unfinished">Ошибка экспорта</translation>
+        <translation>Ошибка экспорта</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/GnuplotExport.cpp" line="225"/>
         <source>gnuplot not found</source>
-        <translation type="unfinished"></translation>
+        <translation>gnuplot не найден</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/GnuplotExport.cpp" line="226"/>
@@ -12725,7 +12794,7 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/PgfplotsExport.cpp" line="235"/>
         <source>Export to pgfplots</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспорт в pgfplots</translation>
     </message>
 </context>
 <context>

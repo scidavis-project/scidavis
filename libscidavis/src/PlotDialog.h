@@ -123,7 +123,9 @@ protected slots:
     void updateBackgroundTransparency(int alpha);
     void updateCanvasTransparency(int alpha);
     void updateAntialiasing(bool on);
-    void applyGrid(); // grid page: write the controls to the layer(s)
+    void applyGrid();
+    void initAxisPage();
+    void applyAxes(); // grid page: write the controls to the layer(s)
     void updateBorder(int width);
     void pickBackgroundColor(QColor);
     void pickCanvasColor(QColor);
@@ -164,6 +166,15 @@ private:
     ColorMapEditor *colorMapEditor;
     void initGridPage();
     QWidget *gridPage;
+    QWidget *axisPage;
+    struct AxisRow {
+        QCheckBox *show;
+        QLineEdit *from, *to;
+        QComboBox *major, *minor;
+        ColorButton *color;
+    } axRow[4];
+    QSpinBox *axMajLen, *axMinLen, *axLineWidth;
+    QCheckBox *axAllLayers;
     QCheckBox *gridMajX, *gridMajY, *gridMinX, *gridMinY, *gridAllLayers;
     ColorButton *gridMajColor, *gridMinColor;
     QComboBox *gridMajStyle, *gridMinStyle;

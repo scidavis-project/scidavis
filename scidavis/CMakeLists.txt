@@ -28,6 +28,7 @@ set( TS_FILES
   "translations/scidavis_es.ts"
   "translations/scidavis_fr.ts"
   "translations/scidavis_ru.ts"
+  "translations/scidavis_uk.ts"
   "translations/scidavis_ja.ts"
   "translations/scidavis_sv.ts"
   "translations/scidavis_pt-br.ts"
