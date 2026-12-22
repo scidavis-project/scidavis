@@ -42,6 +42,9 @@
 #include <QProxyStyle>
 #include <QStyleOptionTab>
 #include <QTimer>
+#include <QLineEdit>
+#include <QVBoxLayout>
+#include <QKeyEvent>
 #include "CurvesDialog.h"
 #include "PlotDialog.h"
 #include "GnuplotExport.h"
@@ -309,7 +312,19 @@ ApplicationWindow::ApplicationWindow()
     consoleWindow.setWindowTitle(tr("Scripting Console"));
     addDockWidget(Qt::TopDockWidgetArea, &consoleWindow);
     console.setReadOnly(true);
-    consoleWindow.setWidget(&console);
+    {   // output on top, a one-line prompt below (Up/Down browse the history)
+        QWidget *box = new QWidget(&consoleWindow);
+        QVBoxLayout *lay = new QVBoxLayout(box);
+        lay->setContentsMargins(0, 0, 0, 0);
+        lay->setSpacing(2);
+        lay->addWidget(&console, 1);
+        consoleInput = new QLineEdit(box);
+        consoleInput->setPlaceholderText(tr("Type an expression or statement and press Enter"));
+        consoleInput->installEventFilter(this);
+        lay->addWidget(consoleInput);
+        connect(consoleInput, SIGNAL(returnPressed()), this, SLOT(runConsoleLine()));
+        consoleWindow.setWidget(box);
+    }
     consoleWindow.hide();
 #endif
 
@@ -3965,6 +3980,88 @@ void ApplicationWindow::scriptError(const QString &message, const QString &scrip
     Q_UNUSED(scriptName)
     Q_UNUSED(lineNumber)
     QMessageBox::critical(this, tr("SciDAVis") + " - " + tr("Script Error"), message);
+}
+
+bool ApplicationWindow::eventFilter(QObject *obj, QEvent *e)
+{
+    if (obj == consoleInput && e->type() == QEvent::KeyPress && !consoleHistory.isEmpty()) {
+        const int key = static_cast<QKeyEvent *>(e)->key();
+        if (key == Qt::Key_Up || key == Qt::Key_Down) {
+            consoleHistoryPos = qBound(0, consoleHistoryPos + (key == Qt::Key_Up ? -1 : 1),
+                                       int(consoleHistory.size()));
+            consoleInput->setText(consoleHistoryPos < consoleHistory.size()
+                                          ? consoleHistory[consoleHistoryPos]
+                                          : QString());
+            return true;
+        }
+    }
+    return QMainWindow::eventFilter(obj, e);
+}
+
+void ApplicationWindow::runConsoleLine()
+{
+#ifdef SCRIPTING_CONSOLE
+    const QString code = consoleInput->text().trimmed();
+    if (code.isEmpty())
+        return;
+    consoleHistory.removeAll(code);
+    consoleHistory << code;
+    consoleHistoryPos = consoleHistory.size();
+    consoleInput->clear();
+    console.moveCursor(QTextCursor::End);
+    console.insertPlainText(">>> " + code + "\n");
+
+    if (!consoleScript || consoleScript->parent() != scriptEnv) {
+        // (re)created after a change of scripting language; the namespace starts empty again
+        consoleScript = scriptEnv->newScript("", scriptEnv, "<console>");
+        if (!consoleScript)
+            return;
+        consoleScript->setParent(scriptEnv);
+        connect(consoleScript, SIGNAL(print(const QString &)), this,
+                SLOT(scriptPrint(const QString &)));
+        connect(consoleScript, &Script::error, this,
+                [this](const QString &msg, const QString &, int) {
+                    console.moveCursor(QTextCursor::End);
+                    console.insertPlainText(msg + "\n");
+                });
+    }
+    Script *s = consoleScript;
+    auto show = [this](const QVariant &res) {
+        if (res.isValid() && !res.isNull() && res.canConvert(QVariant::String)) {
+            const QString v = res.toString();
+            if (!v.isEmpty())
+                console.insertPlainText(v + "\n");
+        }
+    };
+    if (scriptEnv->objectName() == "Python") {
+        // Python: an expression is stored in __r__ and shown (like a REPL), anything else is
+        // executed as it is; both run in the same namespace, so names survive between lines
+        s->setEmitErrors(false);
+        s->setCode("__r__ = (" + code + "\n)");
+        const bool isExpr = s->compile(false);
+        s->setEmitErrors(true);
+        if (isExpr) {
+            if (s->exec()) {
+                s->setCode("__r__");
+                show(s->eval());
+            }
+        } else {
+            s->setCode(code);
+            s->exec();
+        }
+    } else {
+        s->setCode(code);
+        s->setEmitErrors(true);
+        if (s->compile(true))
+            show(s->eval());
+        else
+            s->exec();
+    }
+    console.moveCursor(QTextCursor::End);
+    console.ensureCursorVisible();
+    // a command may create/activate a window: keep the prompt ready for the next line
+    QTimer::singleShot(0, consoleInput, SLOT(setFocus()));
+#endif
 }
 
 void ApplicationWindow::scriptPrint(const QString &text)

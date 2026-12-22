@@ -31,6 +31,7 @@
 #ifndef APPLICATION_H
 #define APPLICATION_H
 
+#include <QPointer>
 #include <QMainWindow>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
@@ -146,6 +147,10 @@ public:
 #ifdef SCRIPTING_CONSOLE
     QDockWidget consoleWindow;
     QTextEdit console;
+    class QLineEdit *consoleInput = nullptr;
+    QStringList consoleHistory;
+    int consoleHistoryPos = 0;
+    QPointer<Script> consoleScript; //!< one script object so variables survive between lines
 #endif
     QMdiArea d_workspace;
     QToolBar *file_tools, *graph_tools, *table_tools, *plot_tools, *graph_3D_tools, *edit_tools,
@@ -939,6 +944,13 @@ public slots:
     void restartScriptingEnv();
     //! print to scripting console (if available) or to stdout
     void scriptPrint(const QString &text);
+    //! run the line typed in the console prompt in the current scripting language
+    void runConsoleLine();
+
+protected:
+    bool eventFilter(QObject *obj, QEvent *e) override;
+
+public slots:
     //! switches to the given scripting language; if this is the same as the current one and force is true, restart it
     bool setScriptingLang(const QString &lang, bool force = false, bool batch = false);
     void setScriptingLangForBatch(const QString &lang) { setScriptingLang(lang, false, true); }

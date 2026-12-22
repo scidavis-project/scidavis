@@ -211,7 +211,7 @@ try:
 		"cbrt", "exp10", "exp2",
 		"radian", "cosdg", "sindg", "tandg", "cotdg",
 		"log1p", "expm1", "cosm1",
-		"round",
+		# scipy.special.round is a ufunc that would hide the builtin round(x, n)
 	]
 	import_to_global("scipy.special", special_functions, True)
 	have_scipy = True
