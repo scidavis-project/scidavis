@@ -1,0 +1,50 @@
+name: Build
+
+# Builds the program the same way as build.cmd does (MSYS2 UCRT64, Qt 5, Python scripting)
+# to catch broken commits. Releases are made by hand (see ChangeLog.md), nothing is published here.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows-msys2:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-qt5-base
+            mingw-w64-ucrt-x86_64-qt5-svg
+            mingw-w64-ucrt-x86_64-qt5-tools
+            mingw-w64-ucrt-x86_64-qt5-declarative
+            mingw-w64-ucrt-x86_64-qt5-translations
+            mingw-w64-ucrt-x86_64-gsl
+            mingw-w64-ucrt-x86_64-muparser
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-python-numpy
+            mingw-w64-ucrt-x86_64-python-pyqt5
+            mingw-w64-ucrt-x86_64-pyqt-builder
+            mingw-w64-ucrt-x86_64-sip
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DORIGIN_IMPORT=ON -DSEARCH_FOR_UPDATES=ON -DDOWNLOAD_LINKS=OFF -DSCRIPTING_PYTHON=ON
+
+      - name: Build
+        run: cmake --build build -j 4
+
+      - name: The program is built
+        run: ls build/scidavis/scidavis.exe
