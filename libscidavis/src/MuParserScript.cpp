@@ -700,6 +700,19 @@ bool MuParserScript::compile(bool asFunction)
     return true;
 }
 
+bool MuParserScript::exec()
+{
+    // like the Python console, show the value of the expression (notes and the console print it)
+    QVariant result = eval();
+    if (!result.isValid())
+        return false;
+    if (result.type() == QVariant::Double)
+        emit print(QString::number(result.toDouble(), 'g', 12));
+    else if (!result.toString().isEmpty())
+        emit print(result.toString());
+    return true;
+}
+
 QVariant MuParserScript::eval()
 {
     if (compiled != Script::isCompiled && !compile())

@@ -54,7 +54,7 @@ public:
 public slots:
     bool compile(bool asFunction = true) override;
     QVariant eval() override;
-    bool exec() override { return eval().isValid(); }
+    bool exec() override;
     bool setQObject(QObject *value, const char *name) override
     {
         Q_UNUSED(value);
