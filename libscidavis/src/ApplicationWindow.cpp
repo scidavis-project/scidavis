@@ -343,6 +343,13 @@ ApplicationWindow::ApplicationWindow()
     initToolBars();
     initPlot3DToolBar();
     initMainMenu();
+#ifdef SCRIPTING_PYTHON
+    if (ipythonPanelAction && getSettings().value("/General/HelperPanel", false).toBool())
+        QTimer::singleShot(1200, this, [this]() {
+            if (!ipythonPanelVisible())
+                toggleIPythonPanel();
+        });
+#endif
 
     d_workspace.setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     d_workspace.setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
@@ -483,6 +490,10 @@ void ApplicationWindow::initToolBars()
     edit_tools->addAction(actionCopySelection);
     edit_tools->addAction(actionPasteSelection);
     edit_tools->addAction(actionClearSelection);
+#ifdef SCRIPTING_PYTHON
+    if (ipythonPanelAction)
+        edit_tools->addAction(ipythonPanelAction);
+#endif
 
     graph_tools = new QToolBar(tr("Graph"), this);
     graph_tools->setObjectName("graph_tools"); // this is needed for QMainWindow::restoreState()
@@ -887,6 +898,10 @@ void ApplicationWindow::initMainMenu()
     view->addAction(actionShowHistory);
 #ifdef SCRIPTING_CONSOLE
     view->addAction(actionShowConsole);
+#endif
+#ifdef SCRIPTING_PYTHON
+    if (ipythonPanelAction)
+        view->addAction(ipythonPanelAction);
 #endif
 
     graph = new QMenu(this);
@@ -8019,6 +8034,10 @@ void ApplicationWindow::dragEnterEvent(QDragEnterEvent *e)
 
 void ApplicationWindow::closeEvent(QCloseEvent *ce)
 {
+#ifdef SCRIPTING_PYTHON
+    if (ipythonPanelAction) // remember whether the side panel was open, to open it again at the next start
+        getSettings().setValue("/General/HelperPanel", ipythonPanelVisible());
+#endif
     if (!saved) {
         QString s = tr("Save changes to project: <p><b> %1 </b> ?").arg(projectname);
         switch (QMessageBox::information(this, tr("SciDAVis"), s, tr("Yes"), tr("No"), tr("Cancel"),
@@ -11611,6 +11630,8 @@ void ApplicationWindow::createActions()
         ipythonMenu->addSeparator();
         ipythonPanelAction = ipythonMenu->addAction(tr("Side pa&nel: project, variables, cheat sheet"));
         ipythonPanelAction->setCheckable(true);
+        ipythonPanelAction->setIcon(style()->standardIcon(QStyle::SP_FileDialogContentsView));
+        ipythonPanelAction->setIconVisibleInMenu(false);
         ipythonPanelAction->setToolTip(
                 tr("A panel on the right with the tables and graphs of the project, the variables "
                    "of the console and the commands to copy into it"));
