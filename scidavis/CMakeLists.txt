@@ -1,6 +1,7 @@
 set( RESOURCES
   "appicons.qrc"
   "icons.qrc"
+  "svgicons.qrc"
   )
 
 if( WIN32 )

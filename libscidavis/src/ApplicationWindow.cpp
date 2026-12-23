@@ -36,6 +36,7 @@
 #define DOWNLOAD_URI "https://github.com/scidavis-project/scidavis/releases/latest"
 #define UPDATE_REPO "scidavis-project/scidavis"
 
+#include "SvgIcon.h"
 #include "globals.h"
 #include "ApplicationWindow.h"
 #include "CrashHandler.h"
@@ -231,9 +232,9 @@ ApplicationWindow::ApplicationWindow()
 #endif
       lastCopiedLayer(0),
       explorerSplitter(new QSplitter(Qt::Horizontal, &explorerWindow)),
-      actionNextWindow(new QAction(QIcon(QPixmap(":/next.xpm")), tr("&Next", "next window"), this)),
+      actionNextWindow(new QAction(themeIcon("next", ":/next.xpm"), tr("&Next", "next window"), this)),
       actionPrevWindow(
-              new QAction(QIcon(QPixmap(":/prev.xpm")), tr("&Previous", "previous window"), this))
+              new QAction(themeIcon("prev", ":/prev.xpm"), tr("&Previous", "previous window"), this))
 
 {
     setAttribute(Qt::WA_DeleteOnClose);
@@ -487,7 +488,7 @@ void ApplicationWindow::initToolBars()
     QToolButton *btn_new_aspect = new QToolButton(this);
     btn_new_aspect->setMenu(menu_new_aspect);
     btn_new_aspect->setPopupMode(QToolButton::InstantPopup);
-    btn_new_aspect->setIcon(QPixmap(":/new_aspect.xpm"));
+    btn_new_aspect->setIcon(themeIcon("new_aspect", ":/new_aspect.xpm"));
     btn_new_aspect->setToolTip(tr("New Aspect"));
     file_tools->addWidget(btn_new_aspect);
 
@@ -535,7 +536,7 @@ void ApplicationWindow::initToolBars()
     btnPointer = new QAction(tr("Disable &Tools"), this);
     btnPointer->setActionGroup(dataTools);
     btnPointer->setCheckable(true);
-    btnPointer->setIcon(QIcon(QPixmap(":/pointer.xpm")));
+    btnPointer->setIcon(themeIcon("pointer", ":/pointer.xpm"));
     btnPointer->setChecked(true);
     graph_tools->addAction(btnPointer);
 
@@ -545,7 +546,7 @@ void ApplicationWindow::initToolBars()
     QToolButton *btn_layers = new QToolButton(this);
     btn_layers->setMenu(menu_layers);
     btn_layers->setPopupMode(QToolButton::InstantPopup);
-    btn_layers->setIcon(QPixmap(":/arrangeLayers.xpm"));
+    btn_layers->setIcon(themeIcon("arrangeLayers", ":/arrangeLayers.xpm"));
     btn_layers->setToolTip(tr("Manage layers"));
     graph_tools->addWidget(btn_layers);
 
@@ -558,7 +559,7 @@ void ApplicationWindow::initToolBars()
     QToolButton *btn_curves = new QToolButton(this);
     btn_curves->setMenu(menu_curves);
     btn_curves->setPopupMode(QToolButton::InstantPopup);
-    btn_curves->setIcon(QPixmap(":/curves.xpm"));
+    btn_curves->setIcon(themeIcon("curves", ":/curves.xpm"));
     btn_curves->setToolTip(tr("Add curves / error bars"));
     graph_tools->addWidget(btn_curves);
 
@@ -570,13 +571,13 @@ void ApplicationWindow::initToolBars()
     QToolButton *btn_plot_enrichments = new QToolButton(this);
     btn_plot_enrichments->setMenu(menu_plot_enrichments);
     btn_plot_enrichments->setPopupMode(QToolButton::InstantPopup);
-    btn_plot_enrichments->setIcon(QPixmap(":/text.xpm"));
+    btn_plot_enrichments->setIcon(themeIcon("text", ":/text.xpm"));
     btn_plot_enrichments->setToolTip(tr("Enrichments"));
     graph_tools->addWidget(btn_plot_enrichments);
 
     actionAddText = new QAction(tr("Add &Text"), this);
     actionAddText->setShortcut(tr("ALT+T"));
-    actionAddText->setIcon(QIcon(QPixmap(":/text.xpm")));
+    actionAddText->setIcon(themeIcon("text", ":/text.xpm"));
     actionAddText->setCheckable(true);
     connect(actionAddText, SIGNAL(triggered()), this, SLOT(addText()));
     menu_plot_enrichments->addAction(actionAddText);
@@ -585,14 +586,14 @@ void ApplicationWindow::initToolBars()
     btnArrow->setShortcut(tr("CTRL+ALT+A"));
     btnArrow->setActionGroup(dataTools);
     btnArrow->setCheckable(true);
-    btnArrow->setIcon(QIcon(QPixmap(":/arrow.xpm")));
+    btnArrow->setIcon(themeIcon("arrow", ":/arrow.xpm"));
     menu_plot_enrichments->addAction(btnArrow);
 
     btnLine = new QAction(tr("Draw &Line"), this);
     btnLine->setShortcut(tr("CTRL+ALT+L"));
     btnLine->setActionGroup(dataTools);
     btnLine->setCheckable(true);
-    btnLine->setIcon(QIcon(QPixmap(":/lPlot.xpm")));
+    btnLine->setIcon(themeIcon("lPlot", ":/lPlot.xpm"));
     menu_plot_enrichments->addAction(btnLine);
 
     menu_plot_enrichments->addAction(actionTimeStamp);
@@ -605,14 +606,14 @@ void ApplicationWindow::initToolBars()
     btnZoomIn->setShortcut(tr("Ctrl++"));
     btnZoomIn->setActionGroup(dataTools);
     btnZoomIn->setCheckable(true);
-    btnZoomIn->setIcon(QIcon(QPixmap(":/zoom.xpm")));
+    btnZoomIn->setIcon(themeIcon("zoom", ":/zoom.xpm"));
     graph_tools->addAction(btnZoomIn);
 
     btnZoomOut = new QAction(tr("&Zoom Out"), this);
     btnZoomOut->setShortcut(tr("Ctrl+-"));
     btnZoomOut->setActionGroup(dataTools);
     btnZoomOut->setCheckable(true);
-    btnZoomOut->setIcon(QIcon(QPixmap(":/zoomOut.xpm")));
+    btnZoomOut->setIcon(themeIcon("zoomOut", ":/zoomOut.xpm"));
     graph_tools->addAction(btnZoomOut);
 
     graph_tools->addAction(actionUnzoom);
@@ -622,34 +623,34 @@ void ApplicationWindow::initToolBars()
     btnPicker = new QAction(tr("S&creen Reader"), this);
     btnPicker->setActionGroup(dataTools);
     btnPicker->setCheckable(true);
-    btnPicker->setIcon(QIcon(QPixmap(":/cursor_16.xpm")));
+    btnPicker->setIcon(themeIcon("cursor_16", ":/cursor_16.xpm"));
     graph_tools->addAction(btnPicker);
 
     btnCursor = new QAction(tr("&Data Reader"), this);
     btnCursor->setShortcut(tr("CTRL+D"));
     btnCursor->setActionGroup(dataTools);
     btnCursor->setCheckable(true);
-    btnCursor->setIcon(QIcon(QPixmap(":/select.xpm")));
+    btnCursor->setIcon(themeIcon("select", ":/select.xpm"));
     graph_tools->addAction(btnCursor);
 
     btnSelect = new QAction(tr("&Select Data Range"), this);
     btnSelect->setShortcut(tr("ALT+S"));
     btnSelect->setActionGroup(dataTools);
     btnSelect->setCheckable(true);
-    btnSelect->setIcon(QIcon(QPixmap(":/cursors.xpm")));
+    btnSelect->setIcon(themeIcon("cursors", ":/cursors.xpm"));
     graph_tools->addAction(btnSelect);
 
     btnMovePoints = new QAction(tr("&Move Data Points..."), this);
     btnMovePoints->setShortcut(tr("Ctrl+ALT+M"));
     btnMovePoints->setActionGroup(dataTools);
     btnMovePoints->setCheckable(true);
-    btnMovePoints->setIcon(QIcon(QPixmap(":/hand.xpm")));
+    btnMovePoints->setIcon(themeIcon("hand", ":/hand.xpm"));
 
     btnRemovePoints = new QAction(tr("Remove &Bad Data Points..."), this);
     btnRemovePoints->setShortcut(tr("Alt+B"));
     btnRemovePoints->setActionGroup(dataTools);
     btnRemovePoints->setCheckable(true);
-    btnRemovePoints->setIcon(QIcon(QPixmap(":/gomme.xpm")));
+    btnRemovePoints->setIcon(themeIcon("gomme", ":/gomme.xpm"));
 
     connect(dataTools, SIGNAL(triggered(QAction *)), this, SLOT(pickDataTool(QAction *)));
 
@@ -662,7 +663,7 @@ void ApplicationWindow::initToolBars()
     QToolButton *btn_plot_linespoints = new QToolButton(this);
     btn_plot_linespoints->setMenu(menu_plot_linespoints);
     btn_plot_linespoints->setPopupMode(QToolButton::InstantPopup);
-    btn_plot_linespoints->setIcon(QPixmap(":/lpPlot.xpm"));
+    btn_plot_linespoints->setIcon(themeIcon("lpPlot", ":/lpPlot.xpm"));
     btn_plot_linespoints->setToolTip(tr("Lines and/or symbols"));
     plot_tools->addWidget(btn_plot_linespoints);
     menu_plot_linespoints->addAction(actionPlotL);
@@ -677,7 +678,7 @@ void ApplicationWindow::initToolBars()
     QToolButton *btn_plot_bars = new QToolButton(this);
     btn_plot_bars->setMenu(menu_plot_bars);
     btn_plot_bars->setPopupMode(QToolButton::InstantPopup);
-    btn_plot_bars->setIcon(QPixmap(":/vertBars.xpm"));
+    btn_plot_bars->setIcon(themeIcon("vertBars", ":/vertBars.xpm"));
     plot_tools->addWidget(btn_plot_bars);
     menu_plot_bars->addAction(actionPlotVerticalBars);
     menu_plot_bars->addAction(actionPlotHorizontalBars);
@@ -691,7 +692,7 @@ void ApplicationWindow::initToolBars()
     QToolButton *btn_plot_vect = new QToolButton(this);
     btn_plot_vect->setMenu(menu_plot_vect);
     btn_plot_vect->setPopupMode(QToolButton::InstantPopup);
-    btn_plot_vect->setIcon(QPixmap(":/vectXYXY.xpm"));
+    btn_plot_vect->setIcon(themeIcon("vectXYXY", ":/vectXYXY.xpm"));
     plot_tools->addWidget(btn_plot_vect);
     menu_plot_vect->addAction(actionPlotVectXYXY);
     menu_plot_vect->addAction(actionPlotVectXYAM);
@@ -754,7 +755,7 @@ void ApplicationWindow::lockToolbar(const bool status)
         plot_tools->setMovable(false);
         table_tools->setMovable(false);
         matrix_plot_tools->setMovable(false);
-        locktoolbar->setIcon(QIcon(QPixmap(":/lock.xpm")));
+        locktoolbar->setIcon(themeIcon("lock", ":/lock.xpm"));
     } else {
         file_tools->setMovable(true);
         edit_tools->setMovable(true);
@@ -763,7 +764,7 @@ void ApplicationWindow::lockToolbar(const bool status)
         plot_tools->setMovable(true);
         table_tools->setMovable(true);
         matrix_plot_tools->setMovable(true);
-        locktoolbar->setIcon(QIcon(QPixmap(":/unlock.xpm")));
+        locktoolbar->setIcon(themeIcon("unlock", ":/unlock.xpm"));
     }
 }
 
@@ -870,7 +871,7 @@ void ApplicationWindow::initMainMenu()
     file->addSeparator();
 
     exportPlot = file->addMenu(tr("&Export Graph"));
-    exportPlot->setIcon(QIcon(":/export.png"));
+    exportPlot->setIcon(themeIcon("export", ":/export.png"));
     exportPlot->addAction(actionExportGraph);
     exportPlot->addAction(actionExportAllGraphs);
     exportPlot->addSeparator();
@@ -1643,7 +1644,7 @@ public:
 
     static QIcon lighten(const QIcon &icon, const QSize &size)
     {
-        if (icon.isNull())
+        if (icon.isNull() || isThemeIcon(icon)) // the SVG icons already follow the theme
             return icon;
         static QHash<QString, QIcon> cache;
         const QString key = QString::number(icon.cacheKey()) + "/" + QString::number(size.width());
@@ -1716,7 +1717,7 @@ static NoteKind noteKind(const QString &name)
 static QIcon noteIcon(const NoteKind &k)
 {
     if (k.badge.isEmpty())
-        return QIcon(QPixmap(":/note.xpm"));
+        return themeIcon("note", ":/note.xpm");
     static QHash<QString, QIcon> cache;
     if (cache.contains(k.badge))
         return cache.value(k.badge);
@@ -2263,7 +2264,7 @@ void ApplicationWindow::initPlot3D(Graph3D *plot)
     plot->setFolder(current_folder);
     connectSurfacePlot(plot);
 
-    plot->setWindowIcon(QPixmap(":/trajectory.xpm"));
+    plot->setWindowIcon(themeIcon("trajectory", ":/trajectory.xpm"));
     plot->show();
     plot->setFocus();
 
@@ -2578,7 +2579,7 @@ void ApplicationWindow::initBareMultilayerPlot(MultiLayer *g, const QString &nam
 
     g->setWindowTitle(label);
     g->setName(label);
-    g->setWindowIcon(QPixmap(":/graph.xpm"));
+    g->setWindowIcon(themeIcon("graph", ":/graph.xpm"));
     g->setScaleLayersOnPrint(d_scale_plots_on_print);
     g->printCropmarks(d_print_cropmarks);
 
@@ -2785,7 +2786,7 @@ Table *ApplicationWindow::newHiddenTable(const QString &name, const QString &lab
 void ApplicationWindow::initTable(Table *w)
 {
     d_workspace.addSubWindow(w);
-    w->setWindowIcon(QPixmap(":/worksheet.xpm"));
+    w->setWindowIcon(themeIcon("worksheet", ":/worksheet.xpm"));
     current_folder->addWindow(w);
     w->setFolder(current_folder);
     addListViewItem(w);
@@ -2968,7 +2969,7 @@ Table *ApplicationWindow::convertMatrixToTable()
 void ApplicationWindow::initMatrix(Matrix *m)
 {
     d_workspace.addSubWindow(m);
-    m->setWindowIcon(QPixmap(":/matrix.xpm"));
+    m->setWindowIcon(themeIcon("matrix", ":/matrix.xpm"));
     m->askOnCloseEvent(confirmCloseMatrix);
     m->setNumericFormat(d_default_numeric_format, d_decimal_digits);
     m->setFolder(current_folder);
@@ -8139,7 +8140,7 @@ void ApplicationWindow::windowsMenuAboutToShow()
     windowsMenu->addSeparator();
     windowsMenu->addAction(actionResizeActiveWindow);
     windowsMenu->addAction(tr("&Hide Window"), this, SLOT(hideActiveWindow()));
-    windowsMenu->addAction(QPixmap(":/close.xpm"), tr("Close &Window"), this,
+    windowsMenu->addAction(themeIcon("close", ":/close.xpm"), tr("Close &Window"), this,
                            SLOT(closeActiveWindow()), Qt::CTRL + Qt::Key_W);
 
     if (n > 0 && n < 10) {
@@ -8180,7 +8181,7 @@ QMenu *ApplicationWindow::showMarkerPopupMenuImpl()
     auto markerMenu = new QMenu(this);
 
     if (g->imageMarkerSelected()) {
-        markerMenu->addAction(QPixmap(":/pixelProfile.xpm"), tr("&View Pixel Line profile"), this,
+        markerMenu->addAction(themeIcon("pixelProfile", ":/pixelProfile.xpm"), tr("&View Pixel Line profile"), this,
                               SLOT(pixelLineProfile()));
         markerMenu->addAction(tr("&Intensity Matrix"), this, SLOT(intensityTable()));
         markerMenu->addSeparator();
@@ -8188,7 +8189,7 @@ QMenu *ApplicationWindow::showMarkerPopupMenuImpl()
 
     markerMenu->addAction(IconLoader::load("edit-cut"), tr("&Cut"), this, SLOT(cutSelection()));
     markerMenu->addAction(IconLoader::load("edit-copy"), tr("&Copy"), this, SLOT(copySelection()));
-    markerMenu->addAction(QPixmap(":/erase.xpm"), tr("&Delete"), this, SLOT(clearSelection()));
+    markerMenu->addAction(themeIcon("erase", ":/erase.xpm"), tr("&Delete"), this, SLOT(clearSelection()));
     markerMenu->addSeparator();
     if (g->arrowMarkerSelected())
         markerMenu->addAction(tr("&Properties..."), this, SLOT(showLineDialog()));
@@ -8444,7 +8445,7 @@ QMenu *ApplicationWindow::showListViewPopupMenuImpl()
     window->addAction(actionNewGraph);
     window->addAction(actionNewFunctionPlot);
     window->addAction(actionNewSurfacePlot);
-    cm->addAction(QPixmap(":/newfolder.xpm"), tr("New F&older"), this, SLOT(addFolder()),
+    cm->addAction(themeIcon("newfolder", ":/newfolder.xpm"), tr("New F&older"), this, SLOT(addFolder()),
                   Qt::Key_F7);
     cm->addSeparator();
     cm->addAction(tr("Auto &Column Width"), &lv, SLOT(adjustColumns()));
@@ -8657,16 +8658,16 @@ void ApplicationWindow::showGraphContextMenu()
         exports->addAction(tr("&Window"), this, SLOT(exportGraph()));
 
         QMenu *prints = cm.addMenu(tr("&Print"));
-        prints->setIcon(QPixmap(":/fileprint.xpm"));
+        prints->setIcon(themeIcon("fileprint", ":/fileprint.xpm"));
         prints->addAction(tr("&Layer"), plot, SLOT(printActiveLayer()));
         prints->addAction(tr("&Window"), plot, SLOT(print()));
 
         cm.addSeparator();
-        cm.addAction(QPixmap(":/resize.xpm"), tr("&Geometry..."), plot,
+        cm.addAction(themeIcon("resize", ":/resize.xpm"), tr("&Geometry..."), plot,
                      SIGNAL(showGeometryDialog()));
         cm.addAction(tr("P&roperties..."), this, SLOT(showGeneralPlotDialog()));
         cm.addSeparator();
-        cm.addAction(QPixmap(":/close.xpm"), tr("&Delete Layer"), plot, SLOT(confirmRemoveLayer()));
+        cm.addAction(themeIcon("close", ":/close.xpm"), tr("&Delete Layer"), plot, SLOT(confirmRemoveLayer()));
         cm.exec(QCursor::pos());
     }
 }
@@ -8774,16 +8775,16 @@ void ApplicationWindow::showLayerButtonContextMenu()
         exports->addAction(tr("&Window"), this, SLOT(exportGraph()));
 
         QMenu *prints = cm.addMenu(tr("&Print"));
-        prints->setIcon(QPixmap(":/fileprint.xpm"));
+        prints->setIcon(themeIcon("fileprint", ":/fileprint.xpm"));
         prints->addAction(tr("&Layer"), plot, SLOT(printActiveLayer()));
         prints->addAction(tr("&Window"), plot, SLOT(print()));
 
         cm.addSeparator();
-        cm.addAction(QPixmap(":/resize.xpm"), tr("&Geometry..."), plot,
+        cm.addAction(themeIcon("resize", ":/resize.xpm"), tr("&Geometry..."), plot,
                      SIGNAL(showGeometryDialog()));
         cm.addAction(tr("P&roperties..."), this, SLOT(showGeneralPlotDialog()));
         cm.addSeparator();
-        cm.addAction(QPixmap(":/close.xpm"), tr("&Delete Layer"), plot, SLOT(confirmRemoveLayer()));
+        cm.addAction(themeIcon("close", ":/close.xpm"), tr("&Delete Layer"), plot, SLOT(confirmRemoveLayer()));
         cm.exec(QCursor::pos());
     }
 }
@@ -8834,7 +8835,7 @@ void ApplicationWindow::showWindowContextMenu()
                 cm.addAction(tr("Choose &Matrix..."), this, SLOT(change3DMatrix()));
             else if (g->userFunction())
                 cm.addAction(actionEditSurfacePlot);
-            cm.addAction(QPixmap(":/erase.xpm"), tr("C&lear"), g, SLOT(clearData()));
+            cm.addAction(themeIcon("erase", ":/erase.xpm"), tr("C&lear"), g, SLOT(clearData()));
         }
 
         cm.addSeparator();
@@ -8855,12 +8856,12 @@ void ApplicationWindow::showWindowContextMenu()
         cm.addAction(tr("&Insert Row"), t, SLOT(insertRow()));
         cm.addAction(tr("&Insert Column"), t, SLOT(insertColumn()));
         if (t->rowsSelected()) {
-            cm.addAction(QPixmap(":/close.xpm"), tr("&Delete Rows"), t, SLOT(deleteSelectedRows()));
+            cm.addAction(themeIcon("close", ":/close.xpm"), tr("&Delete Rows"), t, SLOT(deleteSelectedRows()));
         } else if (t->columnsSelected()) {
-            cm.addAction(QPixmap(":/close.xpm"), tr("&Delete Columns"), t,
+            cm.addAction(themeIcon("close", ":/close.xpm"), tr("&Delete Columns"), t,
                          SLOT(deleteSelectedColumns()));
         }
-        cm.addAction(QPixmap(":/erase.xpm"), tr("Clea&r"), t, SLOT(clearSelection()));
+        cm.addAction(themeIcon("erase", ":/erase.xpm"), tr("Clea&r"), t, SLOT(clearSelection()));
     }
     cm.exec(QCursor::pos());
 }
@@ -9483,15 +9484,15 @@ void ApplicationWindow::initPlot3DToolBar()
 
     coord = new QActionGroup(this);
     Box = new QAction(coord);
-    Box->setIcon(QIcon(QPixmap(":/box.xpm")));
+    Box->setIcon(themeIcon("box", ":/box.xpm"));
     Box->setCheckable(true);
 
     Frame = new QAction(coord);
-    Frame->setIcon(QIcon(QPixmap(":/free_axes.xpm")));
+    Frame->setIcon(themeIcon("free_axes", ":/free_axes.xpm"));
     Frame->setCheckable(true);
 
     None = new QAction(coord);
-    None->setIcon(QIcon(QPixmap(":/no_axes.xpm")));
+    None->setIcon(themeIcon("no_axes", ":/no_axes.xpm"));
     None->setCheckable(true);
 
     graph_3D_tools->addAction(Frame);
@@ -9507,22 +9508,22 @@ void ApplicationWindow::initPlot3DToolBar()
     grids->setExclusive(false);
     front = new QAction(grids);
     front->setCheckable(true);
-    front->setIcon(QIcon(QPixmap(":/frontGrid.xpm")));
+    front->setIcon(themeIcon("frontGrid", ":/frontGrid.xpm"));
     back = new QAction(grids);
     back->setCheckable(true);
-    back->setIcon(QIcon(QPixmap(":/backGrid.xpm")));
+    back->setIcon(themeIcon("backGrid", ":/backGrid.xpm"));
     right = new QAction(grids);
     right->setCheckable(true);
-    right->setIcon(QIcon(QPixmap(":/leftGrid.xpm")));
+    right->setIcon(themeIcon("leftGrid", ":/leftGrid.xpm"));
     left = new QAction(grids);
     left->setCheckable(true);
-    left->setIcon(QIcon(QPixmap(":/rightGrid.xpm")));
+    left->setIcon(themeIcon("rightGrid", ":/rightGrid.xpm"));
     ceil = new QAction(grids);
     ceil->setCheckable(true);
-    ceil->setIcon(QIcon(QPixmap(":/ceilGrid.xpm")));
+    ceil->setIcon(themeIcon("ceilGrid", ":/ceilGrid.xpm"));
     floor = new QAction(grids);
     floor->setCheckable(true);
-    floor->setIcon(QIcon(QPixmap(":/floorGrid.xpm")));
+    floor->setIcon(themeIcon("floorGrid", ":/floorGrid.xpm"));
 
     graph_3D_tools->addAction(front);
     graph_3D_tools->addAction(back);
@@ -9535,20 +9536,20 @@ void ApplicationWindow::initPlot3DToolBar()
 
     actionPerspective = new QAction(this);
     actionPerspective->setCheckable(true);
-    actionPerspective->setIcon(QPixmap(":/perspective.xpm"));
+    actionPerspective->setIcon(themeIcon("perspective", ":/perspective.xpm"));
     graph_3D_tools->addAction(actionPerspective);
     actionPerspective->setChecked(!orthogonal3DPlots);
     connect(actionPerspective, SIGNAL(toggled(bool)), this, SLOT(togglePerspective(bool)));
 
     actionResetRotation = new QAction(this);
     actionResetRotation->setCheckable(false);
-    actionResetRotation->setIcon(QPixmap(":/reset_rotation.xpm"));
+    actionResetRotation->setIcon(themeIcon("reset_rotation", ":/reset_rotation.xpm"));
     graph_3D_tools->addAction(actionResetRotation);
     connect(actionResetRotation, SIGNAL(triggered()), this, SLOT(resetRotation()));
 
     actionFitFrame = new QAction(this);
     actionFitFrame->setCheckable(false);
-    actionFitFrame->setIcon(QPixmap(":/fit_frame.xpm"));
+    actionFitFrame->setIcon(themeIcon("fit_frame", ":/fit_frame.xpm"));
     graph_3D_tools->addAction(actionFitFrame);
     connect(actionFitFrame, SIGNAL(triggered()), this, SLOT(fitFrameToLayer()));
 
@@ -9559,33 +9560,33 @@ void ApplicationWindow::initPlot3DToolBar()
     wireframe = new QAction(plotstyle);
     wireframe->setCheckable(true);
     wireframe->setEnabled(true);
-    wireframe->setIcon(QIcon(QPixmap(":/lineMesh.xpm")));
+    wireframe->setIcon(themeIcon("lineMesh", ":/lineMesh.xpm"));
     hiddenline = new QAction(plotstyle);
     hiddenline->setCheckable(true);
     hiddenline->setEnabled(true);
-    hiddenline->setIcon(QIcon(QPixmap(":/grid_only.xpm")));
+    hiddenline->setIcon(themeIcon("grid_only", ":/grid_only.xpm"));
     polygon = new QAction(plotstyle);
     polygon->setCheckable(true);
     polygon->setEnabled(true);
-    polygon->setIcon(QIcon(QPixmap(":/no_grid.xpm")));
+    polygon->setIcon(themeIcon("no_grid", ":/no_grid.xpm"));
     filledmesh = new QAction(plotstyle);
     filledmesh->setCheckable(true);
-    filledmesh->setIcon(QIcon(QPixmap(":/grid_poly.xpm")));
+    filledmesh->setIcon(themeIcon("grid_poly", ":/grid_poly.xpm"));
     pointstyle = new QAction(plotstyle);
     pointstyle->setCheckable(true);
-    pointstyle->setIcon(QIcon(QPixmap(":/pointsMesh.xpm")));
+    pointstyle->setIcon(themeIcon("pointsMesh", ":/pointsMesh.xpm"));
 
     conestyle = new QAction(plotstyle);
     conestyle->setCheckable(true);
-    conestyle->setIcon(QIcon(QPixmap(":/cones.xpm")));
+    conestyle->setIcon(themeIcon("cones", ":/cones.xpm"));
 
     crossHairStyle = new QAction(plotstyle);
     crossHairStyle->setCheckable(true);
-    crossHairStyle->setIcon(QIcon(QPixmap(":/crosses.xpm")));
+    crossHairStyle->setIcon(themeIcon("crosses", ":/crosses.xpm"));
 
     barstyle = new QAction(plotstyle);
     barstyle->setCheckable(true);
-    barstyle->setIcon(QIcon(QPixmap(":/plot_bars.xpm")));
+    barstyle->setIcon(themeIcon("plot_bars", ":/plot_bars.xpm"));
 
     graph_3D_tools->addAction(barstyle);
     graph_3D_tools->addAction(pointstyle);
@@ -9606,13 +9607,13 @@ void ApplicationWindow::initPlot3DToolBar()
     floorstyle = new QActionGroup(this);
     floordata = new QAction(floorstyle);
     floordata->setCheckable(true);
-    floordata->setIcon(QIcon(QPixmap(":/floor.xpm")));
+    floordata->setIcon(themeIcon("floor", ":/floor.xpm"));
     flooriso = new QAction(floorstyle);
     flooriso->setCheckable(true);
-    flooriso->setIcon(QIcon(QPixmap(":/isolines.xpm")));
+    flooriso->setIcon(themeIcon("isolines", ":/isolines.xpm"));
     floornone = new QAction(floorstyle);
     floornone->setCheckable(true);
-    floornone->setIcon(QIcon(QPixmap(":/no_floor.xpm")));
+    floornone->setIcon(themeIcon("no_floor", ":/no_floor.xpm"));
 
     graph_3D_tools->addAction(floordata);
     graph_3D_tools->addAction(flooriso);
@@ -9623,7 +9624,7 @@ void ApplicationWindow::initPlot3DToolBar()
 
     actionAnimate = new QAction(this);
     actionAnimate->setCheckable(true);
-    actionAnimate->setIcon(QPixmap(":/movie.xpm"));
+    actionAnimate->setIcon(themeIcon("movie", ":/movie.xpm"));
     graph_3D_tools->addAction(actionAnimate);
 
     connect(actionAnimate, SIGNAL(toggled(bool)), this, SLOT(toggle3DAnimation(bool)));
@@ -11188,7 +11189,7 @@ void ApplicationWindow::applyTabbedWindows(bool on)
                     QMenu m(this);
                     m.addAction(tr("&Rename Window"), this, SLOT(renameActiveWindow()));
                     m.addAction(tr("&Hide Window"), this, SLOT(hideActiveWindow()));
-                    m.addAction(QPixmap(":/close.xpm"), tr("Close &Window"), this,
+                    m.addAction(themeIcon("close", ":/close.xpm"), tr("Close &Window"), this,
                                 SLOT(closeActiveWindow()));
                     m.exec(tb->mapToGlobal(pos));
                 });
@@ -11333,38 +11334,38 @@ void ApplicationWindow::setPlot3DOptions()
 
 void ApplicationWindow::createActions()
 {
-    actionNewProject = new QAction(QIcon(QPixmap(":/new.xpm")), tr("New &Project"), this);
+    actionNewProject = new QAction(themeIcon("new", ":/new.xpm"), tr("New &Project"), this);
     actionNewProject->setShortcut(tr("Ctrl+N"));
     connect(actionNewProject, SIGNAL(triggered()), this, SLOT(newProject()));
 
-    actionNewGraph = new QAction(QIcon(QPixmap(":/new_graph.xpm")), tr("New &Graph"), this);
+    actionNewGraph = new QAction(themeIcon("new_graph", ":/new_graph.xpm"), tr("New &Graph"), this);
     actionNewGraph->setShortcut(tr("Ctrl+G"));
     connect(actionNewGraph, SIGNAL(triggered()), this, SLOT(newGraph()));
 
-    actionNewNote = new QAction(QIcon(QPixmap(":/new_note.xpm")), tr("New &Note / Script"), this);
+    actionNewNote = new QAction(themeIcon("new_note", ":/new_note.xpm"), tr("New &Note / Script"), this);
     actionNewNote->setShortcut(tr("Ctrl+ALT+N"));
     connect(actionNewNote, SIGNAL(triggered()), this, SLOT(newNote()));
 
-    actionNewTable = new QAction(QIcon(QPixmap(":/table.xpm")), tr("New &Table"), this);
+    actionNewTable = new QAction(themeIcon("table", ":/table.xpm"), tr("New &Table"), this);
     actionNewTable->setShortcut(tr("Ctrl+T"));
     connect(actionNewTable, SIGNAL(triggered()), this, SLOT(newTable()));
 
-    actionNewMatrix = new QAction(QIcon(QPixmap(":/new_matrix.xpm")), tr("New &Matrix"), this);
+    actionNewMatrix = new QAction(themeIcon("new_matrix", ":/new_matrix.xpm"), tr("New &Matrix"), this);
     actionNewMatrix->setShortcut(tr("Ctrl+M"));
     connect(actionNewMatrix, SIGNAL(triggered()), this, SLOT(newMatrix()));
 
     actionNewFunctionPlot =
-            new QAction(QIcon(QPixmap(":/newF.xpm")), tr("New &Function Plot"), this);
+            new QAction(themeIcon("newF", ":/newF.xpm"), tr("New &Function Plot"), this);
     actionNewFunctionPlot->setShortcut(tr("Ctrl+F"));
     connect(actionNewFunctionPlot, SIGNAL(triggered()), this, SLOT(functionDialog()));
 
     actionNewSurfacePlot =
-            new QAction(QIcon(QPixmap(":/newFxy.xpm")), tr("New 3D &Surface Plot"), this);
+            new QAction(themeIcon("newFxy", ":/newFxy.xpm"), tr("New 3D &Surface Plot"), this);
     actionNewSurfacePlot->setShortcut(tr("Ctrl+ALT+Z"));
     connect(actionNewSurfacePlot, SIGNAL(triggered()), this, SLOT(newSurfacePlot()));
 
     // FIXME: "..." should be added before translating, but this would break translations
-    actionOpen = new QAction(QIcon(QPixmap(":/fileopen.xpm")), tr("&Open") + "...", this);
+    actionOpen = new QAction(themeIcon("fileopen", ":/fileopen.xpm"), tr("&Open") + "...", this);
     actionOpen->setShortcut(tr("Ctrl+O"));
     connect(actionOpen, SIGNAL(triggered()), this, SLOT(open()));
 
@@ -11375,7 +11376,7 @@ void ApplicationWindow::createActions()
     actionImportImage = new QAction(tr("Import I&mage..."), this);
     connect(actionImportImage, SIGNAL(triggered()), this, SLOT(importImage()));
 
-    actionSaveProject = new QAction(QIcon(QPixmap(":/filesave.xpm")), tr("&Save Project"), this);
+    actionSaveProject = new QAction(themeIcon("filesave", ":/filesave.xpm"), tr("&Save Project"), this);
     actionSaveProject->setShortcut(tr("Ctrl+S"));
     connect(actionSaveProject, SIGNAL(triggered()), this, SLOT(saveProject()));
     savedProject();
@@ -11384,17 +11385,17 @@ void ApplicationWindow::createActions()
     connect(actionSaveProjectAs, SIGNAL(triggered()), this, SLOT(saveProjectAs()));
 
     actionOpenTemplate =
-            new QAction(QIcon(QPixmap(":/open_template.xpm")), tr("Open Temp&late..."), this);
+            new QAction(themeIcon("open_template", ":/open_template.xpm"), tr("Open Temp&late..."), this);
     connect(actionOpenTemplate, SIGNAL(triggered()), this, SLOT(openTemplate()));
 
     actionSaveTemplate =
-            new QAction(QIcon(QPixmap(":/save_template.xpm")), tr("Save As &Template..."), this);
+            new QAction(themeIcon("save_template", ":/save_template.xpm"), tr("Save As &Template..."), this);
     connect(actionSaveTemplate, SIGNAL(triggered()), this, SLOT(saveAsTemplate()));
 
     actionSaveNote = new QAction(tr("Save Note As..."), this);
     connect(actionSaveNote, SIGNAL(triggered()), this, SLOT(saveNoteAs()));
 
-    actionLoad = new QAction(QIcon(QPixmap(":/import.xpm")), tr("&Import text / CSV..."), this);
+    actionLoad = new QAction(themeIcon("import", ":/import.xpm"), tr("&Import text / CSV..."), this);
     connect(actionLoad, SIGNAL(triggered()), this, SLOT(importASCII()));
 
     actionUndo = new QAction(IconLoader::load("edit-undo"), tr("&Undo"), this);
@@ -11407,7 +11408,7 @@ void ApplicationWindow::createActions()
     connect(actionRedo, SIGNAL(triggered()), this, SLOT(redo()));
     actionRedo->setEnabled(false);
 
-    actionCopyWindow = new QAction(QIcon(QPixmap(":/duplicate.xpm")), tr("&Duplicate"), this);
+    actionCopyWindow = new QAction(themeIcon("duplicate", ":/duplicate.xpm"), tr("&Duplicate"), this);
     connect(actionCopyWindow, SIGNAL(triggered()), this, SLOT(clone()));
 
     actionCutSelection = new QAction(IconLoader::load("edit-cut"), tr("Cu&t Selection"), this);
@@ -11424,16 +11425,16 @@ void ApplicationWindow::createActions()
     connect(actionPasteSelection, SIGNAL(triggered()), this, SLOT(pasteSelection()));
 
     actionClearSelection =
-            new QAction(QIcon(QPixmap(":/erase.xpm")), tr("&Delete Selection"), this);
+            new QAction(themeIcon("erase", ":/erase.xpm"), tr("&Delete Selection"), this);
     actionClearSelection->setShortcut(tr("Del", "delete key"));
     connect(actionClearSelection, SIGNAL(triggered()), this, SLOT(clearSelection()));
 
-    locktoolbar = new QAction(QIcon(QPixmap(":/unlock.xpm")), tr("&Lock Toolbars"), this);
+    locktoolbar = new QAction(themeIcon("unlock", ":/unlock.xpm"), tr("&Lock Toolbars"), this);
     locktoolbar->setCheckable(true);
     connect(locktoolbar, SIGNAL(toggled(bool)), this, SLOT(lockToolbar(bool)));
 
     actionShowExplorer = explorerWindow.toggleViewAction();
-    actionShowExplorer->setIcon(QPixmap(":/folder.xpm"));
+    actionShowExplorer->setIcon(themeIcon("folder", ":/folder.xpm"));
     actionShowExplorer->setShortcut(tr("Ctrl+E"));
 
     actionShowLog = logWindow.toggleViewAction();
@@ -11446,18 +11447,18 @@ void ApplicationWindow::createActions()
     actionShowConsole = consoleWindow.toggleViewAction();
 #endif
 
-    actionAddLayer = new QAction(QIcon(QPixmap(":/newLayer.xpm")), tr("Add La&yer"), this);
+    actionAddLayer = new QAction(themeIcon("newLayer", ":/newLayer.xpm"), tr("Add La&yer"), this);
     actionAddLayer->setShortcut(tr("ALT+L"));
     connect(actionAddLayer, SIGNAL(triggered()), this, SLOT(addLayer()));
 
     // FIXME: "..." should be added before translating, but this would break translations
     actionShowLayerDialog =
-            new QAction(QIcon(QPixmap(":/arrangeLayers.xpm")), tr("Arran&ge Layers") + "...", this);
+            new QAction(themeIcon("arrangeLayers", ":/arrangeLayers.xpm"), tr("Arran&ge Layers") + "...", this);
     actionShowLayerDialog->setShortcut(tr("ALT+A"));
     connect(actionShowLayerDialog, SIGNAL(triggered()), this, SLOT(showLayerDialog()));
 
     actionAutomaticLayout =
-            new QAction(QIcon(QPixmap(":/auto_layout.xpm")), tr("Automatic Layout"), this);
+            new QAction(themeIcon("auto_layout", ":/auto_layout.xpm"), tr("Automatic Layout"), this);
     connect(actionAutomaticLayout, SIGNAL(triggered()), this, SLOT(autoArrangeLayers()));
 
     // FIXME: "..." should be added before translating, but this would break translations
@@ -11471,12 +11472,12 @@ void ApplicationWindow::createActions()
     connect(actionExportAllGraphs, SIGNAL(triggered()), this, SLOT(exportAllGraphs()));
 
     // FIXME: "..." should be added before translating, but this would break translations
-    actionExportPDF = new QAction(QIcon(QPixmap(":/pdf.xpm")), tr("&Export PDF") + "...", this);
+    actionExportPDF = new QAction(themeIcon("pdf", ":/pdf.xpm"), tr("&Export PDF") + "...", this);
     actionExportPDF->setShortcut(tr("Ctrl+Alt+P"));
     connect(actionExportPDF, SIGNAL(triggered()), this, SLOT(exportPDF()));
 
     // FIXME: "..." should be added before translating, but this would break translations
-    actionPrint = new QAction(QIcon(QPixmap(":/fileprint.xpm")), tr("&Print") + "...", this);
+    actionPrint = new QAction(themeIcon("fileprint", ":/fileprint.xpm"), tr("&Print") + "...", this);
     actionPrint->setShortcut(tr("Ctrl+P"));
     connect(actionPrint, SIGNAL(triggered()), this, SLOT(print()));
 
@@ -11484,11 +11485,11 @@ void ApplicationWindow::createActions()
     connect(actionPrintAllPlots, SIGNAL(triggered()), this, SLOT(printAllPlots()));
 
     // FIXME: "..." should be added before translating, but this would break translations
-    actionShowExportASCIIDialog = new QAction(QIcon(":/export-table.png"),
+    actionShowExportASCIIDialog = new QAction(themeIcon("export-table", ":/export-table.png"),
                                              tr("E&xport table to text / CSV") + "...", this);
     connect(actionShowExportASCIIDialog, SIGNAL(triggered()), this, SLOT(showExportASCIIDialog()));
 
-    actionCloseAllWindows = new QAction(QIcon(QPixmap(":/quit.xpm")), tr("&Quit"), this);
+    actionCloseAllWindows = new QAction(themeIcon("quit", ":/quit.xpm"), tr("&Quit"), this);
     actionCloseAllWindows->setShortcut(tr("Ctrl+Q"));
     connect(actionCloseAllWindows, SIGNAL(triggered()), qApp, SLOT(closeAllWindows()));
 
@@ -11496,12 +11497,12 @@ void ApplicationWindow::createActions()
     connect(actionClearLogInfo, SIGNAL(triggered()), this, SLOT(clearLogInfo()));
 
     actionDeleteFitTables =
-            new QAction(QIcon(QPixmap(":/close.xpm")), tr("Delete &Fit Tables"), this);
+            new QAction(themeIcon("close", ":/close.xpm"), tr("Delete &Fit Tables"), this);
     connect(actionDeleteFitTables, SIGNAL(triggered()), this, SLOT(deleteFitTables()));
 
     // FIXME: "..." should be added before translating, but this would break translations
     actionShowPlotWizard =
-            new QAction(QIcon(QPixmap(":/wizard.xpm")), tr("Plot &Wizard") + "...", this);
+            new QAction(themeIcon("wizard", ":/wizard.xpm"), tr("Plot &Wizard") + "...", this);
     actionShowPlotWizard->setShortcut(tr("Ctrl+Alt+W"));
     connect(actionShowPlotWizard, SIGNAL(triggered()), this, SLOT(showPlotWizard()));
 
@@ -11509,133 +11510,133 @@ void ApplicationWindow::createActions()
     connect(actionShowConfigureDialog, SIGNAL(triggered()), this, SLOT(showPreferencesDialog()));
 
     actionShowCurvesDialog =
-            new QAction(QIcon(QPixmap(":/curves.xpm")), tr("Add/Remove &Curve..."), this);
+            new QAction(themeIcon("curves", ":/curves.xpm"), tr("Add/Remove &Curve..."), this);
     actionShowCurvesDialog->setShortcut(tr("ALT+C"));
     connect(actionShowCurvesDialog, SIGNAL(triggered()), this, SLOT(showCurvesDialog()));
 
     actionAddErrorBars =
-            new QAction(QIcon(QPixmap(":/yerror.xpm")), tr("Add &Error Bars..."), this);
+            new QAction(themeIcon("yerror", ":/yerror.xpm"), tr("Add &Error Bars..."), this);
     actionAddErrorBars->setShortcut(tr("Ctrl+B"));
     connect(actionAddErrorBars, SIGNAL(triggered()), this, SLOT(addErrorBars()));
 
-    actionAddFunctionCurve = new QAction(QIcon(QPixmap(":/fx.xpm")), tr("Add &Function..."), this);
+    actionAddFunctionCurve = new QAction(themeIcon("fx", ":/fx.xpm"), tr("Add &Function..."), this);
     actionAddFunctionCurve->setShortcut(tr("Ctrl+Alt+F"));
     connect(actionAddFunctionCurve, SIGNAL(triggered()), this, SLOT(addFunctionCurve()));
 
-    actionUnzoom = new QAction(QIcon(QPixmap(":/unzoom.xpm")), tr("&Rescale to Show All"), this);
+    actionUnzoom = new QAction(themeIcon("unzoom", ":/unzoom.xpm"), tr("&Rescale to Show All"), this);
     actionUnzoom->setShortcut(tr("Ctrl+Shift+R"));
     connect(actionUnzoom, SIGNAL(triggered()), this, SLOT(setAutoScale()));
 
-    actionNewLegend = new QAction(QIcon(QPixmap(":/legend.xpm")), tr("New &Legend"), this);
+    actionNewLegend = new QAction(themeIcon("legend", ":/legend.xpm"), tr("New &Legend"), this);
     actionNewLegend->setShortcut(tr("Ctrl+L"));
     connect(actionNewLegend, SIGNAL(triggered()), this, SLOT(newLegend()));
 
-    actionTimeStamp = new QAction(QIcon(QPixmap(":/clock.xpm")), tr("Add Time Stamp"), this);
+    actionTimeStamp = new QAction(themeIcon("clock", ":/clock.xpm"), tr("Add Time Stamp"), this);
     actionTimeStamp->setShortcut(tr("Ctrl+ALT+T"));
     connect(actionTimeStamp, SIGNAL(triggered()), this, SLOT(addTimeStamp()));
 
-    actionAddImage = new QAction(QIcon(QPixmap(":/monalisa.xpm")), tr("Add &Image"), this);
+    actionAddImage = new QAction(themeIcon("monalisa", ":/monalisa.xpm"), tr("Add &Image"), this);
     actionAddImage->setShortcut(tr("ALT+I"));
     connect(actionAddImage, SIGNAL(triggered()), this, SLOT(addImage()));
 
     d_plot_mapper = new QSignalMapper;
     connect(d_plot_mapper, SIGNAL(mappedInt(int)), this, SLOT(selectPlotType(int)));
 
-    actionPlotL = new QAction(QIcon(QPixmap(":/lPlot.xpm")), tr("&Line"), this);
+    actionPlotL = new QAction(themeIcon("lPlot", ":/lPlot.xpm"), tr("&Line"), this);
     connect(actionPlotL, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));
     d_plot_mapper->setMapping(actionPlotL, Graph::Line);
 
-    actionPlotP = new QAction(QIcon(QPixmap(":/pPlot.xpm")), tr("&Scatter"), this);
+    actionPlotP = new QAction(themeIcon("pPlot", ":/pPlot.xpm"), tr("&Scatter"), this);
     connect(actionPlotP, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));
     d_plot_mapper->setMapping(actionPlotP, Graph::Scatter);
 
-    actionPlotLP = new QAction(QIcon(QPixmap(":/lpPlot.xpm")), tr("Line + S&ymbol"), this);
+    actionPlotLP = new QAction(themeIcon("lpPlot", ":/lpPlot.xpm"), tr("Line + S&ymbol"), this);
     connect(actionPlotLP, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));
     d_plot_mapper->setMapping(actionPlotLP, Graph::LineSymbols);
 
     actionPlotVerticalDropLines =
-            new QAction(QIcon(QPixmap(":/dropLines.xpm")), tr("Vertical &Drop Lines"), this);
+            new QAction(themeIcon("dropLines", ":/dropLines.xpm"), tr("Vertical &Drop Lines"), this);
     connect(actionPlotVerticalDropLines, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));
     d_plot_mapper->setMapping(actionPlotVerticalDropLines, Graph::VerticalDropLines);
 
-    actionPlotSpline = new QAction(QIcon(QPixmap(":/spline.xpm")), tr("&Spline"), this);
+    actionPlotSpline = new QAction(themeIcon("spline", ":/spline.xpm"), tr("&Spline"), this);
     connect(actionPlotSpline, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));
     d_plot_mapper->setMapping(actionPlotSpline, Graph::Spline);
 
-    actionPlotHorSteps = new QAction(QPixmap(":/hor_steps.xpm"), tr("&Horizontal Steps"), this);
+    actionPlotHorSteps = new QAction(themeIcon("hor_steps", ":/hor_steps.xpm"), tr("&Horizontal Steps"), this);
     connect(actionPlotHorSteps, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));
     d_plot_mapper->setMapping(actionPlotHorSteps, Graph::HorizontalSteps);
 
     actionPlotVertSteps =
-            new QAction(QIcon(QPixmap(":/vert_steps.xpm")), tr("&Vertical Steps"), this);
+            new QAction(themeIcon("vert_steps", ":/vert_steps.xpm"), tr("&Vertical Steps"), this);
     connect(actionPlotVertSteps, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));
     d_plot_mapper->setMapping(actionPlotVertSteps, Graph::VerticalSteps);
 
     actionPlotVerticalBars =
-            new QAction(QIcon(QPixmap(":/vertBars.xpm")), tr("&Vertical Bars"), this);
+            new QAction(themeIcon("vertBars", ":/vertBars.xpm"), tr("&Vertical Bars"), this);
     connect(actionPlotVerticalBars, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));
     d_plot_mapper->setMapping(actionPlotVerticalBars, Graph::VerticalBars);
 
     actionPlotHorizontalBars =
-            new QAction(QIcon(QPixmap(":/hBars.xpm")), tr("&Horizontal Bars"), this);
+            new QAction(themeIcon("hBars", ":/hBars.xpm"), tr("&Horizontal Bars"), this);
     connect(actionPlotHorizontalBars, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));
     d_plot_mapper->setMapping(actionPlotHorizontalBars, Graph::HorizontalBars);
 
-    actionPlotArea = new QAction(QIcon(QPixmap(":/area.xpm")), tr("&Area"), this);
+    actionPlotArea = new QAction(themeIcon("area", ":/area.xpm"), tr("&Area"), this);
     connect(actionPlotArea, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));
     d_plot_mapper->setMapping(actionPlotArea, Graph::Area);
 
-    actionPlotPie = new QAction(QIcon(QPixmap(":/pie.xpm")), tr("&Pie"), this);
+    actionPlotPie = new QAction(themeIcon("pie", ":/pie.xpm"), tr("&Pie"), this);
     connect(actionPlotPie, SIGNAL(triggered()), this, SLOT(plotPie()));
 
-    actionPlotVectXYAM = new QAction(QIcon(QPixmap(":/vectXYAM.xpm")), tr("Vectors XY&AM"), this);
+    actionPlotVectXYAM = new QAction(themeIcon("vectXYAM", ":/vectXYAM.xpm"), tr("Vectors XY&AM"), this);
     connect(actionPlotVectXYAM, SIGNAL(triggered()), this, SLOT(plotVectXYAM()));
 
-    actionPlotVectXYXY = new QAction(QIcon(QPixmap(":/vectXYXY.xpm")), tr("Vectors &XYXY"), this);
+    actionPlotVectXYXY = new QAction(themeIcon("vectXYXY", ":/vectXYXY.xpm"), tr("Vectors &XYXY"), this);
     connect(actionPlotVectXYXY, SIGNAL(triggered()), this, SLOT(plotVectXYXY()));
 
-    actionPlotHistogram = new QAction(QIcon(QPixmap(":/histogram.xpm")), tr("&Histogram"), this);
+    actionPlotHistogram = new QAction(themeIcon("histogram", ":/histogram.xpm"), tr("&Histogram"), this);
     connect(actionPlotHistogram, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));
     d_plot_mapper->setMapping(actionPlotHistogram, Graph::Histogram);
 
     actionPlotStackedHistograms =
-            new QAction(QIcon(QPixmap(":/stacked_hist.xpm")), tr("&Stacked Histogram"), this);
+            new QAction(themeIcon("stacked_hist", ":/stacked_hist.xpm"), tr("&Stacked Histogram"), this);
     connect(actionPlotStackedHistograms, SIGNAL(triggered()), this, SLOT(plotStackedHistograms()));
 
     actionPlot2VerticalLayers =
-            new QAction(QIcon(QPixmap(":/panel_v2.xpm")), tr("&Vertical 2 Layers"), this);
+            new QAction(themeIcon("panel_v2", ":/panel_v2.xpm"), tr("&Vertical 2 Layers"), this);
     connect(actionPlot2VerticalLayers, SIGNAL(triggered()), this, SLOT(plot2VerticalLayers()));
 
     actionPlot2HorizontalLayers =
-            new QAction(QIcon(QPixmap(":/panel_h2.xpm")), tr("&Horizontal 2 Layers"), this);
+            new QAction(themeIcon("panel_h2", ":/panel_h2.xpm"), tr("&Horizontal 2 Layers"), this);
     connect(actionPlot2HorizontalLayers, SIGNAL(triggered()), this, SLOT(plot2HorizontalLayers()));
 
-    actionPlot4Layers = new QAction(QIcon(QPixmap(":/panel_4.xpm")), tr("&4 Layers"), this);
+    actionPlot4Layers = new QAction(themeIcon("panel_4", ":/panel_4.xpm"), tr("&4 Layers"), this);
     connect(actionPlot4Layers, SIGNAL(triggered()), this, SLOT(plot4Layers()));
 
     actionPlotStackedLayers =
-            new QAction(QIcon(QPixmap(":/stacked.xpm")), tr("&Stacked Layers"), this);
+            new QAction(themeIcon("stacked", ":/stacked.xpm"), tr("&Stacked Layers"), this);
     connect(actionPlotStackedLayers, SIGNAL(triggered()), this, SLOT(plotStackedLayers()));
 
-    actionPlot3DRibbon = new QAction(QIcon(QPixmap(":/ribbon.xpm")), tr("&Ribbon"), this);
+    actionPlot3DRibbon = new QAction(themeIcon("ribbon", ":/ribbon.xpm"), tr("&Ribbon"), this);
     connect(actionPlot3DRibbon, SIGNAL(triggered()), this, SLOT(plot3DRibbon()));
 
-    actionPlot3DBars = new QAction(QIcon(QPixmap(":/bars.xpm")), tr("&Bars"), this);
+    actionPlot3DBars = new QAction(themeIcon("bars", ":/bars.xpm"), tr("&Bars"), this);
     connect(actionPlot3DBars, SIGNAL(triggered()), this, SLOT(plot3DBars()));
 
-    actionPlot3DScatter = new QAction(QIcon(QPixmap(":/scatter.xpm")), tr("&Scatter"), this);
+    actionPlot3DScatter = new QAction(themeIcon("scatter", ":/scatter.xpm"), tr("&Scatter"), this);
     connect(actionPlot3DScatter, SIGNAL(triggered()), this, SLOT(plot3DScatter()));
 
     actionPlot3DTrajectory =
-            new QAction(QIcon(QPixmap(":/trajectory.xpm")), tr("&Trajectory"), this);
+            new QAction(themeIcon("trajectory", ":/trajectory.xpm"), tr("&Trajectory"), this);
     connect(actionPlot3DTrajectory, SIGNAL(triggered()), this, SLOT(plot3DTrajectory()));
 
     actionShowColStatistics =
-            new QAction(QIcon(QPixmap(":/col_stat.xpm")), tr("Statistics on &Columns"), this);
+            new QAction(themeIcon("col_stat", ":/col_stat.xpm"), tr("Statistics on &Columns"), this);
     connect(actionShowColStatistics, SIGNAL(triggered()), this, SLOT(showColStatistics()));
 
     actionShowRowStatistics =
-            new QAction(QIcon(QPixmap(":/stat_rows.xpm")), tr("Statistics on &Rows"), this);
+            new QAction(themeIcon("stat_rows", ":/stat_rows.xpm"), tr("Statistics on &Rows"), this);
     connect(actionShowRowStatistics, SIGNAL(triggered()), this, SLOT(showRowStatistics()));
 
     actionShowIntDialog = new QAction(tr("&Integrate ..."), this);
@@ -11733,16 +11734,16 @@ void ApplicationWindow::createActions()
     actionRename = new QAction(tr("&Rename Window"), this);
     connect(actionRename, SIGNAL(triggered()), this, SLOT(renameActiveWindow()));
 
-    actionCloseWindow = new QAction(QIcon(QPixmap(":/close.xpm")), tr("Close &Window"), this);
+    actionCloseWindow = new QAction(themeIcon("close", ":/close.xpm"), tr("Close &Window"), this);
     actionCloseWindow->setShortcut(tr("Ctrl+W"));
     connect(actionCloseWindow, SIGNAL(triggered()), this, SLOT(closeActiveWindow()));
 
-    actionDeleteLayer = new QAction(QIcon(QPixmap(":/erase.xpm")), tr("&Remove Layer"), this);
+    actionDeleteLayer = new QAction(themeIcon("erase", ":/erase.xpm"), tr("&Remove Layer"), this);
     actionDeleteLayer->setShortcut(tr("Alt+R"));
     connect(actionDeleteLayer, SIGNAL(triggered()), this, SLOT(deleteLayer()));
 
     actionResizeActiveWindow =
-            new QAction(QIcon(QPixmap(":/resize.xpm")), tr("Window &Geometry..."), this);
+            new QAction(themeIcon("resize", ":/resize.xpm"), tr("Window &Geometry..."), this);
     connect(actionResizeActiveWindow, SIGNAL(triggered()), this, SLOT(resizeActiveWindow()));
 
     actionHideActiveWindow = new QAction(tr("&Hide Window"), this);
@@ -11752,7 +11753,7 @@ void ApplicationWindow::createActions()
     connect(actionShowMoreWindows, SIGNAL(triggered()), this, SLOT(showMoreWindows()));
 
     actionPixelLineProfile =
-            new QAction(QIcon(QPixmap(":/pixelProfile.xpm")), tr("&View Pixel Line Profile"), this);
+            new QAction(themeIcon("pixelProfile", ":/pixelProfile.xpm"), tr("&View Pixel Line Profile"), this);
     connect(actionPixelLineProfile, SIGNAL(triggered()), this, SLOT(pixelLineProfile()));
 
     actionIntensityTable = new QAction(tr("&Intensity Table"), this);
@@ -11776,14 +11777,14 @@ void ApplicationWindow::createActions()
     actionMaximizeWindow = new QAction(tr("Ma&ximize Window"), this);
     connect(actionMaximizeWindow, SIGNAL(triggered()), this, SLOT(maximizeWindow()));
 
-    actionResizeWindow = new QAction(QIcon(QPixmap(":/resize.xpm")), tr("Re&size Window..."), this);
+    actionResizeWindow = new QAction(themeIcon("resize", ":/resize.xpm"), tr("Re&size Window..."), this);
     connect(actionResizeWindow, SIGNAL(triggered()), this, SLOT(resizeWindow()));
 
-    actionPrintWindow = new QAction(QIcon(QPixmap(":/fileprint.xpm")), tr("&Print Window"), this);
+    actionPrintWindow = new QAction(themeIcon("fileprint", ":/fileprint.xpm"), tr("&Print Window"), this);
     connect(actionPrintWindow, SIGNAL(triggered()), this, SLOT(printWindow()));
 
     actionShowPlotGeometryDialog =
-            new QAction(QIcon(QPixmap(":/resize.xpm")), tr("&Layer Geometry"), this);
+            new QAction(themeIcon("resize", ":/resize.xpm"), tr("&Layer Geometry"), this);
     connect(actionShowPlotGeometryDialog, SIGNAL(triggered()), this,
             SLOT(showPlotGeometryDialog()));
 
@@ -11806,28 +11807,28 @@ void ApplicationWindow::createActions()
     connect(actionConvertTable, SIGNAL(triggered()), this, SLOT(convertTableToMatrix()));
 
     actionPlot3DWireFrame =
-            new QAction(QIcon(QPixmap(":/lineMesh.xpm")), tr("3D &Wire Frame"), this);
+            new QAction(themeIcon("lineMesh", ":/lineMesh.xpm"), tr("3D &Wire Frame"), this);
     connect(actionPlot3DWireFrame, SIGNAL(triggered()), this, SLOT(plot3DWireframe()));
 
     actionPlot3DHiddenLine =
-            new QAction(QIcon(QPixmap(":/grid_only.xpm")), tr("3D &Hidden Line"), this);
+            new QAction(themeIcon("grid_only", ":/grid_only.xpm"), tr("3D &Hidden Line"), this);
     connect(actionPlot3DHiddenLine, SIGNAL(triggered()), this, SLOT(plot3DHiddenLine()));
 
-    actionPlot3DPolygons = new QAction(QIcon(QPixmap(":/no_grid.xpm")), tr("3D &Polygons"), this);
+    actionPlot3DPolygons = new QAction(themeIcon("no_grid", ":/no_grid.xpm"), tr("3D &Polygons"), this);
     connect(actionPlot3DPolygons, SIGNAL(triggered()), this, SLOT(plot3DPolygons()));
 
     actionPlot3DWireSurface =
-            new QAction(QIcon(QPixmap(":/grid_poly.xpm")), tr("3D Wire &Surface"), this);
+            new QAction(themeIcon("grid_poly", ":/grid_poly.xpm"), tr("3D Wire &Surface"), this);
     connect(actionPlot3DWireSurface, SIGNAL(triggered()), this, SLOT(plot3DWireSurface()));
 
     actionColorMap =
-            new QAction(QIcon(QPixmap(":/color_map.xpm")), tr("Contour - &Color Fill"), this);
+            new QAction(themeIcon("color_map", ":/color_map.xpm"), tr("Contour - &Color Fill"), this);
     connect(actionColorMap, SIGNAL(triggered()), this, SLOT(plotColorMap()));
 
-    actionContourMap = new QAction(QIcon(QPixmap(":/contour_map.xpm")), tr("Contour &Lines"), this);
+    actionContourMap = new QAction(themeIcon("contour_map", ":/contour_map.xpm"), tr("Contour &Lines"), this);
     connect(actionContourMap, SIGNAL(triggered()), this, SLOT(plotContour()));
 
-    actionGrayMap = new QAction(QIcon(QPixmap(":/gray_map.xpm")), tr("&Gray Scale Map"), this);
+    actionGrayMap = new QAction(themeIcon("gray_map", ":/gray_map.xpm"), tr("&Gray Scale Map"), this);
     connect(actionGrayMap, SIGNAL(triggered()), this, SLOT(plotGrayScale()));
 
     actionCorrelate = new QAction(tr("Co&rrelate"), this);
@@ -11848,7 +11849,7 @@ void ApplicationWindow::createActions()
     actionTranslateVert = new QAction(tr("&Vertical"), this);
     connect(actionTranslateVert, SIGNAL(triggered()), this, SLOT(translateCurveVert()));
 
-    actionBoxPlot = new QAction(QIcon(QPixmap(":/boxPlot.xpm")), tr("&Box Plot"), this);
+    actionBoxPlot = new QAction(themeIcon("boxPlot", ":/boxPlot.xpm"), tr("&Box Plot"), this);
     connect(actionBoxPlot, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));
     d_plot_mapper->setMapping(actionBoxPlot, Graph::Box);
 
@@ -11965,7 +11966,7 @@ void ApplicationWindow::createActions()
     actionEditCurveRange = new QAction(tr("Edit &Range..."), this);
     connect(actionEditCurveRange, SIGNAL(triggered()), this, SLOT(showCurveRangeDialog()));
 
-    actionRemoveCurve = new QAction(QPixmap(":/close.xpm"), tr("&Delete"), this);
+    actionRemoveCurve = new QAction(themeIcon("close", ":/close.xpm"), tr("&Delete"), this);
     connect(actionRemoveCurve, SIGNAL(triggered()), this, SLOT(removeCurve()));
 
     actionHideCurve = new QAction(tr("&Hide"), this);
@@ -13617,7 +13618,7 @@ QMenu *ApplicationWindow::showFolderPopupMenuImpl(QTreeWidgetItem *it, bool from
     }
 
     if (((FolderListItem *)it)->folder()->parent()) {
-        cm->addAction(QPixmap(":/close.xpm"), tr("&Delete Folder"), this, SLOT(deleteFolder()),
+        cm->addAction(themeIcon("close", ":/close.xpm"), tr("&Delete Folder"), this, SLOT(deleteFolder()),
                       Qt::Key_F8);
         cm->addAction(tr("&Rename"), this, SLOT(startRenameFolder()), Qt::Key_F2);
         cm->addSeparator();
@@ -13636,7 +13637,7 @@ QMenu *ApplicationWindow::showFolderPopupMenuImpl(QTreeWidgetItem *it, bool from
         window->addAction(actionNewSurfacePlot);
     }
 
-    cm->addAction(QPixmap(":/newfolder.xpm"), tr("New F&older"), this, SLOT(addFolder()),
+    cm->addAction(themeIcon("newfolder", ":/newfolder.xpm"), tr("New F&older"), this, SLOT(addFolder()),
                   Qt::Key_F7);
     cm->addSeparator();
 
@@ -14185,20 +14186,20 @@ void ApplicationWindow::addListViewItem(MyWidget *w)
 
     WindowListItem *it = new WindowListItem(&lv, w);
     if (w->inherits("Matrix")) {
-        it->setIcon(0, QIcon(QPixmap(":/matrix.xpm")));
+        it->setIcon(0, themeIcon("matrix", ":/matrix.xpm"));
         it->setText(1, tr("Matrix"));
     } else if (w->inherits("Table")) {
-        it->setIcon(0, QIcon(QPixmap(":/worksheet.xpm")));
+        it->setIcon(0, themeIcon("worksheet", ":/worksheet.xpm"));
         it->setText(1, tr("Table"));
     } else if (w->inherits("Note")) {
         const NoteKind k = noteKind(w->name());
         it->setIcon(0, noteIcon(k));
         it->setText(1, k.type);
     } else if (w->inherits("MultiLayer")) {
-        it->setIcon(0, QIcon(QPixmap(":/graph.xpm")));
+        it->setIcon(0, themeIcon("graph", ":/graph.xpm"));
         it->setText(1, tr("Graph"));
     } else if (w->inherits("Graph3D")) {
-        it->setIcon(0, QIcon(QPixmap(":/trajectory.xpm")));
+        it->setIcon(0, themeIcon("trajectory", ":/trajectory.xpm"));
         it->setText(1, tr("3D Graph"));
     }
 

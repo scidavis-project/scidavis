@@ -26,6 +26,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include "SvgIcon.h"
 #include "ColorButton.h"
 
 #include <QColorDialog>
@@ -104,7 +105,7 @@ void ColorButton::init()
         }
     }
     const int btn_size = 28;
-    selectButton = new QPushButton(QPixmap(":/palette.xpm"), QString(), this);
+    selectButton = new QPushButton(themeIcon("palette", ":/palette.xpm"), QString(), this);
     selectButton->setMinimumWidth(btn_size);
     selectButton->setMinimumHeight(btn_size);
 

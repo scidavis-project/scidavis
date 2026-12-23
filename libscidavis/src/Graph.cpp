@@ -27,6 +27,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "SvgIcon.h"
 #include <QVarLengthArray>
 
 #include "Graph.h"
@@ -4242,8 +4243,8 @@ void Graph::showPlotErrorMessage(QWidget *parent, const QStringList &emptyColumn
 void Graph::showTitleContextMenu()
 {
     QMenu titleMenu(this);
-    titleMenu.addAction(QPixmap(":/cut.xpm"), tr("&Cut"), this, SLOT(cutTitle()));
-    titleMenu.addAction(QPixmap(":/copy.xpm"), tr("&Copy"), this, SLOT(copyTitle()));
+    titleMenu.addAction(themeIcon("cut", ":/cut.xpm"), tr("&Cut"), this, SLOT(cutTitle()));
+    titleMenu.addAction(themeIcon("copy", ":/copy.xpm"), tr("&Copy"), this, SLOT(copyTitle()));
     titleMenu.addAction(tr("&Delete"), this, SLOT(removeTitle()));
     titleMenu.addSeparator();
     titleMenu.addAction(tr("&Properties..."), this, SIGNAL(viewTitleDialog()));
@@ -4288,8 +4289,8 @@ void Graph::showAxisTitleMenu(int axis)
     selectedAxis = axis;
 
     QMenu titleMenu(this);
-    titleMenu.addAction(QPixmap(":/cut.xpm"), tr("&Cut"), this, SLOT(cutAxisTitle()));
-    titleMenu.addAction(QPixmap(":/copy.xpm"), tr("&Copy"), this, SLOT(copyAxisTitle()));
+    titleMenu.addAction(themeIcon("cut", ":/cut.xpm"), tr("&Cut"), this, SLOT(cutAxisTitle()));
+    titleMenu.addAction(themeIcon("copy", ":/copy.xpm"), tr("&Copy"), this, SLOT(copyAxisTitle()));
     titleMenu.addAction(tr("&Delete"), this, SLOT(removeAxisTitle()));
     titleMenu.addSeparator();
     switch (axis) {
@@ -4318,7 +4319,7 @@ void Graph::showAxisContextMenu(int axis)
     selectedAxis = axis;
 
     QMenu menu(this);
-    menu.addAction(QPixmap(":/unzoom.xpm"), tr("&Rescale to show all"), this, SLOT(setAutoScale()),
+    menu.addAction(themeIcon("unzoom", ":/unzoom.xpm"), tr("&Rescale to show all"), this, SLOT(setAutoScale()),
                    tr("Ctrl+Shift+R"));
     menu.addSeparator();
     menu.addAction(tr("&Hide axis"), this, SLOT(hideSelectedAxis()));

@@ -28,6 +28,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include "SvgIcon.h"
 #include "matrix/future_Matrix.h"
 #include "Matrix.h"
 #include "core/future_Folder.h"
@@ -562,65 +563,51 @@ void Matrix::createActions()
     QIcon *icon_temp;
 
     // selection related actions
-    action_cut_selection = new QAction(QIcon(QPixmap(":/cut.xpm")), tr("Cu&t"), this);
+    action_cut_selection = new QAction(themeIcon("cut", ":/cut.xpm"), tr("Cu&t"), this);
     actionManager()->addAction(action_cut_selection, "cut_selection");
 
-    action_copy_selection = new QAction(QIcon(QPixmap(":/copy.xpm")), tr("&Copy"), this);
+    action_copy_selection = new QAction(themeIcon("copy", ":/copy.xpm"), tr("&Copy"), this);
     actionManager()->addAction(action_copy_selection, "copy_selection");
 
-    action_paste_into_selection = new QAction(QIcon(QPixmap(":/paste.xpm")), tr("Past&e"), this);
+    action_paste_into_selection = new QAction(themeIcon("paste", ":/paste.xpm"), tr("Past&e"), this);
     actionManager()->addAction(action_paste_into_selection, "paste_into_selection");
 
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/clear.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/clear.png"));
+    icon_temp = new QIcon(themeIcon("clear", ":/32x32/clear.png"));
     action_clear_selection = new QAction(*icon_temp, tr("Clea&r", "clear selection"), this);
     actionManager()->addAction(action_clear_selection, "clear_selection");
     delete icon_temp;
 
     // matrix related actions
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/fx.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/fx.png"));
+    icon_temp = new QIcon(themeIcon("fx", ":/32x32/fx.png"));
     action_set_formula = new QAction(*icon_temp, tr("Assign &Formula"), this);
     action_set_formula->setShortcut(tr("Alt+Q"));
     actionManager()->addAction(action_set_formula, "set_formula");
     delete icon_temp;
 
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/recalculate.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/recalculate.png"));
+    icon_temp = new QIcon(themeIcon("recalculate", ":/32x32/recalculate.png"));
     action_recalculate = new QAction(*icon_temp, tr("Recalculate"), this);
     action_recalculate->setShortcut(tr("Ctrl+Return"));
     actionManager()->addAction(action_recalculate, "recalculate");
     delete icon_temp;
 
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/table_options.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/table_options.png"));
+    icon_temp = new QIcon(themeIcon("table_options", ":/32x32/table_options.png"));
     action_toggle_tabbar =
             new QAction(*icon_temp, QString("Show/Hide Controls"), this); // show/hide control tabs
     action_toggle_tabbar->setShortcut(tr("F12"));
     actionManager()->addAction(action_toggle_tabbar, "toggle_tabbar");
     delete icon_temp;
 
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/select_all.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/select_all.png"));
+    icon_temp = new QIcon(themeIcon("select_all", ":/32x32/select_all.png"));
     action_select_all = new QAction(*icon_temp, tr("Select All"), this);
     actionManager()->addAction(action_select_all, "select_all");
     delete icon_temp;
 
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/clear_table.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/clear_table.png"));
+    icon_temp = new QIcon(themeIcon("clear_table", ":/32x32/clear_table.png"));
     action_clear_matrix = new QAction(*icon_temp, tr("Clear Matrix"), this);
     actionManager()->addAction(action_clear_matrix, "clear_matrix");
     delete icon_temp;
 
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/go_to_cell.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/go_to_cell.png"));
+    icon_temp = new QIcon(themeIcon("go_to_cell", ":/32x32/go_to_cell.png"));
     action_go_to_cell = new QAction(*icon_temp, tr("&Go to Cell"), this);
     action_go_to_cell->setShortcut(tr("Ctrl+Alt+G"));
     actionManager()->addAction(action_go_to_cell, "go_to_cell");
@@ -638,12 +625,12 @@ void Matrix::createActions()
     action_import_image = new QAction(tr("&Import Image", "import image as matrix"), this);
     actionManager()->addAction(action_import_image, "import_image");
 
-    action_duplicate = new QAction(QIcon(QPixmap(":/duplicate.xpm")),
+    action_duplicate = new QAction(themeIcon("duplicate", ":/duplicate.xpm"),
                                    tr("&Duplicate", "duplicate matrix"), this);
     actionManager()->addAction(action_duplicate, "duplicate");
 
     action_dimensions_dialog =
-            new QAction(QIcon(QPixmap(":/resize.xpm")), tr("&Dimensions", "matrix size"), this);
+            new QAction(themeIcon("resize", ":/resize.xpm"), tr("&Dimensions", "matrix size"), this);
     actionManager()->addAction(action_dimensions_dialog, "dimensions_dialog");
 
     action_edit_coordinates = new QAction(tr("Set &Coordinates"), this);
@@ -653,62 +640,46 @@ void Matrix::createActions()
     actionManager()->addAction(action_edit_format, "edit_format");
 
     // column related actions
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/insert_column.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/insert_column.png"));
+    icon_temp = new QIcon(themeIcon("insert_column", ":/32x32/insert_column.png"));
     action_insert_columns = new QAction(*icon_temp, tr("&Insert Empty Columns"), this);
     actionManager()->addAction(action_insert_columns, "insert_columns");
     delete icon_temp;
 
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/remove_column.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/remove_column.png"));
+    icon_temp = new QIcon(themeIcon("remove_column", ":/32x32/remove_column.png"));
     action_remove_columns = new QAction(*icon_temp, tr("Remo&ve Columns"), this);
     actionManager()->addAction(action_remove_columns, "remove_columns");
     delete icon_temp;
 
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/clear_column.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/clear_column.png"));
+    icon_temp = new QIcon(themeIcon("clear_column", ":/32x32/clear_column.png"));
     action_clear_columns = new QAction(*icon_temp, tr("Clea&r Columns"), this);
     actionManager()->addAction(action_clear_columns, "clear_columns");
     delete icon_temp;
 
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/add_columns.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/add_columns.png"));
+    icon_temp = new QIcon(themeIcon("add_columns", ":/32x32/add_columns.png"));
     action_add_columns = new QAction(*icon_temp, tr("&Add Columns"), this);
     actionManager()->addAction(action_add_columns, "add_columns");
     delete icon_temp;
 
     // row related actions
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/insert_row.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/insert_row.png"));
+    icon_temp = new QIcon(themeIcon("insert_row", ":/32x32/insert_row.png"));
     action_insert_rows = new QAction(*icon_temp, tr("&Insert Empty Rows"), this);
     ;
     actionManager()->addAction(action_insert_rows, "insert_rows");
     delete icon_temp;
 
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/remove_row.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/remove_row.png"));
+    icon_temp = new QIcon(themeIcon("remove_row", ":/32x32/remove_row.png"));
     action_remove_rows = new QAction(*icon_temp, tr("Remo&ve Rows"), this);
     ;
     actionManager()->addAction(action_remove_rows, "remove_rows");
     delete icon_temp;
 
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/clear_row.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/clear_row.png"));
+    icon_temp = new QIcon(themeIcon("clear_row", ":/32x32/clear_row.png"));
     action_clear_rows = new QAction(*icon_temp, tr("Clea&r Rows"), this);
     ;
     actionManager()->addAction(action_clear_rows, "clear_rows");
     delete icon_temp;
 
-    icon_temp = new QIcon();
-    icon_temp->addPixmap(QPixmap(":/16x16/add_rows.png"));
-    icon_temp->addPixmap(QPixmap(":/32x32/add_rows.png"));
+    icon_temp = new QIcon(themeIcon("add_rows", ":/32x32/add_rows.png"));
     action_add_rows = new QAction(*icon_temp, tr("&Add Rows"), this);
     ;
     actionManager()->addAction(action_add_rows, "add_rows");

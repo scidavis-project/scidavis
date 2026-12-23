@@ -27,6 +27,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "SvgIcon.h"
 #include "core/column/Column.h"
 #include "core/column/ColumnPrivate.h"
 #include "core/column/columncommands.h"
@@ -273,11 +274,11 @@ QIcon Column::icon() const
 {
     switch (dataType()) {
     case SciDAVis::TypeDouble:
-        return QIcon(QPixmap(":/numerictype.png"));
+        return themeIcon("numerictype", ":/numerictype.png");
     case SciDAVis::TypeQString:
-        return QIcon(QPixmap(":/texttype.png"));
+        return themeIcon("texttype", ":/texttype.png");
     case SciDAVis::TypeQDateTime:
-        return QIcon(QPixmap(":/datetype.png"));
+        return themeIcon("datetype", ":/datetype.png");
     }
     return QIcon();
 }

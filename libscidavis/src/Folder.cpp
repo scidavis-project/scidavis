@@ -29,6 +29,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include "SvgIcon.h"
 #include "Folder.h"
 
 #include <qobject.h>
@@ -202,9 +203,9 @@ FolderListItem::FolderListItem(FolderListItem *parent, Folder *f)
 void FolderListItem::setActive(bool o)
 {
     if (o)
-        setIcon(0, QIcon(QPixmap(":/folder_open.xpm")));
+        setIcon(0, themeIcon("folder_open", ":/folder_open.xpm"));
     else
-        setIcon(0, QIcon(QPixmap(":/folder_closed.xpm")));
+        setIcon(0, themeIcon("folder_closed", ":/folder_closed.xpm"));
 
     setSelected(o);
 }

@@ -27,6 +27,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "SvgIcon.h"
 #include "core/column/Column.h"
 #include "table/future_Table.h"
 #include "table/TableModel.h"
@@ -123,7 +124,7 @@ QVariant TableModel::data(const QModelIndex &index, int role) const
         return QVariant(col_ptr->formula(row));
     case Qt::DecorationRole:
         if (d_formula_mode)
-            return QIcon(QPixmap(":/equals.png"));
+            return themeIcon("equals", ":/equals.png");
         break;
     }
 
