@@ -78,6 +78,6 @@ QPointF DataPointPicker::pick()
 //! Handle selection of a point by the user.
 void DataPointPicker::pointSelected(QwtPlotCurve *curve, int pointIndex)
 {
-    m_result = QPointF(curve->x(pointIndex), curve->y(pointIndex));
+    m_result = QPointF(curveX(curve, pointIndex), curveY(curve, pointIndex));
     m_picking_loop.exit(0);
 }

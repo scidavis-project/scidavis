@@ -163,24 +163,26 @@ bool TeXTextEngine::mightRender(const QString &text) const
     return false;
 }
 
-QSize TeXTextEngine::textSize(const QFont &font, int, const QString &text) const
+QSizeF TeXTextEngine::textSize(const QFont &font, int, const QString &text) const
 {
     const Layout L = makeLayout(font, text, nullptr);
-    return QSize(qCeil(L.w), qCeil(L.asc + L.desc));
+    return QSizeF(qCeil(L.w), qCeil(L.asc + L.desc));
 }
 
-int TeXTextEngine::heightForWidth(const QFont &font, int flags, const QString &text, int) const
+double TeXTextEngine::heightForWidth(const QFont &font, int flags, const QString &text,
+                                     double) const
 {
     return textSize(font, flags, text).height();
 }
 
-void TeXTextEngine::textMargins(const QFont &, const QString &, int &left, int &right, int &top,
-                                int &bottom) const
+void TeXTextEngine::textMargins(const QFont &, const QString &, double &left, double &right,
+                                double &top, double &bottom) const
 {
     left = right = top = bottom = 0;
 }
 
-void TeXTextEngine::draw(QPainter *painter, const QRect &rect, int flags, const QString &text) const
+void TeXTextEngine::draw(QPainter *painter, const QRectF &rect, int flags,
+                         const QString &text) const
 {
     const Layout L = makeLayout(painter->font(), text, painter->device());
     const qreal total = L.asc + L.desc;

@@ -1671,7 +1671,9 @@ static void styleToolBar(QToolBar *tb, bool dark)
         "QToolButton:hover { background: #3d4046; border-color: #5a5e66; }"
         "QToolButton:checked, QToolButton:pressed { background: #3f5f8f; border-color: #6d95cf; }"
         "QToolButton::menu-indicator { image: none; }");
-    delete tb->findChild<LightIconStyle *>();
+    for (QProxyStyle *old : tb->findChildren<QProxyStyle *>(QString(), Qt::FindDirectChildrenOnly))
+        if (dynamic_cast<LightIconStyle *>(old))
+            delete old;
     tb->setStyle(nullptr);
     if (dark) {
         auto *st = new LightIconStyle(qApp->style()->objectName());
@@ -5073,7 +5075,7 @@ void ApplicationWindow::readSettings()
     strip_spaces = settings.value("/StripSpaces", false).toBool();
     simplify_spaces = settings.value("/SimplifySpaces", false).toBool();
     d_ASCII_file_filter = settings.value("/AsciiFileTypeFilter", "*").toString();
-    d_ASCII_import_locale = settings.value("/AsciiImportLocale", "C").toString();
+    d_ASCII_import_locale = QLocale(settings.value("/AsciiImportLocale", "C").toString());
     d_convert_to_numeric = settings.value("/ConvertToNumeric", true).toBool();
     settings.endGroup(); // Import ASCII
 
@@ -10275,10 +10277,10 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
                         QwtPlotCurve *c = ag->curve(curveID);
                         if (c && c->rtti() == QwtPlotItem::Rtti_PlotCurve) {
                             if (d_file_version < 90)
-                                c->setAxis(curve[curve.count() - 2].toInt(),
+                                c->setAxes(curve[curve.count() - 2].toInt(),
                                            curve[curve.count() - 1].toInt());
                             else {
-                                c->setAxis(curve[curve.count() - 5].toInt(),
+                                c->setAxes(curve[curve.count() - 5].toInt(),
                                            curve[curve.count() - 4].toInt());
                                 c->setVisible(curve.last().toInt());
                             }
@@ -10345,7 +10347,7 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
                     QwtPlotCurve *c = ag->curve(curveID);
                     if (c) {
                         if (current_index + 1 < curve.size())
-                            c->setAxis(curve[current_index].toInt(),
+                            c->setAxes(curve[current_index].toInt(),
                                        curve[current_index + 1].toInt());
                         if (d_file_version >= 90 && current_index + 2 < curve.size())
                             c->setVisible(curve.last().toInt());
@@ -10650,7 +10652,7 @@ Graph3D *ApplicationWindow::openSurfacePlot(ApplicationWindow *app, const QStrin
 
     if (d_file_version > 71) {
         fList = lst[20].split(
-                "\t"); // using QString::SkipEmptyParts here causes a crash for empty window labels
+                "\t"); // using Qt::SkipEmptyParts here causes a crash for empty window labels
         plot->setWindowLabel(fList[1]);
         plot->setCaptionPolicy((MyWidget::CaptionPolicy)fList[2].toInt());
         app->setListViewLabel(plot->name(), fList[1]);
@@ -14396,7 +14398,7 @@ static QList<int> updateVersionParts(const QString &s)
     if (t.startsWith('v', Qt::CaseInsensitive))
         t.remove(0, 1);
     QList<int> v;
-    foreach (const QString &p, t.split(QRegularExpression("[^0-9]+"), QString::SkipEmptyParts))
+    foreach (const QString &p, t.split(QRegularExpression("[^0-9]+"), Qt::SkipEmptyParts))
         v << p.toInt();
     return v;
 }

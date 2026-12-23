@@ -62,7 +62,7 @@ TranslateCurveTool::TranslateCurveTool(Graph *graph, ApplicationWindow *app, Dir
 void TranslateCurveTool::selectCurvePoint(QwtPlotCurve *curve, int point_index)
 {
     d_selected_curve = curve;
-    d_curve_point = QPointF(curve->x(point_index), curve->y(point_index));
+    d_curve_point = QPointF(curveX(curve, point_index), curveY(curve, point_index));
     delete d_sub_tool;
 
     // Phase 2: select destination
@@ -134,7 +134,7 @@ void TranslateCurveTool::selectDestination(const QPointF &point)
             if (!tab->column(col)->isInvalid(i))
                 tab->column(col)->setValueAt(
                         i,
-                        (d_dir == Horizontal ? d_selected_curve->x(i) : d_selected_curve->y(i))
+                        (d_dir == Horizontal ? curveX(d_selected_curve, i) : curveY(d_selected_curve, i))
                                 + d);
         }
         d_app->updateCurves(tab, col_name);

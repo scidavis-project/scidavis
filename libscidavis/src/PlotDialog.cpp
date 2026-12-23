@@ -1611,7 +1611,7 @@ int PlotDialog::setPlotType(CurveTreeItem *item)
             if (!c)
                 return -1;
 
-            Symbol s = c->symbol();
+            Symbol s = curveSymbol(c);
             if (s.style() == QwtSymbol::NoSymbol) {
                 boxPlotType->setCurrentIndex(0);
                 return Graph::Line;
@@ -1655,7 +1655,7 @@ void PlotDialog::setActiveLayer(LayerItem *item)
     boxBackgroundColor->setEnabled(c.alpha());
     boxBackgroundColor->setColor(c);
 
-    c = p->canvasBackground();
+    c = p->canvasBackground().color();
     boxCanvasTransparency->setValue(c.alpha());
     boxCanvasColor->setEnabled(c.alpha());
     boxCanvasColor->setColor(c);
@@ -1754,7 +1754,7 @@ void PlotDialog::setActiveCurve(CurveTreeItem *item)
         defaultScaleBox->setChecked(sp->colorMapPolicy() == Spectrogram::Default);
         customScaleBox->setChecked(sp->colorMapPolicy() == Spectrogram::Custom);
 
-        colorMapEditor->setRange(sp->data().range().minValue(), sp->data().range().maxValue());
+        colorMapEditor->setRange(sp->data()->interval(Qt::ZAxis).minValue(), sp->data()->interval(Qt::ZAxis).maxValue());
         colorMapEditor->setColorMap(sp->linearColorMap());
 
         levelsGroupBox->setChecked(sp->testDisplayMode(QwtPlotSpectrogram::ContourMode));
@@ -1798,7 +1798,7 @@ void PlotDialog::setActiveCurve(CurveTreeItem *item)
     boxPattern->setPattern(c->brush().style());
 
     // symbol page
-    const Symbol s = c->symbol();
+    const Symbol s = curveSymbol(c);
     boxSymbolSize->setValue(s.size().width() / 2);
     boxSymbolStyle->setStyle(s.style());
     boxSymbolColor->setColor(s.pen().color());
@@ -1970,7 +1970,7 @@ bool PlotDialog::acceptParams()
         return false;
 
     if (privateTabWidget->currentWidget() == axesPage) {
-        plotItem->setAxis(boxXAxis->currentIndex() + 2, boxYAxis->currentIndex());
+        plotItem->setAxes(boxXAxis->currentIndex() + 2, boxYAxis->currentIndex());
         graph->setAutoScale();
         return true;
     } else if (privateTabWidget->currentWidget() == spectrogramPage) {
@@ -1980,7 +1980,7 @@ bool PlotDialog::acceptParams()
 
         sp->setLevelsNumber(levelsBox->value());
         if (autoContourBox->isChecked())
-            sp->setDefaultContourPen(Qt::NoPen);
+            sp->setDefaultContourPen(QPen(Qt::NoPen));
         else
             sp->setDefaultContourPen(QPen(levelsColorBox->color(), contourWidthBox->value(),
                                           Graph::getPenStyle(boxContourStyle->currentIndex())));
@@ -2027,7 +2027,7 @@ bool PlotDialog::acceptParams()
             QPen pen = QPen(boxSymbolColor->color(), boxPenWidth->value(), Qt::SolidLine);
             Symbol s = QwtSymbol(boxSymbolStyle->selectedSymbol(), br, pen, QSize(size, size));
             QwtPlotCurve *curve = (QwtPlotCurve *)plotItem;
-            curve->setSymbol(s);
+            curve->setSymbol(s.clone());
         }
     } else if (privateTabWidget->currentWidget() == histogramPage) {
         QwtHistogram *h = (QwtHistogram *)plotItem;

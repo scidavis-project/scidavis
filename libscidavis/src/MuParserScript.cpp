@@ -494,7 +494,7 @@ bool MuParserScript::translateLegacyFunctions(QString &input)
     QRegularExpression legacyFunction("(\\W||^)(col|tablecol|cell)\\s*\\(");
     QRegularExpressionMatch legacyMatch;
 
-    int functionStart = reIndexIn(legacyFunction, input, 0, legacyMatch);
+    int functionStart = reIndexIn(legacyFunction, input, legacyMatch, 0);
     while (functionStart != -1) {
         QStringList arguments;
         int functionEnd = functionStart; // initialization is a failsafe
@@ -642,7 +642,7 @@ bool MuParserScript::translateLegacyFunctions(QString &input)
             // need to adjust for the additional matched character
             input.replace(functionStart + 1, functionEnd - functionStart, replacement);
         // search for next match, starting at the end of the replaced text
-        functionStart = reIndexIn(legacyFunction, input, functionStart + replacement.length(), legacyMatch);
+        functionStart = reIndexIn(legacyFunction, input, legacyMatch, functionStart + replacement.length());
     } // while (functionStart != -1)
     return true;
 }

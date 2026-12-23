@@ -20,13 +20,13 @@ public:
     // registered and labels stay plain text.
     static void install();
 
-    int heightForWidth(const QFont &font, int flags, const QString &text,
-                       int width) const override;
-    QSize textSize(const QFont &font, int flags, const QString &text) const override;
+    double heightForWidth(const QFont &font, int flags, const QString &text,
+                          double width) const override;
+    QSizeF textSize(const QFont &font, int flags, const QString &text) const override;
     bool mightRender(const QString &text) const override;
-    void textMargins(const QFont &font, const QString &text, int &left, int &right, int &top,
-                     int &bottom) const override;
-    void draw(QPainter *painter, const QRect &rect, int flags, const QString &text) const override;
+    void textMargins(const QFont &font, const QString &text, double &left, double &right,
+                     double &top, double &bottom) const override;
+    void draw(QPainter *painter, const QRectF &rect, int flags, const QString &text) const override;
 };
 
 #endif

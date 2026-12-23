@@ -28,6 +28,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include <qwt_picker_machine.h>
 #include "ScreenPickerTool.h"
 #include "Graph.h"
 #include "Plot.h"
@@ -44,7 +45,7 @@ ScreenPickerTool::ScreenPickerTool(Graph *graph, const QObject *status_target,
     d_selection_marker.setLineStyle(QwtPlotMarker::Cross);
     d_selection_marker.setLinePen(QPen(Qt::red, 1));
     setTrackerMode(QwtPicker::AlwaysOn);
-    setSelectionFlags(QwtPicker::PointSelection | QwtPicker::ClickSelection);
+    setStateMachine(new QwtPickerClickPointMachine());
     d_graph->plotWidget()->canvas()->setCursor(QCursor(QPixmap(":/cursor.xpm"), -1, -1));
 
     if (status_target)

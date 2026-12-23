@@ -142,13 +142,11 @@ Graph::Graph(QWidget *parent, QString name, Qt::WindowFlags f) : QWidget(parent,
     titlePicker = new TitlePicker(d_plot);
     scalePicker = new ScalePicker(d_plot);
 
-    d_zoomer[0] = new QwtPlotZoomer(QwtPlot::xBottom, QwtPlot::yLeft,
-                                    QwtPicker::DragSelection | QwtPicker::CornerToCorner,
-                                    QwtPicker::AlwaysOff, d_plot->canvas());
+    d_zoomer[0] = new QwtPlotZoomer(QwtPlot::xBottom, QwtPlot::yLeft, d_plot->canvas());
+    d_zoomer[0]->setTrackerMode(QwtPicker::AlwaysOff);
     d_zoomer[0]->setRubberBandPen(QPen(Qt::black));
-    d_zoomer[1] = new QwtPlotZoomer(QwtPlot::xTop, QwtPlot::yRight,
-                                    QwtPicker::DragSelection | QwtPicker::CornerToCorner,
-                                    QwtPicker::AlwaysOff, d_plot->canvas());
+    d_zoomer[1] = new QwtPlotZoomer(QwtPlot::xTop, QwtPlot::yRight, d_plot->canvas());
+    d_zoomer[1]->setTrackerMode(QwtPicker::AlwaysOff);
     zoom(false);
 
     setGeometry(0, 0, 500, 400);
@@ -1957,7 +1955,7 @@ void Graph::setAxesLinewidth(int width)
     for (int i = 0; i < QwtPlot::axisCnt; i++) {
         QwtScaleWidget *scale = (QwtScaleWidget *)d_plot->axisWidget(i);
         if (scale) {
-            scale->setPenWidth(width);
+            scale->scaleDraw()->setPenWidthF(width);
             scale->repaint();
         }
     }
@@ -1974,13 +1972,13 @@ void Graph::loadAxesLinewidth(int width)
 QString Graph::saveCanvas()
 {
     QString s = "";
-    int w = d_plot->canvas()->lineWidth();
+    int w = d_plot->plotCanvas()->lineWidth();
     if (w > 0) {
         s += "CanvasFrame\t" + QString::number(w) + "\t";
         s += COLORNAME(canvasFrameColor()) + "\n";
     }
-    s += "CanvasBackground\t" + COLORNAME(d_plot->canvasBackground()) + "\t";
-    s += QString::number(d_plot->canvasBackground().alpha()) + "\n";
+    s += "CanvasBackground\t" + COLORNAME(d_plot->canvasBackground().color()) + "\t";
+    s += QString::number(d_plot->canvasBackground().color().alpha()) + "\n";
     return s;
 }
 
@@ -2262,7 +2260,7 @@ QString Graph::saveCurveLayout(int index)
         s += QString::number(c->pen().style() - 1) + "\t";
         s += QString::number(c->pen().width()) + "\t";
 
-        const Symbol symbol = c->symbol();
+        const Symbol symbol = curveSymbol(c);
         s += QString::number(symbol.size().width()) + "\t";
         s += QString::number(SymbolBox::symbolIndex(symbol.style())) + "\t";
         s += COLORNAME(symbol.pen().color()) + "\t";
@@ -3085,7 +3083,7 @@ void Graph::plotPie(Table *w, const QString &name, int startRow, int endRow)
     c_type[n_curves - 1] = Pie;
 
     // This has to be synced with QwtPieCurve::drawPie() for now... until we have a clean solution.
-    QRect canvas_rect = d_plot->plotLayout()->canvasRect();
+    QRect canvas_rect = d_plot->plotLayout()->canvasRect().toRect();
     float radius = 0.45 * qMin(canvas_rect.width(), canvas_rect.height());
 
     double PI = 4 * atan(1.0);
@@ -3918,8 +3916,8 @@ void Graph::createTable(const QwtPlotCurve *curve)
     xCol->setPlotDesignation(SciDAVis::X);
     yCol->setPlotDesignation(SciDAVis::Y);
     for (int i = 0; i < size; i++) {
-        xCol->setValueAt(i, curve->x(i));
-        yCol->setValueAt(i, curve->y(i));
+        xCol->setValueAt(i, curveX(curve, i));
+        yCol->setValueAt(i, curveY(curve, i));
     }
     QString legend = tr("Data set generated from curve") + ": " + curve->title().text();
     emit createTable(tr("Curve data %1").arg(1), legend, QList<Column *>() << xCol << yCol);
@@ -4404,7 +4402,7 @@ void Graph::copy(ApplicationWindow *parent, Graph *g)
 
     setBackgroundColor(plot->paletteBackgroundColor());
     setFrame(plot->lineWidth(), plot->frameColor());
-    setCanvasBackground(plot->canvasBackground());
+    setCanvasBackground(plot->canvasBackground().color());
 
     enableAxes(g->enabledAxes());
     setAxesColors(g->axesColors());
@@ -4508,14 +4506,14 @@ void Graph::copy(ApplicationWindow *parent, Graph *g)
             c->setPen(cv->pen());
             c->setBrush(cv->brush());
             c->setStyle(cv->style());
-            c->setSymbol(cv->symbol());
+            c->setSymbol(curveSymbol(cv));
 
             if (cv->testCurveAttribute(QwtPlotCurve::Fitted))
                 c->setCurveAttribute(QwtPlotCurve::Fitted, true);
             else if (cv->testCurveAttribute(QwtPlotCurve::Inverted))
                 c->setCurveAttribute(QwtPlotCurve::Inverted, true);
 
-            c->setAxis(cv->xAxis(), cv->yAxis());
+            c->setAxes(cv->xAxis(), cv->yAxis());
             c->setVisible(cv->isVisible());
 
             QList<QwtPlotCurve *> lst = g->fitCurvesList();
@@ -4715,7 +4713,7 @@ void Graph::setCurveSymbol(int index, const QwtSymbol &s)
     if (!c)
         return;
 
-    c->setSymbol(s);
+    c->setSymbol(Symbol(s).clone());
 }
 
 void Graph::setCurvePen(int index, const QPen &p)
@@ -4858,7 +4856,7 @@ void Graph::guessUniqueCurveLayout(int &colorIndex, int &symbolIndex)
         if (c && c->rtti() == QwtPlotItem::Rtti_PlotCurve) {
             ++plainCurves;
 
-            Symbol symb = c->symbol();
+            Symbol symb = curveSymbol(c);
             int index = SymbolBox::symbolIndex(symb.style());
             if (index > symbolIndex)
                 symbolIndex = index;
@@ -4917,13 +4915,13 @@ void Graph::plotSpectrogram(Matrix *m, CurveType type)
 
     QwtScaleWidget *rightAxis = d_plot->axisWidget(QwtPlot::yRight);
     rightAxis->setColorBarEnabled(type != ContourMap);
-    rightAxis->setColorMap(d_spectrogram->data().range(), d_spectrogram->colorMap());
+    rightAxis->setColorMap(d_spectrogram->data()->interval(Qt::ZAxis), d_spectrogram->linearColorMap().clone());
 
     d_plot->setAxisScale(QwtPlot::xBottom, m->xStart(), m->xEnd());
     d_plot->setAxisScale(QwtPlot::yLeft, m->yStart(), m->yEnd());
 
-    d_plot->setAxisScale(QwtPlot::yRight, d_spectrogram->data().range().minValue(),
-                         d_spectrogram->data().range().maxValue());
+    d_plot->setAxisScale(QwtPlot::yRight, d_spectrogram->data()->interval(Qt::ZAxis).minValue(),
+                         d_spectrogram->data()->interval(Qt::ZAxis).maxValue());
     d_plot->enableAxis(QwtPlot::yRight, type != ContourMap);
 
     d_plot->replot();
@@ -4989,7 +4987,7 @@ void Graph::restoreSpectrogram(ApplicationWindow *app, const QStringList &lst)
                 s = (*(++line)).trimmed();
                 int defaultPen = s.remove("<DefaultPen>").remove("</DefaultPen>").toInt();
                 if (!defaultPen)
-                    sp->setDefaultContourPen(Qt::NoPen);
+                    sp->setDefaultContourPen(QPen(Qt::NoPen));
                 else {
                     s = (*(++line)).trimmed();
                     QColor c = QColor(COLORVALUE(s.remove("<PenColor>").remove("</PenColor>")));

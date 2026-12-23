@@ -180,7 +180,7 @@ void FFTDialog::activateCurve(const QString &curveName)
         if (!c)
             return;
 
-        boxSampling->setText(QString::number(c->x(1) - c->x(0)));
+        boxSampling->setText(QString::number(curveX(c, 1) - curveX(c, 0)));
     } else if (d_table) {
         int col = d_table->colIndex(curveName);
         double x0 = d_table->text(0, col).toDouble();

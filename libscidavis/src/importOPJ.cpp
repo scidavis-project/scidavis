@@ -81,7 +81,7 @@ QString strreverse(const QString &str) // QString reversing
 QString posixTimeToString(time_t pt)
 {
     QDateTime qdt;
-    qdt.setTime_t(pt);
+    qdt.setSecsSinceEpoch(pt);
     return qdt.toString("dd.MM.yyyy hh.mm.ss");
 }
 
@@ -1008,7 +1008,7 @@ bool ImportOPJ::importGraphs(const OriginFile &opj)
                          Graph::getPenStyle(translateOrigin2ScidavisLineStyle(
                                  (Origin::GraphCurve::LineStyle)layer.yAxis.minorGrid.style))));
 
-            grid->setAxis(2, 0);
+            grid->setAxes(2, 0);
             grid->enableZeroLineX(0);
             grid->enableZeroLineY(0);
 

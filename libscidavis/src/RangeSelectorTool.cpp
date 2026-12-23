@@ -28,6 +28,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include <qwt_picker_machine.h>
 #include "RangeSelectorTool.h"
 #include "Graph.h"
 #include "Plot.h"
@@ -61,8 +62,8 @@ RangeSelectorTool::RangeSelectorTool(Graph *graph, const QObject *status_target,
     d_inactive_point = d_selected_curve->dataSize() - 1;
     int marker_size = 20;
     /* If we want this, it should also be added setSelectedCurve and pointSelected
-    if (d_selected_curve->symbol().style() != QwtSymbol::NoSymbol) {
-            QSize ssize = d_selected_curve->symbol().size();
+    if (curveSymbol(d_selected_curve).style() != QwtSymbol::NoSymbol) {
+            QSize ssize = curveSymbol(d_selected_curve).size();
             marker_size += qMax(ssize.width(), ssize.height());
     }
     */
@@ -74,15 +75,15 @@ RangeSelectorTool::RangeSelectorTool(Graph *graph, const QObject *status_target,
                                           QPen(Qt::black, 2), QSize(marker_size, marker_size)));
     d_inactive_marker.setLineStyle(QwtPlotMarker::VLine);
     d_inactive_marker.setLinePen(QPen(Qt::black, 1, Qt::DashLine));
-    d_active_marker.setValue(d_selected_curve->x(d_active_point),
-                             d_selected_curve->y(d_active_point));
-    d_inactive_marker.setValue(d_selected_curve->x(d_inactive_point),
-                               d_selected_curve->y(d_inactive_point));
+    d_active_marker.setValue(curveX(d_selected_curve, d_active_point),
+                             curveY(d_selected_curve, d_active_point));
+    d_inactive_marker.setValue(curveX(d_selected_curve, d_inactive_point),
+                               curveY(d_selected_curve, d_inactive_point));
     d_active_marker.attach(d_graph->plotWidget());
     d_inactive_marker.attach(d_graph->plotWidget());
 
     setTrackerMode(QwtPicker::AlwaysOn);
-    setSelectionFlags(QwtPicker::PointSelection | QwtPicker::ClickSelection);
+    setStateMachine(new QwtPickerClickPointMachine());
     d_graph->plotWidget()->canvas()->setCursor(QCursor(QPixmap(":/vizor.xpm"), -1, -1));
     d_graph->plotWidget()->canvas()->setFocus();
     d_graph->plotWidget()->replot();
@@ -115,13 +116,13 @@ void RangeSelectorTool::pointSelected(const QPoint &pos)
         setActivePoint(point);
     else {
         // try to be intelligent about selecting the inactive point
-        double min_x = curve->data().boundingRect().left();
-        double max_x = curve->data().boundingRect().right();
+        double min_x = curve->boundingRect().left();
+        double max_x = curve->boundingRect().right();
         int n = curve->dataSize();
         double second_x;
-        if (curve->x(point) == min_x)
+        if (curveX(curve, point) == min_x)
             second_x = max_x;
-        else if (curve->x(point) == max_x)
+        else if (curveX(curve, point) == max_x)
             second_x = min_x;
         else if (d_active_marker.xValue() < d_inactive_marker.xValue())
             second_x = max_x;
@@ -129,18 +130,18 @@ void RangeSelectorTool::pointSelected(const QPoint &pos)
             second_x = min_x;
         if (second_x == max_x) { // start at selected point and try larger indices first
             for (int i = 0; i < n; ++i)
-                if (qFuzzyCompare(curve->x((i + point) % n), max_x))
+                if (qFuzzyCompare(curveX(curve, (i + point) % n), max_x))
                     d_inactive_point = (i + point) % n;
         } else { // start at selected point and try smaller indices first
             for (int i = n - 1; i >= 0; --i)
-                if (qFuzzyCompare(curve->x((i + point) % n), max_x))
+                if (qFuzzyCompare(curveX(curve, (i + point) % n), max_x))
                     d_inactive_point = (i + point) % n;
         }
         d_selected_curve = curve;
-        d_inactive_marker.setValue(curve->x(d_inactive_point), curve->y(d_inactive_point));
+        d_inactive_marker.setValue(curveX(curve, d_inactive_point), curveY(curve, d_inactive_point));
         d_active_point = point;
-        d_active_marker.setValue(d_selected_curve->x(d_active_point),
-                                 d_selected_curve->y(d_active_point));
+        d_active_marker.setValue(curveX(d_selected_curve, d_active_point),
+                                 curveY(d_selected_curve, d_active_point));
         emitStatusText();
         emit changed();
     }
@@ -154,10 +155,10 @@ void RangeSelectorTool::setSelectedCurve(QwtPlotCurve *curve)
     d_selected_curve = curve;
     d_active_point = 0;
     d_inactive_point = d_selected_curve->dataSize() - 1;
-    d_active_marker.setValue(d_selected_curve->x(d_active_point),
-                             d_selected_curve->y(d_active_point));
-    d_inactive_marker.setValue(d_selected_curve->x(d_inactive_point),
-                               d_selected_curve->y(d_inactive_point));
+    d_active_marker.setValue(curveX(d_selected_curve, d_active_point),
+                             curveY(d_selected_curve, d_active_point));
+    d_inactive_marker.setValue(curveX(d_selected_curve, d_inactive_point),
+                               curveY(d_selected_curve, d_inactive_point));
     emitStatusText();
     emit changed();
 }
@@ -167,8 +168,8 @@ void RangeSelectorTool::setActivePoint(int point)
     if (point == d_active_point)
         return;
     d_active_point = point;
-    d_active_marker.setValue(d_selected_curve->x(d_active_point),
-                             d_selected_curve->y(d_active_point));
+    d_active_marker.setValue(curveX(d_selected_curve, d_active_point),
+                             curveY(d_selected_curve, d_active_point));
     emitStatusText();
     emit changed();
 }
@@ -182,8 +183,8 @@ void RangeSelectorTool::emitStatusText()
                                                                                    : tr("Left"))
                         .arg(d_selected_curve->title().text())
                         .arg(d_active_point + 1)
-                        .arg(QLocale().toString(d_selected_curve->x(d_active_point), 'G', 15))
-                        .arg(QLocale().toString(d_selected_curve->y(d_active_point), 'G', 15)));
+                        .arg(QLocale().toString(curveX(d_selected_curve, d_active_point), 'G', 15))
+                        .arg(QLocale().toString(curveY(d_selected_curve, d_active_point), 'G', 15)));
     } else {
         Table *t = ((DataCurve *)d_selected_curve)->table();
         if (!t)

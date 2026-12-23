@@ -108,4 +108,14 @@ inline bool isLogMap(const QwtScaleMap &m)
     return dynamic_cast<const QwtLogTransform *>(m.transformation()) != nullptr;
 }
 
+//! Symbol of a curve as a value (NoSymbol when the curve has none).
+inline Symbol curveSymbol(const QwtPlotCurve *c)
+{
+    const QwtSymbol *s = c ? c->symbol() : nullptr;
+    return s ? Symbol(*s) : Symbol();
+}
+//! Sample access in the style of Qwt 5 (QwtPlotCurve::x(i), y(i)).
+inline double curveX(const QwtPlotCurve *c, int i) { return c->sample(i).x(); }
+inline double curveY(const QwtPlotCurve *c, int i) { return c->sample(i).y(); }
+
 #endif

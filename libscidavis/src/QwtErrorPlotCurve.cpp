@@ -90,7 +90,7 @@ void QwtErrorPlotCurve::drawErrorBars(QPainter *painter, const QwtScaleMap &xMap
 {
     int sh = 0;
     // int sw = 0;
-    const Symbol symbol = d_master_curve->symbol();
+    const Symbol symbol = curveSymbol(d_master_curve);
     if (symbol.style() != QwtSymbol::NoSymbol) {
         sh = symbol.size().height();
         // sw = symbol.size().width();

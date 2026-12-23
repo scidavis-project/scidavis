@@ -41,11 +41,23 @@ ScaleDraw::ScaleDraw(const QString &s)
 }
 
 ScaleDraw::ScaleDraw(const ScaleDraw &other, const QString &s)
-    : QwtScaleDraw(other),
+    : QwtScaleDraw(),
       formula_string(s),
       d_minTicks(other.majorTicksStyle()),
       d_majTicks(other.minorTicksStyle())
 {
+    // QwtScaleDraw is not copyable in Qwt 6: take over what the old copy carried
+    setAlignment(other.alignment());
+    setLabelAlignment(other.labelAlignment());
+    setLabelRotation(other.labelRotation());
+    setSpacing(other.spacing());
+    setPenWidthF(other.penWidthF());
+    setMinimumExtent(other.minimumExtent());
+    for (int t = QwtScaleDiv::MinorTick; t < QwtScaleDiv::NTickTypes; ++t)
+        setTickLength(QwtScaleDiv::TickType(t), other.tickLength(QwtScaleDiv::TickType(t)));
+    enableComponent(QwtAbstractScaleDraw::Backbone, other.hasComponent(QwtAbstractScaleDraw::Backbone));
+    enableComponent(QwtAbstractScaleDraw::Ticks, other.hasComponent(QwtAbstractScaleDraw::Ticks));
+    enableComponent(QwtAbstractScaleDraw::Labels, other.hasComponent(QwtAbstractScaleDraw::Labels));
     other.labelFormat(d_fmt, d_prec);
     invalidateCache();
 }

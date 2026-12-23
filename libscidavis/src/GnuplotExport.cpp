@@ -174,11 +174,11 @@ bool write(Graph *g, const QString &pltPath, QString *err)
         QTextStream d(&df);
         d << "# " << c->title().text() << "\n# x y\n";
         for (int i = 0; i < c->dataSize(); ++i)
-            d << QString::number(c->x(i), 'g', 15) << " " << QString::number(c->y(i), 'g', 15)
+            d << QString::number(curveX(c, i), 'g', 15) << " " << QString::number(curveY(c, i), 'g', 15)
               << "\n";
 
         const QPen pen = c->pen();
-        const Symbol sym = c->symbol();
+        const Symbol sym = curveSymbol(c);
         const bool hasSym = sym.style() != QwtSymbol::NoSymbol;
         const bool hasLine = c->style() != QwtPlotCurve::NoCurve && pen.style() != Qt::NoPen;
         QString with = hasLine && hasSym ? "linespoints" : (hasSym ? "points" : "lines");

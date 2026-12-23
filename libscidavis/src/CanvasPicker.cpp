@@ -46,7 +46,7 @@ CanvasPicker::CanvasPicker(Graph *graph) : QObject(graph)
 
     plotWidget = graph->plotWidget();
 
-    QwtPlotCanvas *canvas = plotWidget->canvas();
+    QwtPlotCanvas *canvas = plotWidget->plotCanvas();
     canvas->installEventFilter(this);
 }
 
@@ -216,7 +216,7 @@ void CanvasPicker::drawLineMarker(const QPoint &point, bool endArrow)
     ArrowMarker mrk;
     mrk.attach(plotWidget);
 
-    int clw = plotWidget->canvas()->lineWidth();
+    int clw = plotWidget->plotCanvas()->lineWidth();
     mrk.setStartPoint(QPoint(startLinePoint.x() + clw, startLinePoint.y() + clw));
     mrk.setEndPoint(QPoint(point.x() + clw, point.y() + clw));
     mrk.setWidth(1);
