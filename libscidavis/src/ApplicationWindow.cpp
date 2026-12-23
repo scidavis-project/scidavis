@@ -378,6 +378,20 @@ ApplicationWindow::ApplicationWindow()
     QTimer::singleShot(0, this, [this]() { d_started = true; });
     connect(&lv, SIGNAL(itemDoubleClicked(QTreeWidgetItem *, int)), this,
             SLOT(folderItemDoubleClicked(QTreeWidgetItem *, int)));
+    // windows are tabs: one click on a window in the explorer shows it (folders still need a double click)
+    connect(&lv, &QTreeWidget::itemPressed, this, [this](QTreeWidgetItem *it, int) {
+        if (!tabbedWindows || !it || it->type() != WindowListItem::WindowType)
+            return;
+        if (!(QApplication::mouseButtons() & Qt::LeftButton)
+            || (QApplication::keyboardModifiers() & (Qt::ControlModifier | Qt::ShiftModifier)))
+            return; // right click (menu) or selecting several items
+        MyWidget *w = ((WindowListItem *)it)->window();
+        if (w && currentWindow() != w) // after the click is finished, or the focus change undoes it
+            QTimer::singleShot(120, this, [this, w = QPointer<MyWidget>(w)]() {
+                if (w)
+                    activateSubWindow(w);
+            });
+    });
     connect(&lv, SIGNAL(customContextMenuRequested(const QPoint &)), this,
             SLOT(showWindowPopupMenu(const QPoint &)));
     connect(&lv, SIGNAL(dragItems(QList<QTreeWidgetItem *>)), this,
@@ -13479,6 +13493,9 @@ QMenu *ApplicationWindow::showFolderPopupMenuImpl(QTreeWidgetItem *it, bool from
                       Qt::Key_F8);
         cm->addAction(tr("&Rename"), this, SLOT(startRenameFolder()), Qt::Key_F2);
         cm->addSeparator();
+    } else {
+        cm->addAction(tr("&Rename Project..."), this, SLOT(saveProjectAs()), Qt::Key_F2);
+        cm->addSeparator();
     }
 
     if (fromFolders) {
@@ -13545,6 +13562,10 @@ void ApplicationWindow::showFindDialogue()
 
 void ApplicationWindow::startRenameFolder()
 {
+    if (current_folder == projectFolder()) { // the project is named by its file: rename = save under a new name
+        saveProjectAs();
+        return;
+    }
     FolderListItem *fi = current_folder->folderListItem();
     if (!fi)
         return;
@@ -13557,8 +13578,12 @@ void ApplicationWindow::startRenameFolder()
 
 void ApplicationWindow::startRenameFolder(QTreeWidgetItem *item, int column)
 {
-    if (!item || item == folders.topLevelItem(0))
+    if (!item)
         return;
+    if (item == folders.topLevelItem(0)) { // the project root
+        saveProjectAs();
+        return;
+    }
 
     if (item->treeWidget() == &lv && item->type() == FolderListItem::FolderType) {
         disconnect(
