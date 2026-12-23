@@ -37,6 +37,7 @@
 #include <QFileDialog>
 #include "ColorButton.h"
 #include "ScriptEdit.h"
+#include "CodeEdit.h"
 
 #include <QLocale>
 #include <QPushButton>
@@ -653,7 +654,7 @@ void ConfigDialog::initAppPage()
     topBoxLayout->addWidget(boxTabsOnTop, 11, 0, 1, 2);
     lblScriptFont = new QLabel(tr("Script editor font (notes, formulas)"));
     topBoxLayout->addWidget(lblScriptFont, 12, 0);
-    scriptFont = ScriptEdit::editorFont();
+    scriptFont = CodeEdit::editorFont();
     scriptFontBtn = new QPushButton(scriptFont.family() + ", " + QString::number(scriptFont.pointSize()));
     scriptFontBtn->setFont(scriptFont);
     connect(scriptFontBtn, SIGNAL(clicked()), this, SLOT(pickScriptFont()));
@@ -1237,7 +1238,7 @@ void ConfigDialog::apply()
     }
     // general page: application tab
     app->changeAppFont(appFont);
-    ScriptEdit::setEditorFont(scriptFont);
+    CodeEdit::setEditorFont(scriptFont);
     setFont(appFont);
     app->appTheme = boxTheme->currentIndex();
     app->changeAppStyle(boxStyle->currentText());

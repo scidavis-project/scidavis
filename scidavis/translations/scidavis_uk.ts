@@ -15409,4 +15409,135 @@ floating point values
         <translation>Таблиця</translation>
     </message>
 </context>
+<context>
+    <name>CodeEdit</name>
+    <message>
+        <source>&amp;Undo</source>
+        <translation>&amp;Скасувати</translation>
+    </message>
+    <message>
+        <source>&amp;Redo</source>
+        <translation>&amp;Повторити</translation>
+    </message>
+    <message>
+        <source>Cu&amp;t</source>
+        <translation>&amp;Вирізати</translation>
+    </message>
+    <message>
+        <source>&amp;Copy</source>
+        <translation>&amp;Копіювати</translation>
+    </message>
+    <message>
+        <source>&amp;Paste</source>
+        <translation>&amp;Вставити</translation>
+    </message>
+    <message>
+        <source>Select &amp;All</source>
+        <translation>Виділити &amp;все</translation>
+    </message>
+    <message>
+        <source>Toggle &amp;comment</source>
+        <translation>Закоментувати / &amp;розкоментувати</translation>
+    </message>
+    <message>
+        <source>&amp;Duplicate line</source>
+        <translation>&amp;Дублювати рядок</translation>
+    </message>
+    <message>
+        <source>Move line &amp;up</source>
+        <translation>Рядок &amp;вгору</translation>
+    </message>
+    <message>
+        <source>Move line d&amp;own</source>
+        <translation>Рядок &amp;вниз</translation>
+    </message>
+    <message>
+        <source>&amp;Indent</source>
+        <translation>Збі&amp;льшити відступ</translation>
+    </message>
+    <message>
+        <source>Out&amp;dent</source>
+        <translation>З&amp;меншити відступ</translation>
+    </message>
+    <message>
+        <source>E&amp;xecute</source>
+        <translation>&amp;Виконати</translation>
+    </message>
+    <message>
+        <source>Execute &amp;All</source>
+        <translation>Виконати &amp;все</translation>
+    </message>
+    <message>
+        <source>&amp;Evaluate Expression</source>
+        <translation>&amp;Обчислити вираз</translation>
+    </message>
+    <message>
+        <source>Run &amp;Cell</source>
+        <translation>Виконати &amp;клітинку</translation>
+    </message>
+    <message>
+        <source>Run Cell and &amp;Advance</source>
+        <translation>Виконати клітинку й &amp;далі</translation>
+    </message>
+    <message>
+        <source>Send to &amp;IPython Console</source>
+        <translation>Надіслати в консоль &amp;IPython</translation>
+    </message>
+    <message>
+        <source>Auto&amp;exec</source>
+        <translation>&amp;Автовиконання</translation>
+    </message>
+    <message>
+        <source>&amp;View</source>
+        <translation>&amp;Вигляд</translation>
+    </message>
+    <message>
+        <source>&amp;Font...</source>
+        <translation>&amp;Шрифт...</translation>
+    </message>
+    <message>
+        <source>&amp;Larger</source>
+        <translation>&amp;Більший</translation>
+    </message>
+    <message>
+        <source>&amp;Smaller</source>
+        <translation>&amp;Менший</translation>
+    </message>
+    <message>
+        <source>&amp;Reset size</source>
+        <translation>С&amp;кинути розмір</translation>
+    </message>
+    <message>
+        <source>Line &amp;numbers</source>
+        <translation>&amp;Номери рядків</translation>
+    </message>
+    <message>
+        <source>Show &amp;invisible characters</source>
+        <translation>Показувати &amp;невидимі символи</translation>
+    </message>
+    <message>
+        <source>&amp;Wrap long lines</source>
+        <translation>&amp;Переносити довгі рядки</translation>
+    </message>
+    <message>
+        <source>&amp;Print</source>
+        <translation>&amp;Друк</translation>
+    </message>
+    <message>
+        <source>&amp;Import</source>
+        <translation>&amp;Імпорт</translation>
+    </message>
+    <message>
+        <source>&amp;Export</source>
+        <translation>&amp;Експорт</translation>
+    </message>
+    <message>
+        <source>&amp;Functions</source>
+        <translation>&amp;Функції</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation>Виконати</translation>
+    </message>
+</context>
 </TS>

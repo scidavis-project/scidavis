@@ -134,6 +134,9 @@
 	<file alias="rightGrid.svg">icons/svg/rightGrid.svg</file>
 	<file alias="right_scl.svg">icons/svg/right_scl.svg</file>
 	<file alias="rowNumbers.svg">icons/svg/rowNumbers.svg</file>
+	<file alias="run_all.svg">icons/svg/run_all.svg</file>
+	<file alias="run_ipython.svg">icons/svg/run_ipython.svg</file>
+	<file alias="run_play.svg">icons/svg/run_play.svg</file>
 	<file alias="save_template.svg">icons/svg/save_template.svg</file>
 	<file alias="scatter.svg">icons/svg/scatter.svg</file>
 	<file alias="select.svg">icons/svg/select.svg</file>

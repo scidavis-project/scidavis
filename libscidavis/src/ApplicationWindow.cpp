@@ -37,6 +37,7 @@
 #define UPDATE_REPO "scidavis-project/scidavis"
 
 #include "SvgIcon.h"
+#include "CodeEdit.h"
 #include "globals.h"
 #include "ApplicationWindow.h"
 #include "CrashHandler.h"
@@ -1794,6 +1795,8 @@ void ApplicationWindow::renameListViewItem(const QString &oldName, const QString
                 it->setIcon(0, noteIcon(k));
                 it->setText(1, k.type);
                 wli->window()->setWindowIcon(noteIcon(k));
+                if (auto *note = qobject_cast<Note *>(wli->window()))
+                    note->setNoteName(newName); // .py / .md: colours, menu and run commands follow
             }
         }
     }
@@ -2915,10 +2918,11 @@ void ApplicationWindow::initNote(Note *m, const QString &caption)
         name = generateUniqueName(tr("Notes"));
 
     d_workspace.addSubWindow(m);
-    if (ScriptEdit *se = qobject_cast<ScriptEdit *>(m->textWidget()))
-        connect(se, &ScriptEdit::ipythonRequested, this, &ApplicationWindow::runInIPython);
+    if (CodeEdit *se = qobject_cast<CodeEdit *>(m->textWidget()))
+        connect(se, &CodeEdit::ipythonRequested, this, &ApplicationWindow::runInIPython);
     m->setWindowTitle(name);
     m->setName(name);
+    m->setNoteName(name);
     m->setWindowIcon(noteIcon(noteKind(name)));
     for (QToolBar *tb : m->findChildren<QToolBar *>())
         styleToolBar(tb, appTheme == 1); // the run bar of the note
@@ -4979,11 +4983,14 @@ void ApplicationWindow::readSettings()
     locktoolbar->setChecked(settings.value("LockToolbars", false).toBool());
     settings.endGroup(); // Paths
     {
-        QFont sf = ScriptEdit::editorFont();
+        QFont sf = CodeEdit::editorFont();
         const QString saved = settings.value("/ScriptFont").toString();
         if (!saved.isEmpty())
             sf.fromString(saved);
-        ScriptEdit::setEditorFont(sf);
+        CodeEdit::setEditorFont(sf);
+        CodeEdit::setLineNumbersOn(settings.value("/EditorLineNumbers", true).toBool());
+        CodeEdit::setWhitespaceOn(settings.value("/EditorWhitespace", false).toBool());
+        CodeEdit::setWrapOn(settings.value("/EditorWrap", false).toBool());
     }
     settings.endGroup();
     /* ------------- end group General ------------------- */
@@ -5198,7 +5205,10 @@ void ApplicationWindow::saveSettings()
     settings.setValue("/AutoSearchUpdates", autoSearchUpdates);
 #endif
     settings.setValue("/Language", appLanguage);
-    settings.setValue("/ScriptFont", ScriptEdit::editorFont().toString());
+    settings.setValue("/ScriptFont", CodeEdit::editorFont().toString());
+    settings.setValue("/EditorLineNumbers", CodeEdit::lineNumbersOn());
+    settings.setValue("/EditorWhitespace", CodeEdit::whitespaceOn());
+    settings.setValue("/EditorWrap", CodeEdit::wrapOn());
     settings.setValue("/CrashReports", CrashHandler::enabled()); // backtrace on a crash, see CrashHandler.h
     settings.setValue("/ShowWindowsPolicy", show_windows_policy);
     settings.setValue("/RecentProjects", recentProjects);
@@ -14958,7 +14968,7 @@ ApplicationWindow *ApplicationWindow::loadScript(const QString &fn, const QStrin
     if (execute) {
         // we need to disable the redirect of stdio, as this is batch processing
         Script *script = nullptr;
-        if (auto scriptEdit = script_note->findChild<ScriptEdit *>())
+        if (auto scriptEdit = script_note->findChild<CodeEdit *>())
             if ((script = scriptEdit->findChild<Script *>()))
                 script->batchMode = true;
         if (!script_note->executeAll())

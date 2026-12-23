@@ -30,7 +30,7 @@
 #define NOTE_H
 
 #include "MyWidget.h"
-#include "ScriptEdit.h"
+#include "CodeEdit.h"
 #include <qtextedit.h>
 
 class ScriptingEnv;
@@ -55,12 +55,14 @@ public slots:
     QString saveToString(const QString &info);
     void restore(const QStringList &);
 
-    QTextEdit *textWidget() { return (QTextEdit *)te; };
+    CodeEdit *textWidget() { return te; };
     bool autoexec() const { return autoExec; }
+    //! The name of the note decides what it is: x.py a Python script, x.md Markdown
+    void setNoteName(const QString &n) { te->setNoteName(n); te->setObjectName(n); }
     void setAutoexec(bool);
     void modifiedNote();
 
-    // ScriptEdit methods
+    // CodeEdit methods
     QString text() { return te->toPlainText(); };
     void setText(const QString &s) { te->setText(s); };
     void print() { te->print(); };
@@ -73,7 +75,7 @@ public slots:
     void insert(const QString &s) { te->insertPlainText(s); }
 
 private:
-    ScriptEdit *te;
+    CodeEdit *te;
     bool autoExec;
 };
 

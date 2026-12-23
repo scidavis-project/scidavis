@@ -31,7 +31,7 @@
  ***************************************************************************/
 #include "ApplicationWindow.h"
 #include "Note.h"
-#include "ScriptEdit.h"
+#include "CodeEdit.h"
 
 #include <QDateTime>
 #include <QLayout>
@@ -41,6 +41,7 @@
 #include <QPaintDevice>
 #include <QVBoxLayout>
 #include <QToolBar>
+#include "SvgIcon.h"
 #include <QStyle>
 #include <QPrintDialog>
 
@@ -57,7 +58,7 @@ void Note::init(ScriptingEnv *env)
     QDateTime dt = QDateTime::currentDateTime();
     setBirthDate(ApplicationWindow::localizedDateTime(dt));
 
-    te = new ScriptEdit(env, this, name());
+    te = new CodeEdit(env, this, name());
     te->setContext(this);
 
     // a small bar over the text: running a note needed keys only (Ctrl+J, Shift+Enter...)
@@ -66,16 +67,15 @@ void Note::init(ScriptingEnv *env)
     lay->setContentsMargins(0, 0, 0, 0);
     lay->setSpacing(0);
     QToolBar *bar = new QToolBar(box);
-    bar->setIconSize(QSize(16, 16));
-    bar->setToolButtonStyle(Qt::ToolButtonTextOnly); // symbols in the text take the colour of the theme
+    bar->setIconSize(QSize(18, 18));
+    bar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     bar->setMovable(false);
-    QAction *run = bar->addAction(QString::fromUtf8("\u25B6  ") + tr("Run"), te,
-                                  SLOT(execute()));
+    bar->setStyleSheet("QToolButton { padding: 3px 10px 3px 6px; margin: 1px 2px; }");
+    QAction *run = bar->addAction(themeIcon("run_play"), tr("Run"), te, SLOT(execute()));
     run->setToolTip(tr("Run the current line or selection (Ctrl+J)"));
-    QAction *runAll = bar->addAction(QString::fromUtf8("\u25B6\u25B6  ") + tr("Run all"),
-                                     te, SLOT(executeAll()));
+    QAction *runAll = bar->addAction(themeIcon("run_all"), tr("Run all"), te, SLOT(executeAll()));
     runAll->setToolTip(tr("Run the whole note (Ctrl+Shift+J)"));
-    QAction *toIpy = bar->addAction(QString::fromUtf8("\u279C  ") + tr("To IPython"), te,
+    QAction *toIpy = bar->addAction(themeIcon("run_ipython"), tr("To IPython"), te,
                                     SLOT(sendToIPython()));
     toIpy->setToolTip(tr("Send the current cell to the IPython console (Ctrl+Alt+Enter)"));
     lay->addWidget(bar);
@@ -127,8 +127,5 @@ void Note::restore(const QStringList &data)
 void Note::setAutoexec(bool exec)
 {
     autoExec = exec;
-    QPalette palette;
-    if (autoExec)
-        palette.setColor(te->backgroundRole(), QColor(255, 239, 185));
-    te->setPalette(palette);
+    te->setAutoexecTint(autoExec);
 }

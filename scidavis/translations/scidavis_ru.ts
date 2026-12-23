@@ -15419,4 +15419,135 @@ floating point values
         <translation>Таблица</translation>
     </message>
 </context>
+<context>
+    <name>CodeEdit</name>
+    <message>
+        <source>&amp;Undo</source>
+        <translation>&amp;Отменить</translation>
+    </message>
+    <message>
+        <source>&amp;Redo</source>
+        <translation>&amp;Повторить</translation>
+    </message>
+    <message>
+        <source>Cu&amp;t</source>
+        <translation>&amp;Вырезать</translation>
+    </message>
+    <message>
+        <source>&amp;Copy</source>
+        <translation>&amp;Копировать</translation>
+    </message>
+    <message>
+        <source>&amp;Paste</source>
+        <translation>&amp;Вставить</translation>
+    </message>
+    <message>
+        <source>Select &amp;All</source>
+        <translation>Выделить &amp;всё</translation>
+    </message>
+    <message>
+        <source>Toggle &amp;comment</source>
+        <translation>Закомментировать / &amp;раскомментировать</translation>
+    </message>
+    <message>
+        <source>&amp;Duplicate line</source>
+        <translation>&amp;Дублировать строку</translation>
+    </message>
+    <message>
+        <source>Move line &amp;up</source>
+        <translation>Строку &amp;вверх</translation>
+    </message>
+    <message>
+        <source>Move line d&amp;own</source>
+        <translation>Строку &amp;вниз</translation>
+    </message>
+    <message>
+        <source>&amp;Indent</source>
+        <translation>У&amp;величить отступ</translation>
+    </message>
+    <message>
+        <source>Out&amp;dent</source>
+        <translation>У&amp;меньшить отступ</translation>
+    </message>
+    <message>
+        <source>E&amp;xecute</source>
+        <translation>&amp;Выполнить</translation>
+    </message>
+    <message>
+        <source>Execute &amp;All</source>
+        <translation>Выполнить &amp;всё</translation>
+    </message>
+    <message>
+        <source>&amp;Evaluate Expression</source>
+        <translation>&amp;Вычислить выражение</translation>
+    </message>
+    <message>
+        <source>Run &amp;Cell</source>
+        <translation>Выполнить &amp;ячейку</translation>
+    </message>
+    <message>
+        <source>Run Cell and &amp;Advance</source>
+        <translation>Выполнить ячейку и &amp;дальше</translation>
+    </message>
+    <message>
+        <source>Send to &amp;IPython Console</source>
+        <translation>Отправить в консоль &amp;IPython</translation>
+    </message>
+    <message>
+        <source>Auto&amp;exec</source>
+        <translation>&amp;Автовыполнение</translation>
+    </message>
+    <message>
+        <source>&amp;View</source>
+        <translation>&amp;Вид</translation>
+    </message>
+    <message>
+        <source>&amp;Font...</source>
+        <translation>&amp;Шрифт...</translation>
+    </message>
+    <message>
+        <source>&amp;Larger</source>
+        <translation>&amp;Крупнее</translation>
+    </message>
+    <message>
+        <source>&amp;Smaller</source>
+        <translation>&amp;Мельче</translation>
+    </message>
+    <message>
+        <source>&amp;Reset size</source>
+        <translation>С&amp;бросить размер</translation>
+    </message>
+    <message>
+        <source>Line &amp;numbers</source>
+        <translation>&amp;Номера строк</translation>
+    </message>
+    <message>
+        <source>Show &amp;invisible characters</source>
+        <translation>Показывать &amp;невидимые символы</translation>
+    </message>
+    <message>
+        <source>&amp;Wrap long lines</source>
+        <translation>&amp;Переносить длинные строки</translation>
+    </message>
+    <message>
+        <source>&amp;Print</source>
+        <translation>&amp;Печать</translation>
+    </message>
+    <message>
+        <source>&amp;Import</source>
+        <translation>&amp;Импорт</translation>
+    </message>
+    <message>
+        <source>&amp;Export</source>
+        <translation>&amp;Экспорт</translation>
+    </message>
+    <message>
+        <source>&amp;Functions</source>
+        <translation>&amp;Функции</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation>Выполнить</translation>
+    </message>
+</context>
 </TS>

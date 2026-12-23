@@ -65,6 +65,7 @@ set( HEADERS
   "src/ScriptingEnv.h"
   "src/Script.h"
   "src/ScriptEdit.h"
+  "src/CodeEdit.h"
   "src/FunctionCurve.h"
   "src/Fit.h"
   "src/MultiPeakFit.h"
@@ -224,6 +225,7 @@ set( SRCS
   "src/FindDialog.cpp"
   "src/TextFormatButtons.cpp"
   "src/ScriptEdit.cpp"
+  "src/CodeEdit.cpp"
   "src/ScriptHighlighter.cpp"
   "src/GnuplotExport.cpp"
   "src/PgfplotsExport.cpp"
@@ -385,6 +387,12 @@ target_compile_options( libscidavis PUBLIC -U_UNICODE )
 
 # Qwt 6 (system package, Qt 6): the include path and the library come with the imported target
 target_link_libraries( libscidavis Qwt::Qwt )
+
+# QScintilla (the code editor of notes): MSYS2 package mingw-w64-ucrt-x86_64-qscintilla-qt6
+find_library( QSCINTILLA_LIBRARY NAMES qscintilla2_qt6 REQUIRED )
+find_path( QSCINTILLA_INCLUDE_DIR NAMES Qsci/qsciscintilla.h PATH_SUFFIXES qt6 REQUIRED )
+target_include_directories( libscidavis PUBLIC ${QSCINTILLA_INCLUDE_DIR} )
+target_link_libraries( libscidavis ${QSCINTILLA_LIBRARY} )
 
 if( NOT BUILD_QWTPLOT3D )
   target_include_directories( libscidavis PUBLIC ${QWTPLOT3D_INCLUDE_DIR} )

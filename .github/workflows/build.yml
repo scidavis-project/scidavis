@@ -39,6 +39,7 @@ jobs:
             mingw-w64-ucrt-x86_64-pyqt-builder
             mingw-w64-ucrt-x86_64-sip
             mingw-w64-ucrt-x86_64-qwt-qt6
+            mingw-w64-ucrt-x86_64-qscintilla-qt6
 
       - name: Configure
         run: >-

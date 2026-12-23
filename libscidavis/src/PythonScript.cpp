@@ -202,6 +202,8 @@ bool PythonScript::compile(bool for_eval)
 
 QVariant PythonScript::eval()
 {
+    PyGILState_STATE gil = PyGILState_Ensure(); // the caller may not hold the GIL (PyQt releases it)
+    struct Release { PyGILState_STATE s; ~Release() { PyGILState_Release(s); } } release { gil };
     if (!isFunction)
         compiled = notCompiled;
     if (compiled != isCompiled && !compile(true))
@@ -279,6 +281,8 @@ QVariant PythonScript::eval()
 
 bool PythonScript::exec()
 {
+    PyGILState_STATE gil = PyGILState_Ensure();
+    struct Release { PyGILState_STATE s; ~Release() { PyGILState_Release(s); } } release { gil };
     if (isFunction)
         compiled = notCompiled;
     if (compiled != Script::isCompiled && !compile(false))
