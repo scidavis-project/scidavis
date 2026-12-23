@@ -153,11 +153,14 @@ class _Panel(QtWidgets.QTabWidget):
 		lay.addWidget(self.sheet)
 		self.note = QtWidgets.QLabel()
 		self.note.setWordWrap(True)
-		self.note.setMinimumHeight(self.fontMetrics().height() * 3)
+		self.note.hide()   # shown only while an item is selected: an empty label took a third of a low panel
 		self.note.setAlignment(QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)
 		lay.addWidget(self.note)
-		self.sheet.currentItemChanged.connect(
-			lambda cur, prev: self.note.setText((cur.data(0, QtCore.Qt.UserRole + 1) or "") if cur else ""))
+		def _show_note(cur, prev):
+			text = (cur.data(0, QtCore.Qt.UserRole + 1) or "") if cur else ""
+			self.note.setText(text)
+			self.note.setVisible(bool(text))
+		self.sheet.currentItemChanged.connect(_show_note)
 		self.addTab(self.proj, "")
 		self.addTab(self.vars, "")
 		self.addTab(sheet_page, "")
