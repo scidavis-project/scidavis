@@ -100,4 +100,11 @@ def done():
     # the script runs before the event loop starts: quit() has to wait for it
     from PyQt6.QtCore import QTimer
     from PyQt6.QtWidgets import QApplication
+    # the test project is thrown away: without this quit() asks 'Save changes to project?' and a machine
+    # nobody sits at (CI) waits for ever
+    try:
+        from PyQt6 import QtCore
+        QtCore.QMetaObject.invokeMethod(M.app, "savedProject", QtCore.Qt.ConnectionType.DirectConnection)
+    except Exception:
+        pass
     QTimer.singleShot(300, QApplication.quit)
