@@ -12790,7 +12790,7 @@ void ApplicationWindow::parseCommandLineArguments(const QStringList &args)
         } else if (str == "-v" || str == "--version") {
             QString s = SciDAVis::versionString() + SciDAVis::extraVersion() + "\n";
             s += QObject::tr("Released") + ": " + SciDAVis::releaseDateString() + "\n";
-            s += SciDAVis::copyrightString() + "\n";
+            // (the long credits text is English only and too tall for a message box: see Help > About)
 
 #ifdef Q_OS_WIN
             hide();
