@@ -5787,6 +5787,14 @@ The following special codes can be used:
         <source>The separator must not contain the following characters: 0-9eE.+-</source>
         <translation>Роздільник не повинен містити таких символів: 0-9eE.+-</translation>
     </message>
+    <message>
+        <source>Show windows as tabs</source>
+        <translation>Показувати вікна вкладками</translation>
+    </message>
+    <message>
+        <source>Equal-width tabs with a close button</source>
+        <translation>Вкладки однакової ширини з кнопкою закриття</translation>
+    </message>
 </context>
 <context>
     <name>ControlTabs</name>

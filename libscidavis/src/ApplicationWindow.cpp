@@ -7874,22 +7874,6 @@ void ApplicationWindow::windowsMenuAboutToShow()
         return;
 
     windowsMenu->clear();
-    {
-        QAction *tabsAction = windowsMenu->addAction(tr("Windows as &tabs"));
-        tabsAction->setCheckable(true);
-        tabsAction->setChecked(tabbedWindows);
-        connect(tabsAction, &QAction::toggled, this,
-                [this](bool on) { applyTabbedWindows(on); });
-        QAction *fixedAction = windowsMenu->addAction(tr("Fixed-width tabs with &close button"));
-        fixedAction->setCheckable(true);
-        fixedAction->setChecked(fixedWidthTabs);
-        fixedAction->setEnabled(tabbedWindows);
-        connect(fixedAction, &QAction::toggled, this, [this](bool on) {
-            fixedWidthTabs = on;
-            applyTabBarStyle();
-        });
-        windowsMenu->addSeparator();
-    }
     // Cascade and Tile arrange floating windows; tabs fill the whole area, so they do nothing there
     QAction *cascadeAction = windowsMenu->addAction(tr("&Cascade"), this, SLOT(cascade()));
     QAction *tileAction = windowsMenu->addAction(tr("&Tile"), &d_workspace, SLOT(tileSubWindows()));

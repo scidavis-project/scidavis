@@ -634,7 +634,16 @@ void ConfigDialog::initAppPage()
         gl->addWidget(browse);
         topBoxLayout->addLayout(gl, 8, 1);
     }
-    topBoxLayout->setRowStretch(9, 1);
+    // how the document windows are shown (these were check boxes in the Windows menu)
+    boxTabbedWindows = new QCheckBox(tr("Show windows as tabs"));
+    boxTabbedWindows->setChecked(app->tabbedWindows);
+    topBoxLayout->addWidget(boxTabbedWindows, 9, 0, 1, 2);
+    boxFixedTabs = new QCheckBox(tr("Equal-width tabs with a close button"));
+    boxFixedTabs->setChecked(app->fixedWidthTabs);
+    boxFixedTabs->setEnabled(app->tabbedWindows);
+    connect(boxTabbedWindows, &QCheckBox::toggled, boxFixedTabs, &QWidget::setEnabled);
+    topBoxLayout->addWidget(boxFixedTabs, 10, 0, 1, 2);
+    topBoxLayout->setRowStretch(11, 1);
 
     appTabWidget->addTab(application, QString());
 
@@ -1224,6 +1233,12 @@ void ConfigDialog::apply()
     app->autoSearchUpdates = boxSearchUpdates->isChecked();
 #endif
     app->setSaveSettings(boxSave->isChecked(), boxMinutes->value());
+    if (app->fixedWidthTabs != boxFixedTabs->isChecked()) {
+        app->fixedWidthTabs = boxFixedTabs->isChecked();
+        app->applyTabBarStyle();
+    }
+    if (app->tabbedWindows != boxTabbedWindows->isChecked())
+        app->applyTabbedWindows(boxTabbedWindows->isChecked());
     app->defaultScriptingLang = boxScriptingLanguage->currentText();
     {
         auto &st = ApplicationWindow::getSettings();
