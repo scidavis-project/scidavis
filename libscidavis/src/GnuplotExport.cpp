@@ -2,6 +2,7 @@
     File                 : GnuplotExport.cpp
     Description          : Export of a 2D layer to a gnuplot script (+ data files)
  ***************************************************************************/
+#include <QStringConverter>
 #include "GnuplotExport.h"
 #include "ApplicationWindow.h"
 #include "Graph.h"
@@ -98,7 +99,7 @@ bool write(Graph *g, const QString &pltPath, QString *err)
     if (!plt.open(QIODevice::WriteOnly | QIODevice::Text))
         return fail(plt.errorString());
     QTextStream o(&plt);
-    o.setCodec("UTF-8");
+    o.setEncoding(QStringConverter::Utf8);
 
     o << "# gnuplot script written by SciDAVis\n"
       << "# run: gnuplot -persist " << fi.fileName() << "\n"

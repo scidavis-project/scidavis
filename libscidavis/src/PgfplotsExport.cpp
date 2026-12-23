@@ -2,6 +2,7 @@
     File                 : PgfplotsExport.cpp
     Description          : Export of a 2D layer to a standalone pgfplots document
  ***************************************************************************/
+#include <QStringConverter>
 #include "PgfplotsExport.h"
 #include "Graph.h"
 #include "Plot.h"
@@ -209,7 +210,7 @@ bool write(Graph *g, const QString &texPath, QString *err)
     if (!f.open(QIODevice::WriteOnly | QIODevice::Text))
         return fail(f.errorString());
     QTextStream o(&f);
-    o.setCodec("UTF-8");
+    o.setEncoding(QStringConverter::Utf8);
     o << "% pgfplots figure written by SciDAVis\n"
       << "% compile with: lualatex " << fi.fileName() << "   (or xelatex / pdflatex)\n"
       << "% as a standalone figure; \\input it inside a document for a figure there\n"

@@ -44,7 +44,7 @@ class TableView;
 class QUndoStack;
 class QMenu;
 class Column;
-class QPoint;
+#include <QPoint>
 class QAction;
 class AbstractColumn;
 class ActionManager;

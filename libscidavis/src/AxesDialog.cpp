@@ -404,7 +404,7 @@ void AxesDialog::initAxesPage()
     labelBoxLayout->addWidget(boxTitle);
 
     QHBoxLayout *hl = new QHBoxLayout();
-    hl->setMargin(0);
+    hl->setContentsMargins(0, 0, 0, 0);
     hl->setSpacing(2);
     buttonLabelFont = new QPushButton(tr("&Font"));
     hl->addWidget(buttonLabelFont);
@@ -1423,7 +1423,7 @@ void AxesDialog::updateScale()
     }
     }
 
-    QwtValueList lst = scDiv->ticks(QwtScaleDiv::MajorTick);
+    QList<double> lst = scDiv->ticks(QwtScaleDiv::MajorTick);
     boxStep->setText(QString::number(d_graph->axisStep(a)));
     boxMajorValue->setValue(lst.count());
 

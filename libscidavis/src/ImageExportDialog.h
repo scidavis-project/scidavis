@@ -90,11 +90,11 @@ public:
     bool figureMode() const { return d_figure->isChecked(); }
     double figureWidthMm() const { return d_fig_w->value(); }
     double figureHeightMm() const { return d_fig_auto->isChecked() ? 0.0 : d_fig_h->value(); }
-    //! For vector formats: returns a standard output page size (default: QPrinter::Custom).
+    //! For vector formats: returns a standard output page size (default: QPageSize::Custom).
     QPageSize pageSize() const;
     void setPageSize(QPageSize size);
     QPageLayout::Orientation pageOrientation() const;
-    void setOrientation(QPrinter::Orientation orientation);
+    void setOrientation(QPageLayout::Orientation orientation);
     //! Return the quality (in percent) the user selected for export to raster formats.
     int quality() const { return d_quality->value(); }
 

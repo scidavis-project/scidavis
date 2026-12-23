@@ -53,7 +53,7 @@ Spectrogram::Spectrogram(Matrix *m)
     setData(MatrixData(m));
     double step = fabs(data().range().maxValue() - data().range().minValue()) / 5.0;
 
-    QwtValueList contourLevels;
+    QList<double> contourLevels;
     for (double level = data().range().minValue() + step; level < data().range().maxValue();
          level += step)
         contourLevels += level;
@@ -85,7 +85,7 @@ void Spectrogram::setLevelsNumber(int levels)
 {
     double step = fabs(data().range().maxValue() - data().range().minValue()) / (double)levels;
 
-    QwtValueList contourLevels;
+    QList<double> contourLevels;
     for (double level = data().range().minValue() + step; level < data().range().maxValue();
          level += step)
         contourLevels += level;
@@ -257,12 +257,12 @@ QString Spectrogram::saveToString()
         s += "\t\t<Mode>" + QString::number(color_map.mode()) + "</Mode>\n";
         s += "\t\t<MinColor>" + COLORNAME(color_map.color1()) + "</MinColor>\n";
         s += "\t\t<MaxColor>" + COLORNAME(color_map.color2()) + "</MaxColor>\n";
-        QwtArray<double> colors = color_map.colorStops();
+        QVector<double> colors = color_map.colorStops();
         int stops = (int)colors.size();
         s += "\t\t<ColorStops>" + QString::number(stops - 2) + "</ColorStops>\n";
         for (int i = 1; i < stops - 1; i++) {
             s += "\t\t<Stop>" + QString::number(colors[i]) + "\t";
-            s += COLORNAME(QColor(color_map.rgb(QwtDoubleInterval(0, 1), colors[i])));
+            s += COLORNAME(QColor(color_map.rgb(QwtInterval(0, 1), colors[i])));
             s += "</Stop>\n";
         }
         s += "\t</ColorMap>\n";

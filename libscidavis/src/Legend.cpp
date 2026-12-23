@@ -39,7 +39,7 @@
 #include <qwt_painter.h>
 #include <qwt_plot_layout.h>
 #include <qwt_plot_canvas.h>
-#include <qwt_layout_metrics.h>
+
 #include <qwt_symbol.h>
 
 Legend::Legend(Plot *plot) : d_plot(plot), d_frame(0), d_angle(0)
@@ -71,7 +71,7 @@ void Legend::draw(QPainter *p, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
     const int symbolLineLength = symbolsMaxLineLength();
 
     int width, height;
-    QwtArray<long> heights = itemsHeight(map.deviceToLayoutY(y), symbolLineLength, width, height);
+    QVector<long> heights = itemsHeight(map.deviceToLayoutY(y), symbolLineLength, width, height);
 
     QRect rs = QRect(map.deviceToLayout(QPoint(x, y)), QSize(width, height));
 
@@ -115,7 +115,7 @@ QRect Legend::rect() const
     return QRect(QPoint(x, y), QSize(width - 1, height - 1));
 }
 
-QwtDoubleRect Legend::boundingRect() const
+QRectF Legend::boundingRect() const
 {
     QRect bounding_rect = rect();
     const QwtScaleMap &x_map = d_plot->canvasMap(xAxis());
@@ -126,7 +126,7 @@ QwtDoubleRect Legend::boundingRect() const
     double top = y_map.invTransform(bounding_rect.top());
     double bottom = y_map.invTransform(bounding_rect.bottom());
 
-    return QwtDoubleRect(left, top, qAbs(right - left), qAbs(bottom - top));
+    return QRectF(left, top, qAbs(right - left), qAbs(bottom - top));
 }
 
 void Legend::setTextColor(const QColor &c)
@@ -252,7 +252,7 @@ void Legend::drawVector(QPainter *p, int x, int y, int l, int curveIndex) const
     p->restore();
 }
 
-void Legend::drawSymbols(QPainter *p, const QRect &rect, QwtArray<long> height,
+void Legend::drawSymbols(QPainter *p, const QRect &rect, QVector<long> height,
                          int symbolLineLength) const
 {
     Graph *g = (Graph *)d_plot->parent();
@@ -336,7 +336,7 @@ void Legend::drawSymbols(QPainter *p, const QRect &rect, QwtArray<long> height,
     }
 }
 
-void Legend::drawLegends(QPainter *p, const QRect &rect, QwtArray<long> height,
+void Legend::drawLegends(QPainter *p, const QRect &rect, QVector<long> height,
                          int symbolLineLength) const
 {
     int w = rect.x() + left_margin;
@@ -370,7 +370,7 @@ void Legend::drawLegends(QPainter *p, const QRect &rect, QwtArray<long> height,
     }
 }
 
-QwtArray<long> Legend::itemsHeight(int y, int symbolLineLength, int &width, int &height) const
+QVector<long> Legend::itemsHeight(int y, int symbolLineLength, int &width, int &height) const
 {
     int maxL = 0;
 
@@ -380,7 +380,7 @@ QwtArray<long> Legend::itemsHeight(int y, int symbolLineLength, int &width, int 
     QString text = d_text->text().trimmed();
     QStringList titles = text.split("\n", Qt::KeepEmptyParts);
     int n = (int)titles.count();
-    QwtArray<long> heights(n);
+    QVector<long> heights(n);
 
     int h = top_margin;
 
