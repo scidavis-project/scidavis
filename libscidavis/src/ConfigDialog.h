@@ -143,7 +143,7 @@ private:
     QStackedWidget *generalDialog;
     QWidget *plotGrid;
     QCheckBox *gridMajX, *gridMajY, *gridMinX, *gridMinY;
-    ColorButton *gridMajColor, *gridMinColor;
+    ColorButton *gridMajColor, *gridMinColor, *btnCanvasBackground;
     QComboBox *gridMajStyle, *gridMinStyle;
     QDoubleSpinBox *gridMajWidth, *gridMinWidth;
     QWidget *appColors, *tables, *plotOptions, *plotTicks, *plotFonts, *confirm, *plotPrint;

@@ -306,7 +306,12 @@ void ConfigDialog::initPlotsPage()
     boxMargin->setValue(app->defaultPlotMargin);
     optionsLayout->addWidget(boxMargin, 6, 1);
 
-    optionsLayout->setRowStretch(7, 1);
+    optionsLayout->addWidget(new QLabel(tr("Plot background color")), 7, 0);
+    btnCanvasBackground = new ColorButton();
+    btnCanvasBackground->setColor(app->canvasBackgroundDef);
+    optionsLayout->addWidget(btnCanvasBackground, 7, 1);
+
+    optionsLayout->setRowStretch(8, 1);
 
     boxResize = new QCheckBox();
     boxResize->setChecked(!app->autoResizeLayers);
@@ -1181,6 +1186,7 @@ void ConfigDialog::apply()
     app->allAxesOn = boxAllAxes->isChecked();
     app->canvasFrameOn = boxFrame->isChecked();
     app->canvasFrameWidth = boxFrameWidth->value();
+    app->canvasBackgroundDef = btnCanvasBackground->color();
     app->drawBackbones = boxBackbones->isChecked();
     app->axesLineWidth = boxLineWidth->value();
     app->defaultPlotMargin = boxMargin->value();

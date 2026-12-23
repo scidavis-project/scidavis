@@ -1681,10 +1681,12 @@ static void styleToolBar(QToolBar *tb, bool dark)
         "QToolButton:hover { background: #3d4046; border-color: #5a5e66; }"
         "QToolButton:checked, QToolButton:pressed { background: #3f5f8f; border-color: #6d95cf; }"
         "QToolButton::menu-indicator { image: none; }");
+    // first let the tool bar let go of its style, only then delete it (a widget that still points at a
+    // deleted style crashes in setStyle)
+    tb->setStyle(nullptr);
     for (QProxyStyle *old : tb->findChildren<QProxyStyle *>(QString(), Qt::FindDirectChildrenOnly))
         if (dynamic_cast<LightIconStyle *>(old))
             delete old;
-    tb->setStyle(nullptr);
     if (dark) {
         auto *st = new LightIconStyle(qApp->style()->objectName());
         st->setParent(tb); // freed with the tool bar
@@ -2624,14 +2626,14 @@ void ApplicationWindow::customTable(Table *w)
     w->setPalette(cg);
 
     if (QTableView *tv = w->findChild<QTableView *>()) {
-        delete tv->findChild<QStyle *>("gridStyle");
+        QStyle *oldGrid = tv->findChild<QStyle *>("gridStyle");
+        tv->setStyle(nullptr); // let go of the old style before it is deleted
+        delete oldGrid;
         if (appTheme == 1) {
             QStyle *gs = makeTableGridStyle(qApp->style()->objectName());
             gs->setObjectName("gridStyle");
             gs->setParent(tv);
             tv->setStyle(gs);
-        } else {
-            tv->setStyle(nullptr);
         }
     }
 
@@ -2680,6 +2682,7 @@ void ApplicationWindow::setPreferences(Graph *g)
     g->setAutoscaleFonts(autoScaleFonts);
     g->setIgnoreResizeEvents(!autoResizeLayers);
     g->setAntialiasing(antialiasing2DPlots);
+    g->setCanvasBackground(canvasBackgroundDef);
 
     // default grid (Preferences > 2D Plots > Grid); can still be changed per plot
     {
@@ -4977,17 +4980,24 @@ void ApplicationWindow::readSettings()
     titleOn = settings.value("/Title", false).toBool(); // no "Title" placeholder on new graphs
     allAxesOn = settings.value("/AllAxes", true).toBool();
     {
-        const bool legacy = settings.value("/ShowGrid", true).toBool();
-        gridDef.majX = settings.value("/GridMajorX", legacy).toBool();
-        gridDef.majY = settings.value("/GridMajorY", legacy).toBool();
-        gridDef.minX = settings.value("/GridMinorX", false).toBool();
-        gridDef.minY = settings.value("/GridMinorY", false).toBool();
-        gridDef.majColor = QColor(settings.value("/GridMajorColor", "#cdcdcd").toString());
-        gridDef.minColor = QColor(settings.value("/GridMinorColor", "#e1e1e1").toString());
-        gridDef.majStyle = settings.value("/GridMajorStyle", int(Qt::SolidLine)).toInt();
-        gridDef.minStyle = settings.value("/GridMinorStyle", int(Qt::DotLine)).toInt();
-        gridDef.majWidth = settings.value("/GridMajorWidth", 1.0).toDouble();
-        gridDef.minWidth = settings.value("/GridMinorWidth", 1.0).toDouble();
+        // The default look of a plot: "graph paper" - blue major and minor grid on a pale glassy blue.
+        // Plots made before this look existed keep what the user had; the first start with it
+        // (StyleVersion) puts the new defaults in once.
+        const bool oldLook = settings.value("/StyleVersion", 0).toInt() < 2;
+        auto get = [&](const char *key, const QVariant &def) {
+            return oldLook ? def : settings.value(key, def);
+        };
+        gridDef.majX = get("/GridMajorX", true).toBool();
+        gridDef.majY = get("/GridMajorY", true).toBool();
+        gridDef.minX = get("/GridMinorX", true).toBool();
+        gridDef.minY = get("/GridMinorY", true).toBool();
+        gridDef.majColor = QColor(get("/GridMajorColor", "#7aa5d8").toString());
+        gridDef.minColor = QColor(get("/GridMinorColor", "#b4cfec").toString());
+        gridDef.majStyle = get("/GridMajorStyle", int(Qt::SolidLine)).toInt();
+        gridDef.minStyle = get("/GridMinorStyle", int(Qt::SolidLine)).toInt();
+        gridDef.majWidth = get("/GridMajorWidth", 1.0).toDouble();
+        gridDef.minWidth = get("/GridMinorWidth", 0.6).toDouble();
+        canvasBackgroundDef = QColor(get("/CanvasBackground", "#eef5fc").toString());
     }
     canvasFrameOn = settings.value("/CanvasFrame", false).toBool();
     canvasFrameWidth = settings.value("/CanvasFrameWidth", 0).toInt();
@@ -5017,7 +5027,7 @@ void ApplicationWindow::readSettings()
     settings.beginGroup("/Curves");
     defaultCurveStyle = settings.value("/Style", Graph::LineSymbols).toInt();
     defaultCurveLineWidth = settings.value("/LineWidth", 2).toInt();
-    defaultSymbolSize = settings.value("/SymbolSize", 7).toInt();
+    defaultSymbolSize = settings.value("/SymbolSize", 9).toInt();
     settings.endGroup(); // Curves
 
     settings.beginGroup("/Ticks");
@@ -5239,6 +5249,8 @@ void ApplicationWindow::saveSettings()
     settings.beginGroup("/General");
     settings.setValue("/Title", titleOn);
     settings.setValue("/AllAxes", allAxesOn);
+    settings.setValue("/StyleVersion", 2);
+    settings.setValue("/CanvasBackground", canvasBackgroundDef.name());
     settings.setValue("/GridMajorX", gridDef.majX);
     settings.setValue("/GridMajorY", gridDef.majY);
     settings.setValue("/GridMinorX", gridDef.minX);

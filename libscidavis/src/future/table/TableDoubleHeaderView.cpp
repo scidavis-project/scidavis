@@ -117,16 +117,14 @@ void TableDoubleHeaderView::paintSection(QPainter *painter, const QRect &rect,
 
         QFont f = painter->font();
         f.setBold(true);
-        f.setPointSizeF(qMax(6.5, f.pointSizeF() - 1.5));
         const QFontMetrics fm(f);
-        const int bw = fm.horizontalAdvance(tag) + 10;
-        const int bh = qMin(master_rect.height() - 4, fm.height() + 2);
+        const int tw = fm.horizontalAdvance(tag) + 8;
 
         QStyleOptionHeader label = opt;
-        label.rect = master_rect.adjusted(0, 0, -(bw + 6), 0);
+        label.rect = master_rect.adjusted(6, 0, -(tw + 2), 0); // 6: clear of the stripe
         style()->drawControl(QStyle::CE_HeaderLabel, &label, painter, this);
 
-        QColor c(120, 124, 132); // no role
+        QColor c;
         if (m.captured(2) == "X")
             c = QColor(46, 117, 204);
         else if (m.captured(2) == "Y")
@@ -135,16 +133,16 @@ void TableDoubleHeaderView::paintSection(QPainter *painter, const QRect &rect,
             c = QColor(46, 150, 90);
         else
             c = QColor(176, 132, 20); // errors
-        const QRect badge(master_rect.right() - bw - 3,
-                          master_rect.top() + (master_rect.height() - bh) / 2, bw, bh);
+        // the role: a coloured stripe on the left edge of the column and the letter on the right
+        // (a filled box with an "X" looked like a close button)
         painter->save();
-        painter->setRenderHint(QPainter::Antialiasing, true);
         painter->setPen(Qt::NoPen);
         painter->setBrush(c);
-        painter->drawRoundedRect(badge, 3, 3);
+        painter->drawRect(QRect(master_rect.left(), master_rect.top() + 2, 3, master_rect.height() - 4));
         painter->setFont(f);
-        painter->setPen(Qt::white);
-        painter->drawText(badge, Qt::AlignCenter, tag);
+        painter->setPen(c);
+        painter->drawText(QRect(master_rect.right() - tw, master_rect.top(), tw - 2, master_rect.height()),
+                          Qt::AlignRight | Qt::AlignVCenter, tag);
         painter->restore();
     }
     if (d_show_comments && rect.height() > QHeaderView::sizeHint().height()) {

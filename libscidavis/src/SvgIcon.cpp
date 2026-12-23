@@ -48,6 +48,8 @@ private:
             QColor c = pal.color(QPalette::Disabled, QPalette::ButtonText);
             return c;
         }
+        if (mode == QIcon::Selected)
+            return pal.color(QPalette::Active, QPalette::HighlightedText); // on the selection colour
         return pal.color(QPalette::Active, QPalette::ButtonText);
     }
 

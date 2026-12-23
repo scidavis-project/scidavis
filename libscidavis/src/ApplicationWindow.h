@@ -1070,6 +1070,7 @@ public:
         int majStyle = Qt::SolidLine, minStyle = Qt::DotLine; // Qt::PenStyle
         double majWidth = 1.0, minWidth = 1.0;
     } gridDef;
+    QColor canvasBackgroundDef = QColor(238, 245, 252); //!< background of new 2D plots
     bool canvasFrameOn, titleOn, autoSave, drawBackbones, allAxesOn, autoscale2DPlots,
             antialiasing2DPlots;
     int majTicksStyle, minTicksStyle, legendFrameStyle, autoSaveTime, axesLineWidth,
