@@ -1050,6 +1050,7 @@ public:
     QColor workspaceColor, panelsColor, panelsTextColor;
     QString appStyle, workingDir;
     int appTheme = 0; // 0 = light, 1 = dark
+    bool tabsOnTop = false;     // tab bar above the windows instead of below
     bool fixedWidthTabs = true; // equal-width tabs with a close button
     bool reopenLastProject = false;
     bool tabbedWindows = true; // MDI sub-windows as tabs at the bottom

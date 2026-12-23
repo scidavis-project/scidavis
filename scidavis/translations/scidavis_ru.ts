@@ -5859,6 +5859,10 @@ The following special codes can be used:
         <source>The separator must not contain the following characters: 0-9eE.+-</source>
         <translation>Разделитель не должен содержать следующих символов: 0-9eE.+-</translation>
     </message>
+    <message>
+        <source>Tabs above the windows (instead of below)</source>
+        <translation>Вкладки сверху окон (а не снизу)</translation>
+    </message>
 </context>
 <context>
     <name>ControlTabs</name>

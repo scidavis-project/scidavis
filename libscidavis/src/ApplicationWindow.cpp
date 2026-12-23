@@ -4842,6 +4842,7 @@ void ApplicationWindow::readSettings()
     appTheme = settings.value("/Theme", 0).toInt();
     tabbedWindows = settings.value("/TabbedWindows", true).toBool();
     fixedWidthTabs = settings.value("/FixedWidthTabs", true).toBool();
+    tabsOnTop = settings.value("/TabsOnTop", false).toBool();
     undoLimit = settings.value("/UndoLimit", 10).toInt();
     d_project->undoStack()->setUndoLimit(undoLimit);
     autoSave = settings.value("/AutoSave", true).toBool();
@@ -5138,6 +5139,7 @@ void ApplicationWindow::saveSettings()
     settings.setValue("/Theme", appTheme);
     settings.setValue("/TabbedWindows", tabbedWindows);
     settings.setValue("/FixedWidthTabs", fixedWidthTabs);
+    settings.setValue("/TabsOnTop", tabsOnTop);
     settings.setValue("/AutoSave", autoSave);
     settings.setValue("/AutoSaveTime", autoSaveTime);
     settings.setValue("/UndoLimit", undoLimit);
@@ -11158,13 +11160,13 @@ QMdiSubWindow *ApplicationWindow::currentWindow() const
     return nullptr;
 }
 
-// Sub-windows (tables, graphs, notes) as tabs along the bottom edge, like a spreadsheet,
+// Sub-windows (tables, graphs, notes) as tabs along the bottom (or top) edge, like a spreadsheet,
 // or the classic floating MDI windows.
 void ApplicationWindow::applyTabbedWindows(bool on)
 {
     tabbedWindows = on;
     d_workspace.setViewMode(on ? QMdiArea::TabbedView : QMdiArea::SubWindowView);
-    d_workspace.setTabPosition(QTabWidget::South);
+    d_workspace.setTabPosition(tabsOnTop ? QTabWidget::North : QTabWidget::South);
     d_workspace.setTabsMovable(true);
     applyTabBarStyle();
 

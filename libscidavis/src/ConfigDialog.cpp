@@ -639,7 +639,12 @@ void ConfigDialog::initAppPage()
     boxFixedTabs->setEnabled(app->tabbedWindows);
     connect(boxTabbedWindows, &QCheckBox::toggled, boxFixedTabs, &QWidget::setEnabled);
     topBoxLayout->addWidget(boxFixedTabs, 10, 0, 1, 2);
-    topBoxLayout->setRowStretch(11, 1);
+    boxTabsOnTop = new QCheckBox(tr("Tabs above the windows (instead of below)"));
+    boxTabsOnTop->setChecked(app->tabsOnTop);
+    boxTabsOnTop->setEnabled(app->tabbedWindows);
+    connect(boxTabbedWindows, &QCheckBox::toggled, boxTabsOnTop, &QWidget::setEnabled);
+    topBoxLayout->addWidget(boxTabsOnTop, 11, 0, 1, 2);
+    topBoxLayout->setRowStretch(12, 1);
 
     appTabWidget->addTab(application, QString());
 
@@ -1229,8 +1234,11 @@ void ConfigDialog::apply()
         app->fixedWidthTabs = boxFixedTabs->isChecked();
         app->applyTabBarStyle();
     }
-    if (app->tabbedWindows != boxTabbedWindows->isChecked())
+    if (app->tabbedWindows != boxTabbedWindows->isChecked()
+        || app->tabsOnTop != boxTabsOnTop->isChecked()) {
+        app->tabsOnTop = boxTabsOnTop->isChecked();
         app->applyTabbedWindows(boxTabbedWindows->isChecked());
+    }
     app->defaultScriptingLang = boxScriptingLanguage->currentText();
     {
         auto &st = ApplicationWindow::getSettings();
