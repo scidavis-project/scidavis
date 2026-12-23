@@ -2423,7 +2423,7 @@ Legend *Graph::newLegend()
 
 void Graph::addTimeStamp()
 {
-    Legend *mrk = newLegend(QLocale().toString(QDateTime::currentDateTime()));
+    Legend *mrk = newLegend(ApplicationWindow::localizedDateTime(QDateTime::currentDateTime()));
     mrk->setOrigin(QPoint(d_plot->canvas()->width() / 2, 10));
     emit modifiedGraph();
     d_plot->replot();

@@ -1272,7 +1272,7 @@ void PlotDialog::showStatistics()
     }
 
     QDateTime dt = QDateTime::currentDateTime();
-    QString info = QLocale().toString(dt) + "\t" + tr("Histogram and Probabilities for") + " "
+    QString info = ApplicationWindow::localizedDateTime(dt) + "\t" + tr("Histogram and Probabilities for") + " "
             + h->title().text() + "\n";
     info += tr("Mean") + " = " + QString::number(h->mean()) + "\t";
     info += tr("Standard Deviation") + " = " + QString::number(h->standardDeviation()) + "\n";

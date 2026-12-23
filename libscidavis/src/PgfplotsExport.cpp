@@ -162,9 +162,8 @@ bool write(Graph *g, const QString &texPath, QString *err)
         return fail(QObject::tr("The layer has no curves to export."));
 
     QStringList ax;
-    const double wCm = 8.5;
-    const double hCm = wCm * plot->height() / qMax(1, plot->width());
-    ax << QString("width=%1cm").arg(num(wCm)) << QString("height=%1cm").arg(num(hCm));
+    // no width= / height=: a standalone figure takes the size pgfplots gives it, and whoever uses the
+    // file (\pgfplotsset, or the options of the axis) decides otherwise
     const QString title = plot->title().text();
     if (!title.isEmpty())
         ax << "title={" + tex(title) + "}";
@@ -213,7 +212,8 @@ bool write(Graph *g, const QString &texPath, QString *err)
     o.setEncoding(QStringConverter::Utf8);
     o << "% pgfplots figure written by SciDAVis\n"
       << "% compile with: lualatex " << fi.fileName() << "   (or xelatex / pdflatex)\n"
-      << "% as a standalone figure; \\input it inside a document for a figure there\n"
+      << "% a standalone figure; the size is not fixed here: set width/height in the axis options\n"
+      << "% (or with \\pgfplotsset) or copy the tikzpicture into your document\n"
       << "\\documentclass[border=2pt]{standalone}\n"
       << "\\usepackage{pgfplots}\n"
       << "\\usepackage{pgfplotstable}\n"

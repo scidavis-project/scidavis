@@ -26,6 +26,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include "ApplicationWindow.h"
 #include "Integration.h"
 #include "MultiLayer.h"
 #include "Legend.h"
@@ -147,7 +148,7 @@ QString Integration::logInfo()
     gsl_interp *interpolation = gsl_interp_alloc(method_t, d_x.size());
     gsl_interp_init(interpolation, d_x.data(), d_y.data(), d_x.size());
 
-    QString logInfo = "[" + QLocale().toString(QDateTime::currentDateTime()) + "\t" + tr("Plot")
+    QString logInfo = "[" + ApplicationWindow::localizedDateTime(QDateTime::currentDateTime()) + "\t" + tr("Plot")
             + ": ''" + d_graph->parentPlotName() + "'']\n";
     logInfo += "\n" + tr("Numerical integration of") + ": " + d_curve->title().text()
             + tr(" using ") + method_name + tr("Interpolation") + "\n";

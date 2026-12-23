@@ -34,6 +34,8 @@
 #include "Note.h"
 
 #include <QAction>
+#include <QApplication>
+#include <QFontDatabase>
 #include <QMenu>
 #include <QPrintDialog>
 #include <QPrinter>
@@ -43,6 +45,37 @@
 #include <QStringConverter>
 #include <QTextBlock>
 #include <QKeyEvent>
+
+static QFont &editorFontStore()
+{
+    static QFont f;
+    static bool set = false;
+    if (!set) {
+        set = true;
+        f = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        const QStringList have = QFontDatabase::families();
+        for (const char *name : { "JetBrains Mono", "Cascadia Mono", "Cascadia Code", "Consolas" })
+            if (have.contains(QLatin1String(name))) {
+                f.setFamily(QLatin1String(name));
+                break;
+            }
+        f.setPointSize(10);
+    }
+    return f;
+}
+
+QFont ScriptEdit::editorFont()
+{
+    return editorFontStore();
+}
+
+void ScriptEdit::setEditorFont(const QFont &f)
+{
+    editorFontStore() = f;
+    for (QWidget *w : QApplication::allWidgets())
+        if (auto *e = qobject_cast<ScriptEdit *>(w))
+            e->setFont(f);
+}
 
 ScriptEdit::ScriptEdit(ScriptingEnv *env, QWidget *parent, QString name)
     : QTextEdit(parent), scripted(env), d_error(false), d_changing_fmt(false)
@@ -58,10 +91,12 @@ ScriptEdit::ScriptEdit(ScriptingEnv *env, QWidget *parent, QString name)
 
     setLineWrapMode(NoWrap);
     setAcceptRichText(false);
-    setFontFamily("Monospace");
+    setFont(editorFont());
     document()->setDocumentMargin(8); // the text does not touch the frame
 
-    d_fmt_default.setBackground(palette().brush(QPalette::Base));
+    // no colour of its own: the line shows the colour of the field. (It used to copy the Base colour
+    // at this moment, a white strip when the field was made before the dark theme was applied.)
+    d_fmt_default.setBackground(QBrush(Qt::NoBrush));
     d_fmt_success.setBackground(QBrush(QColor(128, 255, 128)));
     d_fmt_failure.setBackground(QBrush(QColor(255, 128, 128)));
 

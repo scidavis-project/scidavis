@@ -28,6 +28,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include "ApplicationWindow.h"
 #include "ComboSearch.h"
 #include "Matrix.h"
 #include <cmath>
@@ -88,7 +89,7 @@ void Matrix::init(int, int)
     d_future_matrix->setCoordinates(1.0, 10.0, 1.0, 10.0);
     dMatrix = 0;
 
-    birthdate = QLocale().toString(d_future_matrix->creationTime());
+    birthdate = ApplicationWindow::localizedDateTime(d_future_matrix->creationTime());
 
     setMinimumSize(400, 300);
     // this is not very nice but works for the moment

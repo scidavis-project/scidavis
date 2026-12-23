@@ -29,6 +29,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include "ApplicationWindow.h"
 #include "Note.h"
 #include "ScriptEdit.h"
 
@@ -54,7 +55,7 @@ void Note::init(ScriptingEnv *env)
 {
     autoExec = false;
     QDateTime dt = QDateTime::currentDateTime();
-    setBirthDate(QLocale().toString(dt));
+    setBirthDate(ApplicationWindow::localizedDateTime(dt));
 
     te = new ScriptEdit(env, this, name());
     te->setContext(this);

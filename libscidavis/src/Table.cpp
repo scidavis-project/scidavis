@@ -28,6 +28,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include "ApplicationWindow.h"
 #include "ComboSearch.h"
 #include "Table.h"
 #include "core/column/Column.h"
@@ -99,7 +100,7 @@ void Table::init()
 {
     if (d_future_table) {
         TableView::setTable(d_future_table);
-        birthdate = QLocale().toString(d_future_table->creationTime());
+        birthdate = ApplicationWindow::localizedDateTime(d_future_table->creationTime());
     } else // the rest is meaningless
         return;
 

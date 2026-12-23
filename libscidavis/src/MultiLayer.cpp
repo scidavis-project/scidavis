@@ -26,6 +26,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include "ApplicationWindow.h"
 #include <QStyleFactory>
 #include <QStyle>
 #include <QVector>
@@ -98,7 +99,7 @@ MultiLayer::MultiLayer(const QString &label, QWidget *parent, const QString name
     setPalette(paperPalette());
 
     QDateTime dt = QDateTime::currentDateTime();
-    setBirthDate(QLocale().toString(dt));
+    setBirthDate(ApplicationWindow::localizedDateTime(dt));
 
     graphs = 0;
     cols = 1;

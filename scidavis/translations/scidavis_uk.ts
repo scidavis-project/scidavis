@@ -107,6 +107,22 @@
 <context>
     <name>ApplicationWindow</name>
     <message>
+        <source>New &amp;Python script (.py)</source>
+        <translation>Новий &amp;скрипт Python (.py)</translation>
+    </message>
+    <message>
+        <source>New &amp;Markdown note (.md)</source>
+        <translation>Нова нотатка &amp;Markdown (.md)</translation>
+    </message>
+    <message>
+        <source>Graph as image or SVG (PNG, JPG, SVG ...)</source>
+        <translation>Графік як зображення або SVG (PNG, JPG, SVG ...)</translation>
+    </message>
+    <message>
+        <source>All graphs</source>
+        <translation>Усі графіки</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="218"/>
         <source>UNTITLED</source>
         <translation>БЕЗ НАЗВИ</translation>
@@ -220,7 +236,7 @@
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="487"/>
         <source>New Aspect</source>
-        <translation>Новий аспект</translation>
+        <translation>Створити</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="507"/>

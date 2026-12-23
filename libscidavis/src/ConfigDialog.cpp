@@ -36,6 +36,7 @@
 #include <QLineEdit>
 #include <QFileDialog>
 #include "ColorButton.h"
+#include "ScriptEdit.h"
 
 #include <QLocale>
 #include <QPushButton>
@@ -650,7 +651,14 @@ void ConfigDialog::initAppPage()
     boxTabsOnTop->setEnabled(app->tabbedWindows);
     connect(boxTabbedWindows, &QCheckBox::toggled, boxTabsOnTop, &QWidget::setEnabled);
     topBoxLayout->addWidget(boxTabsOnTop, 11, 0, 1, 2);
-    topBoxLayout->setRowStretch(12, 1);
+    lblScriptFont = new QLabel(tr("Script editor font (notes, formulas)"));
+    topBoxLayout->addWidget(lblScriptFont, 12, 0);
+    scriptFont = ScriptEdit::editorFont();
+    scriptFontBtn = new QPushButton(scriptFont.family() + ", " + QString::number(scriptFont.pointSize()));
+    scriptFontBtn->setFont(scriptFont);
+    connect(scriptFontBtn, SIGNAL(clicked()), this, SLOT(pickScriptFont()));
+    topBoxLayout->addWidget(scriptFontBtn, 12, 1);
+    topBoxLayout->setRowStretch(13, 1);
 
     appTabWidget->addTab(application, QString());
 
@@ -1229,6 +1237,7 @@ void ConfigDialog::apply()
     }
     // general page: application tab
     app->changeAppFont(appFont);
+    ScriptEdit::setEditorFont(scriptFont);
     setFont(appFont);
     app->appTheme = boxTheme->currentIndex();
     app->changeAppStyle(boxStyle->currentText());
@@ -1483,6 +1492,17 @@ void ConfigDialog::pickApplicationFont()
     else
         return;
     fontsBtn->setFont(appFont);
+}
+
+void ConfigDialog::pickScriptFont()
+{
+    bool ok;
+    QFont font = QFontDialog::getFont(&ok, scriptFont, this);
+    if (!ok)
+        return;
+    scriptFont = font;
+    scriptFontBtn->setFont(scriptFont);
+    scriptFontBtn->setText(scriptFont.family() + ", " + QString::number(scriptFont.pointSize()));
 }
 
 void ConfigDialog::pickPanelsTextColor()

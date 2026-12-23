@@ -482,6 +482,10 @@ void ApplicationWindow::initToolBars()
     menu_new_aspect->addAction(actionNewTable);
     menu_new_aspect->addAction(actionNewMatrix);
     menu_new_aspect->addAction(actionNewNote);
+    menu_new_aspect->addAction(tr("New &Python script (.py)"), this, [this]() { newTypedNote("script", ".py"); })
+            ->setObjectName("newPyScript");
+    menu_new_aspect->addAction(tr("New &Markdown note (.md)"), this, [this]() { newTypedNote("note", ".md"); })
+            ->setObjectName("newMdNote");
     menu_new_aspect->addAction(actionNewGraph);
     menu_new_aspect->addAction(actionNewFunctionPlot);
     menu_new_aspect->addAction(actionNewSurfacePlot);
@@ -489,6 +493,7 @@ void ApplicationWindow::initToolBars()
     btn_new_aspect->setMenu(menu_new_aspect);
     btn_new_aspect->setPopupMode(QToolButton::InstantPopup);
     btn_new_aspect->setIcon(themeIcon("new_aspect", ":/new_aspect.xpm"));
+    btn_new_aspect->setObjectName("btnNewAspect");
     btn_new_aspect->setToolTip(tr("New Aspect"));
     file_tools->addWidget(btn_new_aspect);
 
@@ -501,7 +506,26 @@ void ApplicationWindow::initToolBars()
     file_tools->addSeparator();
 
     file_tools->addAction(actionPrint);
-    file_tools->addAction(actionExportPDF);
+    {
+        // Export button: a click saves the PDF, the arrow offers the other formats
+        QMenu *menu_export = new QMenu(this);
+        menu_export->addAction(actionExportPDF);
+        menu_export->addSeparator();
+        menu_export->addAction(tr("Graph as image or SVG (PNG, JPG, SVG ...)") + "...", this,
+                               SLOT(exportGraph()))->setObjectName("expImage");
+        menu_export->addAction(tr("All graphs") + "...", this, SLOT(exportAllGraphs()))
+                ->setObjectName("expAll");
+        menu_export->addSeparator();
+        menu_export->addAction(tr("To &pgfplots (.tex)..."), this, SLOT(exportPgfplots()))
+                ->setObjectName("expPgf");
+        menu_export->addAction(tr("To &gnuplot script..."), this, SLOT(exportGnuplot()))
+                ->setObjectName("expGnuplot");
+        QToolButton *btn_export = new QToolButton(this);
+        btn_export->setDefaultAction(actionExportPDF);
+        btn_export->setMenu(menu_export);
+        btn_export->setPopupMode(QToolButton::MenuButtonPopup);
+        file_tools->addWidget(btn_export);
+    }
 
     file_tools->addSeparator();
 
@@ -768,8 +792,24 @@ void ApplicationWindow::lockToolbar(const bool status)
     }
 }
 
+static QString s_dateLanguage;
+
+QString ApplicationWindow::localizedDateTime(const QDateTime &dt)
+{
+    return QLocale(s_dateLanguage.isEmpty() ? QLocale().name() : s_dateLanguage)
+            .toString(dt, QLocale::ShortFormat);
+}
+
 void ApplicationWindow::insertTranslatedStrings()
 {
+    s_dateLanguage = appLanguage;
+    if (projectname == "untitled") { // the root folder of a new project: its name is translated too
+        Folder *root = projectFolder();
+        if (root && root->folderListItem()) {
+            root->setName(tr("UNTITLED"));
+            root->folderListItem()->setText(0, tr("UNTITLED"));
+        }
+    }
     if (projectname == "untitled")
         setWindowTitle(tr("SciDAVis - untitled"));
 
@@ -2847,6 +2887,16 @@ void ApplicationWindow::removeDependentTableStatistics(const AbstractAspect *asp
 /*
  *creates a new empty note window
  */
+//! A note named base+N+extension (script1.py): the extension makes it a Python script / Markdown
+//! note (icon, type), as the Explorer tells them by name.
+Note *ApplicationWindow::newTypedNote(const QString &base, const QString &ext)
+{
+    QString name;
+    for (int n = 1; name.isEmpty() || alreadyUsedName(name); ++n)
+        name = base + QString::number(n) + ext;
+    return newNote(name);
+}
+
 Note *ApplicationWindow::newNote(const QString &caption)
 {
     Note *m = new Note(scriptEnv, "", &d_workspace);
@@ -4928,6 +4978,13 @@ void ApplicationWindow::readSettings()
 #endif
     locktoolbar->setChecked(settings.value("LockToolbars", false).toBool());
     settings.endGroup(); // Paths
+    {
+        QFont sf = ScriptEdit::editorFont();
+        const QString saved = settings.value("/ScriptFont").toString();
+        if (!saved.isEmpty())
+            sf.fromString(saved);
+        ScriptEdit::setEditorFont(sf);
+    }
     settings.endGroup();
     /* ------------- end group General ------------------- */
 
@@ -5141,6 +5198,7 @@ void ApplicationWindow::saveSettings()
     settings.setValue("/AutoSearchUpdates", autoSearchUpdates);
 #endif
     settings.setValue("/Language", appLanguage);
+    settings.setValue("/ScriptFont", ScriptEdit::editorFont().toString());
     settings.setValue("/CrashReports", CrashHandler::enabled()); // backtrace on a crash, see CrashHandler.h
     settings.setValue("/ShowWindowsPolicy", show_windows_policy);
     settings.setValue("/RecentProjects", recentProjects);
@@ -12116,6 +12174,22 @@ void ApplicationWindow::translateActionsStrings()
 
     actionAutomaticLayout->setText(tr("Automatic Layout"));
     actionAutomaticLayout->setToolTip(tr("Automatic Layout"));
+
+    // widgets that were given their text once, when the tool bar was made
+    if (auto *b = findChild<QToolButton *>("btnNewAspect"))
+        b->setToolTip(tr("New Aspect"));
+    if (auto *a = findChild<QAction *>("newPyScript"))
+        a->setText(tr("New &Python script (.py)"));
+    if (auto *a = findChild<QAction *>("newMdNote"))
+        a->setText(tr("New &Markdown note (.md)"));
+    if (auto *a = findChild<QAction *>("expImage"))
+        a->setText(tr("Graph as image or SVG (PNG, JPG, SVG ...)") + "...");
+    if (auto *a = findChild<QAction *>("expAll"))
+        a->setText(tr("All graphs") + "...");
+    if (auto *a = findChild<QAction *>("expPgf"))
+        a->setText(tr("To &pgfplots (.tex)..."));
+    if (auto *a = findChild<QAction *>("expGnuplot"))
+        a->setText(tr("To &gnuplot script..."));
 
     // FIXME: "..." should be added before translating, but this would break translations
     actionExportGraph->setText(tr("&Current") + "...");

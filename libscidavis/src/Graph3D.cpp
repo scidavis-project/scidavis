@@ -29,6 +29,7 @@
 #ifdef _MSC_VER
 #define NOMINMAX
 #endif
+#include "ApplicationWindow.h"
 #include "Graph3D.h"
 #include "Bar.h"
 #include "Cone3D.h"
@@ -95,7 +96,7 @@ void Graph3D::initPlot()
     plotAssociation = QString();
 
     QDateTime dt = QDateTime::currentDateTime();
-    setBirthDate(QLocale().toString(dt));
+    setBirthDate(ApplicationWindow::localizedDateTime(dt));
 
     color_map = QString();
     animation_redraw_wait = 50;

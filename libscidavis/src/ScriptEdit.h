@@ -55,6 +55,11 @@ public:
     //! Constructor.
     ScriptEdit(ScriptingEnv *env, QWidget *parent = 0, QString name = "");
 
+    //! The font of every script editor (notes, formula fields): JetBrains Mono when it is installed
+    static QFont editorFont();
+    //! Sets it for all editors, the open ones included
+    static void setEditorFont(const QFont &f);
+
     //! Handle changing of scripting environment.
     void customEvent(QEvent *);
     //! Map cursor positions to line numbers.

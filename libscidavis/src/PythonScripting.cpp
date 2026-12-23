@@ -91,6 +91,17 @@ PyMODINIT_FUNC PyInit_scidavis(void);
 
 const char *PythonScripting::langName = "Python";
 
+namespace {
+//! Holds the GIL for the scope. Calls from the GUI thread may come while the IPython kernel thread
+//! is running Python; touching the interpreter without the lock then crashes at random.
+struct Gil
+{
+    PyGILState_STATE state;
+    Gil() : state(PyGILState_Ensure()) { }
+    ~Gil() { PyGILState_Release(state); }
+};
+} // namespace
+
 QString PythonScripting::toString(PyObject *object, bool decref)
 {
     QString ret;
@@ -108,6 +119,7 @@ QString PythonScripting::toString(PyObject *object, bool decref)
 
 PyObject *PythonScripting::eval(const QString &code, PyObject *argDict, const char *name)
 {
+    Gil gil;
     PyObject *args;
     if (argDict)
         args = argDict;
@@ -124,6 +136,7 @@ PyObject *PythonScripting::eval(const QString &code, PyObject *argDict, const ch
 
 bool PythonScripting::exec(const QString &code, PyObject *argDict, const char *name)
 {
+    Gil gil;
     PyObject *args;
     if (argDict)
         args = argDict;
@@ -463,6 +476,7 @@ bool PythonScripting::setQObject(QObject *val, const char *name, PyObject *dict)
 
 bool PythonScripting::setInt(int val, const char *name, PyObject *dict)
 {
+    Gil gil;
     PyObject *pyobj = Py_BuildValue("i", val);
     if (!pyobj)
         return false;
@@ -476,6 +490,7 @@ bool PythonScripting::setInt(int val, const char *name, PyObject *dict)
 
 bool PythonScripting::setDouble(double val, const char *name, PyObject *dict)
 {
+    Gil gil;
     PyObject *pyobj = Py_BuildValue("d", val);
     if (!pyobj)
         return false;
@@ -489,6 +504,7 @@ bool PythonScripting::setDouble(double val, const char *name, PyObject *dict)
 
 const QStringList PythonScripting::mathFunctions() const
 {
+    Gil gil;
     QStringList flist;
     PyObject *key, *value;
 #if PY_VERSION_HEX >= 0x02050000
@@ -505,6 +521,7 @@ const QStringList PythonScripting::mathFunctions() const
 
 const QString PythonScripting::mathFunctionDoc(const QString &name) const
 {
+    Gil gil;
     PyObject *mathf = PyDict_GetItemString(math, name.toLocal8Bit()); // borrowed
     if (!mathf)
         return "";

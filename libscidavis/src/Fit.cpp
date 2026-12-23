@@ -26,6 +26,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include "ApplicationWindow.h"
 #include "Fit.h"
 #include "fit_gsl.h"
 #include "Table.h"
@@ -220,7 +221,7 @@ QString Fit::logFitInfo(const vector<double> &par, int iterations, int status,
                         const QString &plotName)
 {
     QDateTime dt = QDateTime::currentDateTime();
-    QString info = "[" + QLocale().toString(dt) + "\t" + tr("Plot") + ": ''" + plotName + "'']\n";
+    QString info = "[" + ApplicationWindow::localizedDateTime(dt) + "\t" + tr("Plot") + ": ''" + plotName + "'']\n";
     info += d_explanation + " " + tr("fit of dataset") + ": " + d_curve->title().text();
     if (!d_formula.isEmpty())
         info += ", " + tr("using function") + ": " + d_formula + "\n";

@@ -174,6 +174,8 @@ public:
 
     bool batchMode() const { return m_batch; } ///< running a python batch script
     static QSettings &getSettings();
+    //! A date and time in the language of the program (month and day names included)
+    static QString localizedDateTime(const QDateTime &dt);
 
     // propagates locale changed notification to all widgets
     // better to have it protected, but it is need to be called
@@ -828,6 +830,7 @@ public slots:
     //@{
     //! Creates a new empty note window
     Note *newNote(const QString &caption = QString());
+    Note *newTypedNote(const QString &base, const QString &ext);
     Note *openNote(ApplicationWindow *app, const QStringList &flist);
     void initNote(Note *m, const QString &caption);
     void saveNoteAs();

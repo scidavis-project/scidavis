@@ -91,6 +91,7 @@ public slots:
 
     // application
     void pickApplicationFont();
+    void pickScriptFont();
     void pickPanelsTextColor();
     void pickPanelsColor();
     void pickWorkspaceColor();
@@ -128,7 +129,7 @@ private:
     void initConfirmationsPage();
     void initFittingPage();
 
-    QFont textFont, headerFont, axesFont, numbersFont, legendFont, titleFont, appFont;
+    QFont textFont, headerFont, axesFont, numbersFont, legendFont, titleFont, appFont, scriptFont;
     QFont plot3DTitleFont, plot3DNumbersFont, plot3DAxesFont;
     QStringList plot3DColors;
 
@@ -148,7 +149,7 @@ private:
     QDoubleSpinBox *gridMajWidth, *gridMinWidth;
     QWidget *appColors, *tables, *plotOptions, *plotTicks, *plotFonts, *confirm, *plotPrint;
     QWidget *application, *curves, *plots3D, *fitPage, *numericFormatPage;
-    QPushButton *buttonAxesFont, *buttonNumbersFont, *buttonLegendFont, *buttonTitleFont, *fontsBtn;
+    QPushButton *buttonAxesFont, *buttonNumbersFont, *buttonLegendFont, *buttonTitleFont, *fontsBtn, *scriptFontBtn;
     QCheckBox *boxSearchUpdates, *boxOrthogonal, *logBox, *plotLabelBox, *scaleErrorsBox;
     QCheckBox *boxTitle, *boxFrame, *boxPlots3D, *boxPlots2D, *boxTables, *boxNotes, *boxFolders;
     QCheckBox *boxTabbedWindows, *boxFixedTabs, *boxTabsOnTop;
@@ -170,7 +171,7 @@ private:
     ColorButton *btnWorkspace, *btnPanels, *btnPanelsText;
     QListWidget *itemsList;
     QLabel *labelFrameWidth, *lblLanguage, *lblWorkspace, *lblPanels, *lblPageHeader;
-    QLabel *lblPanelsText, *lblFonts, *lblStyle, *lblTheme, *lblDecimalSeparator, *lblAppPrecision;
+    QLabel *lblPanelsText, *lblScriptFont, *lblFonts, *lblStyle, *lblTheme, *lblDecimalSeparator, *lblAppPrecision;
     QGroupBox *groupBoxConfirm;
     QGroupBox *groupBoxTableFonts, *groupBoxTableCol;
     QLabel *lblSeparator, *lblTableBackground, *lblTextColor, *lblHeaderColor;
