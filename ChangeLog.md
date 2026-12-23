@@ -1,5 +1,21 @@
 # SciDAVis changelog (main changes)
 
+=== Release 3.3.2 - 2026-12-23 ===
+- Updater: the release notes in the update dialog are shown as tidy text; the update script waits for
+  helper processes, retries locked files longer and logs the files it could not replace
+  (update/update.log).
+- Crash reports: after a crash the program writes crash/crash-<date>.txt (a backtrace) and a minidump
+  next to the exe; at the next start a dialog offers to report it on GitHub, open the folder or close.
+  tools/resolve-crash.py turns the addresses into function names. Switch off with CrashReports=false in
+  the [General] group of scidavis.ini.
+- Savitzky-Golay smoothing: the first and last points are no longer padded with zeros; the polynomial
+  fitted to the edge window is used, so constants and polynomials up to the chosen order stay exact.
+- Project explorer in tabbed mode: no Minimize / Maximize / Resize in the context menu, and a double
+  click no longer toggles the window size.
+- Icons: new application icon (the project logo), an icon for File > Export table.
+- Tests: script tests (tables, formulas, matrices, fits, analysis, projects), a real-click GUI test and
+  a crash report test in tests/.
+
 === Release 3.3.1 - 2026-12-23 ===
 Replaces 3.3: in 3.3 the plot buttons and menus did nothing in the default tabbed-windows mode.
 

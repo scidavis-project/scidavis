@@ -1,3 +1,6 @@
+=== Release 3.3.2 ===
+Fixed updater and readable update dialog, crash reports with a backtrace (switch: CrashReports in scidavis.ini), exact Savitzky-Golay smoothing at the edges, explorer menu cleanup in tabbed mode, new application icon, tests. See ChangeLog.md.
+
 === Release 3.3.1 ===
 Replaces 3.3: plot commands, Del and other commands did nothing in tabbed-windows mode (the default). Also rename a window from its tab. See ChangeLog.md.
 
