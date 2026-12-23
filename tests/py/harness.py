@@ -104,6 +104,8 @@ def done():
     # nobody sits at (CI) waits for ever
     try:
         from PyQt6 import QtCore
+        # IPython commands typed by a test would make quit() ask "Keep them in the note?": put them into the note
+        QtCore.QMetaObject.invokeMethod(M.app, "syncIPythonNote", QtCore.Qt.ConnectionType.DirectConnection)
         QtCore.QMetaObject.invokeMethod(M.app, "savedProject", QtCore.Qt.ConnectionType.DirectConnection)
     except Exception:
         pass
