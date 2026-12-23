@@ -29,7 +29,7 @@
  *                                                                         *
  ***************************************************************************/
 
-#define HOMEPAGE_URI "https://github.com/scidavis-project/scidavis"
+#define HOMEPAGE_URI "https://scidavis-project.github.io/scidavis/"
 #define MANUAL_URI "https://github.com/scidavis-project/scidavis/releases/latest"
 #define FORUM_URI "https://github.com/scidavis-project/scidavis/issues"
 #define BUGREPORT_URI "https://github.com/scidavis-project/scidavis/issues/new/choose"
@@ -383,6 +383,14 @@ ApplicationWindow::ApplicationWindow()
             SLOT(folderItemDoubleClicked(QTreeWidgetItem *, int)));
     // windows are tabs: one click on a window in the explorer shows it (folders still need a double click)
     connect(&lv, &QTreeWidget::itemPressed, this, [this](QTreeWidgetItem *it, int) {
+        if (it && it == ipythonItem && ipythonTab
+            && (QApplication::mouseButtons() & Qt::LeftButton)) {
+            QTimer::singleShot(120, this, [this]() {
+                if (ipythonTab)
+                    d_workspace.setActiveSubWindow(ipythonTab);
+            });
+            return;
+        }
         if (!tabbedWindows || !it || it->type() != WindowListItem::WindowType)
             return;
         if (!(QApplication::mouseButtons() & Qt::LeftButton)
@@ -4350,6 +4358,22 @@ void ApplicationWindow::dropIPythonTab()
     d_workspace.removeSubWindow(ipythonTab);
     delete ipythonTab;
     ipythonTab = nullptr;
+    syncIPythonItem();
+}
+
+//! The IPython console shown as a tab is not a project window; it gets its own line in the explorer.
+void ApplicationWindow::syncIPythonItem()
+{
+    if (ipythonTab && !ipythonItem) {
+        ipythonItem = new QTreeWidgetItem(&lv, QTreeWidgetItem::UserType + 9);
+        ipythonItem->setText(0, tr("IPython"));
+        ipythonItem->setText(1, tr("Console"));
+        ipythonItem->setFlags(ipythonItem->flags() & ~(Qt::ItemIsDragEnabled | Qt::ItemIsDropEnabled
+                                                     | Qt::ItemIsEditable));
+    } else if (!ipythonTab && ipythonItem) {
+        delete ipythonItem;
+        ipythonItem = nullptr;
+    }
 }
 
 //! Value of a one-line Python expression of scidavisIPython (invalid if the console was never started:
@@ -4609,6 +4633,7 @@ void ApplicationWindow::openIPythonConsole(int mode)
         else
             ipythonTab->resize(800, 500);
         d_workspace.setActiveSubWindow(ipythonTab);
+        syncIPythonItem();
     } else {
         if (!ipythonDock) {
             ipythonDock = new QDockWidget(tr("IPython"), this);
@@ -6923,8 +6948,8 @@ void ApplicationWindow::print()
 // print window from project explorer
 void ApplicationWindow::printWindow()
 {
-    WindowListItem *it = (WindowListItem *)lv.currentItem();
-    MyWidget *w = it->window();
+    auto *it = dynamic_cast<WindowListItem *>(lv.currentItem());
+    MyWidget *w = it ? it->window() : nullptr;
     if (!w)
         return;
 
@@ -7963,8 +7988,8 @@ void ApplicationWindow::activateSubWindow()
     setWindowState(Qt::WindowActive);
     raise();
     show();
-    WindowListItem *it = (WindowListItem *)lv.currentItem();
-    activateSubWindow(it->window());
+    if (auto *it = dynamic_cast<WindowListItem *>(lv.currentItem()))
+        activateSubWindow(it->window());
 }
 
 void ApplicationWindow::activateSubWindow(MyWidget *w)
@@ -8323,7 +8348,8 @@ void ApplicationWindow::closeEvent(QCloseEvent *ce)
     }
 #endif
     if (!saved) {
-        QString s = tr("Save changes to project: <p><b> %1 </b> ?").arg(projectname);
+        QString s = tr("Save changes to project: <p><b> %1 </b> ?")
+                           .arg(projectname == "untitled" ? tr("untitled") : projectname);
         switch (QMessageBox::information(this, tr("SciDAVis"), s, tr("Yes"), tr("No"), tr("Cancel"),
                                          0, 2)) {
         case 0:
@@ -8389,6 +8415,9 @@ void ApplicationWindow::deleteSelectedItems()
             Folder *f = ((FolderListItem *)item)->folder();
             if (deleteFolder(f))
                 delete item;
+        } else if (item == ipythonItem) {
+            if (ipythonTab)
+                ipythonTab->close(); // only hides it (the console keeps its session)
         } else
             ((WindowListItem *)item)->window()->close();
     }
@@ -8877,6 +8906,11 @@ void ApplicationWindow::chooseHelpFolder()
 
 void ApplicationWindow::showHelp()
 {
+    if (!QFile::exists(helpFilePath)) { // the handbook next to the program (portable build)
+        const QString local = qApp->applicationDirPath() + "/manual/index.html";
+        if (QFile::exists(local))
+            helpFilePath = local;
+    }
     QFile helpFile(helpFilePath);
     if (!helpFile.exists()) {
         QMessageBox::information(
@@ -8891,7 +8925,7 @@ void ApplicationWindow::showHelp()
         settings.endGroup();
     }
 
-    if (!QDesktopServices::openUrl(QUrl(helpFilePath))) {
+    if (!QDesktopServices::openUrl(QUrl::fromLocalFile(helpFilePath))) {
         QMessageBox::information(this, tr("unable to open index.html!"),
                                  tr("<b>index.html</b> file cannot be opened"));
     }
@@ -11830,7 +11864,7 @@ void ApplicationWindow::createActions()
     actionHomePage = new QAction(tr("&SciDAVis Homepage"), this);
     connect(actionHomePage, SIGNAL(triggered()), this, SLOT(showHomePage()));
 
-    actionHelpForums = new QAction(tr("SciDAVis &Forums"), this);
+    actionHelpForums = new QAction(tr("Questions and &Ideas (GitHub)"), this);
     connect(actionHelpForums, SIGNAL(triggered()), this, SLOT(showForums()));
 
     actionHelpBugReports = new QAction(tr("Report a &Bug"), this);
@@ -13967,6 +14001,11 @@ void ApplicationWindow::folderItemDoubleClicked(QTreeWidgetItem *it, int column)
     if (!it)
         return;
 
+    if (it == ipythonItem) {
+        if (ipythonTab)
+            d_workspace.setActiveSubWindow(ipythonTab);
+        return;
+    }
     if (it->type() == FolderListItem::FolderType) {
         FolderListItem *item = ((FolderListItem *)it)->folder()->folderListItem();
         folders.setCurrentItem(item);
@@ -13976,12 +14015,13 @@ void ApplicationWindow::folderItemDoubleClicked(QTreeWidgetItem *it, int column)
             return;
         if (currentWindow() != w)
             activateSubWindow(w);
-        else if (!tabbedWindows) { // a tab always fills the work area: nothing to toggle
-            if (!w->isMaximized())
-                w->setMaximized();
-            else
-                w->setNormal();
-        }
+        if (tabbedWindows) { // a tab always fills the work area: the double click opens Properties
+            lv.setCurrentItem(it);
+            windowProperties();
+        } else if (!w->isMaximized())
+            w->setMaximized();
+        else
+            w->setNormal();
     }
 }
 
@@ -14171,8 +14211,8 @@ void ApplicationWindow::addListViewItem(MyWidget *w)
 
 void ApplicationWindow::windowProperties()
 {
-    WindowListItem *it = (WindowListItem *)lv.currentItem();
-    MyWidget *w = it->window();
+    auto *it = dynamic_cast<WindowListItem *>(lv.currentItem());
+    MyWidget *w = it ? it->window() : nullptr;
     if (!w)
         return;
 

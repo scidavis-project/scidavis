@@ -1267,6 +1267,8 @@ private:
     void toggleIPythonPanel();
     QDockWidget *ipythonDock = nullptr; //!< holds the console as a floating window or a bottom panel
     QPointer<QMdiSubWindow> ipythonTab; //!< holds it when it is shown as a tab
+    QTreeWidgetItem *ipythonItem = nullptr; //!< its line in the explorer (while it is a tab)
+    void syncIPythonItem();
     QPointer<QWidget> ipythonWidget; //!< the qtconsole widget, created by scidavisIPython.py
     int ipythonMode = 0; //!< 0 separate window, 1 tab, 2 docked panel
     QAction *actionScriptingLang, *actionRestartScripting, *actionClearTable, *actionGoToCell;

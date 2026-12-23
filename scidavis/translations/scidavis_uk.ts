@@ -3009,8 +3009,8 @@ Are you sure you want to continue?</source>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11999"/>
-        <source>SciDAVis &amp;Forums</source>
-        <translation>&amp;Форуми SciDAVis</translation>
+        <source>Questions and &amp;Ideas (GitHub)</source>
+        <translation>Питання та &amp;ідеї (GitHub)</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12002"/>
