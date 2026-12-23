@@ -960,6 +960,8 @@ public slots:
     //! Put the commands typed in the IPython console since the last time into the project note
     //! "IPython_session". Returns how many were added.
     int syncIPythonNote();
+    //! the same, with a message when there is nothing to save (menu and console context menu)
+    void saveIPythonSessionToNote();
     //! How many commands of the IPython console are not in a project note yet.
     int ipythonPendingCount();
     //! Before the project goes away: offer to keep the console commands in a note. False = cancelled.
@@ -1250,6 +1252,7 @@ private:
     QAction *actionPrevWindow;
     QMenu *ipythonMenu = nullptr;
     QAction *ipythonModeActions[3] = { nullptr, nullptr, nullptr };
+    QPointer<Note> ipythonNote; //!< the session note, found again even if the user renamed it
     QAction *ipythonSaveAction = nullptr; //!< console commands -> note
     QAction *ipythonPanelAction = nullptr; //!< shows the side panel (project, variables, cheat sheet)
     bool ipythonPanelVisible();

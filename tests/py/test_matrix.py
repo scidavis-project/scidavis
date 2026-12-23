@@ -35,6 +35,27 @@ def tests():
         check("5x5 inverse is accurate", worst < 1e-10, worst)
 
     @case
+    def singular_matrix_is_not_inverted():
+        from PyQt5 import QtCore, QtWidgets
+        shown = []
+
+        def close_box():
+            box = QtWidgets.QApplication.activeModalWidget()
+            if box is None:
+                QtCore.QTimer.singleShot(30, close_box)
+                return
+            shown.append(box.text() if hasattr(box, "text") else "?")
+            box.accept()
+        m = M.newMatrix("sing", 2, 2)
+        for (i, j, v) in ((1, 1, 1), (1, 2, 2), (2, 1, 2), (2, 2, 4)):
+            m.setCell(i, j, v)
+        QtCore.QTimer.singleShot(30, close_box)
+        m.invert()
+        check("the user is told (a message box, in any UI language)", len(shown) == 1 and len(shown[0]) > 10, shown)
+        check("the matrix is left as it was",
+              [m.cell(1, 1), m.cell(1, 2), m.cell(2, 1), m.cell(2, 2)] == [1, 2, 2, 4])
+
+    @case
     def formula_and_recalculate():
         m = M.newMatrix("mf", 4, 4)
         m.setFormula("i*10+j")

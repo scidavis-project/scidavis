@@ -46,6 +46,21 @@ def tests():
         os.remove(f)
 
     @case
+    def export_keeps_every_digit():
+        t = M.newTable("T4c", 2, 4)
+        vals = [123456789.123456789, 1 / 3, 1e-10 + 1e-17, -2.718281828459045]
+        for i, v in enumerate(vals):
+            t.setCell(1, i + 1, v); t.setCell(2, i + 1, 0.1)
+        f = tmpfile("t4c.csv")
+        check("export returns true", t.exportASCII(f, ";", False, False))
+        text = open(f).read()
+        check("0.1 stays short (no 0.10000000000000001)", text.splitlines()[0].endswith(";0.1"), text)
+        u = M.newTable("T4d", 2, 4)
+        u.importASCII(f, ";", 0, False, True, False, False)
+        near_list("all digits survive export + import", column(u, 1), vals, tol=1e-15)
+        os.remove(f)
+
+    @case
     def clone_is_independent():
         t = M.newTable("T5", 1, 3)
         for i in range(3):

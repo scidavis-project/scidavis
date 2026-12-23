@@ -24,17 +24,29 @@ def queue(name):
     QtCore.QMetaObject.invokeMethod(app, name, QtCore.Qt.QueuedConnection)
 
 
-def answer(button_name):
-    """Press a button of the question box as soon as it is shown; the texts go to the list."""
+def answer(button_text):
+    """Press the button of this kind (Keep / Drop / Cancel) as soon as the question box is shown; its texts go to the list.
+    (An exception in this callback would abort the whole program, so it is caught and noted.)"""
     seen = []
 
     def poll():
-        box = QtWidgets.QApplication.activeModalWidget()
-        if not isinstance(box, QtWidgets.QMessageBox):
-            QtCore.QTimer.singleShot(30, poll)
-            return
-        seen.append(box.text())
-        box.button(getattr(QtWidgets.QMessageBox, button_name)).click()
+        try:
+            box = QtWidgets.QApplication.activeModalWidget()
+            if not isinstance(box, QtWidgets.QMessageBox):
+                QtCore.QTimer.singleShot(30, poll)
+                return
+            seen.append(box.text())
+            role = {"Keep": QtWidgets.QMessageBox.YesRole, "Drop": QtWidgets.QMessageBox.NoRole,
+                    "Cancel": QtWidgets.QMessageBox.RejectRole}[button_text]
+            btn = [b for b in box.buttons() if box.buttonRole(b) == role]      # by role: any UI language
+            if not btn:
+                check("button %r exists" % button_text, False, [b.text() for b in box.buttons()])
+                box.reject()
+                return
+            btn[0].click()
+        except Exception:
+            import traceback
+            check("answer callback", False, traceback.format_exc())
     QtCore.QTimer.singleShot(30, poll)
     return seen
 
@@ -81,7 +93,7 @@ def s4():
     check("the question names the number and the note", len(seen) == 1 and "2" in seen[0] and S.SESSION_NOTE in seen[0], seen)
     check("Cancel keeps the window open", app.isVisible())
     check("Cancel changes nothing", S.pending_count() == 2 and note().text() == state["base"])
-    state["seen"] = answer("No")
+    state["seen"] = answer("Drop")
     queue("askKeepIPythonSession")
 
 
@@ -89,7 +101,7 @@ def s5():
     check("No: the question was shown once", len(state["seen"]) == 1, state["seen"])
     check("No does not touch the note", S.pending_count() == 2 and note().text() == state["base"])
     check("No still leaves the history file", "kept_by_program = 1" in S.load_history())
-    state["seen"] = answer("Yes")
+    state["seen"] = answer("Keep")
     queue("askKeepIPythonSession")
 
 
@@ -99,10 +111,40 @@ def s6():
     t = note().text()
     check("Yes puts the commands into the note", "kept_by_program = 1" in t and "second_one = 2" in t)
     check("old text of the note is kept", t.startswith(state["base"].rstrip()))
+    # commands typed for another project window do not belong here: no question, nothing taken
+    S.record("for_another_project = 1", owner="424242")
+    queue("askKeepIPythonSession")
+
+
+def s7():
+    check("another window's commands raise no question", QtWidgets.QApplication.activeModalWidget() is None)
+    queue("syncIPythonNote")
+
+
+def s8():
+    check("and are not put into this project's note", "for_another_project" not in note().text())
+    check("they still wait for their own window", S.pending_count("424242") == 1)
+    S._pending[:] = []
+    # the user renames the note: the next save still finds it
+    state["renamed"] = note()
+    M.renameWindow(note(), "My_commands")
+    S.record("after_rename = 1")
+    queue("syncIPythonNote")
+
+
+def s9():
+    check("a renamed session note is found again", "after_rename = 1" in state["renamed"].text(), state["renamed"].text()[-60:])
+    check("no second session note appears", M.note(S.SESSION_NOTE) is None)
+    S.record("x = 1")
+    queue("syncIPythonNote")
+
+
+def s10():
+    check("the note keeps being used after rename (same object)", "x = 1" in state["renamed"].text())
     done()
 
 
-steps = [s0, s1, s2, s3, s4, s5, s6]
+steps = [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10]
 
 
 def run(i=0):

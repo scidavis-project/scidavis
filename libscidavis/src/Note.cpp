@@ -39,6 +39,8 @@
 #include <QPainter>
 #include <QPaintDevice>
 #include <QVBoxLayout>
+#include <QToolBar>
+#include <QStyle>
 #include <QPrintDialog>
 
 Note::Note(ScriptingEnv *env, const QString &label, QWidget *parent, const char *name,
@@ -56,7 +58,29 @@ void Note::init(ScriptingEnv *env)
 
     te = new ScriptEdit(env, this, name());
     te->setContext(this);
-    this->setWidget(te);
+
+    // a small bar over the text: running a note needed keys only (Ctrl+J, Shift+Enter...)
+    QWidget *box = new QWidget(this);
+    QVBoxLayout *lay = new QVBoxLayout(box);
+    lay->setContentsMargins(0, 0, 0, 0);
+    lay->setSpacing(0);
+    QToolBar *bar = new QToolBar(box);
+    bar->setIconSize(QSize(16, 16));
+    bar->setToolButtonStyle(Qt::ToolButtonTextOnly); // symbols in the text take the colour of the theme
+    bar->setMovable(false);
+    QAction *run = bar->addAction(QString::fromUtf8("\u25B6  ") + tr("Run"), te,
+                                  SLOT(execute()));
+    run->setToolTip(tr("Run the current line or selection (Ctrl+J)"));
+    QAction *runAll = bar->addAction(QString::fromUtf8("\u25B6\u25B6  ") + tr("Run all"),
+                                     te, SLOT(executeAll()));
+    runAll->setToolTip(tr("Run the whole note (Ctrl+Shift+J)"));
+    QAction *toIpy = bar->addAction(QString::fromUtf8("\u279C  ") + tr("To IPython"), te,
+                                    SLOT(sendToIPython()));
+    toIpy->setToolTip(tr("Send the current cell to the IPython console (Ctrl+Alt+Enter)"));
+    lay->addWidget(bar);
+    lay->addWidget(te);
+    box->setFocusProxy(te);
+    this->setWidget(box);
 
     setGeometry(0, 0, 500, 200);
     connect(te, SIGNAL(textChanged()), this, SLOT(modifiedNote()));
@@ -74,7 +98,7 @@ QString Note::saveToString(const QString &info)
     s += info;
     s += "WindowLabel\t" + windowLabel() + "\t" + QString::number(captionPolicy()) + "\n";
     s += "AutoExec\t" + QString(autoExec ? "1" : "0") + "\n";
-    s += "<content>\n" + te->toPlainText().trimmed() + "\n</content>";
+    s += "<content>\n" + te->toPlainText() + "\n</content>"; // as typed: blank lines at the end stay
     s += "\n</note>\n";
     return s;
 }
@@ -92,8 +116,11 @@ void Note::restore(const QStringList &data)
 
     if (*line == "<content>")
         line++;
+    // the lines between the markers are the text; the last line break was added by saveToString()
+    QStringList text;
     while (line != data.end() && *line != "</content>")
-        te->insertPlainText((*line++) + "\n");
+        text << *line++;
+    te->insertPlainText(text.join("\n"));
 }
 
 void Note::setAutoexec(bool exec)

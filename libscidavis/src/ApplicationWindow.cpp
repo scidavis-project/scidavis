@@ -43,6 +43,7 @@
 #include <QTabBar>
 #include <QProxyStyle>
 #include <QStyleOptionTab>
+#include <QStyleOptionToolButton>
 #include <QTimer>
 #ifdef SCRIPTING_PYTHON
 #include "PythonScripting.h"
@@ -85,6 +86,7 @@
 #include "AssociationsDialog.h"
 #include "RenameWindowDialog.h"
 #include "QwtErrorPlotCurve.h"
+#include "PlotCurve.h"
 #include "InterpolationDialog.h"
 #include "ImportASCIIDialog.h"
 #include "ImageExportDialog.h"
@@ -164,6 +166,8 @@
 #include <QDesktopServices>
 #include <QStatusBar>
 #include <QToolButton>
+#include <QPainter>
+#include <QHash>
 #include <QSignalMapper>
 #include <QUndoStack>
 #include <QtDebug>
@@ -306,7 +310,8 @@ ApplicationWindow::ApplicationWindow()
     explorerSplitter->addWidget(&folders);
     explorerSplitter->addWidget(&lv);
     explorerWindow.setWidget(explorerSplitter);
-    explorerSplitter->setSizes(QList<int>() << 50 << 50);
+    folders.setMinimumWidth(110);
+    explorerSplitter->setSizes(QList<int>() << 150 << 250);
     explorerWindow.hide();
 
     logWindow.setObjectName("logWindow"); // this is needed for QMainWindow::restoreState()
@@ -319,6 +324,8 @@ ApplicationWindow::ApplicationWindow()
     logWindow.hide();
 
 #ifdef SCRIPTING_CONSOLE
+    // the IPython console tells the project windows apart by this (see scidavisIPython.py, _owner)
+    setProperty("ipythonOwner", QString::number(reinterpret_cast<quintptr>(this)));
     consoleWindow.setObjectName("consoleWindow"); // this is needed for QMainWindow::restoreState()
     consoleWindow.setWindowTitle(tr("Scripting Console"));
     addDockWidget(Qt::TopDockWidgetArea, &consoleWindow);
@@ -1445,6 +1452,10 @@ void ApplicationWindow::customToolBars(MyWidget *w)
         graph_3D_tools->setEnabled(false);
         matrix_plot_tools->setEnabled(false);
     }
+    // The two special bars (3D surface, matrix plot) are only shown while they can be used: they
+    // were two rows of greyed buttons over every table and note.
+    graph_3D_tools->setVisible(graph_3D_tools->isEnabled());
+    matrix_plot_tools->setVisible(matrix_plot_tools->isEnabled());
 }
 
 void ApplicationWindow::plot3DRibbon()
@@ -1604,11 +1615,139 @@ void ApplicationWindow::plotVectXYAM()
                              tr("Please select four columns for this operation!"));
 }
 
+// Most toolbar icons are dark artwork on a transparent background. On the dark theme they used to sit on
+// light "chips"; now the icon of every tool button is drawn with its lightness turned over (dark lines
+// become light, the colours stay), so the buttons look like the rest of the dark window.
+class LightIconStyle : public QProxyStyle
+{
+public:
+    explicit LightIconStyle(const QString &base) : QProxyStyle(base) { }
+
+    void drawControl(ControlElement el, const QStyleOption *opt, QPainter *p,
+                     const QWidget *w) const override
+    {
+        if (el == CE_ToolButtonLabel) {
+            if (auto tb = qstyleoption_cast<const QStyleOptionToolButton *>(opt)) {
+                QStyleOptionToolButton t(*tb);
+                t.icon = lighten(tb->icon, tb->iconSize);
+                QProxyStyle::drawControl(el, &t, p, w);
+                return;
+            }
+        }
+        QProxyStyle::drawControl(el, opt, p, w);
+    }
+
+    static QIcon lighten(const QIcon &icon, const QSize &size)
+    {
+        if (icon.isNull())
+            return icon;
+        static QHash<QString, QIcon> cache;
+        const QString key = QString::number(icon.cacheKey()) + "/" + QString::number(size.width());
+        auto it = cache.constFind(key);
+        if (it != cache.constEnd())
+            return it.value();
+        QImage img = icon.pixmap(size * 2).toImage().convertToFormat(QImage::Format_ARGB32);
+        for (int y = 0; y < img.height(); ++y) {
+            QRgb *line = reinterpret_cast<QRgb *>(img.scanLine(y));
+            for (int x = 0; x < img.width(); ++x) {
+                const int a = qAlpha(line[x]);
+                if (!a)
+                    continue;
+                int h, sat, l, al;
+                QColor(line[x]).getHsl(&h, &sat, &l, &al);
+                QColor c = QColor::fromHsl(h < 0 ? 0 : h, sat, 255 - l);
+                c.setAlpha(a);
+                line[x] = c.rgba();
+            }
+        }
+        QPixmap pm = QPixmap::fromImage(img);
+        pm.setDevicePixelRatio(pm.width() / double(qMax(1, size.width())));
+        const QIcon res(pm);
+        cache.insert(key, res);
+        return res;
+    }
+};
+
+//! Look of one tool bar for the theme (also used for the bar of a note that is made later)
+static void styleToolBar(QToolBar *tb, bool dark)
+{
+    static const QString darkSheet = QStringLiteral(
+        "QToolButton { background: transparent; border: 1px solid transparent; border-radius: 3px; margin: 1px; }"
+        "QToolButton:hover { background: #3d4046; border-color: #5a5e66; }"
+        "QToolButton:checked, QToolButton:pressed { background: #3f5f8f; border-color: #6d95cf; }"
+        "QToolButton::menu-indicator { image: none; }");
+    delete tb->findChild<LightIconStyle *>();
+    tb->setStyle(nullptr);
+    if (dark) {
+        auto *st = new LightIconStyle(qApp->style()->objectName());
+        st->setParent(tb); // freed with the tool bar
+        tb->setStyle(st);
+    }
+    tb->setStyleSheet(dark ? darkSheet : QString());
+}
+
+//! What a note is, told by its name: the explorer and the tab show it with its own icon.
+struct NoteKind
+{
+    QString type; //!< text of the Type column
+    QString badge; //!< one letter on the icon ("" = the plain note icon)
+    QColor color;
+};
+
+static NoteKind noteKind(const QString &name)
+{
+    if (name.startsWith("IPython_session") || name.startsWith("IPython-session"))
+        return { QObject::tr("IPython session"), "I", QColor(0xe0, 0x7b, 0x1a) };
+    if (name.endsWith(".py", Qt::CaseInsensitive))
+        return { QObject::tr("Python script"), "P", QColor(0x37, 0x76, 0xab) };
+    if (name.endsWith(".md", Qt::CaseInsensitive) || name.endsWith(".markdown", Qt::CaseInsensitive))
+        return { QObject::tr("Markdown"), "M", QColor(0x4a, 0x5a, 0x6a) };
+    return { QObject::tr("Note"), QString(), QColor() };
+}
+
+//! The note icon with a small coloured label (P, M, I) in the corner; drawn at twice the size so
+//! that it stays sharp on a HiDPI screen.
+static QIcon noteIcon(const NoteKind &k)
+{
+    if (k.badge.isEmpty())
+        return QIcon(QPixmap(":/note.xpm"));
+    static QHash<QString, QIcon> cache;
+    if (cache.contains(k.badge))
+        return cache.value(k.badge);
+    QPixmap pm = QPixmap(":/note.xpm").scaled(32, 32, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing);
+    const QRectF r(14.5, 15.5, 17, 16);
+    p.setPen(QPen(Qt::white, 2));
+    p.setBrush(k.color);
+    p.drawRoundedRect(r, 3.5, 3.5);
+    QFont f = p.font();
+    f.setBold(true);
+    f.setPixelSize(15);
+    p.setFont(f);
+    p.setPen(Qt::white);
+    p.drawText(r, Qt::AlignCenter, k.badge);
+    p.end();
+    pm.setDevicePixelRatio(2);
+    const QIcon ic(pm);
+    cache.insert(k.badge, ic);
+    return ic;
+}
+
 void ApplicationWindow::renameListViewItem(const QString &oldName, const QString &newName)
 {
     QTreeWidgetItem *it = lv.findItems(oldName, Qt::MatchExactly | Qt::MatchCaseSensitive).value(0);
-    if (it)
+    if (it) {
         it->setText(0, newName);
+        if (auto wli = dynamic_cast<WindowListItem *>(it)) {
+            if (wli->window() && wli->window()->inherits("Note")) { // the kind may follow the name
+                const NoteKind k = noteKind(newName);
+                it->setIcon(0, noteIcon(k));
+                it->setText(1, k.type);
+                wli->window()->setWindowIcon(noteIcon(k));
+            }
+        }
+    }
 }
 
 void ApplicationWindow::setListViewLabel(const QString &caption, const QString &label)
@@ -2208,7 +2347,30 @@ void ApplicationWindow::polishGraph(Graph *g, int style)
     if (style == Graph::HorizontalBars) {
         g->setAxisTitle(0, tr("Y Axis Title"));
         g->setAxisTitle(1, tr("X Axis Title"));
+        return;
     }
+    // as in Origin, the axes are named after the columns plotted (the placeholders stay when there are
+    // no data curves); a curve is called "Table1_Y"
+    QStringList ys;
+    QString xName;
+    for (int i = 0; i < g->curves(); ++i) {
+        if (auto *dc = dynamic_cast<DataCurve *>(g->curve(i))) {
+            if (xName.isEmpty())
+                xName = dc->xColumnName().section('_', 1);
+            const QString y = dc->title().text().section('_', 1);
+            if (!y.isEmpty() && !ys.contains(y))
+                ys << y;
+        }
+    }
+    // columns that still have their default name (1, 2, ...) say nothing: the placeholder stays
+    static const QRegExp isNumber("\\d+");
+    if (isNumber.exactMatch(xName))
+        xName.clear();
+    ys = ys.filter(QRegExp("^(?!\\d+$).*"));
+    if (!xName.isEmpty() && style != Graph::Pie && style != Graph::Box && style != Graph::Histogram)
+        g->setXAxisTitle(xName);
+    if (!ys.isEmpty() && style != Graph::Pie && style != Graph::Box)
+        g->setYAxisTitle(ys.size() > 4 ? ys.mid(0, 4).join(", ") + ", ..." : ys.join(", "));
 }
 
 MultiLayer *ApplicationWindow::multilayerPlot(const QString &caption)
@@ -2697,7 +2859,9 @@ void ApplicationWindow::initNote(Note *m, const QString &caption)
         connect(se, &ScriptEdit::ipythonRequested, this, &ApplicationWindow::runInIPython);
     m->setWindowTitle(name);
     m->setName(name);
-    m->setWindowIcon(QPixmap(":/note.xpm"));
+    m->setWindowIcon(noteIcon(noteKind(name)));
+    for (QToolBar *tb : m->findChildren<QToolBar *>())
+        styleToolBar(tb, appTheme == 1); // the run bar of the note
     m->askOnCloseEvent(confirmCloseNotes);
     m->setFolder(current_folder);
 
@@ -4217,36 +4381,84 @@ void ApplicationWindow::dropIPythonTab()
     ipythonTab = nullptr;
 }
 
-//! Value of a one-line Python expression of scidavisIPython (0 if the console was never started:
+//! Value of a one-line Python expression of scidavisIPython (invalid if the console was never started:
 //! the module is not imported then, and it is not imported here)
-static int ipythonCall(ApplicationWindow *app, ScriptingEnv *env, const QString &expr)
+static QVariant ipythonCall(ApplicationWindow *app, ScriptingEnv *env, const QString &expr)
 {
     const QString code = "(__import__('sys').modules['scidavisIPython']." + expr
-            + " if 'scidavisIPython' in __import__('sys').modules else 0)";
+            + " if 'scidavisIPython' in __import__('sys').modules else None)";
     Script *s = env->newScript(code, app, "<ipython>");
     if (!s)
-        return 0;
+        return QVariant();
     s->setEmitErrors(false);
-    const int v = s->eval().toInt();
+    const QVariant v = s->eval();
     delete s;
     return v;
+}
+
+//! The console remembers for which project window each command was typed; this is the key
+static QString ipythonOwner(ApplicationWindow *app)
+{
+    return QString::number(reinterpret_cast<quintptr>(app));
 }
 
 int ApplicationWindow::ipythonPendingCount()
 {
     if (scriptEnv->objectName() != "Python")
         return 0;
-    return ipythonCall(this, scriptEnv, "pending_count()");
+    return ipythonCall(this, scriptEnv, "pending_count('" + ipythonOwner(this) + "')").toInt();
 }
 
 int ApplicationWindow::syncIPythonNote()
 {
     if (scriptEnv->objectName() != "Python")
         return 0;
-    const int n = ipythonCall(this, scriptEnv, "sync_note()");
-    if (n > 0)
-        modifiedProject();
+    const int n = ipythonPendingCount();
+    if (n <= 0)
+        return 0;
+
+    // the session note: the one used before, else the one with the standard name; a window of another
+    // kind (table, graph) with that name is not touched, the next free name is used
+    const QString base = "IPython_session";
+    Note *note = ipythonNote;
+    QString name = base;
+    for (int i = 2; !note; ++i) {
+        MyWidget *w = nullptr; // (window(name) returns the last window when the name is not found)
+        foreach (MyWidget *cand, windowsList()) {
+            if (cand && cand->name() == name) {
+                w = cand;
+                break;
+            }
+        }
+        if (!w)
+            break;
+        note = qobject_cast<Note *>(w);
+        if (!note)
+            name = base + "_" + QString::number(i);
+    }
+    const bool fresh = !note || note->text().trimmed().isEmpty();
+    const QString add = ipythonCall(this, scriptEnv,
+                                    "take_addition('" + ipythonOwner(this) + "', " + (fresh ? "True" : "False") + ")")
+                                .toString();
+    if (add.isEmpty())
+        return 0;
+    if (!note) {
+        // a new note must not take over the work area: the window the user works in stays active
+        QMdiSubWindow *prev = d_workspace.activeSubWindow();
+        note = newNote(name);
+        if (prev && prev != note)
+            d_workspace.setActiveSubWindow(prev);
+    }
+    ipythonNote = note;
+    note->setText(fresh ? add : note->text().trimmed() + "\n\n" + add);
+    modifiedProject();
     return n;
+}
+
+void ApplicationWindow::saveIPythonSessionToNote()
+{
+    if (!syncIPythonNote())
+        QMessageBox::information(this, tr("IPython Console"), tr("There are no new commands to save."));
 }
 
 bool ApplicationWindow::askKeepIPythonSession()
@@ -4259,17 +4471,17 @@ bool ApplicationWindow::askKeepIPythonSession()
                             + tr("Keep them in the note \"%1\"? (They stay in the console history file "
                                  "in any case.)")
                                       .arg("IPython_session"),
-                    QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, this);
-    box.setDefaultButton(QMessageBox::Yes);
-    switch (box.exec()) {
-    case QMessageBox::Yes:
+                    QMessageBox::NoButton, this);
+    QPushButton *keep = box.addButton(tr("Keep in the note"), QMessageBox::YesRole);
+    QPushButton *drop = box.addButton(tr("Do not keep"), QMessageBox::NoRole);
+    box.addButton(QMessageBox::Cancel);
+    box.setDefaultButton(keep);
+    box.exec();
+    if (box.clickedButton() == keep) {
         syncIPythonNote();
         return true;
-    case QMessageBox::No:
-        return true;
-    default:
-        return false;
     }
+    return box.clickedButton() == drop;
 }
 
 void ApplicationWindow::runInIPython(const QString &code)
@@ -4789,7 +5001,7 @@ void ApplicationWindow::readSettings()
     /* --------------- group 2D Plots ----------------------------- */
     settings.beginGroup("/2DPlots");
     settings.beginGroup("/General");
-    titleOn = settings.value("/Title", true).toBool();
+    titleOn = settings.value("/Title", false).toBool(); // no "Title" placeholder on new graphs
     allAxesOn = settings.value("/AllAxes", true).toBool();
     {
         const bool legacy = settings.value("/ShowGrid", true).toBool();
@@ -10936,7 +11148,7 @@ public:
             if (auto tab = qstyleoption_cast<const QStyleOptionTab *>(opt)) {
                 QStyleOptionTab t(*tab);
                 const int room = subElementRect(SE_TabBarTabText, tab, w).width();
-                t.text = tab->fontMetrics.elidedText(tab->text, Qt::ElideRight, room);
+                t.text = tab->fontMetrics.elidedText(tab->text, Qt::ElideMiddle, room);
                 QProxyStyle::drawControl(el, &t, p, w);
                 return;
             }
@@ -11049,7 +11261,7 @@ void ApplicationWindow::applyTabBarStyle()
             tb->setStyle(st);
             delete tb->findChild<QObject *>("closeStyler");
             new CloseButtonStyler(tb, st);
-            tb->setElideMode(Qt::ElideRight);
+            tb->setElideMode(Qt::ElideMiddle);
             tb->setExpanding(false); // otherwise a lone tab is stretched over the whole bar
         } else {
             delete tb->findChild<QObject *>("closeStyler");
@@ -11182,19 +11394,32 @@ void ApplicationWindow::applyTheme()
     lv.setPalette(cg);
     results->setPalette(cg);
 
+    // icons drawn from pixmaps of many sizes (13, 15, 16, 20, 32 px) look uneven side by side: bring
+    // every action icon to one canvas, scaled smoothly (once)
+    for (QAction *a : findChildren<QAction *>()) {
+        if (a->icon().isNull() || a->property("iconNormalized").toBool())
+            continue;
+        const QPixmap src = a->icon().pixmap(QSize(64, 64));
+        if (src.isNull() || src.width() >= 32 || src.devicePixelRatio() != 1.0)
+            continue;
+        QPixmap dst(32, 32);
+        dst.fill(Qt::transparent);
+        QPainter pt(&dst);
+        pt.setRenderHint(QPainter::SmoothPixmapTransform);
+        const QPixmap sc = src.scaled(32, 32, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        pt.drawPixmap((32 - sc.width()) / 2, (32 - sc.height()) / 2, sc);
+        pt.end();
+        dst.setDevicePixelRatio(2);
+        a->setIcon(QIcon(dst));
+        a->setProperty("iconNormalized", true);
+    }
+
     d_workspace.setBackground(dark ? QColor(28, 28, 30) : workspaceColor);
     applyTabBarStyle(); // the tab bar keeps its own copy of the base style
 
-    // Most toolbar icons are dark artwork: on the dark theme give every button a light "chip"
-    // so they stay readable (and clear it again for the light theme).
-    const QString chips = dark ? QStringLiteral(
-        "QToolButton { background: #cdd1d8; border: 1px solid #9aa0aa; border-radius: 3px; margin: 1px; }"
-        "QToolButton:hover { background: #e6e9ee; }"
-        "QToolButton:checked, QToolButton:pressed { background: #8fb4e8; border-color: #4f7fc4; }"
-        "QToolButton:disabled { background: #6a6d72; border-color: #55585c; }"
-        "QToolButton::menu-indicator { image: none; }") : QString();
+    // Dark theme: light icons on the dark bar (see LightIconStyle), a soft highlight for hover/checked.
     for (QToolBar *tb : findChildren<QToolBar *>())
-        tb->setStyleSheet(chips);
+        styleToolBar(tb, dark);
 
     // Menus (also the drop-down menus of toolbar buttons): dark-artwork icons need a light chip
     // here as well. Styled per menu: an application-wide style sheet would override the palettes
@@ -11817,8 +12042,8 @@ void ApplicationWindow::createActions()
             connect(ipythonModeActions[i], &QAction::triggered, this,
                     [this, i]() { openIPythonConsole(i); });
         }
-        ipythonMenu->addSeparator();
-        ipythonPanelAction = ipythonMenu->addAction(tr("Side pa&nel: project, variables, cheat sheet"));
+        // the panel is switched in the View menu and the toolbar, not in this submenu
+        ipythonPanelAction = new QAction(tr("Side pa&nel: project, variables, cheat sheet"), this);
         ipythonPanelAction->setCheckable(true);
         ipythonPanelAction->setIcon(style()->standardIcon(QStyle::SP_FileDialogContentsView));
         ipythonPanelAction->setIconVisibleInMenu(false);
@@ -11830,11 +12055,7 @@ void ApplicationWindow::createActions()
         ipythonSaveAction = ipythonMenu->addAction(tr("&Save the console commands to a note"));
         ipythonSaveAction->setToolTip(
                 tr("Put the commands typed in the console into the note \"IPython_session\" of the project"));
-        connect(ipythonSaveAction, &QAction::triggered, this, [this]() {
-            if (!syncIPythonNote())
-                QMessageBox::information(this, tr("IPython Console"),
-                                         tr("There are no new commands to save."));
-        });
+        connect(ipythonSaveAction, &QAction::triggered, this, &ApplicationWindow::saveIPythonSessionToNote);
         connect(ipythonMenu, &QMenu::aboutToShow, this,
                 [this]() { ipythonPanelAction->setChecked(ipythonPanelVisible()); });
         ipythonMode = qBound(0, getSettings().value("/General/IPythonMode", 0).toInt(), 2);
@@ -11997,7 +12218,7 @@ void ApplicationWindow::translateActionsStrings()
     actionShowLog->setToolTip(tr("Show analysis results"));
 
 #ifdef SCRIPTING_CONSOLE
-    actionShowConsole->setText(tr("&Console"));
+    actionShowConsole->setText(tr("&Scripting Console"));
     actionShowConsole->setToolTip(tr("Show Scripting console"));
 #endif
 
@@ -14116,8 +14337,9 @@ void ApplicationWindow::addListViewItem(MyWidget *w)
         it->setIcon(0, QIcon(QPixmap(":/worksheet.xpm")));
         it->setText(1, tr("Table"));
     } else if (w->inherits("Note")) {
-        it->setIcon(0, QIcon(QPixmap(":/note.xpm")));
-        it->setText(1, tr("Note"));
+        const NoteKind k = noteKind(w->name());
+        it->setIcon(0, noteIcon(k));
+        it->setText(1, k.type);
     } else if (w->inherits("MultiLayer")) {
         it->setIcon(0, QIcon(QPixmap(":/graph.xpm")));
         it->setText(1, tr("Graph"));
@@ -14774,6 +14996,7 @@ ApplicationWindow *ApplicationWindow::loadScript(const QString &fn, const QStrin
     app->applyUserSettings();
     bool isPython = fn.endsWith(".py", Qt::CaseInsensitive);
     app->m_batch = true;
+    qApp->setProperty("scidavisBatch", true); // calculation errors go to stderr, not to a modal box
     if (isPython)
         app->setScriptingLangForBatch("Python");
     else
@@ -14803,6 +15026,7 @@ ApplicationWindow *ApplicationWindow::loadScript(const QString &fn, const QStrin
             script->batchMode = false;
     }
     app->m_batch = false;
+    qApp->setProperty("scidavisBatch", false);
     return app;
 }
 

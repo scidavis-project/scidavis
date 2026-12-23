@@ -1026,6 +1026,7 @@ public:
   void addTimeStamp();
 
   void enableAxis(int axis, bool on = true);
+  QString axisTitle(int axis);
   void setXAxisTitle(const QString& text) /PyName=setXTitle/;
   void setYAxisTitle(const QString& text) /PyName=setYTitle/;
   void setRightAxisTitle(const QString &text) /PyName=setRightTitle/;

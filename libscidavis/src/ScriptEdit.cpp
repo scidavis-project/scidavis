@@ -59,6 +59,7 @@ ScriptEdit::ScriptEdit(ScriptingEnv *env, QWidget *parent, QString name)
     setLineWrapMode(NoWrap);
     setAcceptRichText(false);
     setFontFamily("Monospace");
+    document()->setDocumentMargin(8); // the text does not touch the frame
 
     d_fmt_default.setBackground(palette().brush(QPalette::Base));
     d_fmt_success.setBackground(QBrush(QColor(128, 255, 128)));

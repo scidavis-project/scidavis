@@ -101,6 +101,7 @@ void MatrixView::init()
     connect(d_hide_button, SIGNAL(pressed()), this, SLOT(toggleControlTabBar()));
     d_control_tabs = new QWidget();
     ui.setupUi(d_control_tabs);
+    ui.type_info->setPalette(QPalette()); // not the hard-coded light grey of the .ui: the theme colours
     updateLocale();
 #if 0 // this seems not to work
 	ui.first_row_spinbox->setMaximum(std::numeric_limits<double>::max());

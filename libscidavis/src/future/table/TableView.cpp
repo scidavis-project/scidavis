@@ -127,10 +127,9 @@ void TableView::init()
     d_control_tabs = new QWidget();
     ui.setupUi(d_control_tabs);
     {
-        // the .ui hard-codes a light-grey background for this box: keep its text dark whatever the theme
-        QPalette tp = ui.type_info->palette();
-        tp.setColor(QPalette::Text, QColor(20, 20, 20));
-        ui.type_info->setPalette(tp);
+        // the .ui hard-codes a light-grey background for this box, which was the brightest thing on
+        // the dark theme: use the colours of the theme
+        ui.type_info->setPalette(QPalette());
     }
     d_main_layout->addWidget(d_control_tabs);
 

@@ -1088,7 +1088,12 @@ bool Table::exportASCII(const QString &fname, const QString &separator, bool wit
                 first = false;
             else
                 out << separator;
-            out << col->asStringColumn()->textAt(i);
+            // numbers go out with every digit they have (the cell shows only the digits set for the
+            // column, 6 by default, which would cut the data on a round trip)
+            if (col->columnMode() == SciDAVis::ColumnMode::Numeric && !col->isInvalid(i))
+                out << QString::number(col->valueAt(i), 'g', QLocale::FloatingPointShortest);
+            else
+                out << col->asStringColumn()->textAt(i);
         }
         out << "\n";
     }

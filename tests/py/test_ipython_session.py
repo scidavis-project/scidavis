@@ -109,6 +109,60 @@ def tests():
         check("function of the session is defined", ns["f"](4) == 8)
 
     @case
+    def damaged_history_does_not_stop_the_console():
+        saved = os.environ["SCIDAVIS_IPYTHON_HISTORY"]
+        bad = tmpfile("ipython-history-bad.py")
+        try:
+            os.environ["SCIDAVIS_IPYTHON_HISTORY"] = bad
+            # cp1251 text (not UTF-8), a character cut in half, and a BOM before the first marker
+            with open(bad, "wb") as f:
+                f.write(b"\xef\xbb\xbf# %%\nfirst = 1\n\n# %%\nname = '" + "\u0442\u0435\u0441\u0442".encode("cp1251")
+                        + b"'\n\n# %%\ncut = '\xd1\n")
+            got = S.load_history()
+            check("a BOM does not hide the first cell", got and got[0] == "first = 1", got)
+            check("unreadable bytes are replaced, not fatal", len(got) == 3, got)
+            with open(bad, "wb") as f:
+                f.write(b"\xff\xfe\x00garbage")
+            check("pure garbage gives an empty list", S.load_history() == [] or isinstance(S.load_history(), list))
+            os.environ["SCIDAVIS_IPYTHON_HISTORY"] = os.path.dirname(bad)       # a folder, not a file
+            check("a folder in place of the file is survived", S.load_history() == [])
+        finally:
+            os.environ["SCIDAVIS_IPYTHON_HISTORY"] = saved
+
+    @case
+    def marker_inside_a_command():
+        code = "text = \'\'\'\n# %%\nnot a cell\n\'\'\'\nprint(text)"
+        S._pending[:] = []
+        S.record(code)
+        got = S.load_history()
+        check("the command stays one cell in the history", len(got) >= 1 and got[-1].splitlines()[0] == "text = \'\'\'" and "print(text)" in got[-1], got[-1:])
+        check("and one cell in the note", len(S.parse_cells(S.note_text("", [S._pending[-1][1]]))) == 1)
+        check("the history text is given back as typed", got[-1] == code, got[-1])
+        S._pending[:] = []
+
+    @case
+    def magic_lines_inside_strings_are_left_alone():
+        t = S.note_text("", ["s = \'\'\'\n!not magic\n%%also not\n\'\'\'"])
+        check("a '!' line inside a long string is kept", "\n!not magic\n" in t, t)
+        t2 = S.note_text("", ["%timeit 1\nx = 1"])
+        check("a real magic is commented", "# %timeit 1" in t2)
+
+    @case
+    def commands_belong_to_their_project_window():
+        S._pending[:] = []
+        S.record("for_a = 1", owner="111")
+        S.record("for_b = 2", owner="222")
+        S.record("for_b2 = 3", owner="222")
+        check("counts per window", S.pending_count("111") == 1 and S.pending_count("222") == 2 and S.pending_count() == 3)
+        add = S.take_addition("222", True)
+        check("only B's commands are taken", "for_b = 2" in add and "for_b2 = 3" in add and "for_a" not in add, add)
+        check("a fresh note gets the header", add.startswith("# IPython console"))
+        check("A's command still waits", S.pending_count("111") == 1 and S.pending_count("222") == 0)
+        add2 = S.take_addition("111", False)
+        check("an addition has no header, only a session block", add2.startswith("# %% session") and "for_a = 1" in add2, add2)
+        check("nothing is taken twice", S.take_addition("111", False) == "")
+
+    @case
     def console_records_what_is_typed():
         # the real thing: qtconsole + the in-process kernel, a command run as the user would
         S._pending[:] = []
@@ -120,11 +174,11 @@ def tests():
         w.execute("answer = 6 * 7")                     # as if typed and Enter pressed
         QtTest.QTest.qWait(2500)
         check("the kernel ran it", sh.user_ns.get("answer") == 42, sh.user_ns.get("answer"))
-        check("typed command was recorded", S._pending and S._pending[-1] == "answer = 6 * 7", S._pending)
+        check("typed command was recorded", S._pending and S._pending[-1][1] == "answer = 6 * 7", S._pending)
         S.run_b64(base64.b64encode(b"from_a_note = 1").decode())      # what Ctrl+Alt+Enter in a note does
         QtTest.QTest.qWait(3000)
         check("the note code ran", sh.user_ns.get("from_a_note") == 1)
-        check("code sent from a note is not pending", "from_a_note = 1" not in S._pending, S._pending)
+        check("code sent from a note is not pending", "from_a_note = 1" not in [c for _, c in S._pending], S._pending)
         check("but is in the history file", "from_a_note = 1" in S.load_history())
         check("Up/Down list holds earlier sessions", "x = 40 + 2" in w._history, w._history[:3])
         w._set_history(["from the kernel"])

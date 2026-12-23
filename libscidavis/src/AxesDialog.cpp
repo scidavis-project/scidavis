@@ -67,7 +67,7 @@ AxesDialog::AxesDialog()
     QPixmap image5(":/image5.xpm");
     QPixmap image6(":/image6.xpm");
     QPixmap image7(":/image7.xpm");
-    setWindowTitle(tr("General Plot Options"));
+    setWindowTitle(tr("Axes and Grid"));
 
     initScalesPage();
     initGridPage();
@@ -77,10 +77,6 @@ AxesDialog::AxesDialog()
     auto bottomButtons = new QHBoxLayout();
     bottomButtons->addStretch();
 
-    buttonApply = new QPushButton();
-    buttonApply->setText(tr("&Apply"));
-    bottomButtons->addWidget(buttonApply);
-
     buttonOk = new QPushButton();
     buttonOk->setText(tr("&OK"));
     buttonOk->setDefault(true);
@@ -89,6 +85,10 @@ AxesDialog::AxesDialog()
     buttonCancel = new QPushButton();
     buttonCancel->setText(tr("&Cancel"));
     bottomButtons->addWidget(buttonCancel);
+
+    buttonApply = new QPushButton();
+    buttonApply->setText(tr("&Apply"));
+    bottomButtons->addWidget(buttonApply);
 
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
     mainLayout->addWidget(&generalDialog);

@@ -30,6 +30,7 @@
  ***************************************************************************/
 #include "ComboSearch.h"
 #include "Matrix.h"
+#include <cmath>
 #include "future/matrix/MatrixView.h"
 #include "ScriptEdit.h"
 
@@ -44,6 +45,7 @@
 #include <QDateTime>
 #include <QApplication>
 #include <QMessageBox>
+#include "ErrorBox.h"
 #include <QVarLengthArray>
 #include <QClipboard>
 #include <QShortcut>
@@ -308,7 +310,7 @@ double Matrix::determinant()
     int cols = numCols();
 
     if (rows != cols) {
-        QMessageBox::critical(0, tr("Error"), tr("Calculation failed, the matrix is not square!"));
+        showCalcError(0, tr("Error"), tr("Calculation failed, the matrix is not square!"));
         return GSL_POSINF;
     }
 
@@ -338,7 +340,7 @@ void Matrix::invert()
     int cols = numCols();
 
     if (rows != cols) {
-        QMessageBox::critical(0, tr("Error"), tr("Inversion failed, the matrix is not square!"));
+        showCalcError(0, tr("Error"), tr("Inversion failed, the matrix is not square!"));
         return;
     }
 
@@ -353,6 +355,16 @@ void Matrix::invert()
 
     gsl_permutation *p = gsl_permutation_alloc(cols);
     gsl_linalg_LU_decomp(A, p, &i);
+
+    // a singular matrix has no inverse: say so and leave the matrix as it is (GSL would return garbage)
+    const double det = gsl_linalg_LU_det(A, i);
+    if (det == 0.0 || !std::isfinite(det)) {
+        gsl_matrix_free(A);
+        gsl_permutation_free(p);
+        QApplication::restoreOverrideCursor();
+        showCalcError(0, tr("Error"), tr("Inversion failed, the matrix is singular (its determinant is 0)!"));
+        return;
+    }
 
     gsl_matrix *inverse = gsl_matrix_alloc(rows, cols);
     gsl_linalg_LU_invert(A, p, inverse);

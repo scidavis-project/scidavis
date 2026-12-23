@@ -13,12 +13,15 @@ _window = None
 # ---- keeping what was typed -------------------------------------------------------------------
 # Every command of the console goes (1) to a history file next to the program, so that it survives
 # a restart and fills the Up/Down arrows, and (2) to a list of commands that are not yet in the
-# project; sync_note() puts them into the note SESSION_NOTE, which is saved with the project and
-# shows up in the explorer. Both formats are plain "# %%" cells: the note can be run as it is.
+# project; the program puts them into the note SESSION_NOTE (take_addition()), which is saved with
+# the project and shows up in the explorer. Both formats are plain "# %%" cells: the note can be run
+# as it is. Each pending command knows the project window it was typed for (its "owner"), so with
+# two projects open the commands end up in the right one.
 SESSION_NOTE = "IPython_session"
 _MARK = "# %%"
+_ESC_MARK = "#\u200b %%"   # a line of a command that looks like a marker gets an invisible mark
 _HEADER = "# IPython console: the commands typed in the console, one cell each (Ctrl+Alt+Enter sends a cell back)"
-_pending = []          # commands typed in this session that are not in a note yet
+_pending = []          # (owner, command): typed in this session, not in a note yet
 _session_started = False
 
 
@@ -34,9 +37,27 @@ def _stamp():
 	return time.strftime("%Y-%m-%d %H:%M")
 
 
+def _owner():
+	"""The project window the commands are for: the one the console works with (as a string)."""
+	try:
+		import __main__ as M
+		return str(M.app.property("ipythonOwner"))
+	except Exception:
+		return ""
+
+
 def _is_marker(line):
-	t = line.rstrip()
+	t = line.lstrip("\ufeff").rstrip()
 	return t == _MARK or t.startswith(_MARK + " ")
+
+
+def _protect(code):
+	"""Lines of a command that would be read as cell markers (inside a long string, say) are marked."""
+	return "\n".join(_ESC_MARK + l.strip()[len(_MARK):] if _is_marker(l) else l for l in code.split("\n"))
+
+
+def _unprotect(code):
+	return code.replace(_ESC_MARK, _MARK)
 
 
 def parse_cells(text):
@@ -55,47 +76,57 @@ def parse_cells(text):
 
 
 def load_history(limit=1000):
-	"""Commands of earlier sessions (oldest first), at most `limit`."""
+	"""Commands of earlier sessions (oldest first), at most `limit`. A damaged file (another encoding,
+	a cut character, a BOM) never stops the console: what cannot be read is skipped."""
 	try:
-		with open(history_file(), "r", encoding="utf-8") as f:
+		with open(history_file(), "r", encoding="utf-8-sig", errors="replace") as f:
 			cells = parse_cells(f.read())
-	except OSError:
+	except (OSError, ValueError):
 		return []
-	return cells[-limit:]
+	return [_unprotect(c) for c in cells[-limit:]]
 
 
 def _append_file(chunk):
 	try:
 		with open(history_file(), "a", encoding="utf-8", newline="\n") as f:
 			f.write(chunk)
-	except OSError:
+	except (OSError, ValueError):
 		pass      # a read-only folder must not break the console
 
 
-def record(code, from_note=False):
+def record(code, from_note=False, owner=None):
 	"""Remember one executed command. Code that came from a note is only kept in the history file:
 	it already is in a note."""
 	global _session_started
 	code = (code or "").strip("\n")
 	if not code.strip():
 		return False
+	prot = _protect(code)
 	chunk = ""
 	if not _session_started:
 		_session_started = True
 		chunk += "\n" + _MARK + " session " + _stamp() + "\n"
-	chunk += _MARK + "\n" + code + "\n\n"
+	chunk += _MARK + "\n" + prot + "\n\n"
 	_append_file(chunk)
 	if not from_note:
-		_pending.append(code)
+		_pending.append((_owner() if owner is None else owner, prot))
 	return True
 
 
-def pending_count():
-	return len(_pending)
+def pending_count(owner=None):
+	"""How many commands wait for a note (only those of one project window if `owner` is given)."""
+	return sum(1 for o, _ in _pending if owner is None or o == owner)
 
 
 def _note_code(code):
-	# magics and shell escapes are not Python: comment them out, so that the note can still be run
+	# Magics and shell escapes are not Python: comment them out, so that the note can still be run.
+	# Code that compiles as it is has none (a '%x' line at the start is a syntax error), so lines
+	# inside long strings are left alone.
+	try:
+		compile(code, "<cmd>", "exec")
+		return code
+	except (SyntaxError, ValueError):
+		pass
 	out = []
 	for line in code.split("\n"):
 		t = line.lstrip()
@@ -112,19 +143,32 @@ def note_text(old, commands):
 	return old + "\n\n" + new + "\n"
 
 
+def take_addition(owner, fresh):
+	"""Text to add to the session note of project window `owner` (the whole text if the note is new
+	or empty: `fresh`), and those commands are no longer pending. "" if there is nothing."""
+	mine = [c for o, c in _pending if o == owner]
+	if not mine:
+		return ""
+	_pending[:] = [(o, c) for o, c in _pending if o != owner]
+	text = note_text("" if fresh else "x", mine)
+	return text if fresh else text[len("x"):].lstrip("\n")
+
+
 def sync_note():
-	"""Put the commands that are not yet in the project into the note SESSION_NOTE (made if needed).
-	Returns how many were added."""
-	if not _pending:
-		return 0
+	"""For scripts: the same as the program does on saving, for the project the console works with.
+	Returns how many commands were added."""
 	import __main__ as M
+	o = _owner()
 	n = M.note(SESSION_NOTE)
+	count = pending_count(o)
+	if not count:
+		return 0
+	fresh = n is None or not n.text().strip()
+	add = take_addition(o, fresh)
 	if n is None:
 		n = M.newNote(SESSION_NOTE)
-	cmds = list(_pending)
-	n.setText(note_text(n.text(), cmds))
-	del _pending[:]
-	return len(cmds)
+	n.setText(add if fresh else n.text().rstrip() + "\n\n" + add)
+	return count
 
 
 def _is_dark():
@@ -212,13 +256,48 @@ def _create():
 	w.kernel_manager = km
 	w.kernel_client = kc
 	w.set_default_style(colors="linux" if _is_dark() else "lightbg")
+	_look(w)
 	w.banner = ("IPython console of SciDAVis. The project is live: "
-	            "t = table('Table1'); t.col(2); newTable(...); plot(...)\n")
+	            "t = table('Table1'); t.col(2); newTable(...); plot(...)\n"
+	            "What you type is kept in ipython-history.py and in the note IPython_session "
+	            "(right click: save to the note).\n")
 	kernel.shell.push(_namespace())
 	w.executed.connect(lambda *a: _refocus(w))
 	kernel.shell.events.register("post_run_cell", _after_run)
 	_restore_history(w)
 	return w
+
+
+def _look(w):
+	"""The colours and the font of the program (the stock dark style is pure black with a green prompt)
+	and a menu entry that puts the commands into the note."""
+	from PyQt5 import QtGui, QtCore
+	pal = QtWidgets.QApplication.palette()
+	try:
+		w.style_sheet = (w.style_sheet + "\nQPlainTextEdit, QTextEdit { background-color: %s; color: %s; "
+		                 "selection-background-color: %s; }"
+		                 % (pal.base().color().name(), pal.text().color().name(), pal.highlight().color().name()))
+		f = QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.FixedFont)
+		f.setPointSize(10)
+		w.font = f
+	except Exception:
+		_excepthook(*__import__("sys").exc_info())
+	orig = w._context_menu_make
+
+	def menu(pos):
+		m = orig(pos)
+		m.addSeparator()
+		a = m.addAction("Save the commands to the note " + SESSION_NOTE)
+		a.triggered.connect(save_to_note)
+		return m
+	w._context_menu_make = menu
+
+
+def save_to_note():
+	"""Ask the program to put the commands typed so far into the project note (done from its event loop)."""
+	import __main__ as M
+	from PyQt5 import QtCore
+	QtCore.QMetaObject.invokeMethod(M.app, "saveIPythonSessionToNote", QtCore.Qt.QueuedConnection)
 
 
 def _after_run(result):

@@ -6,6 +6,28 @@
   "IPython_session" (cells `# %%`, shown in the explorer, saved with the project, runs as a script).
   Closing the project with unsaved console commands asks whether to keep them in the note;
   Scripting > IPython Console > Save the console commands to a note does it by hand.
+- IPython console, fixes from the review: a damaged or non-UTF-8 history file (or one with a BOM) no longer
+  stops the console; with two projects open the commands go to the project they were typed for; saving does
+  not switch to the new note; a table/graph called IPython_session is left alone (the note gets the next
+  free name); a renamed session note is still found; a `# %%` line inside a command no longer splits it,
+  `%`/`!` lines inside long strings are not commented; the console uses the colours and a 10 pt font of the
+  theme, has a context-menu entry "Save the commands to the note", the close question has the buttons
+  "Keep in the note" / "Do not keep" / Cancel.
+- Matrix > Invert on a singular matrix says so and leaves the matrix as it was (it was silently filled with garbage).
+- Table > Export ASCII writes numbers with all their digits (it cut them to the 6 shown in the cell).
+- Look: the 3D-surface and matrix-plot tool bars are shown only when they can be used; disabled tool buttons
+  on the dark theme are subtle; the column description box follows the theme; Axes and Grid dialog: buttons in
+  the order OK, Cancel, Apply, title "Axes and Grid"; View > "Scripting Console"; the side panel is switched
+  in the View menu only; wider project tree in the explorer; long window names are cut in the middle in tabs;
+  more room around the text of notes.
+- Explorer: notes have their own icon and type by name: Python script (P), Markdown (M), IPython session (I), plain note.
+- Notes: a Run / Run all / To IPython bar over the text; blank lines at the end of a note are kept.
+- Dark theme: tool bar icons are drawn light (no more light "chips"); other icons are brought to one size.
+- New graphs: axes are named after the plotted columns (placeholders if the columns have default names), no "Title" placeholder by default.
+- Fit wizard: buttons of equal width, Fit and Close on the right.
+- Scripts run with -x: calculation errors (singular matrix, fit without data) go to stderr instead of a modal box.
+- Tests: test_ipython_conflict.py, more checks in test_ipython_session.py / test_ipython_program.py,
+  tables (export digits) and matrix (singular).
 
 === Release 3.3.3 - 2026-12-23 ===
 - Tables: an empty cell is shown empty (no dash, no red letters), as in Origin.

@@ -63,6 +63,16 @@
 
 #define CONFS(string) QString::number(QLocale().toDouble(string), 'g', boxPrecision->value())
 
+//! the buttons of a row get the width of the widest one
+static void equalWidths(std::initializer_list<QPushButton *> buttons)
+{
+    int w = 0;
+    for (QPushButton *b : buttons)
+        w = qMax(w, b->sizeHint().width());
+    for (QPushButton *b : buttons)
+        b->setMinimumWidth(w);
+}
+
 FitDialog::FitDialog(QWidget *parent, Qt::WindowFlags fl) : QDialog(parent, fl)
 {
     setWindowTitle(tr("Fit Wizard"));
@@ -196,14 +206,15 @@ void FitDialog::initFitPage()
     hbox3->addWidget(buttonEdit);
     btnDeleteFitCurves = new QPushButton(tr("&Delete Fit Curves"));
     hbox3->addWidget(btnDeleteFitCurves);
+    buttonAdvanced = new QPushButton(tr("Custom &Output >>"));
+    hbox3->addWidget(buttonAdvanced);
+    hbox3->addStretch(); // the working buttons on the left, the main action and Close on the right
     buttonOk = new QPushButton(tr("&Fit"));
     buttonOk->setDefault(true);
     hbox3->addWidget(buttonOk);
     buttonCancel1 = new QPushButton(tr("&Close"));
     hbox3->addWidget(buttonCancel1);
-    buttonAdvanced = new QPushButton(tr("Custom &Output >>"));
-    hbox3->addWidget(buttonAdvanced);
-    hbox3->addStretch();
+    equalWidths({ buttonEdit, btnDeleteFitCurves, buttonAdvanced, buttonOk, buttonCancel1 });
 
     QVBoxLayout *vbox1 = new QVBoxLayout();
     vbox1->addWidget(gb1);
@@ -301,11 +312,12 @@ void FitDialog::initEditPage()
     vbox1->addWidget(btnAddName);
     buttonClear = new QPushButton(tr("Rese&t"));
     vbox1->addWidget(buttonClear);
+    vbox1->addStretch();
+    btnContinue = new QPushButton(tr("&Fit >>"));
+    btnContinue->setDefault(true);
+    vbox1->addWidget(btnContinue);
     buttonCancel2 = new QPushButton(tr("&Close"));
     vbox1->addWidget(buttonCancel2);
-    btnContinue = new QPushButton(tr("&Fit >>"));
-    vbox1->addWidget(btnContinue);
-    vbox1->addStretch();
 
     QHBoxLayout *hbox2 = new QHBoxLayout();
     hbox2->addWidget(editBox);
@@ -414,9 +426,10 @@ void FitDialog::initAdvancedPage()
     connect(btnApply, SIGNAL(clicked()), this, SLOT(applyChanges()));
     hbox1->addWidget(btnApply);
 
+    hbox1->addStretch();
     buttonCancel3 = new QPushButton(tr("&Close"));
     hbox1->addWidget(buttonCancel3);
-    hbox1->addStretch();
+    equalWidths({ btnBack, btnApply, buttonCancel3 });
 
     QVBoxLayout *vbox1 = new QVBoxLayout();
     vbox1->addWidget(gb1);

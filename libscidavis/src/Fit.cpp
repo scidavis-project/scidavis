@@ -44,6 +44,7 @@
 
 #include <QApplication>
 #include <QMessageBox>
+#include "ErrorBox.h"
 #include <QDateTime>
 #include <QLocale>
 
@@ -332,7 +333,7 @@ bool Fit::setYErrorSource(ErrorSource err, const QString &colName, bool fail_sil
     catch (const std::bad_alloc& e)
     {
         if (!fail_silently)
-         QMessageBox::critical((ApplicationWindow *)parent(), tr("SciDAVis") + " - " + tr("Error"),
+         showCalcError((ApplicationWindow *)parent(), tr("SciDAVis") + " - " + tr("Error"),
                               tr("Could not allocate memory, operation aborted!\n")
                                       + tr("Allocator returned: ") + e.what());
         d_init_err = true;
@@ -364,7 +365,7 @@ bool Fit::setYErrorSource(ErrorSource err, const QString &colName, bool fail_sil
         }
         if (error) {
             if (!fail_silently)
-                QMessageBox::critical((ApplicationWindow *)parent(), tr("Error"),
+                showCalcError((ApplicationWindow *)parent(), tr("Error"),
                                       tr("The curve %1 has no associated Y error bars.")
                                               .arg(d_curve->title().text()));
             return false;
@@ -390,7 +391,7 @@ bool Fit::setYErrorSource(ErrorSource err, const QString &colName, bool fail_sil
 
         if (unsigned(t->numRows()) < d_y_errors.size()) {
             if (!fail_silently)
-                QMessageBox::critical((ApplicationWindow *)parent(), tr("Error"),
+                showCalcError((ApplicationWindow *)parent(), tr("Error"),
                                       tr("The column %1 has less points than the fitted data set. "
                                          "Please choose another column!")
                                               .arg(colName));
@@ -464,26 +465,26 @@ void Fit::fit()
         return;
 
     if (d_x.empty()) {
-        QMessageBox::critical((ApplicationWindow *)parent(), tr("Fit Error"),
+        showCalcError((ApplicationWindow *)parent(), tr("Fit Error"),
                               tr("You didn't specify a valid data set for this fit operation. "
                                  "Operation aborted!"));
         return;
     }
     if (!d_p) {
-        QMessageBox::critical(
+        showCalcError(
                 (ApplicationWindow *)parent(), tr("Fit Error"),
                 tr("There are no parameters specified for this fit operation. Operation aborted!"));
         return;
     }
     if (unsigned(d_p) > d_x.size()) {
-        QMessageBox::critical(
+        showCalcError(
                 (ApplicationWindow *)parent(), tr("Fit Error"),
                 tr("You need at least %1 data points for this fit operation. Operation aborted!")
                         .arg(d_p));
         return;
     }
     if (d_formula.isEmpty()) {
-        QMessageBox::critical(
+        showCalcError(
                 (ApplicationWindow *)parent(), tr("Fit Error"),
                 tr("You must specify a valid fit function first. Operation aborted!"));
         return;
@@ -516,7 +517,7 @@ void Fit::fit()
 
 void Fit::scriptError(const QString &message, const QString &script_name, int line_number)
 {
-    QMessageBox::critical(qobject_cast<QWidget *>(parent()), tr("Input function error"),
+    showCalcError(qobject_cast<QWidget *>(parent()), tr("Input function error"),
                           QString("%1:%2\n").arg(script_name).arg(line_number) + message);
 }
 
@@ -607,7 +608,7 @@ void Fit::generateFitCurve(const vector<double> &par)
     std::vector<double> Y(d_points);
 
     if (!calculateFitCurveData(par, X, Y)) {
-        QMessageBox::critical(0, tr("Fit failed"), tr("An error occurred during fit!"));
+        showCalcError(0, tr("Fit failed"), tr("An error occurred during fit!"));
         return;
     }
 
