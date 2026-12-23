@@ -957,6 +957,13 @@ public slots:
     void runInIPython(const QString &code);
     //! remove the tab that held the IPython console (the console itself lives on)
     void dropIPythonTab();
+    //! Put the commands typed in the IPython console since the last time into the project note
+    //! "IPython_session". Returns how many were added.
+    int syncIPythonNote();
+    //! How many commands of the IPython console are not in a project note yet.
+    int ipythonPendingCount();
+    //! Before the project goes away: offer to keep the console commands in a note. False = cancelled.
+    bool askKeepIPythonSession();
 
 protected:
     bool eventFilter(QObject *obj, QEvent *e) override;
@@ -1243,6 +1250,7 @@ private:
     QAction *actionPrevWindow;
     QMenu *ipythonMenu = nullptr;
     QAction *ipythonModeActions[3] = { nullptr, nullptr, nullptr };
+    QAction *ipythonSaveAction = nullptr; //!< console commands -> note
     QAction *ipythonPanelAction = nullptr; //!< shows the side panel (project, variables, cheat sheet)
     bool ipythonPanelVisible();
     //! Data tools written in Python (scidavisTools.py), in the Analysis menus

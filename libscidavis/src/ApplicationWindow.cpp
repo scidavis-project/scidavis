@@ -4217,6 +4217,61 @@ void ApplicationWindow::dropIPythonTab()
     ipythonTab = nullptr;
 }
 
+//! Value of a one-line Python expression of scidavisIPython (0 if the console was never started:
+//! the module is not imported then, and it is not imported here)
+static int ipythonCall(ApplicationWindow *app, ScriptingEnv *env, const QString &expr)
+{
+    const QString code = "(__import__('sys').modules['scidavisIPython']." + expr
+            + " if 'scidavisIPython' in __import__('sys').modules else 0)";
+    Script *s = env->newScript(code, app, "<ipython>");
+    if (!s)
+        return 0;
+    s->setEmitErrors(false);
+    const int v = s->eval().toInt();
+    delete s;
+    return v;
+}
+
+int ApplicationWindow::ipythonPendingCount()
+{
+    if (scriptEnv->objectName() != "Python")
+        return 0;
+    return ipythonCall(this, scriptEnv, "pending_count()");
+}
+
+int ApplicationWindow::syncIPythonNote()
+{
+    if (scriptEnv->objectName() != "Python")
+        return 0;
+    const int n = ipythonCall(this, scriptEnv, "sync_note()");
+    if (n > 0)
+        modifiedProject();
+    return n;
+}
+
+bool ApplicationWindow::askKeepIPythonSession()
+{
+    const int n = ipythonPendingCount();
+    if (n <= 0)
+        return true;
+    QMessageBox box(QMessageBox::Question, tr("IPython Console"),
+                    tr("The IPython console has %n command(s) that are not in the project.", "", n) + "\n\n"
+                            + tr("Keep them in the note \"%1\"? (They stay in the console history file "
+                                 "in any case.)")
+                                      .arg("IPython_session"),
+                    QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, this);
+    box.setDefaultButton(QMessageBox::Yes);
+    switch (box.exec()) {
+    case QMessageBox::Yes:
+        syncIPythonNote();
+        return true;
+    case QMessageBox::No:
+        return true;
+    default:
+        return false;
+    }
+}
+
 void ApplicationWindow::runInIPython(const QString &code)
 {
     if (!ipythonWidget || !ipythonWidget->isVisible())
@@ -5490,6 +5545,8 @@ bool ApplicationWindow::saveProject()
         fn = fn.left(fn.length() - 3);
         compress = true;
     }
+
+    syncIPythonNote(); // what was typed in the IPython console goes into the project
 
     saveFolder(projectFolder(), fn);
 
@@ -8102,6 +8159,10 @@ void ApplicationWindow::closeEvent(QCloseEvent *ce)
 #ifdef SCRIPTING_PYTHON
     if (ipythonPanelAction) // remember whether the side panel was open, to open it again at the next start
         getSettings().setValue("/General/HelperPanel", ipythonPanelVisible());
+    if (!askKeepIPythonSession()) {
+        ce->ignore();
+        return;
+    }
 #endif
     if (!saved) {
         QString s = tr("Save changes to project: <p><b> %1 </b> ?").arg(projectname);
@@ -11765,6 +11826,15 @@ void ApplicationWindow::createActions()
                 tr("A panel on the right with the tables and graphs of the project, the variables "
                    "of the console and the commands to copy into it"));
         connect(ipythonPanelAction, &QAction::triggered, this, [this]() { toggleIPythonPanel(); });
+        ipythonMenu->addSeparator();
+        ipythonSaveAction = ipythonMenu->addAction(tr("&Save the console commands to a note"));
+        ipythonSaveAction->setToolTip(
+                tr("Put the commands typed in the console into the note \"IPython_session\" of the project"));
+        connect(ipythonSaveAction, &QAction::triggered, this, [this]() {
+            if (!syncIPythonNote())
+                QMessageBox::information(this, tr("IPython Console"),
+                                         tr("There are no new commands to save."));
+        });
         connect(ipythonMenu, &QMenu::aboutToShow, this,
                 [this]() { ipythonPanelAction->setChecked(ipythonPanelVisible()); });
         ipythonMode = qBound(0, getSettings().value("/General/IPythonMode", 0).toInt(), 2);
@@ -12179,6 +12249,7 @@ void ApplicationWindow::translateActionsStrings()
         ipythonModeActions[1]->setText(tr("In a &tab"));
         ipythonModeActions[2]->setText(tr("In a &panel at the bottom"));
         ipythonPanelAction->setText(tr("Side pa&nel: project, variables, cheat sheet"));
+        ipythonSaveAction->setText(tr("&Save the console commands to a note"));
     }
 
     actionNoteExecute->setText(tr("E&xecute"));

@@ -1604,6 +1604,26 @@ g = plot(t, "Table1_3", 2)
 	     is remembered in <filename>scidavis.ini</filename> (key
 	     <literal>IPythonMode</literal>).</para>
 
+	     <para><emphasis>What is kept.</emphasis> Closing the console tab
+	     does not lose anything, but closing the program used to. Now every
+	     command you type is written to
+	     <filename>ipython-history.py</filename> next to the program (cells
+	     <literal># %%</literal>), and the Up and Down keys also reach the
+	     commands of earlier sessions. When the project is saved, the
+	     commands typed since the last time are added to the note
+	     <literal>IPython_session</literal>: it is an ordinary note, so it is
+	     listed in the project explorer, saved with the project, and you can
+	     run it (<command>Execute All</command>) or send a single cell back
+	     to the console with <keycap>Ctrl+Alt+Enter</keycap>. Magic lines
+	     (<literal>%...</literal>) and shell escapes (<literal>!...</literal>)
+	     are commented out in the note so that it stays valid Python. If you
+	     close the project with commands that are not in a note yet, the
+	     program asks whether to keep them there;
+	     <command>Scripting &rarr; IPython Console &rarr; Save the console
+	     commands to a note</command> does the same by hand. Code that was
+	     sent to the console from a note is not added again (it is already in
+	     that note).</para>
+
 	     <itemizedlist>
 	       <listitem><para><emphasis>In a separate window</emphasis>: a
 	       floating window above the main window. It can be moved to

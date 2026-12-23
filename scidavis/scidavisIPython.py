@@ -10,6 +10,123 @@ from PyQt5 import QtWidgets
 _window = None
 
 
+# ---- keeping what was typed -------------------------------------------------------------------
+# Every command of the console goes (1) to a history file next to the program, so that it survives
+# a restart and fills the Up/Down arrows, and (2) to a list of commands that are not yet in the
+# project; sync_note() puts them into the note SESSION_NOTE, which is saved with the project and
+# shows up in the explorer. Both formats are plain "# %%" cells: the note can be run as it is.
+SESSION_NOTE = "IPython_session"
+_MARK = "# %%"
+_HEADER = "# IPython console: the commands typed in the console, one cell each (Ctrl+Alt+Enter sends a cell back)"
+_pending = []          # commands typed in this session that are not in a note yet
+_session_started = False
+
+
+def history_file():
+	"""Path of the history file (SCIDAVIS_IPYTHON_HISTORY overrides it; used by the tests)."""
+	import os
+	p = os.environ.get("SCIDAVIS_IPYTHON_HISTORY")
+	return p or os.path.join(os.path.dirname(os.path.abspath(__file__)), "ipython-history.py")
+
+
+def _stamp():
+	import time
+	return time.strftime("%Y-%m-%d %H:%M")
+
+
+def _is_marker(line):
+	t = line.rstrip()
+	return t == _MARK or t.startswith(_MARK + " ")
+
+
+def parse_cells(text):
+	"""The non-empty cells of a text made of '# %%' markers (a marker with a title and no code is skipped)."""
+	cells, cur, seen = [], [], False
+	for line in text.splitlines():
+		if _is_marker(line):
+			if seen and "".join(cur).strip():
+				cells.append("\n".join(cur).strip("\n"))
+			cur, seen = [], True
+		elif seen:
+			cur.append(line)
+	if seen and "".join(cur).strip():
+		cells.append("\n".join(cur).strip("\n"))
+	return cells
+
+
+def load_history(limit=1000):
+	"""Commands of earlier sessions (oldest first), at most `limit`."""
+	try:
+		with open(history_file(), "r", encoding="utf-8") as f:
+			cells = parse_cells(f.read())
+	except OSError:
+		return []
+	return cells[-limit:]
+
+
+def _append_file(chunk):
+	try:
+		with open(history_file(), "a", encoding="utf-8", newline="\n") as f:
+			f.write(chunk)
+	except OSError:
+		pass      # a read-only folder must not break the console
+
+
+def record(code, from_note=False):
+	"""Remember one executed command. Code that came from a note is only kept in the history file:
+	it already is in a note."""
+	global _session_started
+	code = (code or "").strip("\n")
+	if not code.strip():
+		return False
+	chunk = ""
+	if not _session_started:
+		_session_started = True
+		chunk += "\n" + _MARK + " session " + _stamp() + "\n"
+	chunk += _MARK + "\n" + code + "\n\n"
+	_append_file(chunk)
+	if not from_note:
+		_pending.append(code)
+	return True
+
+
+def pending_count():
+	return len(_pending)
+
+
+def _note_code(code):
+	# magics and shell escapes are not Python: comment them out, so that the note can still be run
+	out = []
+	for line in code.split("\n"):
+		t = line.lstrip()
+		out.append("# " + line if t[:1] in ("%", "!") else line)
+	return "\n".join(out)
+
+
+def note_text(old, commands):
+	"""The text of the session note after adding `commands` to the text it has now."""
+	old = (old or "").rstrip()
+	new = _MARK + " session " + _stamp() + "\n\n" + "\n\n".join(_MARK + "\n" + _note_code(c) for c in commands)
+	if not old:
+		return _HEADER + "\n\n" + new + "\n"
+	return old + "\n\n" + new + "\n"
+
+
+def sync_note():
+	"""Put the commands that are not yet in the project into the note SESSION_NOTE (made if needed).
+	Returns how many were added."""
+	if not _pending:
+		return 0
+	import __main__ as M
+	n = M.note(SESSION_NOTE)
+	if n is None:
+		n = M.newNote(SESSION_NOTE)
+	cmds = list(_pending)
+	n.setText(note_text(n.text(), cmds))
+	del _pending[:]
+	return len(cmds)
+
+
 def _is_dark():
 	return QtWidgets.QApplication.palette().window().color().lightness() < 128
 
@@ -99,7 +216,30 @@ def _create():
 	            "t = table('Table1'); t.col(2); newTable(...); plot(...)\n")
 	kernel.shell.push(_namespace())
 	w.executed.connect(lambda *a: _refocus(w))
+	kernel.shell.events.register("post_run_cell", _after_run)
+	_restore_history(w)
 	return w
+
+
+def _after_run(result):
+	try:
+		record(result.info.raw_cell, from_note=_keep_focus)
+	except Exception:
+		_excepthook(*__import__("sys").exc_info())
+
+
+def _restore_history(w):
+	"""Up/Down also reach the commands of earlier sessions. The kernel sends its own (short) history
+	after the start and the console replaces its list with it; ours is used instead."""
+	old = load_history()
+	if not old:
+		return
+	orig = w._set_history
+
+	def merged(items):      # the kernel's list is only sent once, at the start, before anything is typed
+		orig(old)
+	w._set_history = merged
+	orig(old)
 
 
 def run_b64(data):

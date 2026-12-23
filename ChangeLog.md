@@ -1,5 +1,12 @@
 # SciDAVis changelog (main changes)
 
+=== Unreleased ===
+- IPython console: nothing typed is lost any more. Every command goes to `ipython-history.py` next to the
+  program (Up/Down also reach earlier sessions) and, when the project is saved, into the note
+  "IPython_session" (cells `# %%`, shown in the explorer, saved with the project, runs as a script).
+  Closing the project with unsaved console commands asks whether to keep them in the note;
+  Scripting > IPython Console > Save the console commands to a note does it by hand.
+
 === Release 3.3.3 - 2026-12-23 ===
 - Tables: an empty cell is shown empty (no dash, no red letters), as in Origin.
 - Tables: a click or drag on a column header selects columns; a column is moved with Alt+drag.
