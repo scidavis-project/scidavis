@@ -27,6 +27,7 @@
  *                                                                         *
  ***************************************************************************/
 #include "ApplicationWindow.h"
+#include "CrashHandler.h"
 
 #include <QAction>
 #include "TeXTextEngine.h"
@@ -178,6 +179,8 @@ int main(int argc, char **argv)
 #endif
     
     ApplicationWindow::getSettings();
+    if (CrashHandler::enabled()) // scidavis.ini: [General] CrashReports=false switches it off
+        CrashHandler::install(ApplicationWindow::versionString());
     TeXTextEngine::install(); // LaTeX ($...$) in plot labels
     
     QStringList args = app.arguments();
@@ -199,6 +202,8 @@ int main(int argc, char **argv)
         }
 #endif
         mw->parseCommandLineArguments(args);
+        if (CrashHandler::enabled()) // the report of a crash in the last run, once the window is up
+            QTimer::singleShot(1500, mw, [mw]() { CrashHandler::offerLastReport(mw); });
         if (args.isEmpty())
             QTimer::singleShot(0, mw, SLOT(openLastProject()));
     }

@@ -38,6 +38,7 @@
 
 #include "globals.h"
 #include "ApplicationWindow.h"
+#include "CrashHandler.h"
 #include <QToolTip>
 #include <QTabBar>
 #include <QProxyStyle>
@@ -4876,6 +4877,7 @@ void ApplicationWindow::saveSettings()
     settings.setValue("/AutoSearchUpdates", autoSearchUpdates);
 #endif
     settings.setValue("/Language", appLanguage);
+    settings.setValue("/CrashReports", CrashHandler::enabled()); // backtrace on a crash, see CrashHandler.h
     settings.setValue("/ShowWindowsPolicy", show_windows_policy);
     settings.setValue("/RecentProjects", recentProjects);
     settings.setValue("/RecentDataFiles", recentDataFiles);
@@ -11328,7 +11330,8 @@ void ApplicationWindow::createActions()
     connect(actionPrintAllPlots, SIGNAL(triggered()), this, SLOT(printAllPlots()));
 
     // FIXME: "..." should be added before translating, but this would break translations
-    actionShowExportASCIIDialog = new QAction(tr("E&xport table to text / CSV") + "...", this);
+    actionShowExportASCIIDialog = new QAction(QIcon(":/export-table.png"),
+                                             tr("E&xport table to text / CSV") + "...", this);
     connect(actionShowExportASCIIDialog, SIGNAL(triggered()), this, SLOT(showExportASCIIDialog()));
 
     actionCloseAllWindows = new QAction(QIcon(QPixmap(":/quit.xpm")), tr("&Quit"), this);
@@ -13860,7 +13863,7 @@ void ApplicationWindow::folderItemDoubleClicked(QTreeWidgetItem *it, int column)
             return;
         if (currentWindow() != w)
             activateSubWindow(w);
-        else {
+        else if (!tabbedWindows) { // a tab always fills the work area: nothing to toggle
             if (!w->isMaximized())
                 w->setMaximized();
             else
@@ -14776,9 +14779,11 @@ QMenu *ApplicationWindow::showWindowMenuImpl(MyWidget *widget)
     if (!hidden(widget))
         cm->addAction(actionHideActiveWindow);
     cm->addAction(actionActivateWindow);
-    cm->addAction(actionMinimizeWindow);
-    cm->addAction(actionMaximizeWindow);
-    cm->addAction(actionResizeWindow);
+    if (!tabbedWindows) { // a tab cannot be minimized, maximized or resized
+        cm->addAction(actionMinimizeWindow);
+        cm->addAction(actionMaximizeWindow);
+        cm->addAction(actionResizeWindow);
+    }
     cm->addSeparator();
     cm->addAction(tr("&Properties..."), this, SLOT(windowProperties()));
 

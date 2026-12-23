@@ -163,6 +163,7 @@ set( HEADERS
 ###################### SOURCES ##############################################
 set( SRCS
   "src/ApplicationWindow.cpp"
+  "src/CrashHandler.cpp"
   "src/IconLoader.cpp"
   "src/Graph.cpp"
   "src/Graph3D.cpp"
