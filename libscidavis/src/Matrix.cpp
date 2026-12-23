@@ -28,6 +28,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include "ComboSearch.h"
 #include "Matrix.h"
 #include "future/matrix/MatrixView.h"
 #include "ScriptEdit.h"
@@ -100,6 +101,7 @@ void Matrix::init(int, int)
 
     ui.add_cell_combobox->addItem("cell(i, j)");
     ui.add_function_combobox->addItems(scriptEnv->mathFunctions());
+    makeSearchableCombo(ui.add_function_combobox);
     updateFunctionDoc();
 
     connect(ui.add_function_combobox, SIGNAL(currentIndexChanged(int)), this,

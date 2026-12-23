@@ -28,6 +28,7 @@
  *   Boston, MA  02110-1301  USA                                           *
  *                                                                         *
  ***************************************************************************/
+#include "ComboSearch.h"
 #include "Table.h"
 #include "core/column/Column.h"
 #include "lib/Interval.h"
@@ -116,6 +117,8 @@ void Table::init()
         ui.add_reference_combobox->addItem("col(\"" + column(i)->name() + "\")");
 
     ui.add_function_combobox->addItems(scriptEnv->mathFunctions());
+    makeSearchableCombo(ui.add_function_combobox);
+    makeSearchableCombo(ui.add_reference_combobox);
     updateFunctionDoc();
     updateFormulaLabel();
 
