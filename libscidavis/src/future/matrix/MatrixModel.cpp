@@ -32,7 +32,9 @@
 #include "matrix/MatrixModel.h"
 #include <QString>
 #include <QBrush>
+#include <QApplication>
 #include <QColor>
+#include <QPalette>
 
 MatrixModel::MatrixModel(future::Matrix *matrix) : QAbstractItemModel(0), d_matrix(matrix)
 {
@@ -65,6 +67,11 @@ Qt::ItemFlags MatrixModel::flags(const QModelIndex &index) const
         return Qt::ItemIsEnabled;
 }
 
+static bool darkTheme()
+{
+    return QApplication::palette().color(QPalette::Base).lightness() < 128;
+}
+
 QVariant MatrixModel::data(const QModelIndex &index, int role) const
 {
     if (!index.isValid())
@@ -78,9 +85,10 @@ QVariant MatrixModel::data(const QModelIndex &index, int role) const
     case Qt::EditRole:
     case Qt::DisplayRole:
         return QVariant(d_matrix->text(row, col));
-    case Qt::BackgroundRole:
-        return QVariant(QBrush(
-                QColor(0xff, 0xff, 0x77))); // yellow color to distinguish a matrix from a table
+    case Qt::BackgroundRole: // a tint that tells a matrix from a table (pale yellow, dim olive on dark)
+        return QVariant(QBrush(darkTheme() ? QColor(0x4a, 0x46, 0x22) : QColor(0xff, 0xff, 0x77)));
+    case Qt::ForegroundRole:
+        return QVariant(QBrush(darkTheme() ? QColor(0xee, 0xee, 0xe0) : QColor(Qt::black)));
     }
 
     return QVariant();

@@ -156,6 +156,9 @@ void TableView::init()
     connect(d_hide_button, SIGNAL(pressed()), this, SLOT(toggleControlTabBar()));
     d_control_tabs = new QWidget();
     ui.setupUi(d_control_tabs);
+    // the formula is plain text: no pasted rich text (white background of a copied cell) in it
+    ui.formula_box->setAcceptRichText(false);
+    ui.formula_box->setPalette(QPalette());
     new PopupAbove(ui.add_reference_combobox);
     new PopupAbove(ui.add_function_combobox);
     {
@@ -452,7 +455,7 @@ void TableView::setColumnForControlTabs(int col)
             ui.date_time_0_label->setVisible(false);
             break;
         }
-        ui.formula_box->setText(col_ptr->formula(0));
+        ui.formula_box->setPlainText(col_ptr->formula(0));
     }
 }
 
