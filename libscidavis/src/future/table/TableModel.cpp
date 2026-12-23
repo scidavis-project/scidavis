@@ -110,15 +110,12 @@ QVariant TableModel::data(const QModelIndex &index, int role) const
         if (d_formula_mode)
             return QVariant(col_ptr->formula(row));
         if (col_ptr->isInvalid(row))
-            return QVariant(tr("-", "string for invalid rows"));
+            return QVariant(QString()); // an empty cell is shown empty, as in Origin (see the tooltip)
 
         return QVariant(col_ptr->asStringColumn()->textAt(row) + postfix);
     }
     case Qt::ForegroundRole: {
-        if (col_ptr->isInvalid(index.row()))
-            return QVariant(QBrush(QColor(0xff, 0, 0))); // invalid -> red letters
-        else
-            return QVariant(); // use the table palette (the text colour follows the theme)
+        return QVariant(); // use the table palette (the text colour follows the theme)
     }
     case MaskingRole:
         return QVariant(col_ptr->isMasked(row));
