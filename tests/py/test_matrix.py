@@ -36,7 +36,7 @@ def tests():
 
     @case
     def singular_matrix_is_not_inverted():
-        from PyQt5 import QtCore, QtWidgets
+        from PyQt6 import QtCore, QtWidgets
         shown = []
 
         def close_box():

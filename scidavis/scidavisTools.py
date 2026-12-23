@@ -1,4 +1,4 @@
-"""Data tools opened from the Analysis menu (written in Python with numpy / scipy / PyQt5):
+"""Data tools opened from the Analysis menu (written in Python with numpy / scipy / PyQt6):
 
   stats()      - statistical tests (t-tests, Mann-Whitney, Wilcoxon, ANOVA, Kruskal-Wallis, chi-square, Shapiro-Wilk)
   lowess()     - LOWESS smoothing (robust local linear regression) of a column
@@ -12,7 +12,7 @@ The texts follow Language= in scidavis.ini (en / ru / uk).
 import os
 import __main__
 import numpy as np
-from PyQt5 import QtCore, QtGui, QtWidgets
+from PyQt6 import QtCore, QtGui, QtWidgets
 
 # --------------------------------------------------------------------------------------------
 # texts
@@ -337,7 +337,7 @@ def _raise(name, make):
 		return None
 	_open[name] = d
 	d.finished.connect(lambda *_: _open.pop(name, None))
-	d.setAttribute(QtCore.Qt.WA_DeleteOnClose)
+	d.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose)
 	d.show()
 	return d
 
@@ -361,7 +361,7 @@ def _plot_pixmap(series, size):
 	fig.canvas.draw()
 	buf = np.asarray(fig.canvas.buffer_rgba())
 	h, w = buf.shape[:2]
-	img = QtGui.QImage(buf.tobytes(), w, h, 4 * w, QtGui.QImage.Format_RGBA8888)
+	img = QtGui.QImage(buf.tobytes(), w, h, 4 * w, QtGui.QImage.Format.Format_RGBA8888)
 	return QtGui.QPixmap.fromImage(img)
 
 
@@ -410,9 +410,9 @@ class _XYDialog(QtWidgets.QDialog):
 		left.addLayout(row)
 		self.view = QtWidgets.QLabel()
 		self.view.setMinimumSize(380, 300)
-		self.view.setAlignment(QtCore.Qt.AlignCenter)
-		self.view.setFrameShape(QtWidgets.QFrame.StyledPanel)
-		self.view.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+		self.view.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+		self.view.setFrameShape(QtWidgets.QFrame.Shape.StyledPanel)
+		self.view.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Expanding)
 		lay.addWidget(self.view, 1)
 		self.cb_table.currentIndexChanged.connect(self.fill_columns)
 		self.cb_x.currentIndexChanged.connect(self.schedule)
@@ -701,7 +701,7 @@ class _StatsDialog(QtWidgets.QDialog):
 		form.addRow(_t("table"), self.cb_table)
 		form.addRow(_t("test"), self.cb_test)
 		self.lst = QtWidgets.QListWidget()
-		self.lst.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection)
+		self.lst.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection)
 		left.addWidget(QtWidgets.QLabel(_t("cols")))
 		left.addWidget(self.lst, 1)
 		self.hint = QtWidgets.QLabel("")
@@ -738,7 +738,7 @@ class _StatsDialog(QtWidgets.QDialog):
 		right.addWidget(QtWidgets.QLabel(_t("result")))
 		self.out = QtWidgets.QPlainTextEdit()
 		self.out.setReadOnly(True)
-		f = QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.FixedFont)
+		f = QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.SystemFont.FixedFont)
 		self.out.setFont(f)
 		right.addWidget(self.out, 1)
 		self.btn_note = QtWidgets.QPushButton(_t("tonote"))
@@ -824,7 +824,7 @@ class _ImageView(QtWidgets.QGraphicsView):
 	def __init__(self):
 		super().__init__()
 		self.setScene(QtWidgets.QGraphicsScene(self))
-		self.setTransformationAnchor(QtWidgets.QGraphicsView.AnchorUnderMouse)
+		self.setTransformationAnchor(QtWidgets.QGraphicsView.ViewportAnchor.AnchorUnderMouse)
 		self.setBackgroundBrush(QtGui.QColor(60, 60, 60))
 		self._pan = None
 		self.pix = None
@@ -834,17 +834,17 @@ class _ImageView(QtWidgets.QGraphicsView):
 		self.pix = self.scene().addPixmap(QtGui.QPixmap.fromImage(img))
 		self.scene().setSceneRect(self.pix.boundingRect())
 		self.resetTransform()
-		self.fitInView(self.pix, QtCore.Qt.KeepAspectRatio)
+		self.fitInView(self.pix, QtCore.Qt.AspectRatioMode.KeepAspectRatio)
 
 	def wheelEvent(self, ev):
 		f = 1.25 if ev.angleDelta().y() > 0 else 0.8
 		self.scale(f, f)
 
 	def mousePressEvent(self, ev):
-		if ev.button() == QtCore.Qt.MiddleButton:
+		if ev.button() == QtCore.Qt.MouseButton.MiddleButton:
 			self._pan = ev.pos()
-			self.setCursor(QtCore.Qt.ClosedHandCursor)
-		elif ev.button() == QtCore.Qt.LeftButton and self.pix is not None:
+			self.setCursor(QtCore.Qt.CursorShape.ClosedHandCursor)
+		elif ev.button() == QtCore.Qt.MouseButton.LeftButton and self.pix is not None:
 			p = self.mapToScene(ev.pos())
 			self.clicked.emit(p.x(), p.y())
 		else:
@@ -860,7 +860,7 @@ class _ImageView(QtWidgets.QGraphicsView):
 			super().mouseMoveEvent(ev)
 
 	def mouseReleaseEvent(self, ev):
-		if ev.button() == QtCore.Qt.MiddleButton:
+		if ev.button() == QtCore.Qt.MouseButton.MiddleButton:
 			self._pan = None
 			self.unsetCursor()
 		else:
@@ -953,8 +953,8 @@ class _DigitizerDialog(QtWidgets.QDialog):
 		side.addLayout(row)
 		self.lst = QtWidgets.QTableWidget(0, 2)
 		self.lst.setHorizontalHeaderLabels(["X", "Y"])
-		self.lst.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
-		self.lst.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+		self.lst.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
+		self.lst.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
 		side.addWidget(self.lst, 1)
 		row = QtWidgets.QHBoxLayout()
 		self.ck_plot = QtWidgets.QCheckBox(_t("plotit"))
@@ -983,7 +983,7 @@ class _DigitizerDialog(QtWidgets.QDialog):
 	def set_image(self, img):
 		if img.isNull():
 			return
-		self.img = img.convertToFormat(QtGui.QImage.Format_RGB888)
+		self.img = img.convertToFormat(QtGui.QImage.Format.Format_RGB888)
 		w, h, bpl = self.img.width(), self.img.height(), self.img.bytesPerLine()
 		ptr = self.img.constBits()
 		ptr.setsize(h * bpl)
@@ -1052,7 +1052,7 @@ class _DigitizerDialog(QtWidgets.QDialog):
 			c = self.arr[int(py), int(px)]
 			self.color = tuple(int(v) for v in c)
 			pal = self.lab_color.palette()
-			pal.setColor(QtGui.QPalette.Window, QtGui.QColor(*self.color))
+			pal.setColor(QtGui.QPalette.ColorRole.Window, QtGui.QColor(*self.color))
 			self.lab_color.setPalette(pal)
 			self.rb_mode[1].setChecked(True)
 		self.refresh_values()

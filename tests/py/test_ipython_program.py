@@ -7,7 +7,7 @@ at the effect (a nested wait inside a script would call Python from Python and c
 import os, sys
 sys.path.insert(0, os.environ["SCIDAVIS_TESTS_DIR"])
 from harness import *
-from PyQt5 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtWidgets
 
 HIST = tmpfile("ipython-program-history.py")
 os.environ["SCIDAVIS_IPYTHON_HISTORY"] = HIST
@@ -21,7 +21,7 @@ state = {}
 
 
 def queue(name):
-    QtCore.QMetaObject.invokeMethod(app, name, QtCore.Qt.QueuedConnection)
+    QtCore.QMetaObject.invokeMethod(app, name, QtCore.Qt.ConnectionType.QueuedConnection)
 
 
 def answer(button_text):
@@ -36,8 +36,8 @@ def answer(button_text):
                 QtCore.QTimer.singleShot(30, poll)
                 return
             seen.append(box.text())
-            role = {"Keep": QtWidgets.QMessageBox.YesRole, "Drop": QtWidgets.QMessageBox.NoRole,
-                    "Cancel": QtWidgets.QMessageBox.RejectRole}[button_text]
+            role = {"Keep": QtWidgets.QMessageBox.ButtonRole.YesRole, "Drop": QtWidgets.QMessageBox.ButtonRole.NoRole,
+                    "Cancel": QtWidgets.QMessageBox.ButtonRole.RejectRole}[button_text]
             btn = [b for b in box.buttons() if box.buttonRole(b) == role]      # by role: any UI language
             if not btn:
                 check("button %r exists" % button_text, False, [b.text() for b in box.buttons()])
@@ -56,7 +56,7 @@ def note():
 
 
 def s0():
-    QtCore.QMetaObject.invokeMethod(app, "setScriptingLang", QtCore.Qt.DirectConnection, QtCore.Q_ARG(str, "Python"))
+    QtCore.QMetaObject.invokeMethod(app, "setScriptingLang", QtCore.Qt.ConnectionType.DirectConnection, QtCore.Q_ARG(str, "Python"))
     S.record("typed_one = 1")
     S.record("typed_two = 2")
     check("two commands wait", S.pending_count() == 2)
@@ -85,7 +85,7 @@ def s3():
     S.record("second_one = 2")
     app.show()
     state["seen"] = answer("Cancel")
-    QtCore.QMetaObject.invokeMethod(app, "close", QtCore.Qt.QueuedConnection)    # the user closes the window
+    QtCore.QMetaObject.invokeMethod(app, "close", QtCore.Qt.ConnectionType.QueuedConnection)    # the user closes the window
 
 
 def s4():

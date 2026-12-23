@@ -16,7 +16,7 @@ _batch_reached = True
 
 
 def tests():
-    from PyQt5 import QtWidgets
+    from PyQt6 import QtWidgets
 
     @case
     def batch_errors_do_not_block():
@@ -46,7 +46,7 @@ def tests():
         check("with three buttons", len(acts) == 3, acts)
         n.setText("zz_ran = 1 + 1")
         bars[0].actions()[1].trigger()          # Run all
-        from PyQt5 import QtTest
+        from PyQt6 import QtTest
         QtTest.QTest.qWait(300)
 
     @case

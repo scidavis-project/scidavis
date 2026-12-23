@@ -3,7 +3,7 @@ saving the commands does not take over the work area (the window the user works 
 import os, sys
 sys.path.insert(0, os.environ["SCIDAVIS_TESTS_DIR"])
 from harness import *
-from PyQt5 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtWidgets
 
 os.environ["SCIDAVIS_IPYTHON_HISTORY"] = tmpfile("ipython-conflict-history.py")
 import scidavisIPython as S
@@ -22,14 +22,14 @@ def active_name():
 
 
 def s0():
-    QtCore.QMetaObject.invokeMethod(app, "setScriptingLang", QtCore.Qt.DirectConnection, QtCore.Q_ARG(str, "Python"))
+    QtCore.QMetaObject.invokeMethod(app, "setScriptingLang", QtCore.Qt.ConnectionType.DirectConnection, QtCore.Q_ARG(str, "Python"))
     state["table"] = M.newTable(S.SESSION_NOTE, 2, 2)        # a TABLE with the name of the note
     work = M.newTable("Work", 2, 2)
     work.show()
     mdi().setActiveSubWindow(work)
     state["active"] = active_name()
     S.record("c1 = 1")
-    QtCore.QMetaObject.invokeMethod(app, "syncIPythonNote", QtCore.Qt.QueuedConnection)
+    QtCore.QMetaObject.invokeMethod(app, "syncIPythonNote", QtCore.Qt.ConnectionType.QueuedConnection)
 
 
 def s1():

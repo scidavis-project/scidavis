@@ -45,7 +45,7 @@ def tmpfile(name):
 
 # ---- driving the table GUI controls like a user does -------------------------------------------
 def _qt():
-    from PyQt5 import QtCore, QtTest, QtWidgets
+    from PyQt6 import QtCore, QtTest, QtWidgets
     return QtCore, QtTest, QtWidgets
 
 
@@ -53,11 +53,11 @@ def select_columns(t, cols):
     """Select whole columns (1-based) by clicking their headers, as a user does."""
     QtCore, QtTest, QtWidgets = _qt()
     t.show()
-    hv = [h for h in t.findChildren(QtWidgets.QHeaderView) if h.orientation() == QtCore.Qt.Horizontal][0]
+    hv = [h for h in t.findChildren(QtWidgets.QHeaderView) if h.orientation() == QtCore.Qt.Orientation.Horizontal][0]
     for n, c in enumerate(cols):
         x = hv.sectionViewportPosition(c - 1) + hv.sectionSize(c - 1) // 2
-        mod = QtCore.Qt.NoModifier if n == 0 else QtCore.Qt.ControlModifier
-        QtTest.QTest.mouseClick(hv.viewport(), QtCore.Qt.LeftButton, mod, QtCore.QPoint(x, 5))
+        mod = QtCore.Qt.KeyboardModifier.NoModifier if n == 0 else QtCore.Qt.KeyboardModifier.ControlModifier
+        QtTest.QTest.mouseClick(hv.viewport(), QtCore.Qt.MouseButton.LeftButton, mod, QtCore.QPoint(x, 5))
 
 
 def set_formula(t, col, expr):
@@ -77,11 +77,11 @@ def column(t, c):
 def start(tests, lang="muParser"):
     """Run tests() once the event loop is running, with the table scripting language set to lang
     (the formulas of a column are evaluated by muParser or by Python, as the user chooses)."""
-    from PyQt5 import QtCore
+    from PyQt6 import QtCore
     def go():
         try:
             if lang:
-                QtCore.QMetaObject.invokeMethod(M.app, "setScriptingLang", QtCore.Qt.DirectConnection,
+                QtCore.QMetaObject.invokeMethod(M.app, "setScriptingLang", QtCore.Qt.ConnectionType.DirectConnection,
                                                 QtCore.Q_ARG(str, lang))
             tests()
         except Exception:
@@ -98,6 +98,6 @@ def done():
             f.write(("PASS " if good else "FAIL ") + name + ("" if good else ": " + detail) + "\n")
         f.write("SUMMARY %d passed, %d failed\n" % (ok, len(bad)))
     # the script runs before the event loop starts: quit() has to wait for it
-    from PyQt5.QtCore import QTimer
-    from PyQt5.QtWidgets import QApplication
+    from PyQt6.QtCore import QTimer
+    from PyQt6.QtWidgets import QApplication
     QTimer.singleShot(300, QApplication.quit)

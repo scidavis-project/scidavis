@@ -134,7 +134,7 @@ def tests():
         tx = [i / fs for i in range(n)]
         sig = [math.sin(2 * math.pi * 4 * x) + math.sin(2 * math.pi * 60 * x) for x in tx]
         t, g, l, c = make("fftf", tx, sig)
-        flt = M.FFTFilter(l, c); flt.setFilterType(M.FFTFilter.LowPass); flt.setCutoff(20.0); flt.run()
+        flt = M.FFTFilter(l, c); flt.setFilterType(M.FFTFilter.FilterType.LowPass); flt.setCutoff(20.0); flt.run()
         _, oy = newest_curve(l)
         want = [math.sin(2 * math.pi * 4 * x) for x in tx]
         err = max(abs(a - b) for a, b in zip(oy[8:-8], want[8:-8]))

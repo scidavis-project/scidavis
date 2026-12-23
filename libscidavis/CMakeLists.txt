@@ -550,6 +550,7 @@ if( SCRIPTING_PYTHON )
     ${scidavis_SIP_OUTPUT_DIR}/sipscidavisQList0101Folder.cpp
     ${scidavis_SIP_OUTPUT_DIR}/sipscidavisQList0101MyWidget.cpp
     ${scidavis_SIP_OUTPUT_DIR}/sipscidavisQList0101QwtPlotCurve.cpp
+    ${scidavis_SIP_OUTPUT_DIR}/sipscidavisQVector2400.cpp
     )
 
   set_source_files_properties(

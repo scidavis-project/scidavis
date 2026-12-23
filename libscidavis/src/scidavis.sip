@@ -35,10 +35,50 @@
 %Import QtCore/QtCoremod.sip
 %Import QtGui/QtGuimod.sip
 
-%If (Qt_5_0_0 -)
 %Import QtWidgets/QtWidgetsmod.sip
 %Import QtPrintSupport/QtPrintSupportmod.sip
+
+%MappedType QVector<qreal>
+{
+%TypeHeaderCode
+#include <QVector>
 %End
+
+%ConvertFromTypeCode
+    PyObject *l = PyList_New(sipCpp->size());
+    if (!l)
+        return 0;
+    for (int i = 0; i < sipCpp->size(); ++i) {
+        PyObject *f = PyFloat_FromDouble(sipCpp->at(i));
+        if (!f) {
+            Py_DECREF(l);
+            return 0;
+        }
+        PyList_SetItem(l, i, f);
+    }
+    return l;
+%End
+
+%ConvertToTypeCode
+    if (sipIsErr == NULL)
+        return PySequence_Check(sipPy) && !PyUnicode_Check(sipPy);
+    QVector<qreal> *qv = new QVector<qreal>;
+    Py_ssize_t n = PySequence_Size(sipPy);
+    for (Py_ssize_t i = 0; i < n; ++i) {
+        PyObject *it = PySequence_GetItem(sipPy, i);
+        double d = it ? PyFloat_AsDouble(it) : -1.0;
+        Py_XDECREF(it);
+        if (PyErr_Occurred()) {
+            delete qv;
+            *sipIsErr = 1;
+            return 0;
+        }
+        qv->append(d);
+    }
+    *sipCppPtr = qv;
+    return sipGetState(sipTransferObj);
+%End
+};
 
 %ModuleHeaderCode
 #if PY_MAJOR_VERSION >= 3
@@ -650,6 +690,7 @@ class QwtSymbol
 {
 %TypeHeaderCode
 #include <qwt_symbol.h>
+#include "QwtCompat.h"
 #include "ColorButton.h"
 %End
 	public:
@@ -671,15 +712,11 @@ class QwtSymbol
         VLine, 
         Star1, 
         Star2, 
-        Hexagon, 
-
-        StyleCnt 
+        Hexagon
     };
 
     QwtSymbol();
     QwtSymbol(Style st, const QBrush &bd, const QPen &pn, const QSize &s);
-
-    virtual QwtSymbol *clone() const;
 
     void setSize(const QSize &s);
     void setSize(int a, int b = -1);
@@ -750,7 +787,13 @@ class QwtPlotCurve
 	public:
 		int dataSize() const;
 		double x(int i) const;
+%MethodCode
+	sipRes = sipCpp->sample(a0).x();
+%End
 		double y(int i) const;
+%MethodCode
+	sipRes = sipCpp->sample(a0).y();
+%End
 		double minXValue() const;
 		double maxXValue() const;
 		double minYValue() const;
@@ -769,9 +812,12 @@ class QwtPlotCurve
 		const QBrush &brush() const;
 
 		void setSymbol(const QwtSymbol &s);
-		const QwtSymbol& symbol() const;
 %MethodCode
-	sipRes = sipCpp->symbol().clone();
+	sipCpp->setSymbol(Symbol(*a0).clone());
+%End
+		QwtSymbol *symbol() const /Factory/;
+%MethodCode
+	sipRes = new Symbol(curveSymbol(sipCpp));
 %End
 
 	 // convenience methods for scripting
@@ -1074,7 +1120,7 @@ public:
 	{
         QwtPlotItem* pItem;
 		pItem = sipCpp->plotItem(a0);
-		pItem->setAxis(a1, a2);
+		pItem->setAxes(a1, a2);
 		sipCpp->setAutoScale();
 	}
 %End
@@ -1268,14 +1314,14 @@ public:
 			 QPen pen = curve->pen();
 			 pen.setColor(ColorButton::color(a3));
 			 curve->setPen(pen);
-			 QwtSymbol symbol = curve->symbol();
+			 Symbol symbol = curveSymbol(curve);
 			 pen = symbol.pen();
 			 pen.setColor(ColorButton::color(a3));
 			 symbol.setPen(pen);
 			 QBrush brush = symbol.brush();
 			 brush.setColor(ColorButton::color(a3));
 			 symbol.setBrush(brush);
-			 curve->setSymbol(symbol);
+			 curve->setSymbol(symbol.clone());
 		 }
     }
   }
@@ -1294,14 +1340,14 @@ public:
        QPen pen = c->pen();
        pen.setColor(ColorButton::color(a3));
        c->setPen(pen);
-		 QwtSymbol symbol = c->symbol();
+		 Symbol symbol = curveSymbol(c);
 		 pen = symbol.pen();
 		 pen.setColor(ColorButton::color(a3));
 		 symbol.setPen(pen);
 		 QBrush brush = symbol.brush();
 		 brush.setColor(ColorButton::color(a3));
 		 symbol.setBrush(brush);
-		 c->setSymbol(symbol);
+		 c->setSymbol(symbol.clone());
     }
   }
 %End

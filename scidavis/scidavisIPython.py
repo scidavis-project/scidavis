@@ -5,7 +5,7 @@ project: table("Table1"), newTable(...), plot(...), graph(...), np, scidavis.app
 SciDAVis itself puts the widget into a window, a tab or a dock (see create()/address()).
 """
 import __main__
-from PyQt5 import QtWidgets
+from PyQt6 import QtWidgets
 
 _window = None
 
@@ -189,7 +189,7 @@ def _namespace():
 
 
 def _excepthook(tp, val, tb):
-	# PyQt5 aborts the whole program on an unhandled exception inside a Qt callback; log instead
+	# PyQt6 aborts the whole program on an unhandled exception inside a Qt callback; log instead
 	import traceback
 	try:
 		import os
@@ -216,11 +216,13 @@ def create():
 
 def address():
 	"""Address of the C++ widget, for SciDAVis to place it (a string: it is 64-bit)."""
-	from PyQt5 import sip
+	from PyQt6 import sip
 	return str(int(sip.unwrapinstance(_window)))
 
 
 def _create():
+	import os
+	os.environ.setdefault("QT_API", "pyqt6")  # qtconsole / qtpy: use PyQt6
 	from qtconsole.rich_jupyter_widget import RichJupyterWidget
 	from qtconsole.inprocess import QtInProcessKernelManager
 	try:
@@ -271,13 +273,13 @@ def _create():
 def _look(w):
 	"""The colours and the font of the program (the stock dark style is pure black with a green prompt)
 	and a menu entry that puts the commands into the note."""
-	from PyQt5 import QtGui, QtCore
+	from PyQt6 import QtGui, QtCore
 	pal = QtWidgets.QApplication.palette()
 	try:
 		w.style_sheet = (w.style_sheet + "\nQPlainTextEdit, QTextEdit { background-color: %s; color: %s; "
 		                 "selection-background-color: %s; }"
 		                 % (pal.base().color().name(), pal.text().color().name(), pal.highlight().color().name()))
-		f = QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.FixedFont)
+		f = QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.SystemFont.FixedFont)
 		f.setPointSize(10)
 		w.font = f
 	except Exception:
@@ -296,8 +298,8 @@ def _look(w):
 def save_to_note():
 	"""Ask the program to put the commands typed so far into the project note (done from its event loop)."""
 	import __main__ as M
-	from PyQt5 import QtCore
-	QtCore.QMetaObject.invokeMethod(M.app, "saveIPythonSessionToNote", QtCore.Qt.QueuedConnection)
+	from PyQt6 import QtCore
+	QtCore.QMetaObject.invokeMethod(M.app, "saveIPythonSessionToNote", QtCore.Qt.ConnectionType.QueuedConnection)
 
 
 def _after_run(result):
@@ -325,7 +327,7 @@ def run_b64(data):
 	"""Run code sent from a note (base64 of UTF-8 text): it is shown and executed as if typed.
 	The focus stays where it is, so the note can be edited on."""
 	import base64
-	from PyQt5 import QtCore
+	from PyQt6 import QtCore
 	global _keep_focus, _first_run
 	code = base64.b64decode(data).decode("utf-8")
 	_keep_focus = True
@@ -345,7 +347,7 @@ _first_run = True
 
 def _refocus(w):
 	"""A command may open a table or a graph, which takes the focus; give it back to the console."""
-	from PyQt5 import QtCore, QtWidgets
+	from PyQt6 import QtCore, QtWidgets
 	global _keep_focus
 	if _keep_focus:      # code sent from a note: leave the focus in the note
 		_keep_focus = False

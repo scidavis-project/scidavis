@@ -3,7 +3,7 @@ have their own icon and type; the kind follows a rename."""
 import os, sys
 sys.path.insert(0, os.environ["SCIDAVIS_TESTS_DIR"])
 from harness import *
-from PyQt5 import QtWidgets
+from PyQt6 import QtWidgets
 
 
 def rows():

@@ -8,7 +8,7 @@ Created by scidavisIPython.create(); shown and hidden from Scripts > IPython Con
 """
 import os
 import __main__
-from PyQt5 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtWidgets
 
 _dock = None
 _console = None
@@ -129,7 +129,7 @@ def _insert(text):
 class _Panel(QtWidgets.QTabWidget):
 	def __init__(self):
 		super().__init__()
-		self.setTabPosition(QtWidgets.QTabWidget.South)
+		self.setTabPosition(QtWidgets.QTabWidget.TabPosition.South)
 		self._sig = None
 		self.proj = QtWidgets.QTreeWidget()
 		self.proj.setHeaderHidden(True)
@@ -142,7 +142,7 @@ class _Panel(QtWidgets.QTabWidget):
 		self.sheet.setHeaderHidden(True)
 		self.sheet.itemDoubleClicked.connect(self._sheet_click)
 		self.sheet.setWordWrap(True)
-		self.sheet.setTextElideMode(QtCore.Qt.ElideNone)
+		self.sheet.setTextElideMode(QtCore.Qt.TextElideMode.ElideNone)
 		self.filter = QtWidgets.QLineEdit()
 		self.filter.setClearButtonEnabled(True)
 		self.filter.textChanged.connect(self._apply_filter)
@@ -154,10 +154,10 @@ class _Panel(QtWidgets.QTabWidget):
 		self.note = QtWidgets.QLabel()
 		self.note.setWordWrap(True)
 		self.note.hide()   # shown only while an item is selected: an empty label took a third of a low panel
-		self.note.setAlignment(QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)
+		self.note.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop | QtCore.Qt.AlignmentFlag.AlignLeft)
 		lay.addWidget(self.note)
 		def _show_note(cur, prev):
-			text = (cur.data(0, QtCore.Qt.UserRole + 1) or "") if cur else ""
+			text = (cur.data(0, QtCore.Qt.ItemDataRole.UserRole + 1) or "") if cur else ""
 			self.note.setText(text)
 			self.note.setVisible(bool(text))
 		self.sheet.currentItemChanged.connect(_show_note)
@@ -190,7 +190,7 @@ class _Panel(QtWidgets.QTabWidget):
 			return []
 
 	def _proj_click(self, item, col):
-		code = item.data(0, QtCore.Qt.UserRole)
+		code = item.data(0, QtCore.Qt.ItemDataRole.UserRole)
 		if code:
 			_insert(code)
 
@@ -228,11 +228,11 @@ class _Panel(QtWidgets.QTabWidget):
 			if kind not in fn:
 				continue
 			it = QtWidgets.QTreeWidgetItem([name + "   (" + _tr(kind) + ")"])
-			it.setData(0, QtCore.Qt.UserRole, '%s = %s("%s")' % (var[kind], fn[kind], name))
+			it.setData(0, QtCore.Qt.ItemDataRole.UserRole, '%s = %s("%s")' % (var[kind], fn[kind], name))
 			self.proj.addTopLevelItem(it)
 			for i, c in enumerate(cols):
 				ch = QtWidgets.QTreeWidgetItem(["%d  %s" % (i + 1, c)])
-				ch.setData(0, QtCore.Qt.UserRole, 't.col("%s")' % c)
+				ch.setData(0, QtCore.Qt.ItemDataRole.UserRole, 't.col("%s")' % c)
 				it.addChild(ch)
 			if it.text(0) in expanded:
 				it.setExpanded(True)
@@ -283,13 +283,13 @@ class _Panel(QtWidgets.QTabWidget):
 			for it in items:
 				ch = QtWidgets.QTreeWidgetItem([it[0]])
 				ch.setToolTip(0, it[li])
-				ch.setData(0, QtCore.Qt.UserRole, it[0])
-				ch.setData(0, QtCore.Qt.UserRole + 1, it[li])
+				ch.setData(0, QtCore.Qt.ItemDataRole.UserRole, it[0])
+				ch.setData(0, QtCore.Qt.ItemDataRole.UserRole + 1, it[li])
 				top.addChild(ch)
 			top.setExpanded(True)
 
 	def _sheet_click(self, item, col):
-		code = item.data(0, QtCore.Qt.UserRole)
+		code = item.data(0, QtCore.Qt.ItemDataRole.UserRole)
 		if code:
 			_insert(code)
 
@@ -300,7 +300,7 @@ class _Panel(QtWidgets.QTabWidget):
 			any_vis = False
 			for j in range(top.childCount()):
 				ch = top.child(j)
-				vis = (not text) or text in ch.text(0).lower() or text in (ch.data(0, QtCore.Qt.UserRole + 1) or "").lower()
+				vis = (not text) or text in ch.text(0).lower() or text in (ch.data(0, QtCore.Qt.ItemDataRole.UserRole + 1) or "").lower()
 				ch.setHidden(not vis)
 				any_vis = any_vis or vis
 			top.setHidden(not any_vis)
@@ -321,8 +321,8 @@ def create(console):
 		_dock = QtWidgets.QDockWidget(_tr("title"), mw)
 		_dock.setObjectName("helperDock")
 		_dock.setWidget(_Panel())
-		mw.addDockWidget(QtCore.Qt.RightDockWidgetArea, _dock)
-		mw.resizeDocks([_dock], [280], QtCore.Qt.Horizontal)
+		mw.addDockWidget(QtCore.Qt.DockWidgetArea.RightDockWidgetArea, _dock)
+		mw.resizeDocks([_dock], [280], QtCore.Qt.Orientation.Horizontal)
 		_dock.hide()
 	return _dock
 

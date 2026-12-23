@@ -215,7 +215,7 @@ def exportTableToTeX(t, filename=None):
 		Export table as TeX-tabular to filename. If filename==None, popup a file selection dialog.
 	"""
 	if (scidavis.app.qtVersion() >= 0x050000):
-		from PyQt5.QtWidgets import QFileDialog
+		from PyQt6.QtWidgets import QFileDialog
 	else:
 		from PyQt4.QtGui import QFileDialog
 	if not filename:

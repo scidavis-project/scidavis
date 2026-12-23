@@ -58,8 +58,8 @@ import_to_global("math", None, True)
 global QtGui, QtCore, Qt
 if (scidavis.app.qtVersion() >= 0x050000):
 	global QtWidgets
-	from PyQt5 import QtGui, QtWidgets, QtCore
-	from PyQt5.QtCore import Qt
+	from PyQt6 import QtGui, QtWidgets, QtCore
+	from PyQt6.QtCore import Qt
 else:
 	from PyQt4 import QtGui, QtCore
 	from PyQt4.QtCore import Qt

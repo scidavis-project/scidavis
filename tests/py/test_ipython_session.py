@@ -168,7 +168,7 @@ def tests():
         S._pending[:] = []
         w = S.create()
         check("console widget exists", w is not None)
-        from PyQt5 import QtTest
+        from PyQt6 import QtTest
         import base64
         sh = w.kernel_manager.kernel.shell
         w.execute("answer = 6 * 7")                     # as if typed and Enter pressed
