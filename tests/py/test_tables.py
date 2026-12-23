@@ -71,4 +71,11 @@ def tests():
 
 
 
+    @case
+    def window_can_be_renamed_with_cyrillic():
+        t = M.newTable("Latin", 2, 2)
+        t.setName("Таблиця")            # the explorer rename goes the same way
+        check("a Cyrillic name is accepted", t.name() == "Таблиця", t.name())
+
+
 start(tests, lang=None)

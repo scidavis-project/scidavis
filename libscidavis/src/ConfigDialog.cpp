@@ -79,9 +79,6 @@ ConfigDialog::ConfigDialog(QWidget *parent, Qt::WindowFlags fl) : QDialog(parent
     legendFont = app->plotLegendFont;
     titleFont = app->plotTitleFont;
 
-    QPalette pal;
-    pal.setColor(QPalette::Window, app->palette().color(QPalette::Window));
-
     // create the GUI
     generalDialog = new QStackedWidget();
     itemsList = new QListWidget();
@@ -107,8 +104,7 @@ ConfigDialog::ConfigDialog(QWidget *parent, Qt::WindowFlags fl) : QDialog(parent
     fnt.setBold(true);
     lblPageHeader->setFont(fnt);
 
-    lblPageHeader->setPalette(pal);
-    lblPageHeader->setAutoFillBackground(true);
+    // the header takes the colours of the theme (a hand-made palette was white on the dark theme)
 
     rightLayout->setSpacing(10);
     rightLayout->addWidget(lblPageHeader);

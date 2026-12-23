@@ -43,7 +43,11 @@
 #include "core/datatypes/String2DateTimeFilter.h"
 #include "core/datatypes/Double2DateTimeFilter.h"
 
+#include <QAbstractItemView>
+#include <QComboBox>
+#include <QEvent>
 #include <QKeyEvent>
+#include <QTimer>
 #include <QMouseEvent>
 #include <QtDebug>
 #include <QHeaderView>
@@ -62,6 +66,36 @@
 #include "ApplicationWindow.h"
 
 #ifndef LEGACY_CODE_0_2_x
+
+namespace {
+// The list of a combo box opens over the current item (Fusion), so it went down for one box and up
+// for the other. These two boxes sit low in the panel: always open the list upwards.
+class PopupAbove : public QObject
+{
+public:
+    explicit PopupAbove(QComboBox *box) : QObject(box), d_box(box)
+    {
+        box->view()->window()->installEventFilter(this);
+    }
+    bool eventFilter(QObject *o, QEvent *e) override
+    {
+        if (e->type() == QEvent::Show) {
+            QWidget *w = qobject_cast<QWidget *>(o);
+            QTimer::singleShot(0, w, [this, w] { place(w); });
+            place(w);
+        }
+        return false;
+    }
+
+private:
+    void place(QWidget *w)
+    {
+        const QPoint top = d_box->mapToGlobal(QPoint(0, 0));
+        w->move(top.x(), qMax(0, top.y() - w->height()));
+    }
+    QComboBox *d_box;
+};
+} // namespace
 TableView::TableView(future::Table *table) : d_table(table)
 #else
 TableView::TableView(const QString &label, QWidget *parent, const QString name, Qt::WindowFlags f)
@@ -122,6 +156,8 @@ void TableView::init()
     connect(d_hide_button, SIGNAL(pressed()), this, SLOT(toggleControlTabBar()));
     d_control_tabs = new QWidget();
     ui.setupUi(d_control_tabs);
+    new PopupAbove(ui.add_reference_combobox);
+    new PopupAbove(ui.add_function_combobox);
     {
         // the .ui hard-codes a light-grey background for this box, which was the brightest thing on
         // the dark theme: use the colours of the theme

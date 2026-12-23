@@ -491,7 +491,8 @@ Column *MuParserScript::resolveColumnPath(const QString &path)
  */
 bool MuParserScript::translateLegacyFunctions(QString &input)
 {
-    QRegularExpression legacyFunction("(\\W||^)(col|tablecol|cell)\\s*\\(");
+    QRegularExpression legacyFunction("(\\W||^)(col|tablecol|cell)\\s*\\(",
+                                      QRegularExpression::UseUnicodePropertiesOption);
     QRegularExpressionMatch legacyMatch;
 
     int functionStart = reIndexIn(legacyFunction, input, legacyMatch, 0);

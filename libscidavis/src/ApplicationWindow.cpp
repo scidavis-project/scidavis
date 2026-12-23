@@ -2909,7 +2909,7 @@ void ApplicationWindow::matrixDeterminant()
         return;
 
     QDateTime dt = QDateTime::currentDateTime();
-    QString info = QLocale().toString(dt);
+    QString info = QLocale(appLanguage).toString(dt, QLocale::ShortFormat);
     info += "\n" + tr("Determinant of ") + QString(m->name()) + ":\t";
     info += "det = " + QString::number(m->determinant()) + "\n";
     info += "-------------------------------------------------------------\n";
@@ -5848,7 +5848,7 @@ bool ApplicationWindow::renameWindow(MyWidget *w, const QString &text)
     if (newName.isEmpty()) {
         QMessageBox::critical(this, tr("Error"), tr("Please enter a valid name!"));
         return false;
-    } else if (newName.contains(QRegularExpression("\\W"))) {
+    } else if (newName.contains(QRegularExpression("\\W", QRegularExpression::UseUnicodePropertiesOption))) {
         QMessageBox::critical(
                 this, tr("Error"),
                 tr("The name you chose is not valid: only letters and digits are allowed!") + "<p>"
@@ -9952,7 +9952,7 @@ Table *ApplicationWindow::openTable(ApplicationWindow *app, QTextStream &stream)
                 msg_text += str + "\n";
             QMessageBox::warning(this, tr("Project loading partly failed"), msg_text);
         }
-        w->setBirthDate(QLocale().toString(w->d_future_table->creationTime()));
+        w->setBirthDate(QLocale(appLanguage).toString(w->d_future_table->creationTime(), QLocale::ShortFormat));
 
         s = stream.readLine();
         restoreWindowGeometry(app, w, s);
@@ -10568,7 +10568,7 @@ Graph3D *ApplicationWindow::openSurfacePlot(ApplicationWindow *app, const QStrin
     QString caption = fList[0];
     QString date = fList[1];
     if (date.isEmpty())
-        date = QLocale().toString(QDateTime::currentDateTime());
+        date = QLocale(appLanguage).toString(QDateTime::currentDateTime(), QLocale::ShortFormat);
 
     fList = lst[2].split("\t", Qt::SkipEmptyParts);
     Graph3D *plot = 0;
@@ -13842,8 +13842,8 @@ void ApplicationWindow::projectProperties()
 
     if (projectname != "untitled") {
         QFileInfo fi(projectname);
-        s += tr("Created") + ": " + QLocale().toString(fi.birthTime()) + "\n\n";
-        s += tr("Modified") + ": " + QLocale().toString(fi.lastModified()) + "\n\n";
+        s += tr("Created") + ": " + QLocale(appLanguage).toString(fi.birthTime()) + "\n\n";
+        s += tr("Modified") + ": " + QLocale(appLanguage).toString(fi.lastModified()) + "\n\n";
     } else
         s += tr("Created") + ": " + current_folder->birthDate() + "\n\n";
 
