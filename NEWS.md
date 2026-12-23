@@ -1,3 +1,6 @@
+=== Release 3.3.3 ===
+Tables: empty cells are shown empty, column header click selects (Alt+drag moves), searchable function list in the Formula tab; one click in the explorer shows a window, F2 on the project root renames the project; tab options moved to Preferences; the exe has the new icon. See ChangeLog.md.
+
 === Release 3.3.2 ===
 Fixed updater and readable update dialog, crash reports with a backtrace (switch: CrashReports in scidavis.ini), exact Savitzky-Golay smoothing at the edges, explorer menu cleanup in tabbed mode, new application icon, tests. See ChangeLog.md.
 

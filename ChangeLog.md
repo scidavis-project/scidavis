@@ -1,5 +1,20 @@
 # SciDAVis changelog (main changes)
 
+=== Release 3.3.3 - 2026-12-23 ===
+- Tables: an empty cell is shown empty (no dash, no red letters), as in Origin.
+- Tables: a click or drag on a column header selects columns; a column is moved with Alt+drag.
+- Formula tab (tables and matrices): the function and column lists are typed with a search instead of a
+  drop-down as tall as the screen.
+- Project explorer: one click on a window shows it (windows as tabs); F2 / Rename Project on the project
+  root saves the project under a new name.
+- Windows menu: "Windows as tabs" and "Equal-width tabs" moved to Preferences > General; the menu only
+  arranges and lists windows.
+- The executable now has the new icon (the resource file was not rebuilt after the icon changed).
+- Helper panel: the empty description line under the cheat sheet no longer takes the space.
+- Russian/Ukrainian: Table > Dimensions is "Table size" (it was read as a window size).
+- Tests for tables, formulas, matrices, fits, analysis and projects, a real-click GUI test, a crash
+  report test (tests/); Savitzky-Golay smoothing is exact at the edges.
+
 === Release 3.3.2 - 2026-12-23 ===
 - Updater: the release notes in the update dialog are shown as tidy text; the update script waits for
   helper processes, retries locked files longer and logs the files it could not replace
