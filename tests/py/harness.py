@@ -98,15 +98,17 @@ def done():
             f.write(("PASS " if good else "FAIL ") + name + ("" if good else ": " + detail) + "\n")
         f.write("SUMMARY %d passed, %d failed\n" % (ok, len(bad)))
     # the script runs before the event loop starts: quit() has to wait for it
+    from PyQt6 import QtCore
     from PyQt6.QtCore import QTimer
     from PyQt6.QtWidgets import QApplication
-    # the test project is thrown away: without this quit() asks 'Save changes to project?' and a machine
-    # nobody sits at (CI) waits for ever
-    try:
-        from PyQt6 import QtCore
-        # IPython commands typed by a test would make quit() ask "Keep them in the note?": put them into the note
-        QtCore.QMetaObject.invokeMethod(M.app, "syncIPythonNote", QtCore.Qt.ConnectionType.DirectConnection)
-        QtCore.QMetaObject.invokeMethod(M.app, "savedProject", QtCore.Qt.ConnectionType.DirectConnection)
-    except Exception:
-        pass
-    QTimer.singleShot(300, QApplication.quit)
+
+    def finish():
+        # the test project is thrown away: without this quit() asks 'Save changes to project?' (and, after
+        # IPython commands, 'Keep them in the note?'), and a machine nobody sits at (CI) waits for ever
+        for name in ("syncIPythonNote", "savedProject"):
+            try:
+                QtCore.QMetaObject.invokeMethod(M.app, name, QtCore.Qt.ConnectionType.DirectConnection)
+            except Exception:
+                pass
+        QApplication.quit()
+    QTimer.singleShot(300, finish)
