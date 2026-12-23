@@ -14498,7 +14498,7 @@ floating point values
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="801"/>
         <source>&amp;Dimensions</source>
         <comment>matrix size</comment>
-        <translation>&amp;Розміри</translation>
+        <translation>&amp;Розмір матриці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="649"/>
@@ -14988,7 +14988,7 @@ floating point values
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1547"/>
         <source>&amp;Dimensions</source>
         <comment>table size</comment>
-        <translation>&amp;Розміри</translation>
+        <translation>&amp;Розмір таблиці</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="1279"/>
