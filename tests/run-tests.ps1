@@ -6,7 +6,7 @@
 Each file runs in its own program start (python scidavis.exe -x file). scidavis.ini next to the exe
 is saved and put back. Exit code 0 = everything passed.
 #>
-param([string]$Exe = (Join-Path $PSScriptRoot '..\dist\scidavis.exe'), [string]$Filter = '*')
+param([string]$Exe = (Join-Path $PSScriptRoot '..\dist\scidavis.exe'), [string]$Filter = '*', [int]$TimeoutSec = 180, [switch]$StopOnTimeout, [string]$ShotDir = '')
 $Exe = (Resolve-Path $Exe).Path
 $dir = Split-Path $Exe
 $ini = Join-Path $dir 'scidavis.ini'
@@ -20,7 +20,22 @@ try {
         Remove-Item $out -ErrorAction SilentlyContinue
         $env:SCIDAVIS_TEST_OUT = $out
         $p = Start-Process $Exe -ArgumentList '-x', $f.FullName -PassThru
-        if (-not $p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; Write-Host "TIMEOUT $($f.Name)"; $failed++; continue }
+        if (-not $p.WaitForExit($TimeoutSec * 1000)) {
+            # what is the program waiting for? window titles of the process, and a screenshot of the screen
+            Get-Process -Id $p.Id -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  main window: '$($_.MainWindowTitle)' responding=$($_.Responding)" }
+            if ($ShotDir) {
+                try {
+                    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+                    $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+                    $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+                    [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+                    New-Item -ItemType Directory -Force $ShotDir | Out-Null
+                    $bmp.Save((Join-Path $ShotDir ($f.BaseName + '.png')))
+                } catch { Write-Host "  screenshot failed: $_" }
+            }
+            Stop-Process -Id $p.Id -Force; Write-Host "TIMEOUT $($f.Name)"; $failed++
+            if ($StopOnTimeout) { break } else { continue }
+        }
         if (-not (Test-Path $out)) { Write-Host "NO RESULT $($f.Name) (exit $($p.ExitCode))"; $failed++; continue }
         $lines = Get-Content $out
         $bad = $lines | Where-Object { $_ -like 'FAIL *' }
