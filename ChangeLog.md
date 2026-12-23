@@ -1,6 +1,6 @@
 # SciDAVis changelog (main changes)
 
-=== Unreleased ===
+=== Release 3.4.0 - 2026-12-23 ===
 - IPython console: nothing typed is lost any more. Every command goes to `ipython-history.py` next to the
   program (Up/Down also reach earlier sessions) and, when the project is saved, into the note
   "IPython_session" (cells `# %%`, shown in the explorer, saved with the project, runs as a script).

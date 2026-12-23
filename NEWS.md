@@ -1,3 +1,6 @@
+=== Release 3.4.0 ===
+IPython console keeps what you type (history file, project note IPython_session, question at close); notes have kinds with icons (Python, Markdown, IPython session) and a Run bar; light tool bar icons on the dark theme; axes named after the plotted columns; singular matrix inversion and ASCII export fixed; fixes from a UI and QA review. See ChangeLog.md.
+
 === Release 3.3.3 ===
 Tables: empty cells are shown empty, column header click selects (Alt+drag moves), searchable function list in the Formula tab; one click in the explorer shows a window, F2 on the project root renames the project; tab options moved to Preferences; the exe has the new icon. See ChangeLog.md.
 
