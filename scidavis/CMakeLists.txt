@@ -41,7 +41,7 @@ set( TS_FILES
   "translations/scidavis_zh-tw.ts"
   )
 
-qt5_create_translation( QM_FILES "${CMAKE_SOURCE_DIR}/libscidavis" ${TS_FILES} )
+qt_create_translation( QM_FILES "${CMAKE_SOURCE_DIR}/libscidavis" ${TS_FILES} )
 
 #set( MACOSX_BUNDLE_PLIST scidavis/scidavis.app/Contents/Info.plist )
 #set( MACOSX_BUNDLE_ICON scidavis/scidavis.app/Contents/Resources/scidavis.icns )
@@ -54,7 +54,7 @@ add_executable( scidavis
   "${QM_FILES}"
   )
 
-# SciDAVis expects qm files to be in the translations directory. qt5_create_translation puts them somewhere else
+# SciDAVis expects qm files to be in the translations directory. qt_create_translation puts them somewhere else
 add_custom_command(TARGET scidavis POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E make_directory translations
   COMMAND ${CMAKE_COMMAND} -E copy ${QM_FILES} translations)

@@ -38,7 +38,8 @@ if( CMAKE_GENERATOR STREQUAL "Visual Studio 15 2017" OR
   endif()
 endif()
 
-find_package( Qt5
+# Qt 6 only (Qt 5 lives on the branch "qt5")
+find_package( Qt6
   COMPONENTS
   Core
   Gui
@@ -46,7 +47,7 @@ find_package( Qt5
   Svg
   PrintSupport
   Xml
-  OpenGL
+  OpenGLWidgets
   LinguistTools
   REQUIRED
   )
@@ -85,7 +86,7 @@ option( SEARCH_FOR_UPDATES "Enable Searching for updates" ON )
 option( DOWNLOAD_LINKS "Enable Download links" ON )
 
 if( SEARCH_FOR_UPDATES OR DOWNLOAD_LINKS )
-  find_package( Qt5 COMPONENTS Network REQUIRED )
+  find_package( Qt6 COMPONENTS Network REQUIRED )
 endif()
 
 option( SCRIPTING_MUPARSER "Enable muParser Scripting" ON )

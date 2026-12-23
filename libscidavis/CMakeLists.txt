@@ -367,24 +367,20 @@ target_link_libraries( libscidavis
   ${MUPARSER_LIB}
   minigzip
   microtex
-  Qt5::Core
-  Qt5::Gui
-  Qt5::PrintSupport
-  Qt5::OpenGL
-  Qt5::Svg
+  Qt6::Core
+  Qt6::Gui
+  Qt6::Widgets
+  Qt6::PrintSupport
+  Qt6::OpenGLWidgets
+  Qt6::Svg
+  Qt6::Xml
   m
   )
 
 target_include_directories( libscidavis PUBLIC ${MUPARSER_INCLUDE_DIR} )
 
-if( NOT BUILD_QWT )
-  target_include_directories( libscidavis PUBLIC ${QWT_INCLUDE_DIR} )
-  target_link_libraries( libscidavis ${QWT_LIBRARY} )
-else()
-  target_include_directories( libscidavis PUBLIC
-    "${CMAKE_SOURCE_DIR}/3rdparty/qwt5-qt5/src" )
-  target_link_libraries( libscidavis qwt5-qt5 )
-endif()
+# Qwt 6 (system package, Qt 6): the include path and the library come with the imported target
+target_link_libraries( libscidavis Qwt::Qwt )
 
 if( NOT BUILD_QWTPLOT3D )
   target_include_directories( libscidavis PUBLIC ${QWTPLOT3D_INCLUDE_DIR} )
@@ -471,7 +467,7 @@ if( SCRIPTING_PYTHON )
 endif()
 
 if( SEARCH_FOR_UPDATES OR DOWNLOAD_LINKS )
-  target_link_libraries( libscidavis Qt5::Network )
+  target_link_libraries( libscidavis Qt6::Network )
 endif()
 
 target_include_directories( libscidavis PUBLIC
@@ -560,7 +556,7 @@ if( SCRIPTING_PYTHON )
     )
 
   if( SIP_VERSION VERSION_GREATER_EQUAL 5 )
-    get_target_property(_qmake_executable Qt5::qmake IMPORTED_LOCATION)
+    get_target_property(_qmake_executable Qt6::qmake IMPORTED_LOCATION)
     add_custom_command(
       OUTPUT ${scidavis_PyQt_HDR} ${scidavis_PyQt_SRC} ${scidavis_SIP_HDR}
       COMMAND ${SIP_EXECUTABLE} --no-make --qmake=${_qmake_executable}
