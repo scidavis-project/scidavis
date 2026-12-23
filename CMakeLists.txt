@@ -93,7 +93,6 @@ option( SCRIPTING_MUPARSER "Enable muParser Scripting" ON )
 
 option( SCRIPTING_PYTHON "Enable Python Scripting" OFF )
 
-option( BUILD_TESTS "Build tests" OFF )
 
 if( SCRIPTING_PYTHON )
   if( MINGW )
@@ -134,10 +133,6 @@ add_subdirectory( scidavis )
 
 add_subdirectory( fitPlugins )
 
-if( BUILD_TESTS )
-  enable_testing()
-  add_subdirectory( test )
-endif()
 
 # Documentation
 set( DOC_FILES
