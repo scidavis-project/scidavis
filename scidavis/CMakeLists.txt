@@ -41,7 +41,13 @@ set( TS_FILES
   "translations/scidavis_zh-tw.ts"
   )
 
-qt_create_translation( QM_FILES "${CMAKE_SOURCE_DIR}/libscidavis" ${TS_FILES} )
+# Only compile the .ts files (lrelease). Extracting the strings is a separate, manual step
+# (target "update_translations") so that an ordinary build never rewrites the .ts files.
+qt_add_translation( QM_FILES ${TS_FILES} )
+add_custom_target( update_translations
+  COMMAND ${Qt6_LUPDATE_EXECUTABLE} "${CMAKE_SOURCE_DIR}/libscidavis/src" "${CMAKE_SOURCE_DIR}/scidavis/src"
+          -ts ${TS_FILES}
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" )
 
 #set( MACOSX_BUNDLE_PLIST scidavis/scidavis.app/Contents/Info.plist )
 #set( MACOSX_BUNDLE_ICON scidavis/scidavis.app/Contents/Resources/scidavis.icns )

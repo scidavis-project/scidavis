@@ -152,7 +152,7 @@ const QStringList MuParserScripting::mathFunctions() const
 const QString MuParserScripting::mathFunctionDoc(const QString &name) const
 {
     for (const mathFunction *i = math_functions; i->name; i++)
-        if (name == QString::fromWCharArray(i->name))
+        if (name == i->name)
             return tr(i->description.toLocal8Bit());
     return {};
 }

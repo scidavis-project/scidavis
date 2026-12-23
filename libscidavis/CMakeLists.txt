@@ -378,6 +378,9 @@ target_link_libraries( libscidavis
   )
 
 target_include_directories( libscidavis PUBLIC ${MUPARSER_INCLUDE_DIR} )
+# Qt 6 defines _UNICODE on Windows, which would make muParser use wchar_t strings; the muParser
+# library we link against uses plain char strings.
+target_compile_options( libscidavis PUBLIC -U_UNICODE )
 
 # Qwt 6 (system package, Qt 6): the include path and the library come with the imported target
 target_link_libraries( libscidavis Qwt::Qwt )
