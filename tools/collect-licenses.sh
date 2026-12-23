@@ -3,7 +3,7 @@
 # MSYS2 package whose DLLs are in dist/ and writes dist/licenses/PACKAGES.md (package, version,
 # SPDX licence, and for Python packages the licence from their metadata).
 cd "$(dirname "$0")/.." || exit 1
-D=dist; L=$D/licenses
+D=${DIST:-dist}; L=$D/licenses
 rm -rf $L; mkdir -p $L
 cp -f gpl.txt $D/LICENSE-GPL-2.0.txt
 cp -f /ucrt64/share/licenses/gsl/COPYING $D/LICENSE-GPL-3.0.txt   # GNU GPL, version 3
@@ -34,9 +34,9 @@ echo "Python packages (python/lib/python3.14/site-packages): the licence text of
 echo
 echo "| Package | Version | Licence (from its metadata) |"
 echo "|---|---|---|"
-pq=$(LC_ALL=C pacman -Qi mingw-w64-ucrt-x86_64-python-pyqt5 2>/dev/null | awk '/^Version/{sub(/^[^:]*: */,"");print}')
-echo "| PyQt5 | ${pq:-?} | GPL-3.0 (Riverbank; MSYS2 package python-pyqt5, text in licenses/pyqt5) |"
-mkdir -p $L/pyqt5; cp -f /ucrt64/share/licenses/pyqt5/* $L/pyqt5/ 2>/dev/null
+pq=$(LC_ALL=C pacman -Qi mingw-w64-ucrt-x86_64-python-pyqt6 2>/dev/null | awk '/^Version/{sub(/^[^:]*: */,"");print}')
+echo "| PyQt6 | ${pq:-?} | GPL-3.0 (Riverbank; MSYS2 package python-pyqt6, text in licenses/pyqt6) |"
+mkdir -p $L/pyqt6; cp -f /ucrt64/share/licenses/pyqt6/* $L/pyqt6/ 2>/dev/null
 for m in $D/python/lib/python3.14/site-packages/*.dist-info/METADATA; do
   [ -f "$m" ] || continue
   n=$(awk -F': ' '/^Name:/{print $2; exit}' $m | tr -d '\r'); v=$(awk -F': ' '/^Version:/{print $2; exit}' $m | tr -d '\r')

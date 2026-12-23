@@ -60,5 +60,5 @@ for i in 1 2 3 4; do
     [ -f "$n" ] || { [ -f "$PREFIX/bin/$n" ] && cp "$PREFIX/bin/$n" . ; }
   done
 done
-(cd .. && bash tools/collect-licenses.sh)
+(cd .. && DIST=$DIST bash tools/collect-licenses.sh)
 echo "dist ready: $(ls | wc -l) entries, $(du -sh . | cut -f1)"

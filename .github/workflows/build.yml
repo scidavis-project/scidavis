@@ -1,10 +1,10 @@
 name: Build
 
-# Builds the program the same way as build.cmd does (MSYS2 UCRT64, Qt 5, Python scripting)
+# Builds the program the same way as build.cmd does (MSYS2 UCRT64, Qt 6, Qwt 6, PyQt6 scripting)
 # to catch broken commits. Releases are made by hand (see ChangeLog.md), nothing is published here.
 on:
   push:
-    branches: [main]
+    branches: [main, qt6]
   pull_request:
   workflow_dispatch:
 
@@ -25,20 +25,20 @@ jobs:
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-qt5-base
-            mingw-w64-ucrt-x86_64-qt5-svg
-            mingw-w64-ucrt-x86_64-qt5-tools
-            mingw-w64-ucrt-x86_64-qt5-declarative
-            mingw-w64-ucrt-x86_64-qt5-translations
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-qt6-tools
+            mingw-w64-ucrt-x86_64-qt6-translations
             mingw-w64-ucrt-x86_64-gsl
             mingw-w64-ucrt-x86_64-muparser
             mingw-w64-ucrt-x86_64-tinyxml2
             mingw-w64-ucrt-x86_64-pkgconf
             mingw-w64-ucrt-x86_64-python
             mingw-w64-ucrt-x86_64-python-numpy
-            mingw-w64-ucrt-x86_64-python-pyqt5
+            mingw-w64-ucrt-x86_64-python-pyqt6
             mingw-w64-ucrt-x86_64-pyqt-builder
             mingw-w64-ucrt-x86_64-sip
+            mingw-w64-ucrt-x86_64-qwt-qt6
 
       - name: Configure
         run: >-

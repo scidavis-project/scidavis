@@ -11,11 +11,11 @@ License, or (at your option) any later version. It comes WITHOUT ANY WARRANTY.
   based on QtiPlot. Since release 3.0 it is developed further by
   [sergiokapone](https://github.com/sergiokapone).
 
-**Licence of the portable build as a whole.** The zip contains PyQt5, GNU Scientific Library
+**Licence of the portable build as a whole.** The zip contains PyQt6, GNU Scientific Library
 (libgsl), libimagequant and other parts that are available under the GNU GPL version 3 only (or
 version 3 or later). SciDAVis allows "version 2 or any later version", so the build as a whole is
 distributed under the **GNU GPL version 3**. Every component keeps its own licence, listed below.
-If you build SciDAVis yourself without the optional Python part, PyQt5 is not included.
+If you build SciDAVis yourself without the optional Python part, PyQt6 is not included.
 
 ## Source code
 
@@ -36,7 +36,7 @@ If you build SciDAVis yourself without the optional Python part, PyQt5 is not in
 
 | Component | Licence | Where |
 |---|---|---|
-| Qwt 5 (Qt5 port) | Qwt License 1.0 (LGPL with exceptions) | `3rdparty/qwt5-qt5/COPYING` |
+| Qwt 6 (MSYS2 package qwt-qt6, linked) | Qwt License 1.0 (LGPL with exceptions) | `licenses/qwt-qt6` in the zip |
 | QwtPlot3D (with gl2ps) | QwtPlot3D licence (zlib-like); gl2ps: GL2PS licence or LGPL | `3rdparty/qwtplot3d/LICENSE`, `COPYING.GL2PS` |
 | liborigin (Origin project import) | GPL 3 | `3rdparty/liborigin/COPYING` |
 | MicroTeX (LaTeX in plots) | MIT | `3rdparty/microtex/LICENSE` |
@@ -52,6 +52,6 @@ packages in their `*.dist-info` folders under `python/lib/python3.14/site-packag
 - **Qt 5.15** (LGPL 3 with the Qt GPL exception), **GCC runtime** (GPL 3 with the GCC Runtime
   Library Exception), **libzmq** (MPL 2.0), **GLib, FriBidi, libiconv, libquadmath** (LGPL 2.1+) are
   dynamically linked libraries.
-- **GSL, PyQt5, libimagequant, libtasn1, gettext-runtime** are GPL 3 (or later) and are the reason
+- **GSL, PyQt6, libimagequant, libtasn1, gettext-runtime** are GPL 3 (or later) and are the reason
   why the zip as a whole is GPL 3.
 - The rest are permissive licences (MIT, BSD, zlib, Apache 2.0, PSF, ICU, public domain ...).

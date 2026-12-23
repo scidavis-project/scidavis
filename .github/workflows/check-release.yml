@@ -39,7 +39,10 @@ jobs:
           $out = Join-Path $PWD "result.txt"
           @"
           import os, sys
-          from PyQt5 import QtCore
+          try:
+              from PyQt6 import QtCore
+          except ImportError:  # releases before 4.0 are built on Qt 5
+              from PyQt5 import QtCore
           with open(r'$out', 'w') as f:
               f.write('python ' + sys.version.split()[0] + '\n')
               f.write('qt ' + QtCore.qVersion() + '\n')

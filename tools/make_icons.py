@@ -49,7 +49,10 @@ def badge(sym, c=B):  # small mark at the lower right: + or - or x
 
 
 # ---- file ----------------------------------------------------------------------------------
-ic("new new_aspect", DOC + badge("+"))
+ic("new", DOC + badge("+"))
+# two pages, one behind the other (the "new window" menu button)
+ic("new_aspect", path("M8.5 3.5h7l4 4V16") + path("M15.5 3.5v4h4")
+   + path("M4.5 8.5h7l4 4V20.5h-11z") + path("M11.5 8.5v4h4", B))
 ic("fileopen", path("M3 18.5V6.5a1 1 0 0 1 1-1h5l2 2.5h7a1 1 0 0 1 1 1V10")
    + path("M3 18.5l2.6-7.4a1 1 0 0 1 .95-.65H21l-2.7 7.9a1 1 0 0 1-.95.65H3z", fill=Y, extra='fill-opacity="0.25"'))
 ic("filesave", path("M5 3h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z") + path("M8 3v5h7V3")
@@ -113,8 +116,12 @@ ic("index rowNumbers", path("M9 6.5h11M9 12h11M9 17.5h11") + path("M4 5.5l1.3-1v
 ic("datetype", rect(3.5, 5, 17, 15, 2) + path("M3.5 10h17M8 3.5v3M16 3.5v3") + dot(8, 14, B) + dot(12, 14, B) + dot(16, 14, B) + dot(8, 17.2, B))
 ic("numerictype", path("M9 4L7.5 20M16.5 4L15 20M4.5 9h16M3.5 15h16", B))
 ic("texttype", path("M5.5 19L12 4.5 18.5 19M7.9 14h8.2", B))
-ic("stat_rows", path("M4 5.5h16M4 12h16M4 18.5h16", INK) + path("M4 12h16", R))
-ic("col_stat", path("M5.5 4v16M12 4v16M18.5 4v16") + path("M12 4v16", R))
+# statistics: the sum sign next to a column of cells / above a row of cells (as the old icons)
+SIGMA_C = path("M12 5H4.5l5 7-5 7H12", INK, w=2)
+CELLS_V = rect(14.5, 3.5, 6, 17, 1.5) + path("M14.5 9.2h6M14.5 14.8h6", w=1.1)
+ic("col_stat", SIGMA_C + CELLS_V + rect(14.5, 3.5, 6, 5.7, 1.5, B, B, 'fill-opacity="0.35" stroke-width="0"'))
+ic("stat_rows", path("M16 3.5H8.5l4 5.2-4 5.3H16", INK, w=2) + rect(3.5, 16.5, 17, 4.5, 1.5)
+   + path("M9.2 16.5v4.5M14.8 16.5v4.5", w=1.1) + rect(3.5, 16.5, 5.7, 4.5, 1.5, B, B, 'fill-opacity="0.35" stroke-width="0"'))
 ic("randomNumbers", rect(4, 4, 16, 16, 3.5) + dot(8.7, 8.7, B, 1.5) + dot(15.3, 8.7, B, 1.5) + dot(12, 12, B, 1.5) + dot(8.7, 15.3, B, 1.5) + dot(15.3, 15.3, B, 1.5))
 ic("prev", path("M14.5 5.5L8 12l6.5 6.5"))
 ic("next", path("M9.5 5.5L16 12l-6.5 6.5"))
@@ -189,11 +196,15 @@ ic("isolines", path("M3.5 17c3-2 4-9 8.5-9s5 6 8.5 4", B) + path("M3.5 20c4-2 6-
 GRID = rect(3.5, 4.5, 17, 15, 2) + path("M3.5 9.5h17M9.2 4.5v15M14.8 4.5v15M3.5 14.5h17", w=1.1)
 COLH = rect(9.2, 4.5, 5.6, 15, 0, B, B, 'fill-opacity="0.35" stroke-width="0"')
 ROWH = rect(3.5, 9.5, 17, 5, 0, B, B, 'fill-opacity="0.35" stroke-width="0"')
-ic("add_column add_columns", GRID + COLH + path("M18.5 1.8v5M16 4.3h5", G, w=1.8))
+# a red plus beside a strip of cells (blue header cell), as the old icons
+PLUS_L = path("M3.5 12h7M7 8.5v7", R, w=2.2)
+ic("add_column add_columns", PLUS_L + rect(13.5, 3.5, 7, 17, 1.5) + path("M13.5 9.2h7M13.5 14.8h7", w=1.1)
+   + rect(13.5, 3.5, 7, 5.7, 1.5, B, B, 'fill-opacity="0.35" stroke-width="0"'))
 ic("insert_column", GRID + COLH + path("M12 1.8v5M9.5 4.3h5", G, w=1.8))
 ic("remove_column", GRID + COLH + path("M9.5 4.3h5", R, w=1.8))
 ic("clear_column", GRID + COLH + path("M10.8 10.5l2.4 3M13.2 10.5l-2.4 3", R, w=1.5))
-ic("add_rows", GRID + ROWH + path("M18.5 17.5v5M16 20h5", G, w=1.8).replace("17.5v5", "17.2v5"))
+ic("add_row add_rows", path("M12 3.5v7M8.5 7h7", R, w=2.2) + rect(3.5, 13.5, 17, 7, 1.5)
+   + path("M9.2 13.5v7M14.8 13.5v7", w=1.1) + rect(3.5, 13.5, 5.7, 7, 1.5, B, B, 'fill-opacity="0.35" stroke-width="0"'))
 ic("insert_row", GRID + ROWH + path("M1.8 12h5M4.3 9.5v5", G, w=1.8))
 ic("remove_row", GRID + ROWH + path("M1.8 12h5", R, w=1.8))
 ic("clear_row", GRID + ROWH + path("M10.8 10.5l2.4 3M13.2 10.5l-2.4 3", R, w=1.5))
@@ -211,7 +222,6 @@ ic("column_format_type", GRID + path("M4.8 7.2h4M10.5 6.2v2M17 7.2l1 .2M12.5 17l
 ic("TeX", path("M3.5 6.5h9M8 6.5V19") + path("M13.5 19l6-8M19.5 19l-6-8", B))
 ic("x_error", AX + dot(11, 13) + path("M6.5 13h9M6.5 11.3v3.4M15.5 11.3v3.4", R, w=1.4))
 ic("y_error", AX + dot(12, 12) + path("M12 6.5v11M10.3 6.5h3.4M10.3 17.5h3.4", R, w=1.4))
-ic("add_row", GRID + ROWH)
 
 
 def write_qrc():

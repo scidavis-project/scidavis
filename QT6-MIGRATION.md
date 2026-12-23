@@ -9,7 +9,7 @@ Decisions: (D1) move to **Qwt 6.3**, not a port of the bundled Qwt 5; (D2) **PyQ
 
 Qt 5 is out of open-source support (5.15 is the last line), MSYS2 keeps Qt 5 only as a legacy package, and
 PyQt5 / qtconsole / IPython are moving to Qt 6. Qt 6 gives a maintained HiDPI path, a dark colour scheme,
-and a current OpenGL / printing / text stack. The aim is a **4.0** release on Qt 6, with the same features and
+and a current OpenGL / printing / text stack. The aim is a **3.5** release on Qt 6 (kept in the 3.x line: all the video tutorials are for version 3), with the same features and
 the same 167+ automated checks passing.
 
 ## What the code looks like today (measured, not guessed)
@@ -46,7 +46,7 @@ the same 167+ automated checks passing.
 
 ## Strategy
 
-`main` stays at 3.4.0 until the move is done; all work is on the branch `qt6`, merged into `main` as 4.0.
+`main` stays at 3.4.0 until the move is done; all work is on the branch `qt6`, merged into `main` as 3.5.0.
 The branch `qt5` is created from the 3.4.0 release for later fixes. During the move the Qt 5 build is **not**
 kept alive in `qt6`; instead the safety net is the same test suite and the Qt 5 results as the reference
 (the 3.4.0 build in `dist/` stays untouched, `dist-qt6/` is separate). Stages are separate commit series.
@@ -63,7 +63,7 @@ kept alive in `qt6`; instead the safety net is the same test suite and the Qt 5 
 | 5 | Python on PyQt6 | `scidavis.sip` against PyQt6/sip 6 (`%Import`, `PyQt6.sip`), helper modules and **all tests** use scoped enums (`Qt.ConnectionType.DirectConnection`, ...), `exec_` -> `exec`; qtconsole/IPython with `QT_API=pyqt6`; the in-process kernel fixes re-checked | `tests/run-tests.ps1` passes on the Qt 6 build |
 | 6 | Look and behaviour | dark theme (Fusion vs. the new Windows 11 style, palette, `LightIconStyle`, tab bar styles), HiDPI (always on in Qt 6, remove the old attribute), dialogs in ru/uk, printing, clipboard, drag and drop, `tests/gui/gui-test.ps1`, screenshots before/after | no visible regressions in the checklist |
 | 7 | Packaging | `dist.sh` for Qt 6 DLLs and plugins (`platforms`, `styles`, `imageformats`, `iconengines`, `tls`), updater test, size, `check-release` and `build.yml` on Qt 6, docs | the portable zip starts on a clean runner |
-| 8 | Release 4.0 | merge `qt6` into `main`, release notes (what changes for Python scripts) | released; the updater moves 3.4 -> 4.0 |
+| 8 | Release 3.5.0 | merge `qt6` into `main`, release notes (what changes for Python scripts) | released; the updater moves 3.4 -> 4.0 |
 
 Rough effort (working days, mine plus your testing): stage 0: 0.5; 1: 3-4; 2: 5-8 (the biggest part); 3: 2-3; 4: 3-4; 5: 3-4; 6: 3; 7: 1-2; 8: 0.5. About **4-5 weeks** of calendar time with reviews.
 The estimates for stages 2 and 4 will be firmer once stage 1 shows the real error count.
@@ -75,7 +75,7 @@ The estimates for stages 2 and 4 will be firmer once stage 1 shows the real erro
 * `tests/gui/gui-test.ps1` for real clicks, the crash-report test, and screenshot sets (light/dark, en/ru/uk)
   taken before the move and compared afterwards.
 * Project files (`.sciprj`, `.opj` import) are text/XML written by our own code and do not depend on Qt's binary
-  formats, so files from 3.x must open unchanged in 4.0; a test opens the old sample projects in `test/`.
+  formats, so files from 3.x must open unchanged in 3.5; a test opens the old sample projects in `test/`.
 
 ## Risks
 

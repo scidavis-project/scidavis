@@ -51,7 +51,7 @@ Since version 3.0 it is developed further by sergiokapone: https://github.com/sc
 There you find the source code, the releases, the change log and the place for bug reports and wishes.\n\
 \n\
 Licence: GNU General Public License, version 2 or (at your option) any later version. \
-The portable Windows build bundles components under other licences (among them PyQt5 and GSL, GPL 3), \
+The portable Windows build bundles components under other licences (among them PyQt6 and GSL, GPL 3), \
 see THIRD-PARTY-NOTICES.md in the program folder.\n\
 \n\
 Updates: Help > Search for Updates looks at the releases on GitHub when you choose it.\n\
@@ -115,7 +115,7 @@ muParser (https://beltoforion.de/en/muparser/),\n\
 liborigin (https://sourceforge.net/projects/liborigin/),\n\
 MicroTeX (https://github.com/NanoMichael/MicroTeX),\n\
 GSL (https://www.gnu.org/software/gsl/),\n\
-Python (https://www.python.org/), NumPy, SciPy, IPython, qtconsole, matplotlib and PyQt5,\n\
+Python (https://www.python.org/), NumPy, SciPy, IPython, qtconsole, matplotlib and PyQt6,\n\
 MSYS2 (https://www.msys2.org/),\n\
 Doxygen (https://www.doxygen.nl/)\n\
 \n\
