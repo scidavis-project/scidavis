@@ -2726,10 +2726,30 @@ QVariant Table::Private::headerData(int section, Qt::Orientation orientation, in
             return QVariant();
         switch (role) {
         case Qt::DisplayRole:
-        case Qt::ToolTipRole:
         case Qt::EditRole:
             return d_horizontal_header_data.at(section);
+        case Qt::ToolTipRole: {
+            Column *c = d_columns.at(section);
+            QString role;
+            switch (c->plotDesignation()) {
+            case SciDAVis::X: role = Table::tr("X (independent variable)"); break;
+            case SciDAVis::Y: role = Table::tr("Y (dependent variable)"); break;
+            case SciDAVis::Z: role = Table::tr("Z"); break;
+            case SciDAVis::xErr: role = Table::tr("X error"); break;
+            case SciDAVis::yErr: role = Table::tr("Y error"); break;
+            default: role = Table::tr("none"); break;
+            }
+            QString tip = "<b>" + c->name().toHtmlEscaped() + "</b>";
+            if (!c->comment().isEmpty())
+                tip += " - " + c->comment().toHtmlEscaped();
+            tip += "<br>" + Table::tr("Role: %1").arg(role);
+            return tip;
+        }
         case Qt::DecorationRole:
+            // the number columns are the usual ones: no icon (the role has its own tag);
+            // text, date and similar columns keep theirs
+            if (d_columns.at(section)->columnMode() == SciDAVis::ColumnMode::Numeric)
+                return QVariant();
             return d_columns.at(section)->icon();
         case TableModel::CommentRole:
             return d_columns.at(section)->comment();

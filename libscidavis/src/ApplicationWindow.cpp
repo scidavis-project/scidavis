@@ -4947,7 +4947,7 @@ void ApplicationWindow::readSettings()
 
     /* ---------------- group Tables --------------- */
     settings.beginGroup("/Tables");
-    d_show_table_comments = settings.value("/DisplayComments", false).toBool();
+    d_show_table_comments = settings.value("/DisplayComments", true).toBool();
     QStringList tableFonts = settings.value("/Fonts").toStringList();
     if (tableFonts.size() == 8) {
         tableTextFont = QFont(tableFonts[0], tableFonts[1].toInt(), tableFonts[2].toInt(),

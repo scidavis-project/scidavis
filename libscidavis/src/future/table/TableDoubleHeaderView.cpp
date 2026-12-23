@@ -32,6 +32,9 @@
 #include <QApplication>
 #include <QEvent>
 #include <QLayout>
+#include <QPainter>
+#include <QRegularExpression>
+#include <QStyleOptionHeader>
 
 TableCommentsHeaderView::TableCommentsHeaderView(QWidget *parent)
     : QHeaderView(Qt::Horizontal, parent)
@@ -96,7 +99,54 @@ void TableDoubleHeaderView::paintSection(QPainter *painter, const QRect &rect,
     QRect master_rect = rect;
     if (d_show_comments)
         master_rect = rect.adjusted(0, 0, 0, -d_slave->sizeHint().height());
-    QHeaderView::paintSection(painter, master_rect, logicalIndex);
+    // "name[X]" is drawn as the name with a coloured tag for the role (X, Y, Z, error) on the right,
+    // like the column header of Origin; the comment (long name) sits in the second line
+    static const QRegularExpression tagged(QStringLiteral("^(.*)\\[(X|Y|Z|xEr|yEr)(\\d*)\\]$"),
+                                           QRegularExpression::DotMatchesEverythingOption);
+    const QString shown = model()->headerData(logicalIndex, Qt::Horizontal, Qt::DisplayRole).toString();
+    const QRegularExpressionMatch m = tagged.match(shown);
+    if (!m.hasMatch()) {
+        QHeaderView::paintSection(painter, master_rect, logicalIndex);
+    } else {
+        const QString tag = m.captured(2) + m.captured(3);
+        QStyleOptionHeader opt;
+        initStyleOptionForIndex(&opt, logicalIndex);
+        opt.rect = master_rect;
+        opt.text = m.captured(1);
+        style()->drawControl(QStyle::CE_HeaderSection, &opt, painter, this);
+
+        QFont f = painter->font();
+        f.setBold(true);
+        f.setPointSizeF(qMax(6.5, f.pointSizeF() - 1.5));
+        const QFontMetrics fm(f);
+        const int bw = fm.horizontalAdvance(tag) + 10;
+        const int bh = qMin(master_rect.height() - 4, fm.height() + 2);
+
+        QStyleOptionHeader label = opt;
+        label.rect = master_rect.adjusted(0, 0, -(bw + 6), 0);
+        style()->drawControl(QStyle::CE_HeaderLabel, &label, painter, this);
+
+        QColor c(120, 124, 132); // no role
+        if (m.captured(2) == "X")
+            c = QColor(46, 117, 204);
+        else if (m.captured(2) == "Y")
+            c = QColor(201, 82, 48);
+        else if (m.captured(2) == "Z")
+            c = QColor(46, 150, 90);
+        else
+            c = QColor(176, 132, 20); // errors
+        const QRect badge(master_rect.right() - bw - 3,
+                          master_rect.top() + (master_rect.height() - bh) / 2, bw, bh);
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(c);
+        painter->drawRoundedRect(badge, 3, 3);
+        painter->setFont(f);
+        painter->setPen(Qt::white);
+        painter->drawText(badge, Qt::AlignCenter, tag);
+        painter->restore();
+    }
     if (d_show_comments && rect.height() > QHeaderView::sizeHint().height()) {
         QRect slave_rect = rect.adjusted(0, QHeaderView::sizeHint().height(), 0, 0);
         d_slave->paintSection(painter, slave_rect, logicalIndex);
