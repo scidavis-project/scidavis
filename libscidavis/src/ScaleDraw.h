@@ -29,6 +29,7 @@
 #ifndef SCALES_H
 #define SCALES_H
 
+#include <qwt_text.h>
 #include <QDateTime>
 #include <QStringList>
 #include <QLocale>

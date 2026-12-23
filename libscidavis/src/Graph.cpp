@@ -4964,7 +4964,7 @@ void Graph::restoreSpectrogram(ApplicationWindow *app, const QStringList &lst)
             QColor color2 =
                     QColor(COLORVALUE(s.remove("<MaxColor>").remove("</MaxColor>").trimmed()));
 
-            QwtLinearColorMap colorMap = QwtLinearColorMap(color1, color2);
+            LinearColorMap colorMap = LinearColorMap(color1, color2);
             colorMap.setMode((QwtLinearColorMap::Mode)mode);
 
             s = *(++line);
@@ -5304,9 +5304,9 @@ int Graph::mapToQwtAxis(int axis)
     return a;
 }
 
-void Graph::print(QPainter *painter, const QRect &plotRect, const QwtPlotPrintFilter &pfilter)
+void Graph::print(QPainter *painter, const QRect &plotRect)
 {
-    d_plot->print(painter, plotRect, pfilter);
+    d_plot->print(painter, plotRect);
 }
 
 void Graph::deselect()

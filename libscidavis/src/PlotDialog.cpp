@@ -1756,7 +1756,7 @@ void PlotDialog::setActiveCurve(CurveTreeItem *item)
         customScaleBox->setChecked(sp->colorMapPolicy() == Spectrogram::Custom);
 
         colorMapEditor->setRange(sp->data().range().minValue(), sp->data().range().maxValue());
-        colorMapEditor->setColorMap((const QwtLinearColorMap &)sp->colorMap());
+        colorMapEditor->setColorMap(sp->linearColorMap());
 
         levelsGroupBox->setChecked(sp->testDisplayMode(QwtPlotSpectrogram::ContourMode));
         levelsBox->setValue(sp->levels());
@@ -1991,7 +1991,7 @@ bool PlotDialog::acceptParams()
 
         if (grayScaleBox->isChecked()) {
             sp->setGrayScale();
-            colorMapEditor->setColorMap(QwtLinearColorMap(Qt::black, Qt::white));
+            colorMapEditor->setColorMap(LinearColorMap(Qt::black, Qt::white));
         } else if (defaultScaleBox->isChecked()) {
             sp->setDefaultColorMap();
             colorMapEditor->setColorMap(Spectrogram::defaultColorMap());

@@ -33,6 +33,7 @@
 #include <qwt_raster_data.h>
 #include <qwt_plot.h>
 #include <qwt_plot_spectrogram.h>
+#include "QwtCompat.h"
 #include <qwt_color_map.h>
 #include <cmath>
 #include <limits>
@@ -62,9 +63,16 @@ public:
 
     void setGrayScale();
     void setDefaultColorMap();
-    static QwtLinearColorMap defaultColorMap();
+    static LinearColorMap defaultColorMap();
 
-    void setCustomColorMap(const QwtLinearColorMap &map);
+    void setCustomColorMap(const LinearColorMap &map);
+    //! Used by copy(): installs \a ptr (owned by the spectrogram) and remembers \a map.
+    void setCustomColorMapPointer(QwtLinearColorMap *ptr, const LinearColorMap &map)
+    {
+        QwtPlotSpectrogram::setColorMap(ptr);
+        color_map = map;
+    }
+    const LinearColorMap &linearColorMap() const { return color_map; }
     void updateData(Matrix *m);
 
     //! Used when saving a project file
@@ -82,14 +90,17 @@ protected:
     //! Flags
     ColorMapPolicy color_map_policy;
 
-    QwtLinearColorMap color_map;
+    LinearColorMap color_map;
 };
 
 class MatrixData : public QwtRasterData
 {
 public:
-    MatrixData(Matrix *m) : QwtRasterData(m->boundingRect()), d_matrix(m)
+    MatrixData(Matrix *m) : d_matrix(m)
     {
+        const QRectF br = m->boundingRect();
+        d_xi = QwtInterval(br.left(), br.right());
+        d_yi = QwtInterval(br.top(), br.bottom());
         n_rows = d_matrix->numRows();
         n_cols = d_matrix->numCols();
 
@@ -122,6 +133,7 @@ public:
             }
 
         // m->range(&min_z, &max_z);
+        d_zi = QwtInterval(min_z, max_z);
 
         x_start = d_matrix->xStart();
         dx = (d_matrix->xEnd() - x_start) / (double)n_cols;
@@ -138,15 +150,22 @@ public:
         delete[] d_m;
     };
 
-    virtual QwtRasterData *copy() const { return new MatrixData(d_matrix); }
+    QwtInterval interval(Qt::Axis axis) const override
+    {
+        return axis == Qt::XAxis ? d_xi : axis == Qt::YAxis ? d_yi : d_zi;
+    }
+    QwtInterval range() const { return d_zi; }
 
-    virtual QwtInterval range() const { return QwtInterval(min_z, max_z); }
+    QRectF pixelHint(const QRectF &) const override
+    {
+        return QRectF(0, 0, qAbs(dx), qAbs(dy));
+    }
 
-    virtual QSize rasterHint(const QRectF &) const { return QSize(n_cols, n_rows); }
-
-    virtual double value(double x, double y) const;
+    double value(double x, double y) const override;
 
 private:
+    QwtInterval d_xi, d_yi, d_zi;
+
     //! Pointer to the source data matrix
     Matrix *d_matrix;
 

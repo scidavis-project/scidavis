@@ -100,17 +100,17 @@ Plot::Plot(QWidget *parent, QString) : QwtPlot(parent)
 
     QwtPlotLayout *pLayout = plotLayout();
     pLayout->setCanvasMargin(0);
-    pLayout->setAlignCanvasToScales(true);
+    for (int axis = 0; axis < QwtPlot::axisCnt; axis++)
+        pLayout->setAlignCanvasToScale(axis, true);
 
-    QwtPlotCanvas *plCanvas = canvas();
+    QwtPlotCanvas *plCanvas = new QwtPlotCanvas(this);
+    setCanvas(plCanvas);
     plCanvas->setFocusPolicy(Qt::StrongFocus);
-    plCanvas->setFocusIndicator(QwtPlotCanvas::ItemFocusIndicator);
     plCanvas->setFocus();
-    plCanvas->setFrameShadow(QwtPlot::Plain);
+    plCanvas->setFrameShadow(QFrame::Plain);
     plCanvas->setCursor(Qt::ArrowCursor);
     plCanvas->setLineWidth(0);
-    plCanvas->setPaintAttribute(QwtPlotCanvas::PaintCached, false);
-    plCanvas->setPaintAttribute(QwtPlotCanvas::PaintPacked, false);
+    plCanvas->setPaintAttribute(QwtPlotCanvas::BackingStore, false);
 
     QColor background = QColor(Qt::white);
     background.setAlpha(255);
@@ -155,10 +155,10 @@ void Plot::printFrame(QPainter *painter, const QRect &rect) const
     painter->restore();
 }
 
-void Plot::drawItems(QPainter *painter, const QRect &rect, const QwtScaleMap map[axisCnt],
-                     const QwtPlotPrintFilter &pfilter) const
+void Plot::drawItems(QPainter *painter, const QRectF &rectF, const QwtScaleMap map[axisCnt]) const
 {
-    QwtPlot::drawItems(painter, rect, map, pfilter);
+    QwtPlot::drawItems(painter, rectF, map);
+    const QRect rect = rectF.toAlignedRect();
 
     for (int i = 0; i < QwtPlot::axisCnt; i++) {
         if (!axisEnabled(i))
@@ -181,16 +181,16 @@ void Plot::drawItems(QPainter *painter, const QRect &rect, const QwtScaleMap map
         painter->setPen(QPen(canvas()->palette().color(QPalette::Active, QPalette::WindowText),
                              axesLinewidth(), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
         painter->setClipping(false);
-        if (pfilter.options() & QwtPlotPrintFilter::PrintFrameWithScales)
-            painter->drawRect(rect.adjusted(-(apw2 + 1), -(apw2 + 1), apw2, apw2));
+        painter->drawRect(rect.adjusted(-(apw2 + 1), -(apw2 + 1), apw2, apw2));
         painter->restore();
         painter->setClipping(clp);
     }
 }
 
-void Plot::drawInwardTicks(QPainter *painter, const QRect &rect, const QwtScaleMap &map, int axis,
-                           bool min, bool maj) const
+void Plot::drawInwardTicks(QPainter *painter, const QRectF &rectF, const QwtScaleMap &map,
+                           int axis, bool min, bool maj) const
 {
+    const QRect rect = rectF.toAlignedRect();
     int x1 = rect.left();
     int x2 = rect.right();
     int y1 = rect.top();
@@ -202,14 +202,14 @@ void Plot::drawInwardTicks(QPainter *painter, const QRect &rect, const QwtScaleM
     painter->save();
     painter->setPen(QPen(color, axesLinewidth(), Qt::SolidLine));
 
-    QwtScaleDiv *scDiv = (QwtScaleDiv *)axisScaleDiv(axis);
-    const QList<double> minTickList = scDiv->ticks(QwtScaleDiv::MinorTick);
+    const QwtScaleDiv &scDiv = axisScaleDiv(axis);
+    const QList<double> minTickList = scDiv.ticks(QwtScaleDiv::MinorTick);
     int minTicks = (int)minTickList.count();
 
-    const QList<double> medTickList = scDiv->ticks(QwtScaleDiv::MediumTick);
+    const QList<double> medTickList = scDiv.ticks(QwtScaleDiv::MediumTick);
     int medTicks = (int)medTickList.count();
 
-    const QList<double> majTickList = scDiv->ticks(QwtScaleDiv::MajorTick);
+    const QList<double> majTickList = scDiv.ticks(QwtScaleDiv::MajorTick);
     int majTicks = (int)majTickList.count();
 
     int j, x, y, low, high;
@@ -343,7 +343,7 @@ void Plot::setAxesLinewidth(int width)
     for (int i = 0; i < QwtPlot::axisCnt; i++) {
         QwtScaleWidget *scale = (QwtScaleWidget *)this->axisWidget(i);
         if (scale) {
-            scale->setPenWidth(width);
+            scale->scaleDraw()->setPenWidthF(width);
             scale->repaint();
         }
     }
@@ -354,7 +354,7 @@ int Plot::axesLinewidth() const
     for (int axis = 0; axis < QwtPlot::axisCnt; axis++) {
         const QwtScaleWidget *scale = this->axisWidget(axis);
         if (scale)
-            return scale->penWidth();
+            return int(scale->scaleDraw()->penWidthF());
     }
     return 0;
 }
@@ -378,12 +378,13 @@ void Plot::setTickLength(int minLength, int majLength)
     minTickLength = minLength;
 }
 
-void Plot::print(QPainter *painter, const QRect &plotRect, const QwtPlotPrintFilter &pfilter) const
+void Plot::print(QPainter *painter, const QRect &plotRect) const
 {
-    // QwtText t = title();
     printFrame(painter, plotRect);
-    QwtPlot::print(painter, plotRect, pfilter);
-    // setTitle(t);  WTF??
+    QwtPlotRenderer renderer;
+    renderer.setDiscardFlags(QwtPlotRenderer::DiscardBackground);
+    renderer.setLayoutFlag(QwtPlotRenderer::FrameWithScales);
+    renderer.render(const_cast<Plot *>(this), painter, QRectF(plotRect));
 }
 
 QwtPlotCurve *Plot::curve(int index)
@@ -412,8 +413,8 @@ int Plot::closestCurve(int xpos, int ypos, int &dist, int &point)
         if (item->rtti() != QwtPlotItem::Rtti_PlotSpectrogram) {
             PlotCurve *c = (PlotCurve *)item;
             for (int i = 0; i < c->dataSize(); i++) {
-                double cx = map[c->xAxis()].xTransform(c->x(i)) - double(xpos);
-                double cy = map[c->yAxis()].xTransform(c->y(i)) - double(ypos);
+                double cx = map[c->xAxis()].transform(c->x(i)) - double(xpos);
+                double cy = map[c->yAxis()].transform(c->y(i)) - double(ypos);
                 double f = qwtSqr(cx) + qwtSqr(cy);
                 if (f < dmin && c->type() != Graph::ErrorBars) {
                     dmin = f;
@@ -452,7 +453,7 @@ int Plot::insertCurve(QwtPlotItem *c)
     if (!d_curves.contains(curve_key))
         d_curves.insert(curve_key, c);
     if (c->rtti() != QwtPlotItem::Rtti_PlotSpectrogram)
-        ((QwtPlotCurve *)c)->setPaintAttribute(QwtPlotCurve::PaintFiltered);
+        ((QwtPlotCurve *)c)->setPaintAttribute(QwtPlotCurve::FilterPoints);
 
     c->setRenderHint(QwtPlotItem::RenderAntialiased, ((Graph *)parent())->antialiasing());
     c->attach(this);

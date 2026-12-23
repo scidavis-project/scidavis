@@ -29,6 +29,7 @@
 #ifndef GRAPH_H
 #define GRAPH_H
 
+#include "QwtCompat.h"
 #include <QList>
 #include <QPointer>
 #include <QPrinter>
@@ -744,8 +745,7 @@ public slots:
     void setAntialiasing(bool on = true, bool update = true);
 
     void deselect();
-    void print(QPainter *, const QRect &rect,
-               const QwtPlotPrintFilter &pfilter = QwtPlotPrintFilter());
+    void print(QPainter *, const QRect &rect);
 signals:
     void selectedGraph(Graph *);
     void closedGraph();

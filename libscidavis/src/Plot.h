@@ -32,7 +32,10 @@
 #include <QObject>
 #include <QMap>
 
+#include "QwtCompat.h"
 #include <qwt_plot.h>
+#include <qwt_plot_canvas.h>
+#include <qwt_plot_renderer.h>
 #include <qwt_plot_curve.h>
 #include <qwt_plot_grid.h>
 #include <qwt_plot_marker.h>
@@ -50,6 +53,8 @@ public:
     enum LabelFormat { Automatic, Decimal, Scientific, Superscripts };
 
     Grid *grid() { return (Grid *)d_grid; };
+    //! The canvas as a QwtPlotCanvas (QwtPlot::canvas() only returns a QWidget in Qwt 6).
+    QwtPlotCanvas *plotCanvas() const { return static_cast<QwtPlotCanvas *>(const_cast<QWidget *>(canvas())); }
     QList<int> curveKeys() { return d_curves.keys(); };
     QList<QwtPlotItem *> curvesList() { return d_curves.values(); };
 
@@ -90,14 +95,19 @@ public:
     QColor frameColor();
     const QColor &paletteBackgroundColor() const;
 
-    void print(QPainter *, const QRect &rect,
-               const QwtPlotPrintFilter & = QwtPlotPrintFilter()) const override;
+    //! Paint the whole plot (frame included) into \a rect of \a painter.
+    void print(QPainter *painter, const QRect &rect) const;
+
+    bool axisValid(int axis) const { return isAxisValid(axis); }
+
+    //! Widget margin around the plot (Qwt 6 has no QwtPlot::setMargin()).
+    void setMargin(int d) { setContentsMargins(d, d, d, d); }
+    int margin() const { return contentsMargins().left(); }
 
 protected:
-    void drawItems(QPainter *painter, const QRect &rect, const QwtScaleMap map[axisCnt],
-                   const QwtPlotPrintFilter &pfilter) const override;
+    void drawItems(QPainter *painter, const QRectF &rect, const QwtScaleMap map[axisCnt]) const override;
 
-    void drawInwardTicks(QPainter *painter, const QRect &rect, const QwtScaleMap &map, int axis,
+    void drawInwardTicks(QPainter *painter, const QRectF &rect, const QwtScaleMap &map, int axis,
                          bool min, bool maj) const;
     Grid *d_grid;
     QMap<int, QwtPlotItem *> d_curves;

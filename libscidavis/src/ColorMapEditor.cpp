@@ -4,7 +4,7 @@
 --------------------------------------------------------------------
         Copyright            : (C) 2006 by Ion Vasilief
         Email (use @ for *)  : ion_vasilief*yahoo.fr
-        Description          : A QwtLinearColorMap Editor Widget
+        Description          : A LinearColorMap Editor Widget
  ***************************************************************************/
 
 /***************************************************************************
@@ -39,7 +39,7 @@
 #include <QMessageBox>
 
 ColorMapEditor::ColorMapEditor(QWidget *parent)
-    : QWidget(parent), color_map(QwtLinearColorMap()), min_val(0), max_val(1)
+    : QWidget(parent), color_map(LinearColorMap()), min_val(0), max_val(1)
 {
     table = new QTableWidget();
     table->setColumnCount(2);
@@ -90,7 +90,7 @@ void ColorMapEditor::updateColorMap()
     int rows = table->rowCount();
     QColor c_min = QColor(COLORVALUE(table->item(0, 1)->text()));
     QColor c_max = QColor(COLORVALUE(table->item(rows - 1, 1)->text()));
-    QwtLinearColorMap map(c_min, c_max);
+    LinearColorMap map(c_min, c_max);
     for (int i = 1; i < rows - 1; i++) {
         QwtInterval range = QwtInterval(min_val, max_val);
         double val = (table->item(i, 0)->text().toDouble() - min_val) / range.width();
@@ -101,7 +101,7 @@ void ColorMapEditor::updateColorMap()
     setScaledColors(scaleColorsBox->isChecked());
 }
 
-void ColorMapEditor::setColorMap(const QwtLinearColorMap &map)
+void ColorMapEditor::setColorMap(const LinearColorMap &map)
 {
     scaleColorsBox->setChecked(map.mode() == QwtLinearColorMap::ScaledColors);
 

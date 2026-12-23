@@ -33,13 +33,14 @@
 #include <qmessagebox.h>
 
 #include <qwt_scale_widget.h>
+#include <qwt_color_map.h>
 
 Spectrogram::Spectrogram()
     : QwtPlotSpectrogram(),
       d_matrix(0),
       color_axis(QwtPlot::yRight),
       color_map_policy(Default),
-      color_map(QwtLinearColorMap())
+      color_map(LinearColorMap())
 {
 }
 
@@ -48,13 +49,13 @@ Spectrogram::Spectrogram(Matrix *m)
       d_matrix(m),
       color_axis(QwtPlot::yRight),
       color_map_policy(Default),
-      color_map(QwtLinearColorMap())
+      color_map(LinearColorMap())
 {
-    setData(MatrixData(m));
-    double step = fabs(data().range().maxValue() - data().range().minValue()) / 5.0;
+    setData(new MatrixData(m));
+    double step = fabs(data()->interval(Qt::ZAxis).maxValue() - data()->interval(Qt::ZAxis).minValue()) / 5.0;
 
     QList<double> contourLevels;
-    for (double level = data().range().minValue() + step; level < data().range().maxValue();
+    for (double level = data()->interval(Qt::ZAxis).minValue() + step; level < data()->interval(Qt::ZAxis).maxValue();
          level += step)
         contourLevels += level;
 
@@ -70,23 +71,23 @@ void Spectrogram::updateData(Matrix *m)
     if (!plot)
         return;
 
-    setData(MatrixData(m));
+    setData(new MatrixData(m));
     setLevelsNumber(levels());
 
     QwtScaleWidget *colorAxis = plot->axisWidget(color_axis);
     if (colorAxis)
-        colorAxis->setColorMap(data().range(), colorMap());
+        colorAxis->setColorMap(data()->interval(Qt::ZAxis), color_map.clone());
 
-    plot->setAxisScale(color_axis, data().range().minValue(), data().range().maxValue());
+    plot->setAxisScale(color_axis, data()->interval(Qt::ZAxis).minValue(), data()->interval(Qt::ZAxis).maxValue());
     plot->replot();
 }
 
 void Spectrogram::setLevelsNumber(int levels)
 {
-    double step = fabs(data().range().maxValue() - data().range().minValue()) / (double)levels;
+    double step = fabs(data()->interval(Qt::ZAxis).maxValue() - data()->interval(Qt::ZAxis).minValue()) / (double)levels;
 
     QList<double> contourLevels;
-    for (double level = data().range().minValue() + step; level < data().range().maxValue();
+    for (double level = data()->interval(Qt::ZAxis).minValue() + step; level < data()->interval(Qt::ZAxis).maxValue();
          level += step)
         contourLevels += level;
 
@@ -130,26 +131,19 @@ void Spectrogram::showColorScale(int axis, bool on)
     }
 
     // First we switch axes
-    setAxis(xAxis, yAxis);
+    setAxes(xAxis, yAxis);
 
     // Next we switch axes scales
-    QwtScaleDiv *scDiv = plot->axisScaleDiv(oldMainAxis);
-#if QWT_VERSION >= 0x050200
+    const QwtScaleDiv scDiv = plot->axisScaleDiv(oldMainAxis);
     if (axis == QwtPlot::xBottom || axis == QwtPlot::xTop)
-        plot->setAxisScale(xAxis, scDiv->lowerBound(), scDiv->upperBound());
+        plot->setAxisScale(xAxis, scDiv.lowerBound(), scDiv.upperBound());
     else if (axis == QwtPlot::yLeft || color_axis == QwtPlot::yRight)
-        plot->setAxisScale(yAxis, scDiv->lowerBound(), scDiv->upperBound());
-#else
-    if (axis == QwtPlot::xBottom || axis == QwtPlot::xTop)
-        plot->setAxisScale(xAxis, scDiv->lBound(), scDiv->hBound());
-    else if (axis == QwtPlot::yLeft || color_axis == QwtPlot::yRight)
-        plot->setAxisScale(yAxis, scDiv->lBound(), scDiv->hBound());
-#endif
+        plot->setAxisScale(yAxis, scDiv.lowerBound(), scDiv.upperBound());
 
     colorAxis = plot->axisWidget(color_axis);
-    plot->setAxisScale(color_axis, data().range().minValue(), data().range().maxValue());
+    plot->setAxisScale(color_axis, data()->interval(Qt::ZAxis).minValue(), data()->interval(Qt::ZAxis).maxValue());
     colorAxis->setColorBarEnabled(on);
-    colorAxis->setColorMap(data().range(), colorMap());
+    colorAxis->setColorMap(data()->interval(Qt::ZAxis), color_map.clone());
     if (!plot->axisEnabled(color_axis))
         plot->enableAxis(color_axis);
     colorAxis->show();
@@ -183,8 +177,8 @@ Spectrogram *Spectrogram::copy()
                           testDisplayMode(QwtPlotSpectrogram::ImageMode));
     new_s->setDisplayMode(QwtPlotSpectrogram::ContourMode,
                           testDisplayMode(QwtPlotSpectrogram::ContourMode));
-    new_s->setColorMap(colorMap());
-    new_s->setAxis(xAxis(), yAxis());
+    new_s->setCustomColorMapPointer(color_map.clone(), color_map);
+    new_s->setAxes(xAxis(), yAxis());
     new_s->setDefaultContourPen(defaultContourPen());
     new_s->setLevelsNumber(levels());
     new_s->color_map_policy = color_map_policy;
@@ -193,8 +187,8 @@ Spectrogram *Spectrogram::copy()
 
 void Spectrogram::setGrayScale()
 {
-    color_map = QwtLinearColorMap(Qt::black, Qt::white);
-    setColorMap(color_map);
+    color_map = LinearColorMap(Qt::black, Qt::white);
+    QwtPlotSpectrogram::setColorMap(color_map.clone());
     color_map_policy = GrayScale;
 
     QwtPlot *plot = this->plot();
@@ -203,13 +197,13 @@ void Spectrogram::setGrayScale()
 
     QwtScaleWidget *colorAxis = plot->axisWidget(color_axis);
     if (colorAxis)
-        colorAxis->setColorMap(data().range(), colorMap());
+        colorAxis->setColorMap(data()->interval(Qt::ZAxis), color_map.clone());
 }
 
 void Spectrogram::setDefaultColorMap()
 {
     color_map = defaultColorMap();
-    setColorMap(color_map);
+    QwtPlotSpectrogram::setColorMap(color_map.clone());
     color_map_policy = Default;
 
     QwtPlot *plot = this->plot();
@@ -218,12 +212,12 @@ void Spectrogram::setDefaultColorMap()
 
     QwtScaleWidget *colorAxis = plot->axisWidget(color_axis);
     if (colorAxis)
-        colorAxis->setColorMap(this->data().range(), this->colorMap());
+        colorAxis->setColorMap(data()->interval(Qt::ZAxis), color_map.clone());
 }
 
-void Spectrogram::setCustomColorMap(const QwtLinearColorMap &map)
+void Spectrogram::setCustomColorMap(const LinearColorMap &map)
 {
-    setColorMap(map);
+    QwtPlotSpectrogram::setColorMap(map.clone());
     color_map = map;
     color_map_policy = Custom;
 
@@ -233,12 +227,12 @@ void Spectrogram::setCustomColorMap(const QwtLinearColorMap &map)
 
     QwtScaleWidget *colorAxis = plot->axisWidget(color_axis);
     if (colorAxis)
-        colorAxis->setColorMap(this->data().range(), this->colorMap());
+        colorAxis->setColorMap(data()->interval(Qt::ZAxis), color_map.clone());
 }
 
-QwtLinearColorMap Spectrogram::defaultColorMap()
+LinearColorMap Spectrogram::defaultColorMap()
 {
-    QwtLinearColorMap colorMap(Qt::blue, Qt::red);
+    LinearColorMap colorMap(Qt::blue, Qt::red);
     colorMap.addColorStop(0.25, Qt::cyan);
     colorMap.addColorStop(0.5, Qt::green);
     colorMap.addColorStop(0.75, Qt::yellow);

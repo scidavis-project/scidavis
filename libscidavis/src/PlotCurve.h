@@ -29,6 +29,7 @@
 #ifndef PLOTCURVE_H
 #define PLOTCURVE_H
 
+#include "QwtCompat.h"
 #include <qwt_plot_curve.h>
 #include "Table.h"
 
@@ -41,6 +42,12 @@ public:
 
     int type() const { return d_type; };
     void setType(int t) { d_type = t; };
+
+    // Qwt 5 style access to the samples, kept so that the rest of the code reads the same
+    double x(int i) const { return sample(i).x(); }
+    double y(int i) const { return sample(i).y(); }
+    void setData(const double *x, const double *y, int size) { setSamples(x, y, size); }
+    void setData(const QVector<double> &x, const QVector<double> &y) { setSamples(x, y); }
 
     QRectF boundingRect() const;
 
