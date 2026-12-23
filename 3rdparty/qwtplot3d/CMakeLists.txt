@@ -31,7 +31,7 @@ if( APPLE )
   add_compile_definitions( GL_SILENCE_DEPRECATION )
 endif()
 
-find_package(QT NAMES Qt6 Qt5 COMPONENTS Core REQUIRED )
+find_package(QT NAMES Qt6 COMPONENTS Core REQUIRED )
 
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Gui REQUIRED )
 

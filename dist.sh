@@ -3,7 +3,7 @@
 # and (when WITH_PYTHON=1, default) the bundled Python in $DIST/python.
 # One exe: if $DIST/python is deleted the program simply runs without Python scripting.
 cd "$(dirname "$0")"
-# Qt 6 branch: build-qt6/ -> dist-qt6/ (the Qt 5 build and its dist/ stay untouched)
+# Qt 6 branch: build-qt6/ -> dist-qt6/ (Qt 5 lives on the branch qt5)
 BUILD=${BUILD:-build-qt6}
 DIST=${DIST:-dist-qt6}
 PREFIX=/ucrt64

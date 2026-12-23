@@ -13,3 +13,5 @@ CMakeLists.txt.user*
 /dist/
 /build-py/
 __pycache__/
+/build-qt6/
+/dist-qt6/
