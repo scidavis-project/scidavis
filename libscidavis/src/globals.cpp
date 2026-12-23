@@ -145,7 +145,7 @@ QString SciDAVis::extraVersion()
 void SciDAVis::about()
 {
     QString text = SciDAVis::copyright_string;
-    text.replace(QRegExp("\\[1\\]"), "<sup>1</sup>");
+    text.replace(QRegularExpression("\\[1\\]"), "<sup>1</sup>");
     text.replace("é", "&eacute;");
     text.replace("á", "&aacute;");
     text.replace("ö", "&ouml;");
@@ -159,12 +159,10 @@ void SciDAVis::about()
     text.replace("</h2><br><br>", "</h2>");
     text.replace("<br><h1>", "<h1>");
     text.replace("<br><h2>", "<h2>");
-    text.replace(QRegExp("(https?://[^\\s<,)]+)"), "<a href=\"\\1\">\\1</a>");
+    text.replace(QRegularExpression("(https?://[^\\s<,)]+)"), "<a href=\"\\1\">\\1</a>");
 
     Qt::WindowFlags flags = Qt::WindowTitleHint | Qt::WindowSystemMenuHint;
-#if QT_VERSION >= 0x040500
     flags |= Qt::WindowCloseButtonHint;
-#endif
     QDialog *dialog = new QDialog(0, flags);
     Ui::SciDAVisAbout ui;
     ui.setupUi(dialog);

@@ -45,15 +45,9 @@ ColorMapEditor::ColorMapEditor(QWidget *parent)
     table->setColumnCount(2);
     table->setSelectionMode(QAbstractItemView::SingleSelection);
     table->verticalHeader()->hide();
-#if QT_VERSION >= 0x050000
     table->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     table->horizontalHeader()->setSectionsClickable(false);
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-#else
-    table->verticalHeader()->setResizeMode(QHeaderView::ResizeToContents);
-    table->horizontalHeader()->setClickable(false);
-    table->horizontalHeader()->setResizeMode(QHeaderView::Stretch);
-#endif
     table->viewport()->setMouseTracking(true);
     table->viewport()->installEventFilter(this);
     table->setHorizontalHeaderLabels(QStringList() << tr("Level") << tr("Color"));
@@ -235,7 +229,7 @@ void ColorMapEditor::validateLevel(int row, int col)
 
     bool user_input_error = false;
     QString s = table->item(row, 0)->text().remove("-").remove(".").remove(",").remove("+");
-    if (s.isEmpty() || s.contains(QRegExp("\\D"))) {
+    if (s.isEmpty() || s.contains(QRegularExpression("\\D"))) {
         QMessageBox::critical(this, tr("Input Error"),
                               tr("Please enter a valid color level value!"));
         user_input_error = true;

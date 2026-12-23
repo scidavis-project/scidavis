@@ -40,7 +40,7 @@
 #include <QMessageBox>
 #include <QFileDialog>
 #include <QTextStream>
-#include <QTextCodec>
+#include <QStringConverter>
 #include <QTextBlock>
 #include <QKeyEvent>
 
@@ -485,7 +485,7 @@ QString ScriptEdit::importASCII(const QString &filename)
         return QString();
     }
     QTextStream s(&file);
-    s.setCodec(QTextCodec::codecForName("UTF-8"));
+    s.setEncoding(QStringConverter::Utf8);
     while (!s.atEnd())
         insertPlainText(s.readLine() + "\n");
     file.close();
@@ -526,7 +526,7 @@ QString ScriptEdit::exportASCII(const QString &filename)
         }
 
         QTextStream t(&f);
-        t.setCodec(QTextCodec::codecForName("UTF-8"));
+        t.setEncoding(QStringConverter::Utf8);
         t << toPlainText();
         f.close();
     }

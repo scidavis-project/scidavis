@@ -42,7 +42,7 @@
 #include <QMessageBox>
 #include <QDateTime>
 #include <QTextStream>
-#include <QTextCodec>
+#include <QStringConverter>
 #include <QClipboard>
 #include <QApplication>
 #include <QPainter>
@@ -553,7 +553,7 @@ QString Table::saveToString(const QString &geometry)
 void Table::saveToDevice(QIODevice *device, const QString &geometry)
 {
     QTextStream stream(device);
-    stream.setCodec(QTextCodec::codecForName("UTF-8"));
+    stream.setEncoding(QStringConverter::Utf8);
 
     // write start tag
     stream << "<table>\n";
@@ -577,7 +577,7 @@ void Table::saveToDevice(QIODevice *device, const QString &geometry)
     if (tmp_file.isOpen()) {
         tmp_file.seek(0);
         QTextStream count(&tmp_file);
-        count.setCodec(QTextCodec::codecForName("UTF-8"));
+        count.setEncoding(QStringConverter::Utf8);
         while (!count.atEnd())
             xml_chars += count.read(1024).length();
     } else
@@ -1044,7 +1044,7 @@ bool Table::exportASCII(const QString &fname, const QString &separator, bool wit
 
     if (withLabels) {
         QStringList header = colNames();
-        QStringList ls = header.filter(QRegExp("\\D"));
+        QStringList ls = header.filter(QRegularExpression("\\D"));
         if (exportSelection) {
             for (i = 1; i < selectedCols; i++) {
                 if (ls.count() > 0)
@@ -1197,11 +1197,7 @@ void Table::restore(const QStringList &list_in)
     temp_list.removeFirst();
     importV0x0001XXHeader(temp_list);
 
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
     setColWidths((*iterator).right((*iterator).length() - 9).split("\t", Qt::SkipEmptyParts));
-#else
-    setColWidths((*iterator).right((*iterator).length() - 9).split("\t", QString::SkipEmptyParts));
-#endif
     iterator++;
 
     temp_list = (*iterator++).split("\t");

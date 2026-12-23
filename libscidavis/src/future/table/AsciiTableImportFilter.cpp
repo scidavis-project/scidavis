@@ -34,7 +34,7 @@
 #include "core/datatypes/String2DoubleFilter.h"
 
 #include <QTextStream>
-#include <QTextCodec>
+#include <QStringConverter>
 #include <QStringList>
 #include <QLocale>
 
@@ -134,9 +134,9 @@ struct SciDaVisTextStream
         }
         QString r;
         {
-            QTextCodec::ConverterState st;
-            r = QTextCodec::codecForName("UTF-8")->toUnicode(bytes.constData(), bytes.size(), &st);
-            if (st.invalidChars > 0)
+            QStringDecoder utf8(QStringConverter::Utf8, QStringConverter::Flag::Stateless);
+            r = utf8.decode(bytes);
+            if (utf8.hasError())
                 r = QString::fromLocal8Bit(bytes);
         }
         raw = r;

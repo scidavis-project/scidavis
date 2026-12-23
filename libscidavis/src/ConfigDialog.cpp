@@ -52,7 +52,7 @@
 #include <QDoubleSpinBox>
 #include <QRadioButton>
 #include <QStyleFactory>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QMessageBox>
 #include <QTranslator>
 #include <QApplication>
@@ -914,11 +914,7 @@ void ConfigDialog::languageChange()
     QFontMetrics fm(itemsList->font());
     int width = 32, i;
     for (i = 0; i < itemsList->count(); i++) {
-#if QT_VERSION < QT_VERSION_CHECK(5, 11, 0)
-        auto newWidth = fm.width(itemsList->item(i)->text());
-#else
         auto newWidth = fm.horizontalAdvance(itemsList->item(i)->text());
-#endif
         if (newWidth > width)
             width = newWidth;
     }
@@ -1168,7 +1164,7 @@ void ConfigDialog::apply()
     sep.replace(tr("SPACE"), " ");
     sep.replace("\\s", " ");
 
-    if (sep.contains(QRegExp("[0-9.eE+-]")) != 0) {
+    if (sep.contains(QRegularExpression("[0-9.eE+-]")) != 0) {
         QMessageBox::warning(
                 0, tr("Import options error"),
                 tr("The separator must not contain the following characters: 0-9eE.+-"));
@@ -1320,11 +1316,7 @@ void ConfigDialog::apply()
     QFontMetrics fm(itemsList->font());
     int width = 32, i;
     for (i = 0; i < itemsList->count(); i++) {
-#if QT_VERSION < QT_VERSION_CHECK(5, 11, 0)
-        auto newWidth = fm.width(itemsList->item(i)->text());
-#else
         auto newWidth = fm.horizontalAdvance(itemsList->item(i)->text());
-#endif
         if (newWidth > width)
             width = newWidth;
     }
