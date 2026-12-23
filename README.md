@@ -1,5 +1,7 @@
 # What is SciDAVis?
 
+[![Support the author](https://img.shields.io/badge/Support-monobank%20jar-ffcc00?logo=buymeacoffee&logoColor=black)](https://send.monobank.ua/jar/7EiyaxfeWZ) — SciDAVis is free; if it saves you time, a small donation helps to keep it going.
+
 SciDAVis is a free application for <i>Sci</i>entific <i>D</i>ata <i>A</i>nalysis and <i>Vis</i>ualization.
 
 [![Build Status](https://travis-ci.org/highperformancecoder/scidavis.svg?branch=master)](https://travis-ci.org/highperformancecoder/scidavis)
@@ -80,6 +82,7 @@ Tilman Benkert[1],
 Knut Franke,
 Miquel Garriga,
 Arun Narayanankutty,
+Sergiy M. Ponomarenko (sergiokapone; since 3.0, Qt 6 port),
 Russell Standish,
 
 ## Documentation

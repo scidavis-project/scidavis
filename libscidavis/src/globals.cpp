@@ -63,7 +63,7 @@ Updates: Help > Search for Updates looks at the releases on GitHub when you choo
 The following people have written parts of the SciDAVis source code, ranging from a few lines to large chunks.\n\
 In alphabetical order.\n\
 \n\
-Tilman Benkert[1], Knut Franke, Miquel Garriga, Arun Narayanankutty, Dmitriy Pozitron, Russell Standish\n\
+Tilman Benkert[1], Knut Franke, Miquel Garriga, Arun Narayanankutty, Sergiy M. Ponomarenko (sergiokapone; since 3.0, Qt 6 port), Dmitriy Pozitron, Russell Standish\n\
 \n\
 --- Documentation ---\n\
 \n\
