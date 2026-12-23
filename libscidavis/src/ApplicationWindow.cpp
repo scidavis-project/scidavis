@@ -167,6 +167,7 @@
 #include <QStatusBar>
 #include <QToolButton>
 #include <QPainter>
+#include <QStyleHints>
 #include <QHash>
 #include <QSignalMapper>
 #include <QUndoStack>
@@ -11171,6 +11172,9 @@ void ApplicationWindow::applyTheme()
 {
     const bool dark = (appTheme == 1);
 
+    // Qt 6 follows the Windows light/dark setting; the program's own theme choice wins
+    QGuiApplication::styleHints()->setColorScheme(dark ? Qt::ColorScheme::Dark
+                                                       : Qt::ColorScheme::Light);
     qApp->setStyle(dark ? QStringLiteral("Fusion") : appStyle);
 
     QPalette pal;
