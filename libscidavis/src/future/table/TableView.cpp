@@ -65,8 +65,6 @@
 #include <QMenu>
 #include "ApplicationWindow.h"
 
-#ifndef LEGACY_CODE_0_2_x
-
 namespace {
 // The list of a combo box opens over the current item (Fusion), so it went down for one box and up
 // for the other. These two boxes sit low in the panel: always open the list upwards.
@@ -96,6 +94,8 @@ private:
     QComboBox *d_box;
 };
 } // namespace
+
+#ifndef LEGACY_CODE_0_2_x
 TableView::TableView(future::Table *table) : d_table(table)
 #else
 TableView::TableView(const QString &label, QWidget *parent, const QString name, Qt::WindowFlags f)

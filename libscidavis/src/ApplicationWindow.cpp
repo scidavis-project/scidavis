@@ -11055,8 +11055,11 @@ public:
     }
     void applyAll(QTabBar *tb)
     {
+        // only buttons that do not have it yet: setStyle() polishes the button, which Qt 6 reports
+        // to the tab bar as ChildPolished, i.e. straight back here (an endless loop)
         for (QAbstractButton *b : tb->findChildren<QAbstractButton *>())
-            b->setStyle(d_style);
+            if (b->style() != d_style)
+                b->setStyle(d_style);
     }
     bool eventFilter(QObject *o, QEvent *e) override
     {
@@ -11500,7 +11503,7 @@ void ApplicationWindow::createActions()
     connect(actionAddImage, SIGNAL(triggered()), this, SLOT(addImage()));
 
     d_plot_mapper = new QSignalMapper;
-    connect(d_plot_mapper, SIGNAL(mapped(int)), this, SLOT(selectPlotType(int)));
+    connect(d_plot_mapper, SIGNAL(mappedInt(int)), this, SLOT(selectPlotType(int)));
 
     actionPlotL = new QAction(QIcon(QPixmap(":/lPlot.xpm")), tr("&Line"), this);
     connect(actionPlotL, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));

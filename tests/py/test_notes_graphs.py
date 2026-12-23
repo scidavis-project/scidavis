@@ -16,7 +16,7 @@ _batch_reached = True
 
 
 def tests():
-    from PyQt6 import QtWidgets
+    from PyQt6 import QtWidgets, QtTest, QtGui
 
     @case
     def batch_errors_do_not_block():
@@ -48,6 +48,28 @@ def tests():
         bars[0].actions()[1].trigger()          # Run all
         from PyQt6 import QtTest
         QtTest.QTest.qWait(300)
+
+    @case
+    def plot_buttons_build_a_graph_from_the_selected_columns():
+        # the toolbar / menu action of a plot type, like a click (a dead signal-slot link of the
+        # plot-type mapper made these buttons do nothing)
+        t = M.newTable("Btn", 2, 5)
+        for i in range(5):
+            t.setCell(1, i + 1, i); t.setCell(2, i + 1, i * i)
+        select_columns(t, [2])
+        M.app.setActiveWindow(t) if hasattr(M.app, "setActiveWindow") else None
+        names = ("Line", "Линия", "Лінія")
+        acts = [a for a in M.app.findChildren(QtGui.QAction) if a.text().replace("&", "") in names]
+        check("the Line action exists", len(acts) >= 1, len(acts))
+        count = lambda: len(M.app.findChildren(QtWidgets.QMdiSubWindow))
+        before = count()
+        for a in acts:                       # the plot-type action is the one that builds a graph
+            a.trigger()
+            QtTest.QTest.qWait(300)
+            if count() > before:
+                break
+        after = count()
+        check("a graph window appeared", after == before + 1, (before, after))
 
     @case
     def axes_are_named_after_the_columns():
