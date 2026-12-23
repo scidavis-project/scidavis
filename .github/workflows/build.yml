@@ -56,7 +56,7 @@ jobs:
       - name: The program is built
         run: ls build/scidavis/scidavis.exe
 
-      - name: Assemble the portable folder (the tests run from it: Python library and modules next to the exe)
+      - name: Assemble the portable folder (tests run from it, with Python next to the exe)
         run: BUILD=build DIST=dist-qt6 bash dist.sh
 
       - name: Run automated test suite
