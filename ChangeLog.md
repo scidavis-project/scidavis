@@ -11,6 +11,7 @@
 - Find a command (Ctrl+Shift+P): search over all menus in a box at the top of the window, the last used commands first; it can be switched off in Preferences.
 - Start page with recent projects, import and examples; it can be switched off.
 - Graph properties panel (View menu): curve, symbols, axes and titles, applied at once.
+- Jupyter notebooks (.ipynb) open as a note with `# %%` cells (File > Open, drop, import in a note) and a note is exported as a notebook; results are not shown, but stay in a notebook that is saved over for the cells that did not change.
 - Find and replace in notes and scripts (Ctrl+F, Ctrl+H, F3).
 - Statistics of the selected cells in the status bar.
 - Text files dropped on the window: preview with the guessed separator, decimal sign and header.

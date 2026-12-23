@@ -4,6 +4,7 @@
     Description          : The code editor of notes / scripts (QScintilla)
  ***************************************************************************/
 #include "CodeEdit.h"
+#include "Notebook.h"
 #include "ScriptEdit.h" // keeps the font of both kinds of editors
 #include "Note.h"
 
@@ -794,6 +795,7 @@ QString CodeEdit::importASCII(const QString &filename)
 {
     QString filter = tr("Text") + " (*.txt *.TXT);;";
     filter += scriptEnv->fileFilter();
+    filter += tr("Jupyter notebook") + " (*.ipynb);;";
     filter += tr("All Files") + " (*)";
 
     QString f = filename;
@@ -806,6 +808,16 @@ QString CodeEdit::importASCII(const QString &filename)
         QMessageBox::critical(this, tr("Error Opening File"),
                               tr("Could not open file \"%1\" for reading.").arg(f));
         return QString();
+    }
+    if (f.endsWith(".ipynb", Qt::CaseInsensitive)) {
+        QString error;
+        const QString cells = Notebook::toNote(file.readAll(), d_kind == Markdown, &error);
+        if (!error.isEmpty()) {
+            QMessageBox::critical(this, tr("Error Opening File"), f + "\n\n" + error);
+            return QString();
+        }
+        replaceSelectedText(cells);
+        return f;
     }
     QTextStream s(&file);
     s.setEncoding(QStringConverter::Utf8);
@@ -821,6 +833,7 @@ QString CodeEdit::exportASCII(const QString &filename)
 {
     QString filter = tr("Text") + " (*.txt *.TXT);;";
     filter += scriptEnv->fileFilter();
+    filter += tr("Jupyter notebook") + " (*.ipynb);;";
     filter += tr("All Files") + " (*)";
 
     QString selectedFilter;
@@ -836,6 +849,13 @@ QString CodeEdit::exportASCII(const QString &filename)
             fn.append(".txt");
         else if (selectedFilter.contains(".py"))
             fn.append(".py");
+        else if (selectedFilter.contains(".ipynb"))
+            fn.append(".ipynb");
+    }
+    QByteArray notebook;
+    if (fn.endsWith(".ipynb", Qt::CaseInsensitive)) {
+        QFile old(fn);
+        notebook = Notebook::fromNote(text(), d_kind == Markdown, old.open(QIODevice::ReadOnly) ? old.readAll() : QByteArray());
     }
     QFile f(fn);
     if (!f.open(QIODevice::WriteOnly)) {
@@ -844,6 +864,12 @@ QString CodeEdit::exportASCII(const QString &filename)
                                  "that you have the right to write to this location!")
                                       .arg(fn));
         return QString();
+    }
+    if (!notebook.isEmpty()) {
+        const bool written = f.write(notebook) == notebook.size() && f.flush();
+        if (!written)
+            QMessageBox::critical(nullptr, tr("File Save Error"), fn + "\n\n" + f.errorString());
+        return written ? fn : QString();
     }
     QTextStream t(&f);
     t.setEncoding(QStringConverter::Utf8);

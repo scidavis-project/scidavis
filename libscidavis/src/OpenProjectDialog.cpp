@@ -52,6 +52,7 @@ OpenProjectDialog::OpenProjectDialog(QWidget *parent, bool extended, Qt::WindowF
             << tr("Origin 3.5 project") + " (*.org *.ORG)"
 #endif
             << tr("Backup files") + " (*.sciprj~)"
+            << tr("Jupyter notebook") + " (*.ipynb)"
             //<< tr("Python Source") + " (*.py *.PY)"
             << tr("All files") + " (*)";
     setNameFilters(filters);

@@ -10854,6 +10854,10 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>OpenProjectDialog</name>
     <message>
+        <source>Jupyter notebook</source>
+        <translation>Блокнот Jupyter</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/OpenProjectDialog.cpp" line="42"/>
         <source>Open Project</source>
         <translation>Відкрити проєкт</translation>
@@ -15579,6 +15583,10 @@ floating point values
 <context>
     <name>CodeEdit</name>
     <message>
+        <source>Jupyter notebook</source>
+        <translation>Блокнот Jupyter</translation>
+    </message>
+    <message>
         <source>&amp;Undo</source>
         <translation>&amp;Скасувати</translation>
     </message>
@@ -16135,6 +16143,13 @@ floating point values
     <message>
         <source>Replaced: %1</source>
         <translation>Замінено: %1</translation>
+    </message>
+</context>
+<context>
+    <name>Notebook</name>
+    <message>
+        <source>This file is not a Jupyter notebook, or it is damaged.</source>
+        <translation>Цей файл не є блокнотом Jupyter або пошкоджений.</translation>
     </message>
 </context>
 </TS>

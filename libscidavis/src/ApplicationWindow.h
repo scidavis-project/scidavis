@@ -253,6 +253,8 @@ public slots:
     void changeAppStyle(const QString &s);
     void applyTheme();
     void applyTabbedWindows(bool on);
+    //! A Jupyter notebook as a new Python note of this project (null: cannot be read)
+    Note *openNotebook(const QString &fn);
     //! Ctrl+Shift+P and its entries; saved in the settings
     void setCommandPaletteEnabled(bool on);
     static bool commandPaletteEnabled();

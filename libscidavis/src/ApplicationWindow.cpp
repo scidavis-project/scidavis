@@ -3806,6 +3806,11 @@ void ApplicationWindow::open()
     workingDir = open_dialog->directory().path();
     settings.setValue("/General/Dialogs/LastUsedOriginLocale", open_dialog->codec());
 
+    if (open_dialog->selectedFiles()[0].endsWith(".ipynb", Qt::CaseInsensitive)) {
+        openNotebook(open_dialog->selectedFiles()[0]);
+        return;
+    }
+
     switch (open_dialog->openMode()) {
     case OpenProjectDialog::NewProject: {
         QString fn = open_dialog->selectedFiles()[0];
@@ -3864,8 +3869,26 @@ void ApplicationWindow::open()
     }
 }
 
+Note *ApplicationWindow::openNotebook(const QString &fn)
+{
+    static const QRegularExpression bad("[^\\w.\\- ]", QRegularExpression::UseUnicodePropertiesOption);
+    const QString base = QFileInfo(fn).completeBaseName().replace(bad, "_");
+    QString name = base + ".py";
+    for (int i = 2; alreadyUsedName(name); ++i)
+        name = QString("%1_%2.py").arg(base).arg(i);
+    Note *n = newNote(name);
+    if (n->importASCII(fn).isEmpty()) {
+        n->askOnCloseEvent(false);
+        n->close();
+        return nullptr;
+    }
+    return n;
+}
+
 ApplicationWindow *ApplicationWindow::open(const QString &fn, const QStringList &scriptArgs)
 {
+    if (fn.endsWith(".ipynb", Qt::CaseInsensitive))
+        return openNotebook(fn) ? this : nullptr;
     if (fn.endsWith(".opj", Qt::CaseInsensitive) || fn.endsWith(".ogm", Qt::CaseInsensitive)
         || fn.endsWith(".ogw", Qt::CaseInsensitive) || fn.endsWith(".ogg", Qt::CaseInsensitive)
         || fn.endsWith(".org", Qt::CaseInsensitive))
@@ -8965,6 +8988,8 @@ void ApplicationWindow::dropEvent(QDropEvent *e)
                 || ext == "opj" || ext == "qti" || ext == "qti.gz" || ext == "ogm" || ext == "ogw"
                 || ext == "ogg" || ext == "org") {
                 open(fileName);
+            } else if (fileName.endsWith(".ipynb", Qt::CaseInsensitive)) {
+                openNotebook(fileName);
             } else if (ext == "csv" || ext == "dat" || ext == "txt" || ext == "tsv") {
                 asciiFiles << fileName;
             } else if (ext == "bmp" || ext == "bw" || ext == "eps" || ext == "epsf" || ext == "epsi"
