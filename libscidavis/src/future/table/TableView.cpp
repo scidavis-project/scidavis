@@ -44,6 +44,7 @@
 #include "core/datatypes/Double2DateTimeFilter.h"
 
 #include <QKeyEvent>
+#include <QMouseEvent>
 #include <QtDebug>
 #include <QHeaderView>
 #include <QRect>
@@ -155,7 +156,7 @@ void TableView::init()
     v_header->setSectionResizeMode(QHeaderView::Interactive);
     v_header->setSectionsMovable(false);
     d_horizontal_header->setSectionResizeMode(QHeaderView::Interactive);
-    d_horizontal_header->setSectionsMovable(true);
+    d_horizontal_header->setSectionsMovable(false); // moved only with Alt held down (see eventFilter)
 #else
     v_header->setResizeMode(QHeaderView::Interactive);
     v_header->setMovable(false);
@@ -171,6 +172,7 @@ void TableView::init()
 
     v_header->installEventFilter(this);
     d_horizontal_header->installEventFilter(this);
+    d_horizontal_header->viewport()->installEventFilter(this);
     d_view_widget->installEventFilter(this);
 
     connect(d_model, SIGNAL(headerDataChanged(Qt::Orientation, int, int)), d_view_widget,
@@ -947,6 +949,14 @@ void TableView::getCurrentCell(int *row, int *col)
 bool TableView::eventFilter(QObject *watched, QEvent *event)
 {
     QHeaderView *v_header = d_view_widget->verticalHeader();
+
+    // As in Origin and Excel: a plain click or drag on a column header selects columns; a column is
+    // moved only by dragging its header with Alt held down.
+    if (watched == d_horizontal_header->viewport() && event->type() == QEvent::MouseButtonPress) {
+        const bool alt = static_cast<QMouseEvent *>(event)->modifiers() & Qt::AltModifier;
+        d_horizontal_header->setSectionsMovable(alt);
+        return false;
+    }
 
     if (d_table && event->type() == QEvent::ContextMenu) {
         QContextMenuEvent *cm_event = static_cast<QContextMenuEvent *>(event);
