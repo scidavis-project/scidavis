@@ -89,9 +89,18 @@ def tests():
                 s.setSmoothPoints(3)
             s.run()
             _, oy = newest_curve(l)
-            # Savitzky-Golay pads the edges with zeros on purpose (legacy behaviour), so look inside
-            inner = oy[4:-4]
+            # Savitzky-Golay is exact for constants up to the first and last point
+            inner = oy if method != 1 else oy
             check("smoothing method %d keeps a constant" % method, all(abs(y - 5) < 1e-9 for y in inner), inner[:4])
+
+    @case
+    def savitzky_golay_keeps_a_cubic_to_the_edges():
+        cub = [0.01 * x ** 3 - 0.2 * x ** 2 + x + 3 for x in xs]
+        t, g, l, c = make("sgcubic", xs, cub)
+        s = M.SmoothFilter(l, c); s.setMethod(1); s.setSmoothPoints(3, 3); s.setPolynomOrder(3); s.run()
+        _, oy = newest_curve(l)
+        err = max(abs(a - b) for a, b in zip(oy, cub))
+        check("a cubic passes the order-3 filter unchanged, edges included", err < 1e-8, err)
 
     @case
     def smoothing_reduces_noise():

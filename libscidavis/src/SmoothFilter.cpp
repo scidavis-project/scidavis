@@ -272,21 +272,13 @@ void SmoothFilter::smoothSavGol(std::vector<double>&, std::vector<double>&  y_in
     // it)
     std::vector<double> result(y_inout.size());
 
-    // near left edge: use interpolation of (points) left-most input values
-    // i.e. we deviate from the specified left/right points to use
-    /*
-    for (int i=0; i<d_left_points; i++) {
-            double convolution = 0.0;
-            for (int k=0; k<points; k++)
-                    convolution += gsl_matrix_get(h, i, k) * y_inout[k];
-            result[i] =  convolution;
-    }
-    */
-    // legacy behaviour: handle left edge by zero padding
+    // near the left edge: evaluate the polynomial fitted to the (points) left-most input values
+    // (row i of h gives the smoothed value at position i of the window); this keeps polynomials
+    // up to the chosen order exact up to the first point, instead of padding with zeros
     for (int i = 0; i < d_left_points; i++) {
         double convolution = 0.0;
-        for (int k = d_left_points - i; k < points; k++)
-            convolution += gsl_matrix_get(h, d_left_points, k) * y_inout[i - d_left_points + k];
+        for (int k = 0; k < points; k++)
+            convolution += gsl_matrix_get(h, i, k) * y_inout[k];
         result[i] = convolution;
     }
     // central part: convolve with fixed row of h (as given by number of left points to use)
@@ -296,11 +288,12 @@ void SmoothFilter::smoothSavGol(std::vector<double>&, std::vector<double>&  y_in
             convolution += gsl_matrix_get(h, d_left_points, k) * y_inout[i - d_left_points + k];
         result[i] = convolution;
     }
-    // legacy behaviour: handle right edge by zero padding
+    // near the right edge: the same with the (points) right-most input values
     for (unsigned i = y_inout.size() - d_right_points; i < y_inout.size(); i++) {
+        const unsigned first = y_inout.size() - points;
         double convolution = 0.0;
-        for (unsigned k = 0; i - d_left_points + k < y_inout.size(); k++)
-            convolution += gsl_matrix_get(h, d_left_points, k) * y_inout[i - d_left_points + k];
+        for (int k = 0; k < points; k++)
+            convolution += gsl_matrix_get(h, i - first, k) * y_inout[first + k];
         result[i] = convolution;
     }
 
