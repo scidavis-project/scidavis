@@ -365,8 +365,8 @@ class Table: MyWidget
 				sipIsErr = 1;\
 				PyErr_Format(PyExc_ValueError, "There's no column named %s in table %s!", PYUNICODE_AsUTF8(tmp),\
 						sipCpp->name().toUtf8().constData());\
-				Py_DECREF(tmp);\
 			}\
+			Py_DECREF(tmp);\
 		}\
 	 }
 #define CHECK_TABLE_ROW(arg)\
@@ -502,14 +502,17 @@ public:
   for (int i=0; i<n; i++) {
 	  PyObject *str = PyObject_Str(PyTuple_GET_ITEM(a0,i));
 	  if (str) {
-		  cols << sipCpp->column(PYUNICODE_AsUTF8(str));
+		  Column *c = sipCpp->column(PYUNICODE_AsUTF8(str));
+		  if (c)
+			  cols << c;
 		  Py_DECREF(str);
 	  } else {
 		  sipIsErr = 1;
 		  break;
 	  }
   }
-  sipCpp->d_future_table->sortColumns(lead, cols, a2==0);
+  if (!sipIsErr)
+	  sipCpp->d_future_table->sortColumns(lead, cols, a2==0);
 %End
 	void setCommand(SIP_PYOBJECT, const QString&) /Deprecated/;
 %MethodCode
@@ -1063,7 +1066,8 @@ public:
   Legend* newLegend(const QString&);
   void setLegend(const QString&);
 %MethodCode
-  sipCpp->legend()->setText(*a0);
+  if (Legend *lg = sipCpp->legend())
+      lg->setText(*a0);
 %End
 
   Legend* legend();
@@ -1111,17 +1115,18 @@ public:
          sipIsErr=1;
          PyErr_Format(PyExc_ValueError, "Invalid axis attachment!");\
     }
-	if (a0>=sipCpp->curves())
+	if (a0 < 0 || a0 >= sipCpp->curves())
 	{
          sipIsErr=1;
-         PyErr_Format(PyExc_ValueError, "Invalid curve index! is %d, should be less than %d",a0,sipCpp->curves());\
+         PyErr_Format(PyExc_ValueError, "Invalid curve index! is %d, should be in [0, %d)",a0,sipCpp->curves());\
 	}
 	if (sipIsErr == 0)
 	{
-        QwtPlotItem* pItem;
-		pItem = sipCpp->plotItem(a0);
-		pItem->setAxes(a1, a2);
-		sipCpp->setAutoScale();
+        QwtPlotItem* pItem = sipCpp->plotItem(a0);
+        if (pItem) {
+            pItem->setAxes(a1, a2);
+            sipCpp->setAutoScale();
+        }
 	}
 %End
 
@@ -1335,19 +1340,21 @@ public:
     QStringList l;
     l << *a1;
     sipRes = sipCpp->multilayerPlot(a0, l, a2);
-    if (a3 >= 0) {
+    if (sipRes && sipRes->activeGraph() && a3 >= 0) {
        QwtPlotCurve * c = sipRes->activeGraph()->curve(0);
-       QPen pen = c->pen();
-       pen.setColor(ColorButton::color(a3));
-       c->setPen(pen);
-		 Symbol symbol = curveSymbol(c);
-		 pen = symbol.pen();
-		 pen.setColor(ColorButton::color(a3));
-		 symbol.setPen(pen);
-		 QBrush brush = symbol.brush();
-		 brush.setColor(ColorButton::color(a3));
-		 symbol.setBrush(brush);
-		 c->setSymbol(symbol.clone());
+       if (c) {
+           QPen pen = c->pen();
+           pen.setColor(ColorButton::color(a3));
+           c->setPen(pen);
+           Symbol symbol = curveSymbol(c);
+           pen = symbol.pen();
+           pen.setColor(ColorButton::color(a3));
+           symbol.setPen(pen);
+           QBrush brush = symbol.brush();
+           brush.setColor(ColorButton::color(a3));
+           symbol.setBrush(brush);
+           c->setSymbol(symbol.clone());
+       }
     }
   }
 %End
@@ -1430,8 +1437,9 @@ for (int i=0; i<n; i++) {
   } else
     values[i] = 0;
 }
-sipCpp->setInitialGuesses(values);
-delete values;
+if (!sipIsErr)
+  sipCpp->setInitialGuesses(values);
+delete[] values;
 %End
 
   virtual void guessInitialValues();
@@ -1497,10 +1505,12 @@ ApplicationWindow *sipscidavis_app()
 {
   int iserr = 0;
   PyObject *me = PyImport_ImportModule("scidavis");
+  if (!me)
+    return NULL;
   PyObject *mydict = PyModule_GetDict(me);
-  PyObject *pyapp = PyDict_GetItemString(mydict,"app");
+  PyObject *pyapp = mydict ? PyDict_GetItemString(mydict,"app") : NULL;
   Py_DECREF(me);
-  if (sipCanConvertToType(pyapp, sipType_ApplicationWindow, SIP_NOT_NONE))
+  if (pyapp && sipCanConvertToType(pyapp, sipType_ApplicationWindow, SIP_NOT_NONE))
     return (ApplicationWindow*) sipConvertToType(pyapp, sipType_ApplicationWindow, NULL, SIP_NOT_NONE, NULL, &iserr);
   else
     return NULL;
@@ -1630,7 +1640,8 @@ public:
       l << item;
     else
       sipIsErr = 1;
-  sipCpp->setParametersList(l);
+  if (!sipIsErr)
+    sipCpp->setParametersList(l);
 %End
   // TODO: make it accept Python callables
   void setFormula(const QString&);

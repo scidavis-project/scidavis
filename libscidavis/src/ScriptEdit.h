@@ -92,6 +92,7 @@ signals:
 protected:
     virtual void contextMenuEvent(QContextMenuEvent *e);
     virtual void keyPressEvent(QKeyEvent *e);
+    void changeEvent(QEvent *e) override;
 
 private:
     //! The cell around \a at: from the line after the previous "# %%" to the line before the next

@@ -52,7 +52,12 @@ public:
     void setType(int t) { d_type = t; };
 
     // Qwt 5 style access to the samples, kept so that the rest of the code reads the same
-    double x(int i) const { return sample(i).x(); }
+    double x(int i) const
+    {
+        if (i == 0 && dataSize() == 0 && d_has_single_x)
+            return d_single_x;
+        return sample(i).x();
+    }
     double y(int i) const { return sample(i).y(); }
     void setData(const double *x, const double *y, int size) { setSamples(x, y, size); }
 
@@ -66,6 +71,8 @@ public:
     void setData(const QVector<double> &x, const QVector<double> &y) { setSamples(x, y); }
     void setData(const QwtSingleArrayData &d)
     {
+        d_single_x = d.d_x;
+        d_has_single_x = true;
         setSamples(QVector<double>(d.d_y.size(), d.d_x), d.d_y);
     }
 
@@ -73,6 +80,8 @@ public:
 
 protected:
     int d_type;
+    double d_single_x = 0.0;
+    bool d_has_single_x = false;
 };
 
 class DataCurve : public PlotCurve

@@ -1471,17 +1471,20 @@ void Graph::exportPainter(QPainter &painter, bool keepAspect, QRect rect, QSize 
     if (size == QSize())
         size = d_plot->size();
     if (rect == QRect())
-        rect = QRect(QPoint(0, 0), size);
-    if (keepAspect) {
+        rect = QRect(QPoint(0, 0), d_plot->size());
+    if (keepAspect && rect.width() > 0 && rect.height() > 0) {
         QSize scaled = rect.size();
         scaled.scale(size, Qt::KeepAspectRatio);
         size = scaled;
     }
 
-    painter.scale((double)size.width() / (double)rect.width(),
-                  (double)size.height() / (double)rect.height());
+    painter.save();
+    if (rect.width() > 0 && rect.height() > 0)
+        painter.scale((double)size.width() / (double)rect.width(),
+                      (double)size.height() / (double)rect.height());
 
     print(&painter, rect);
+    painter.restore();
 }
 
 int Graph::selectedCurveID()
@@ -2368,8 +2371,11 @@ QString Graph::saveCurves()
 
                 s += saveCurveLayout(i);
                 s += QString::number(c->xAxis()) + "\t" + QString::number(c->yAxis()) + "\t";
-                s += QString::number(static_cast<DataCurve *>(c)->startRow()) + "\t"
-                        + QString::number(static_cast<DataCurve *>(c)->endRow()) + "\t";
+                if (c->type() == Function)
+                    s += "0\t-1\t";
+                else
+                    s += QString::number(static_cast<DataCurve *>(c)->startRow()) + "\t"
+                            + QString::number(static_cast<DataCurve *>(c)->endRow()) + "\t";
                 s += QString::number(c->isVisible()) + "\n";
                 if (c->type() == Function) {
                     s += "<formula>\n"
@@ -2882,7 +2888,7 @@ void Graph::setCurveType(int curve_index, CurveType type, bool update)
         }
 
         old_curve->clearErrorBars();
-        if (int i = d_fit_curves.indexOf(old_curve) >= 0)
+        if (int i = d_fit_curves.indexOf(old_curve); i >= 0)
             d_fit_curves.replace(i, new_curve);
 
         d_plot->removeCurve(c_keys[curve_index]);
@@ -2907,7 +2913,7 @@ void Graph::updateCurveLayout(int index, const CurveLayout *cL)
     DataCurve *c = (DataCurve *)this->curve(index);
     if (!c)
         return;
-    if (c_type.isEmpty() || (int)c_type.size() < index)
+    if (c_type.isEmpty() || index < 0 || index >= (int)c_type.size())
         return;
 
     QPen pen = QPen(ColorButton::color(cL->symCol), cL->penWidth, Qt::SolidLine);
@@ -3236,7 +3242,7 @@ bool Graph::insertCurvesList(Table *w, const QStringList &names, int style, int 
                 CurveLayout cl = initCurveLayout(type_of_i, otherCurves.size());
                 cl.sSize = sSize;
                 cl.lWidth = lWidth;
-                updateCurveLayout(i, &cl);
+                updateCurveLayout(n_curves - 1, &cl);
             } else
                 return false;
         }
@@ -3383,6 +3389,8 @@ void Graph::updateScale()
 {
     const QwtScaleDiv *scDiv = &d_plot->axisScaleDiv(QwtPlot::xBottom);
     QList<double> lst = scDiv->ticks(QwtScaleDiv::MajorTick);
+    if (lst.size() < 2)
+        return;
 
     double step = fabs(lst[1] - lst[0]);
 
@@ -3445,9 +3453,9 @@ void Graph::removePie()
 
 void Graph::removeCurves(const QString &s)
 {
-    QList<int> keys = d_plot->curveKeys();
-    for (int i = 0; i < (int)keys.count(); i++) {
-        QwtPlotItem *it = d_plot->plotItem(keys[i]);
+    const QRegularExpression re("\\b" + QRegularExpression::escape(s) + "\\b");
+    for (int i = n_curves - 1; i >= 0; --i) {
+        QwtPlotItem *it = plotItem(i);
         if (!it)
             continue;
 
@@ -3461,7 +3469,7 @@ void Graph::removeCurves(const QString &s)
         if (((PlotCurve *)it)->type() == Function)
             continue;
 
-        if (((DataCurve *)it)->plotAssociation().contains(QRegularExpression("\b" + s + "\b")))
+        if (((DataCurve *)it)->plotAssociation().contains(re))
             removeCurve(i);
     }
     d_plot->replot();
@@ -3615,8 +3623,9 @@ void Graph::zoom(bool on)
     d_zoomer[0]->setEnabled(on);
     d_zoomer[1]->setEnabled(on);
     for (int i = 0; i < n_curves; i++) {
-        Spectrogram *sp = (Spectrogram *)this->curve(i);
-        if (sp && sp->rtti() == QwtPlotItem::Rtti_PlotSpectrogram) {
+        QwtPlotItem *it = this->plotItem(i);
+        if (it && it->rtti() == QwtPlotItem::Rtti_PlotSpectrogram) {
+            Spectrogram *sp = static_cast<Spectrogram *>(it);
             if (sp->colorScaleAxis() == QwtPlot::xBottom || sp->colorScaleAxis() == QwtPlot::yLeft)
                 d_zoomer[0]->setEnabled(false);
             else
@@ -4325,6 +4334,7 @@ void Graph::showAxisContextMenu(int axis)
     menu.addAction(tr("&Hide axis"), this, SLOT(hideSelectedAxis()));
 
     QAction *gridsID = menu.addAction(tr("&Show grids"), this, SLOT(showGrids()));
+    gridsID->setCheckable(true);
     if (axis == QwtScaleDraw::LeftScale || axis == QwtScaleDraw::RightScale) {
         if (d_plot->grid()->yEnabled())
             gridsID->setChecked(true);
@@ -4489,19 +4499,21 @@ void Graph::copy(ApplicationWindow *parent, Graph *g)
             } else if (style == Box) {
                 c = new BoxCurve(cv->table(), cv->title().text(), cv->startRow(), cv->endRow());
                 ((BoxCurve *)c)->copy((const BoxCurve *)cv);
-                QwtSingleArrayData dat(x[0], y, n);
+                QwtSingleArrayData dat(n > 0 ? x[0] : 0.0, y, n);
                 c->setData(dat);
             } else
                 c = new DataCurve(cv->table(), cv->xColumnName(), cv->title().text(),
                                   cv->startRow(), cv->endRow());
 
+            if (!c)
+                continue;
             c_keys.resize(++n_curves);
-            c_keys[i] = d_plot->insertCurve(c);
+            c_keys[n_curves - 1] = d_plot->insertCurve(c);
 
             c_type.resize(n_curves);
-            c_type[i] = g->curveType(i);
+            c_type[n_curves - 1] = g->curveType(i);
 
-            if (c_type[i] != Box && c_type[i] != ErrorBars)
+            if (c_type[n_curves - 1] != Box && c_type[n_curves - 1] != ErrorBars)
                 c->setData(x.data(), y.data(), n);
 
             c->setPen(cv->pen());
@@ -5061,7 +5073,7 @@ void Graph::setAntialiasing(bool on, bool update)
     if (update) {
         QList<int> curve_keys = d_plot->curveKeys();
         for (int i = 0; i < (int)curve_keys.count(); i++) {
-            QwtPlotItem *c = d_plot->curve(curve_keys[i]);
+            QwtPlotItem *c = d_plot->plotItem(curve_keys[i]);
             if (c)
                 c->setRenderHint(QwtPlotItem::RenderAntialiased, d_antialiasing);
         }
@@ -5209,10 +5221,9 @@ int Graph::visibleCurves()
 
 QPageSize::PageSizeId Graph::minPageSize(const QPrinter &printer, const QRect &r)
 {
-    double x_margin = 0.2 / 2.54 * printer.logicalDpiX(); // 2 mm margins
-    double y_margin = 0.2 / 2.54 * printer.logicalDpiY();
-    double w_mm = 2 * x_margin + (double)(r.width()) / (double)printer.logicalDpiX() * 25.4;
-    double h_mm = 2 * y_margin + (double)(r.height()) / (double)printer.logicalDpiY() * 25.4;
+    const double margin_mm = 2.0; // 2 mm margins
+    double w_mm = 2 * margin_mm + (double)(r.width()) / (double)printer.logicalDpiX() * 25.4;
+    double h_mm = 2 * margin_mm + (double)(r.height()) / (double)printer.logicalDpiY() * 25.4;
 
     int w, h;
     if (w_mm / h_mm > 1) {

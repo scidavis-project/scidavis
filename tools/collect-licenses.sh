@@ -18,8 +18,9 @@ echo "## Libraries (*.dll next to scidavis.exe), MSYS2 packages"
 echo
 echo "| Package | Version | Licence (SPDX) | DLLs |"
 echo "|---|---|---|---|"
-for f in $D/*.dll; do b=$(basename $f); p=$(pacman -Qoq /ucrt64/bin/$b 2>/dev/null); echo "$p|$b"; done | sort |
+for f in $D/*.dll; do b=$(basename "$f"); p=$(pacman -Qoq "/ucrt64/bin/$b" 2>/dev/null); [ -n "$p" ] && echo "$p|$b"; done | sort |
 awk -F'|' '{a[$1]=a[$1] (a[$1]?", ":"") $2} END{for(k in a) print k"|"a[k]}' | sort | while IFS='|' read p dlls; do
+  [ -z "$p" ] && continue
   s=${p#mingw-w64-ucrt-x86_64-}
   info=$(LC_ALL=C pacman -Qi $p)
   v=$(echo "$info" | awk '/^Version/{sub(/^[^:]*: */,"");print}')
@@ -29,15 +30,17 @@ awk -F'|' '{a[$1]=a[$1] (a[$1]?", ":"") $2} END{for(k in a) print k"|"a[k]}' | s
     [ -d "$dir" ] && { mkdir -p $L/$s; cp -rf $dir/. $L/$s/; break; }
   done
 done
+PYV=$(ls "$D/python/lib" 2>/dev/null | grep -E '^python3\.[0-9]+$' | sort -V | tail -1)
+PYV=${PYV:-python3.14}
 echo
-echo "Python packages (python/lib/python3.14/site-packages): the licence text of each is in its *.dist-info folder."
+echo "Python packages (python/lib/$PYV/site-packages): the licence text of each is in its *.dist-info folder."
 echo
 echo "| Package | Version | Licence (from its metadata) |"
 echo "|---|---|---|"
 pq=$(LC_ALL=C pacman -Qi mingw-w64-ucrt-x86_64-python-pyqt6 2>/dev/null | awk '/^Version/{sub(/^[^:]*: */,"");print}')
 echo "| PyQt6 | ${pq:-?} | GPL-3.0 (Riverbank; MSYS2 package python-pyqt6, text in licenses/pyqt6) |"
 mkdir -p $L/pyqt6; cp -f /ucrt64/share/licenses/pyqt6/* $L/pyqt6/ 2>/dev/null
-for m in $D/python/lib/python3.14/site-packages/*.dist-info/METADATA; do
+for m in $D/python/lib/$PYV/site-packages/*.dist-info/METADATA; do
   [ -f "$m" ] || continue
   n=$(awk -F': ' '/^Name:/{print $2; exit}' $m | tr -d '\r'); v=$(awk -F': ' '/^Version:/{print $2; exit}' $m | tr -d '\r')
   l=$(awk -F': ' '/^License-Expression:/{print $2; exit}' $m | tr -d '\r')

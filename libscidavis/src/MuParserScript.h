@@ -32,6 +32,7 @@
 
 #include "Script.h"
 #include "QStringStdString.h"
+#include <QtCore/QHash>
 #include <QtCore/QMap>
 #include <muParser.h>
 
@@ -84,6 +85,8 @@ protected:
 private:
     mu::Parser m_parser;
     QMap<QString, double> m_variables;
+    QHash<QString, Column *> m_colCache;
+    double *m_varI = nullptr;
 
     static MuParserScript *s_currentInstance;
 };

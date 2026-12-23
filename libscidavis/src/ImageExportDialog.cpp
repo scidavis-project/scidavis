@@ -68,6 +68,21 @@ ImageExportDialog::ImageExportDialog(QWidget *parent, bool vector_options, bool 
 
     connect(this, SIGNAL(filterSelected(const QString &)), this,
             SLOT(updateAdvancedOptions(const QString &)));
+    connect(this, &QDialog::finished, this, [this](int) {
+        if (auto *app = qobject_cast<ApplicationWindow *>(this->parent())) {
+            app->d_extended_export_dialog = this->isExtended();
+            app->d_image_export_filter = this->selectedNameFilter();
+            app->d_export_quality = d_quality->value();
+            app->d_export_resolution = d_resolution->value();
+            app->d_export_color = d_color->isChecked();
+            app->d_export_vector_size = (int)pageSize().id();
+            app->d_keep_plot_aspect = d_keep_aspect->isChecked();
+            app->d_export_orientation = d_box_page_orientation->currentIndex();
+            app->d_export_figure = d_figure->isChecked();
+            app->d_export_figure_w = d_fig_w->value();
+            app->d_export_figure_h = figureHeightMm();
+        }
+    });
     updateAdvancedOptions(selectedNameFilter());
 }
 

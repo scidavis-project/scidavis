@@ -38,11 +38,12 @@
 #include <qwt_painter.h>
 
 #ifndef M_PI
-#define M_PI 3.141592653589793238462643;
+#define M_PI 3.141592653589793238462643
 #endif
 
 ArrowMarker::ArrowMarker()
     : d_end_arrow(true),
+      d_start_arrow(false),
       d_fill_head(true),
       d_head_angle(45),
       d_head_length(4),

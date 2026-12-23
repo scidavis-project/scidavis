@@ -43,8 +43,8 @@ ScaleDraw::ScaleDraw(const QString &s)
 ScaleDraw::ScaleDraw(const ScaleDraw &other, const QString &s)
     : QwtScaleDraw(),
       formula_string(s),
-      d_minTicks(other.majorTicksStyle()),
-      d_majTicks(other.minorTicksStyle())
+      d_minTicks(other.minorTicksStyle()),
+      d_majTicks(other.majorTicksStyle())
 {
     // QwtScaleDraw is not copyable in Qwt 6: take over what the old copy carried
     setAlignment(other.alignment());
@@ -100,6 +100,7 @@ void ScaleDraw::setLabelFormat(char f, int prec)
 {
     d_fmt = f;
     d_prec = prec;
+    invalidateCache();
 }
 
 /*!
@@ -120,7 +121,7 @@ void ScaleDraw::labelFormat(char &f, int &prec) const
     prec = d_prec;
 }
 
-void ScaleDraw::drawTick(QPainter *p, double value, int len) const
+void ScaleDraw::drawTick(QPainter *p, double value, double len) const
 {
     QwtScaleDiv scDiv = scaleDiv();
     QList<double> majTicks = scDiv.ticks(QwtScaleDiv::MajorTick);
@@ -312,10 +313,13 @@ QwtText QwtSupersciptsScaleDraw::label(double value) const
     int prec;
     labelFormat(f, prec);
 
-    QString txt = QLocale().toString(transformValue(value), 'e', prec);
+    QString txt = QLocale::c().toString(transformValue(value), 'e', prec);
     QStringList list = txt.split("e", Qt::SkipEmptyParts);
+    if (list.size() < 2)
+        return QwtText(txt);
     if (list[0].toDouble() == 0.0)
         return QString("0");
+    list[0] = QLocale().toString(list[0].toDouble(), 'f', prec);
 
     QString s = list[1];
     int l = s.length();

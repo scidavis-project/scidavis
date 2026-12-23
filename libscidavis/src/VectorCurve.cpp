@@ -53,6 +53,7 @@ VectorCurve::VectorCurve(VectorStyle style, Table *t, const QString &xColName, Q
 
     d_end_x_a = endCol1;
     d_end_y_m = endCol2;
+    vectorEnd = nullptr;
 }
 
 void VectorCurve::copy(const VectorCurve *vc)
@@ -63,7 +64,8 @@ void VectorCurve::copy(const VectorCurve *vc)
     d_headAngle = vc->d_headAngle;
     d_position = vc->d_position;
     pen = vc->pen;
-    vectorEnd = new VectorEndData(*vc->vectorEnd);
+    delete vectorEnd;
+    vectorEnd = vc->vectorEnd ? new VectorEndData(*vc->vectorEnd) : nullptr;
 }
 
 void VectorCurve::drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, const QRectF &canvasRect, int from, int to) const
@@ -87,8 +89,11 @@ void VectorCurve::drawSeries(QPainter *painter, const QwtScaleMap &xMap, const Q
 void VectorCurve::drawVector(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
                              int from, int to) const
 {
+    if (!vectorEnd)
+        return;
+    const int lim = qMin(to, qMin(int(dataSize()), int(vectorEnd->size())) - 1);
     if (d_type == Graph::VectXYAM) {
-        for (int i = from; i <= to; i++) {
+        for (int i = from; i <= lim; i++) {
             const double x0 = x(i);
             const double y0 = y(i);
             const double angle = vectorEnd->x(i);
@@ -123,7 +128,7 @@ void VectorCurve::drawVector(QPainter *painter, const QwtScaleMap &xMap, const Q
             drawArrowHead(painter, xs, ys, xe, ye);
         }
     } else {
-        for (int i = from; i <= to; i++) {
+        for (int i = from; i <= lim; i++) {
             const int xs = xMap.transform(x(i));
             const int ys = yMap.transform(y(i));
             const int xe = xMap.transform(vectorEnd->x(i));
@@ -185,6 +190,7 @@ void VectorCurve::setVectorEnd(const QString &xColName, const QString &yColName)
 
 void VectorCurve::setVectorEnd(const QVector<double> &x, const QVector<double> &y)
 {
+    delete vectorEnd;
     vectorEnd = new VectorEndData(x, y);
 }
 
@@ -230,11 +236,13 @@ void VectorCurve::fillArrowHead(bool fill)
 QRectF VectorCurve::boundingRect() const
 {
     QRectF rect = QwtPlotCurve::boundingRect();
+    if (!vectorEnd)
+        return rect;
 
     if (d_type == Graph::VectXYXY)
         rect |= vectorEnd->boundingRect();
     else {
-        int rows = abs(d_end_row - d_start_row) + 1;
+        const int rows = qMin(int(dataSize()), int(vectorEnd->size()));
         for (int i = 0; i < rows; i++) {
             double x_i = x(i);
             double y_i = y(i);

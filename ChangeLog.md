@@ -1,5 +1,14 @@
 # SciDAVis changelog (main changes)
 
+=== Release 3.5.0 - 2026-12-23 ===
+- The program now runs on Qt 6.12 and Qwt 6.3 (Qt 5 is out of support); Python scripting on PyQt6. The Qt 5 line (3.4.x) stays on the branch `qt5`.
+- Notes and scripts are edited in QScintilla: line numbers, folding, invisible characters, several cursors, Alt+Up/Down moves lines, comment/indent commands, cells with markers, context menu by note kind, Run buttons; new .py / .md notes (New Aspect menu); script editor font in Settings.
+- New SVG icon set (sharp at any size, follows the light/dark theme); the program's own theme decides light/dark; plots stay light in the dark theme.
+- Table column header like Origin (coloured role tag, comment line); window tabs can be put above the windows; Help menu; Unicode (Cyrillic) names.
+- Graphs: graph-paper default look, bigger symbols, curve styles keep their numbers in files, export button with a format menu, pgfplots export without width/height.
+- Fixes: crash on theme change, random crash with the IPython thread (GIL), plot-type buttons did nothing, endless loop in tab close buttons.
+- All 167 script checks pass on the Qt 6 build.
+
 === Release 3.4.0 - 2026-12-23 ===
 - IPython console: nothing typed is lost any more. Every command goes to `ipython-history.py` next to the
   program (Up/Down also reach earlier sessions) and, when the project is saved, into the note

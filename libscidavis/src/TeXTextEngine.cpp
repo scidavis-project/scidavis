@@ -16,6 +16,7 @@
 #include <QHash>
 #include <QList>
 #include <QPainter>
+#include <memory>
 
 #include "latex.h"
 #include "render.h"
@@ -62,7 +63,7 @@ struct Item
 {
     bool math = false;
     QString text;
-    tex::TeXRender *render = nullptr;
+    std::shared_ptr<tex::TeXRender> render;
     qreal w = 0, asc = 0, desc = 0;
 };
 
@@ -73,22 +74,20 @@ struct Layout
     QFont font;
 };
 
-tex::TeXRender *mathRender(const QString &formula, float px)
+std::shared_ptr<tex::TeXRender> mathRender(const QString &formula, float px)
 {
-    static QHash<QString, tex::TeXRender *> cache;
+    static QHash<QString, std::shared_ptr<tex::TeXRender>> cache;
     const QString key = QString::number(px, 'f', 2) + QLatin1Char('|') + formula;
     auto it = cache.constFind(key);
     if (it != cache.constEnd())
         return it.value();
-    if (cache.size() > 256) { // layouts hold no pointers across calls
-        qDeleteAll(cache);
-        cache.clear();
-    }
-    tex::TeXRender *r = nullptr;
+    if (cache.size() > 256)
+        cache.clear(); // active Layouts keep shared_ptr references alive until draw() finishes
+    std::shared_ptr<tex::TeXRender> r;
     try {
-        r = tex::LaTeX::parse(formula.toStdWString(), 100000, px, px / 3.f, 0xff000000);
+        r.reset(tex::LaTeX::parse(formula.toStdWString(), 100000, px, px / 3.f, 0xff000000));
     } catch (...) {
-        r = nullptr; // bad TeX: fall back to showing the source text
+        r.reset(); // bad TeX: fall back to showing the source text
     }
     cache.insert(key, r);
     return r;

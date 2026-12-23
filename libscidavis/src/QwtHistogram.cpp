@@ -65,7 +65,8 @@ void QwtHistogram::drawSeries(QPainter *painter, const QwtScaleMap &xMap, const 
     painter->setBrush(QwtPlotCurve::brush());
 
     const int ref = yMap.transform(baseline());
-    const int dx = abs(xMap.transform(x(from + 1)) - xMap.transform(x(from)));
+    const int dx = (to > from) ? abs(xMap.transform(x(from + 1)) - xMap.transform(x(from)))
+                               : qMax(10, int(canvasRect.width() / 5.0));
     const int bar_width = int(dx * (1 - gap() * 0.01));
     const int half_width = int(0.5 * (dx - bar_width));
     const int xOffset = int(0.01 * offset() * bar_width);
@@ -82,8 +83,11 @@ void QwtHistogram::drawSeries(QPainter *painter, const QwtScaleMap &xMap, const 
 QRectF QwtHistogram::boundingRect() const
 {
     QRectF rect = QwtPlotCurve::boundingRect();
-    rect.setLeft(rect.left() - x(1));
-    rect.setRight(rect.right() + x(dataSize() - 1));
+    if (dataSize() >= 2) {
+        const double bw = fabs(x(1) - x(0));
+        rect.setLeft(rect.left() - bw);
+        rect.setRight(rect.right() + bw);
+    }
     rect.setTop(0);
     rect.setBottom(1.2 * rect.bottom());
     return rect;
@@ -104,6 +108,8 @@ bool QwtHistogram::loadData()
 
     int ycol = d_table->colIndex(title().text());
     Column *y_col_ptr = d_table->column(ycol);
+    if (!y_col_ptr)
+        return false;
     auto yColType = d_table->columnType(ycol);
     int size = 0;
     for (int row = d_start_row; row <= d_end_row && row < y_col_ptr->rowCount(); row++) {
@@ -149,9 +155,11 @@ bool QwtHistogram::loadData()
 
         d_begin = floor(min);
         d_end = ceil(max);
+        if (d_end <= d_begin)
+            d_end = d_begin + 1.0;
         d_bin_size = (d_end - d_begin) / (double)n;
 
-        gsl_histogram_set_ranges_uniform(h, floor(min), ceil(max));
+        gsl_histogram_set_ranges_uniform(h, d_begin, d_end);
     } else {
         n = int((d_end - d_begin) / d_bin_size + 1);
         h = gsl_histogram_alloc(n);

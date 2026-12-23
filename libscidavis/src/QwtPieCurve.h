@@ -58,8 +58,8 @@ public slots:
 private:
     void drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, const QRectF &canvasRect, int from, int to) const override;
 
-    void drawPie(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, int from,
-                 int to) const;
+    void drawPie(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
+                 const QRectF &canvasRect, int from, int to) const;
 
     int d_pie_ray, d_first_color;
     //! Keeps track of the left side position of the pie bounding rectangle in scale coordinates.

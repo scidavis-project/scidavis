@@ -236,7 +236,7 @@ bool DataCurve::loadData()
 
     setData(points[0].data(), points[1].data(), points[0].size());
     foreach (DataCurve *c, d_error_bars)
-        c->setData(points[0].data(), points[1].data(), points[0].size());
+        c->loadData();
 
     return true;
 }
@@ -286,25 +286,26 @@ int DataCurve::tableRow(int point)
 QRectF PlotCurve::boundingRect() const
 {
     QRectF r = QwtPlotCurve::boundingRect();
-    if (symbol().style() == QwtSymbol::NoSymbol)
+    const QwtSymbol *sym = QwtPlotCurve::symbol();
+    if (!r.isValid() || !plot() || !sym || sym->style() == QwtSymbol::NoSymbol)
         return r;
 
-    int margin = 1;
-    if (symbol().style() != QwtSymbol::NoSymbol)
-        margin += symbol().size().width();
+    const int marginX = 1 + sym->size().width();
+    const int marginY = 1 + sym->size().height();
 
     const QwtScaleMap &xMap = plot()->canvasMap(xAxis());
     const QwtScaleMap &yMap = plot()->canvasMap(yAxis());
 
-    int x_right = xMap.transform(r.right());
-    double d_x_right = xMap.invTransform(x_right + margin);
-    int x_left = xMap.transform(r.left());
-    double d_x_left = xMap.invTransform(x_left - margin);
+    const double pxL = xMap.transform(r.left());
+    const double pxR = xMap.transform(r.right());
+    const double dx1 = xMap.invTransform(qMin(pxL, pxR) - marginX);
+    const double dx2 = xMap.invTransform(qMax(pxL, pxR) + marginX);
 
-    int y_top = yMap.transform(r.top());
-    double d_y_top = yMap.invTransform(y_top + margin);
-    int y_bottom = yMap.transform(r.bottom());
-    double d_y_bottom = yMap.invTransform(y_bottom - margin);
+    const double pyT = yMap.transform(r.top());
+    const double pyB = yMap.transform(r.bottom());
+    const double dy1 = yMap.invTransform(qMin(pyT, pyB) - marginY);
+    const double dy2 = yMap.invTransform(qMax(pyT, pyB) + marginY);
 
-    return QRectF(d_x_left, d_y_top, qAbs(d_x_right - d_x_left), qAbs(d_y_bottom - d_y_top));
+    return QRectF(QPointF(qMin(dx1, dx2), qMin(dy1, dy2)),
+                  QPointF(qMax(dx1, dx2), qMax(dy1, dy2)));
 }

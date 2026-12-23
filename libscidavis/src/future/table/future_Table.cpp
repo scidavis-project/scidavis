@@ -441,12 +441,14 @@ void Table::pasteIntoSelection(const bool isTransposed)
     const QClipboard *clipboard = QApplication::clipboard();
     const QMimeData *mimeData = clipboard->mimeData();
 
-    if (mimeData->hasText()) {
+    if (mimeData && mimeData->hasText()) {
         QString input_str = clipboard->text().trimmed();
         QList<QStringList> cell_texts;
-        QStringList input_rows(input_str.split(QRegularExpression("\\n|\\r\\n|\\r")));
+        static const QRegularExpression rowSplitRe("\\n|\\r\\n|\\r");
+        static const QRegularExpression colSplitRe("( +|\\s)");
+        QStringList input_rows(input_str.split(rowSplitRe));
         for (int i = 0; i < input_rows.count(); i++) {
-            auto cells = input_rows.at(i).trimmed().split(QRegularExpression("( +|\\s)"), Qt::KeepEmptyParts);
+            auto cells = input_rows.at(i).trimmed().split(colSplitRe, Qt::KeepEmptyParts);
             if (isTransposed) {
                 for (; cells.count() > cell_texts.count();)
                     cell_texts.append(QStringList());
@@ -457,11 +459,13 @@ void Table::pasteIntoSelection(const bool isTransposed)
                 cell_texts.append(cells);
         }
         input_row_count = cell_texts.count();
-        input_col_count = std::max_element(cell_texts.cbegin(), cell_texts.cend(),
-                                           [](const QStringList &a, const QStringList &b) {
-                                               return a.count() > b.count();
-                                           })
-                                  ->count();
+        input_col_count = cell_texts.isEmpty()
+                ? 0
+                : std::max_element(cell_texts.cbegin(), cell_texts.cend(),
+                                   [](const QStringList &a, const QStringList &b) {
+                                       return a.count() < b.count();
+                                   })
+                          ->count();
         if ((first_col == -1 || first_row == -1)
             || (last_row == first_row && last_col == first_col))
         // if the is no selection or only one cell selected, the
@@ -675,7 +679,6 @@ void Table::fillSelectedCellsWithRandomNumbers()
 
     WAIT_CURSOR;
     beginMacro(tr("%1: fill cells with random values").arg(name()));
-    QRandomGenerator(QTime::currentTime().msec());
     foreach (Column *col_ptr, d_view->selectedColumns()) {
         int col = columnIndex(col_ptr);
         switch (col_ptr->columnMode()) {
@@ -713,8 +716,8 @@ void Table::fillSelectedCellsWithRandomNumbers()
                     results << QDateTime(
                             earliestDate.addDays(QRandomGenerator::global()->generateDouble()
                                                  * ((double)earliestDate.daysTo(latestDate))),
-                            midnight.addMSecs(QRandomGenerator::global()->generate64() * 1000 * 60
-                                              * 60 * 24 / RAND_MAX));
+                            midnight.addMSecs(
+                                    QRandomGenerator::global()->bounded(1000 * 60 * 60 * 24)));
                 else
                     results << col_ptr->dateTimeAt(row);
             col_ptr->replaceDateTimes(first, results);
@@ -1968,173 +1971,161 @@ void Table::sortColumns(Column *leading, QList<Column *> cols, bool ascending)
     WAIT_CURSOR;
     beginMacro(tr("%1: sort column(s)").arg(name()));
 
-    if (leading == 0) // sort separately
-    {
-        for (int i = 0; i < cols.size(); i++) {
-            Column *col = cols.at(i);
+    auto reorderColumn = [](Column *col, const QVector<int> &order) {
+        const int rows = order.size();
+        if (rows <= 0)
+            return;
+        const int srcRows = col->rowCount();
 
-            if (col->dataType() == SciDAVis::TypeDouble) {
-                int rows = col->rowCount();
-                QList<QPair<double, int>> map;
-
-                for (int j = 0; j < rows; j++)
-                    map.append(QPair<double, int>(col->valueAt(j), j));
-
-                if (ascending)
-                    std::stable_sort(map.begin(), map.end(), CompareFunctions::doubleLess);
-                else
-                    std::stable_sort(map.begin(), map.end(), CompareFunctions::doubleGreater);
-
-                QListIterator<QPair<double, int>> it(map);
-                Column *temp_col = new Column("temp", col->columnMode());
-
-                int k = 0;
-                // put the values in the right order into temp_col
-                while (it.hasNext()) {
-                    temp_col->copy(col, it.peekNext().second, k, 1);
-                    temp_col->setMasked(col->isMasked(it.next().second));
-                    k++;
-                }
-                // copy the sorted column
-                col->copy(temp_col, 0, 0, rows);
-                delete temp_col;
-            } else if (col->dataType() == SciDAVis::TypeQString) {
-                int rows = col->rowCount();
-                QList<QPair<QString, int>> map;
-
-                for (int j = 0; j < rows; j++)
-                    map.append(QPair<QString, int>(col->textAt(j), j));
-
-                if (ascending)
-                    std::stable_sort(map.begin(), map.end(), CompareFunctions::QStringLess);
-                else
-                    std::stable_sort(map.begin(), map.end(), CompareFunctions::QStringGreater);
-
-                QListIterator<QPair<QString, int>> it(map);
-                Column *temp_col = new Column("temp", col->columnMode());
-
-                int k = 0;
-                // put the values in the right order into temp_col
-                while (it.hasNext()) {
-                    temp_col->copy(col, it.peekNext().second, k, 1);
-                    temp_col->setMasked(col->isMasked(it.next().second));
-                    k++;
-                }
-                // copy the sorted column
-                col->copy(temp_col, 0, 0, rows);
-                delete temp_col;
-            } else if (col->dataType() == SciDAVis::TypeQDateTime) {
-                int rows = col->rowCount();
-                QList<QPair<QDateTime, int>> map;
-
-                for (int j = 0; j < rows; j++)
-                    map.append(QPair<QDateTime, int>(col->dateTimeAt(j), j));
-
-                if (ascending)
-                    std::stable_sort(map.begin(), map.end(), CompareFunctions::QDateTimeLess);
-                else
-                    std::stable_sort(map.begin(), map.end(), CompareFunctions::QDateTimeGreater);
-
-                QListIterator<QPair<QDateTime, int>> it(map);
-                Column *temp_col = new Column("temp", col->columnMode());
-
-                int k = 0;
-                // put the values in the right order into temp_col
-                while (it.hasNext()) {
-                    temp_col->copy(col, it.peekNext().second, k, 1);
-                    temp_col->setMasked(col->isMasked(it.next().second));
-                    k++;
-                }
-                // copy the sorted column
-                col->copy(temp_col, 0, 0, rows);
-                delete temp_col;
+        // Collect invalid and masked intervals in the new order (single O(N) pass)
+        IntervalAttribute<bool> newInvalid;
+        IntervalAttribute<bool> newMasked;
+        int invStart = -1, maskStart = -1;
+        auto flushRun = [](IntervalAttribute<bool> &attr, int &start, int end) {
+            if (start >= 0) {
+                attr.setValue(Interval<int>(start, end), true);
+                start = -1;
             }
+        };
+
+        switch (col->dataType()) {
+        case SciDAVis::TypeDouble: {
+            QVector<double> out(rows, 0.0);
+            for (int dst = 0; dst < rows; ++dst) {
+                const int src = order[dst];
+                const bool inv = (src >= srcRows) || col->isInvalid(src);
+                if (!inv)
+                    out[dst] = col->valueAt(src);
+                if (inv) {
+                    if (invStart < 0)
+                        invStart = dst;
+                } else
+                    flushRun(newInvalid, invStart, dst - 1);
+                const bool masked = (src < srcRows) && col->isMasked(src);
+                if (masked) {
+                    if (maskStart < 0)
+                        maskStart = dst;
+                } else
+                    flushRun(newMasked, maskStart, dst - 1);
+            }
+            flushRun(newInvalid, invStart, rows - 1);
+            flushRun(newMasked, maskStart, rows - 1);
+            col->replaceValues(0, out);
+            break;
+        }
+        case SciDAVis::TypeQString: {
+            QStringList out;
+            out.reserve(rows);
+            for (int dst = 0; dst < rows; ++dst) {
+                const int src = order[dst];
+                const bool inv = (src >= srcRows) || col->isInvalid(src);
+                out.append(inv ? QString() : col->textAt(src));
+                if (inv) {
+                    if (invStart < 0)
+                        invStart = dst;
+                } else
+                    flushRun(newInvalid, invStart, dst - 1);
+                const bool masked = (src < srcRows) && col->isMasked(src);
+                if (masked) {
+                    if (maskStart < 0)
+                        maskStart = dst;
+                } else
+                    flushRun(newMasked, maskStart, dst - 1);
+            }
+            flushRun(newInvalid, invStart, rows - 1);
+            flushRun(newMasked, maskStart, rows - 1);
+            col->replaceTexts(0, out);
+            break;
+        }
+        case SciDAVis::TypeQDateTime: {
+            QList<QDateTime> out;
+            out.reserve(rows);
+            for (int dst = 0; dst < rows; ++dst) {
+                const int src = order[dst];
+                const bool inv = (src >= srcRows) || col->isInvalid(src);
+                out.append(inv ? QDateTime() : col->dateTimeAt(src));
+                if (inv) {
+                    if (invStart < 0)
+                        invStart = dst;
+                } else
+                    flushRun(newInvalid, invStart, dst - 1);
+                const bool masked = (src < srcRows) && col->isMasked(src);
+                if (masked) {
+                    if (maskStart < 0)
+                        maskStart = dst;
+                } else
+                    flushRun(newMasked, maskStart, dst - 1);
+            }
+            flushRun(newInvalid, invStart, rows - 1);
+            flushRun(newMasked, maskStart, rows - 1);
+            col->replaceDateTimes(0, out);
+            break;
+        }
         }
 
-    } else // sort with leading column
-    {
-        if (leading->dataType() == SciDAVis::TypeDouble) {
-            QList<QPair<double, int>> map;
-            int rows = leading->rowCount();
+        if (!col->invalidIntervals().isEmpty() || !newInvalid.intervals().isEmpty()) {
+            col->clearValidity();
+            for (const Interval<int> &iv : newInvalid.intervals())
+                col->setInvalid(iv, true);
+        }
+        if (!col->maskedIntervals().isEmpty() || !newMasked.intervals().isEmpty()) {
+            col->clearMasks();
+            for (const Interval<int> &iv : newMasked.intervals())
+                col->setMasked(iv, true);
+        }
+    };
 
-            for (int i = 0; i < rows; i++)
-                map.append(QPair<double, int>(leading->valueAt(i), i));
-
+    auto buildOrder = [ascending](Column *keyCol) -> QVector<int> {
+        const int rows = keyCol->rowCount();
+        QVector<int> order(rows);
+        if (keyCol->dataType() == SciDAVis::TypeDouble) {
+            QVector<QPair<double, int>> map;
+            map.reserve(rows);
+            for (int j = 0; j < rows; j++)
+                map.append(QPair<double, int>(keyCol->valueAt(j), j));
             if (ascending)
                 std::stable_sort(map.begin(), map.end(), CompareFunctions::doubleLess);
             else
                 std::stable_sort(map.begin(), map.end(), CompareFunctions::doubleGreater);
-            QListIterator<QPair<double, int>> it(map);
-
-            for (int i = 0; i < cols.size(); i++) {
-                Column *temp_col = new Column("temp", cols.at(i)->columnMode());
-                it.toFront();
-                int j = 0;
-                // put the values in the right order into temp_col
-                while (it.hasNext()) {
-                    temp_col->copy(cols.at(i), it.peekNext().second, j, 1);
-                    temp_col->setMasked(cols.at(i)->isMasked(it.next().second));
-                    j++;
-                }
-                // copy the sorted column
-                cols.at(i)->copy(temp_col, 0, 0, rows);
-                delete temp_col;
-            }
-        } else if (leading->dataType() == SciDAVis::TypeQString) {
-            QList<QPair<QString, int>> map;
-            int rows = leading->rowCount();
-
-            for (int i = 0; i < rows; i++)
-                map.append(QPair<QString, int>(leading->textAt(i), i));
-
+            for (int j = 0; j < rows; j++)
+                order[j] = map[j].second;
+        } else if (keyCol->dataType() == SciDAVis::TypeQString) {
+            QVector<QPair<QString, int>> map;
+            map.reserve(rows);
+            for (int j = 0; j < rows; j++)
+                map.append(QPair<QString, int>(keyCol->textAt(j), j));
             if (ascending)
                 std::stable_sort(map.begin(), map.end(), CompareFunctions::QStringLess);
             else
                 std::stable_sort(map.begin(), map.end(), CompareFunctions::QStringGreater);
-            QListIterator<QPair<QString, int>> it(map);
-
-            for (int i = 0; i < cols.size(); i++) {
-                Column *temp_col = new Column("temp", cols.at(i)->columnMode());
-                it.toFront();
-                int j = 0;
-                // put the values in the right order into temp_col
-                while (it.hasNext()) {
-                    temp_col->copy(cols.at(i), it.peekNext().second, j, 1);
-                    temp_col->setMasked(cols.at(i)->isMasked(it.next().second));
-                    j++;
-                }
-                // copy the sorted column
-                cols.at(i)->copy(temp_col, 0, 0, rows);
-                delete temp_col;
-            }
-        } else if (leading->dataType() == SciDAVis::TypeQDateTime) {
-            QList<QPair<QDateTime, int>> map;
-            int rows = leading->rowCount();
-
-            for (int i = 0; i < rows; i++)
-                map.append(QPair<QDateTime, int>(leading->dateTimeAt(i), i));
-
+            for (int j = 0; j < rows; j++)
+                order[j] = map[j].second;
+        } else if (keyCol->dataType() == SciDAVis::TypeQDateTime) {
+            QVector<QPair<QDateTime, int>> map;
+            map.reserve(rows);
+            for (int j = 0; j < rows; j++)
+                map.append(QPair<QDateTime, int>(keyCol->dateTimeAt(j), j));
             if (ascending)
                 std::stable_sort(map.begin(), map.end(), CompareFunctions::QDateTimeLess);
             else
                 std::stable_sort(map.begin(), map.end(), CompareFunctions::QDateTimeGreater);
-            QListIterator<QPair<QDateTime, int>> it(map);
-
-            for (int i = 0; i < cols.size(); i++) {
-                Column *temp_col = new Column("temp", cols.at(i)->columnMode());
-                it.toFront();
-                int j = 0;
-                // put the values in the right order into temp_col
-                while (it.hasNext()) {
-                    temp_col->copy(cols.at(i), it.peekNext().second, j, 1);
-                    temp_col->setMasked(cols.at(i)->isMasked(it.next().second));
-                    j++;
-                }
-                // copy the sorted column
-                cols.at(i)->copy(temp_col, 0, 0, rows);
-                delete temp_col;
-            }
+            for (int j = 0; j < rows; j++)
+                order[j] = map[j].second;
         }
+        return order;
+    };
+
+    if (leading == 0) // sort separately
+    {
+        for (int i = 0; i < cols.size(); i++) {
+            Column *col = cols.at(i);
+            reorderColumn(col, buildOrder(col));
+        }
+    } else // sort with leading column
+    {
+        const QVector<int> order = buildOrder(leading);
+        for (int i = 0; i < cols.size(); i++)
+            reorderColumn(cols.at(i), order);
     }
     endMacro();
     RESET_CURSOR;

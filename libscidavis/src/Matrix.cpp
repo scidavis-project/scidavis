@@ -357,9 +357,29 @@ void Matrix::invert()
     gsl_permutation *p = gsl_permutation_alloc(cols);
     gsl_linalg_LU_decomp(A, p, &i);
 
-    // a singular matrix has no inverse: say so and leave the matrix as it is (GSL would return garbage)
-    const double det = gsl_linalg_LU_det(A, i);
-    if (det == 0.0 || !std::isfinite(det)) {
+    // Detect singularity via LU diagonal entries (unlike gsl_linalg_LU_det, this does not overflow
+    // or underflow to inf/0 on large well-conditioned matrices).
+    double maxDiag = 0.0;
+    for (int k = 0; k < rows; ++k) {
+        const double u = fabs(gsl_matrix_get(A, k, k));
+        if (!std::isfinite(u)) {
+            maxDiag = -1.0;
+            break;
+        }
+        if (u > maxDiag)
+            maxDiag = u;
+    }
+    bool singular = (maxDiag <= 0.0);
+    if (!singular) {
+        const double tol = maxDiag * 1e-15;
+        for (int k = 0; k < rows; ++k) {
+            if (fabs(gsl_matrix_get(A, k, k)) <= tol) {
+                singular = true;
+                break;
+            }
+        }
+    }
+    if (singular) {
         gsl_matrix_free(A);
         gsl_permutation_free(p);
         QApplication::restoreOverrideCursor();
@@ -373,14 +393,16 @@ void Matrix::invert()
     gsl_matrix_free(A);
     gsl_permutation_free(p);
 
-    this->blockSignals(true);
-    for (i = 0; i < rows; i++) {
+    std::vector<std::vector<std::pair<double, bool>>> invVals(
+            rows, std::vector<std::pair<double, bool>>(cols));
+    for (i = 0; i < rows; i++)
         for (int j = 0; j < cols; j++)
-            setCell(i, j, gsl_matrix_get(inverse, i, j));
-    }
-    this->blockSignals(false);
+            invVals[i][j] = std::make_pair(gsl_matrix_get(inverse, i, j), true);
 
     gsl_matrix_free(inverse);
+    this->blockSignals(true);
+    d_future_matrix->setCells(0, 0, invVals);
+    this->blockSignals(false);
     QApplication::restoreOverrideCursor();
     emit modifiedWindow(this);
 }
@@ -409,10 +431,10 @@ void Matrix::forgetSavedCells()
 bool Matrix::recalculate()
 {
     QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
-    Script *script = scriptEnv->newScript(formula(), this, QString("<%1>").arg(name()));
-    connect(script, SIGNAL(error(const QString &, const QString &, int)), scriptEnv,
+    std::unique_ptr<Script> script(scriptEnv->newScript(formula(), this, QString("<%1>").arg(name())));
+    connect(script.get(), SIGNAL(error(const QString &, const QString &, int)), scriptEnv,
             SIGNAL(error(const QString &, const QString &, int)));
-    connect(script, SIGNAL(print(const QString &)), scriptEnv, SIGNAL(print(const QString &)));
+    connect(script.get(), SIGNAL(print(const QString &)), scriptEnv, SIGNAL(print(const QString &)));
     if (!script->compile()) {
         QApplication::restoreOverrideCursor();
         return false;
@@ -434,8 +456,8 @@ bool Matrix::recalculate()
 
     QVariant ret;
     saveCellsToMemory();
-    double dx = fabs(xEnd() - xStart()) / (double)(numRows() - 1);
-    double dy = fabs(yEnd() - yStart()) / (double)(numCols() - 1);
+    double dx = numCols() > 1 ? (xEnd() - xStart()) / (double)(numCols() - 1) : 0.0;
+    double dy = numRows() > 1 ? (yEnd() - yStart()) / (double)(numRows() - 1) : 0.0;
     std::pair<double, bool> unsetValue(std::numeric_limits<double>::quiet_NaN(), false);
     std::vector<std::vector<std::pair<double, bool>>> calculatedValues(
             endRow - startRow + 1,

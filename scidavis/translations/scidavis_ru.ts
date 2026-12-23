@@ -3147,7 +3147,7 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12095"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12126"/>
         <source>Edit &amp;Range...</source>
-        <translation>Править &amp;диапозон...</translation>
+        <translation>Править &amp;диапазон...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12101"/>
@@ -3777,7 +3777,7 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13773"/>
         <source>&amp;Rename Project...</source>
-        <translation type="unfinished">&amp;Переименовать проект...</translation>
+        <translation>&amp;Переименовать проект...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14626"/>
@@ -5205,12 +5205,12 @@ The following special codes can be used:
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="638"/>
         <source>Show windows as tabs</source>
-        <translation type="unfinished">Показывать окна вкладками</translation>
+        <translation>Показывать окна вкладками</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="641"/>
         <source>Equal-width tabs with a close button</source>
-        <translation type="unfinished">Вкладки одинаковой ширины с кнопкой закрытия</translation>
+        <translation>Вкладки одинаковой ширины с кнопкой закрытия</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="895"/>
@@ -6217,7 +6217,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/CrashHandler.cpp" line="282"/>
         <source>SciDAVis closed unexpectedly</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis неожиданно завершил работу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CrashHandler.cpp" line="283"/>
@@ -6225,17 +6225,20 @@ p, li { white-space: pre-wrap; }
 %1
 
 It holds the program version and the function names, no data from your project. Please send it to the developers: it helps to fix the error.</source>
-        <translation type="unfinished"></translation>
+        <translation>В прошлый раз программа завершилась аварийно. Отчёт со стеком вызовов сохранён:
+%1
+
+Он содержит только версию программы и имена функций, без данных вашего проекта. Пожалуйста, отправьте его разработчикам — это поможет исправить ошибку.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CrashHandler.cpp" line="292"/>
         <source>Report on GitHub</source>
-        <translation type="unfinished"></translation>
+        <translation>Сообщить на GitHub</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CrashHandler.cpp" line="295"/>
         <source>Open the folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Открыть папку</translation>
     </message>
 </context>
 <context>
@@ -6243,7 +6246,7 @@ It holds the program version and the function names, no data from your project. 
     <message>
         <location filename="../../libscidavis/src/CurveRangeDialog.cpp" line="43"/>
         <source>Plot range</source>
-        <translation>Построить диапозон</translation>
+        <translation>Построить диапазон</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurveRangeDialog.cpp" line="47"/>
@@ -6366,7 +6369,7 @@ It holds the program version and the function names, no data from your project. 
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="114"/>
         <source>Edit &amp;Range...</source>
-        <translation>Править &amp;диапозон...</translation>
+        <translation>Править &amp;диапазон...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CurvesDialog.cpp" line="118"/>
@@ -12739,7 +12742,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1705"/>
         <source>Note</source>
-        <translation type="unfinished">Заметка</translation>
+        <translation>Заметка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13082"/>
@@ -13205,7 +13208,7 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <location filename="../../libscidavis/src/RangeSelectorTool.cpp" line="93"/>
         <source>Click or use Ctrl+arrow key to select range (arrows select active cursor)!</source>
-        <translation>Щелкните мышью или используйте Ctrl+стрелка для выбора диапозона!</translation>
+        <translation>Щелкните мышью или используйте Ctrl+стрелка для выбора диапазона!</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/RangeSelectorTool.cpp" line="181"/>

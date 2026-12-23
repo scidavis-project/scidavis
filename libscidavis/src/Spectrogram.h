@@ -119,11 +119,14 @@ public:
                     double av = 0;
                     unsigned cnt = 0;
                     for (int ii = -1; ii <= 1; ii += 2)
-                        for (int jj = -1; jj <= 1; jj += 2)
-                            if (std::isfinite(d_matrix->cell(i + ii, j + jj))) {
-                                av += d_matrix->cell(i + ii, j + jj);
+                        for (int jj = -1; jj <= 1; jj += 2) {
+                            const int ni = i + ii, nj = j + jj;
+                            if (ni >= 0 && ni < n_rows && nj >= 0 && nj < n_cols
+                                && std::isfinite(d_matrix->cell(ni, nj))) {
+                                av += d_matrix->cell(ni, nj);
                                 cnt++;
                             }
+                        }
                     if (cnt > 0)
                         av /= cnt;
                     d_m[i][j] = av;

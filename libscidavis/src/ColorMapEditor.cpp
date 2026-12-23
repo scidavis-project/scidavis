@@ -88,13 +88,18 @@ ColorMapEditor::ColorMapEditor(QWidget *parent)
 void ColorMapEditor::updateColorMap()
 {
     int rows = table->rowCount();
+    if (rows < 2)
+        return;
     QColor c_min = QColor(COLORVALUE(table->item(0, 1)->text()));
     QColor c_max = QColor(COLORVALUE(table->item(rows - 1, 1)->text()));
     LinearColorMap map(c_min, c_max);
-    for (int i = 1; i < rows - 1; i++) {
-        QwtInterval range = QwtInterval(min_val, max_val);
-        double val = (table->item(i, 0)->text().toDouble() - min_val) / range.width();
-        map.addColorStop(val, QColor(COLORVALUE(table->item(i, 1)->text())));
+    QwtInterval range = QwtInterval(min_val, max_val);
+    const double w = range.width();
+    if (w > 0.0) {
+        for (int i = 1; i < rows - 1; i++) {
+            double val = (table->item(i, 0)->text().toDouble() - min_val) / w;
+            map.addColorStop(val, QColor(COLORVALUE(table->item(i, 1)->text())));
+        }
     }
 
     color_map = map;
@@ -142,7 +147,7 @@ void ColorMapEditor::insertLevel()
 
     double val = 0.5
             * (table->item(row, 0)->text().toDouble() + table->item(row - 1, 0)->text().toDouble());
-    double mapped_val = (val - min_val) / range.width();
+    double mapped_val = (range.width() > 0.0) ? ((val - min_val) / range.width()) : 0.0;
     QColor c = QColor(color_map.rgb(QwtInterval(0, 1), mapped_val));
 
     table->blockSignals(true);
@@ -227,22 +232,23 @@ void ColorMapEditor::validateLevel(int row, int col)
         return;
     }
 
-    bool user_input_error = false;
-    QString s = table->item(row, 0)->text().remove("-").remove(".").remove(",").remove("+");
-    if (s.isEmpty() || s.contains(QRegularExpression("\\D"))) {
+    bool ok = false;
+    double val = table->item(row, 0)->text().trimmed().replace(",", ".").toDouble(&ok);
+    if (!ok) {
         QMessageBox::critical(this, tr("Input Error"),
                               tr("Please enter a valid color level value!"));
-        user_input_error = true;
     }
 
     QwtInterval range = QwtInterval(min_val, max_val);
-    double val = table->item(row, 0)->text().replace(",", ".").toDouble();
-    if (!range.contains(val) || user_input_error) {
+    if (!ok || !range.contains(val)) {
         QVector<double> colors = color_map.colorStops();
-        val = min_val + colors[row] * range.width();
+        if (row < colors.size())
+            val = min_val + colors[row] * range.width();
         table->blockSignals(true);
         table->item(row, 0)->setText(QString::number(val));
         table->blockSignals(false);
+    } else {
+        updateColorMap();
     }
 }
 

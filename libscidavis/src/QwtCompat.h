@@ -69,7 +69,7 @@ public:
         m->setMode(d->mode());
         const QVector<double> stops = d->colorStops();
         for (int i = 1; i < stops.size() - 1; ++i)
-            m->addColorStop(stops[i], QColor(d->rgb(QwtInterval(0, 1), stops[i])));
+            m->addColorStop(stops[i], QColor::fromRgba(d->rgb(QwtInterval(0, 1), stops[i])));
         return m;
     }
 

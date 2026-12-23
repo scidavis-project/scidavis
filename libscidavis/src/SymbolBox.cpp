@@ -60,6 +60,8 @@ void SymbolBox::init()
     QPainter p(&icon);
     p.setBackground(QColor(Qt::gray));
     Symbol symb;
+    symb.setBrush(QBrush(QColor(Qt::white)));
+    symb.setPen(QPen(Qt::black));
     p.setBrush(QBrush(QColor(Qt::white)));
 
     this->addItem(tr("No Symbol"));
@@ -152,9 +154,9 @@ void SymbolBox::setStyle(const QwtSymbol::Style &style)
 
 QwtSymbol::Style SymbolBox::selectedSymbol() const
 {
-    size_t i = this->currentIndex();
-    if (i < sizeof(symbols))
-        return symbols[this->currentIndex()];
+    int i = this->currentIndex();
+    if (i >= 0 && i < int(symbolsSize))
+        return symbols[i];
     else
         return QwtSymbol::NoSymbol;
 }
@@ -170,7 +172,7 @@ int SymbolBox::symbolIndex(const QwtSymbol::Style &style)
 
 QwtSymbol::Style SymbolBox::style(int index)
 {
-    if (index < (int)sizeof(symbols))
+    if (index >= 0 && index < int(symbolsSize))
         return symbols[index];
     else
         return QwtSymbol::NoSymbol;

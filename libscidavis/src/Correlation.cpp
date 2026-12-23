@@ -95,17 +95,17 @@ void Correlation::output()
     // calculate the FFTs of the two functions
     if (gsl_fft_real_radix2_transform(d_x.data(), 1, d_x.size()) == 0
         && gsl_fft_real_radix2_transform(d_y.data(), 1, d_x.size()) == 0) {
-        // multiply the FFT by its complex conjugate
-        for (unsigned i = 0; i < d_x.size() / 2; i++) {
-            if (i == 0 || i == (d_x.size() / 2) - 1)
-                d_x[i] *= d_x[i];
-            else {
-                int ni = d_x.size() - i;
-                double dReal = d_x[i] * d_y[i] + d_x[ni] * d_y[ni];
-                double dImag = d_x[i] * d_y[ni] - d_x[ni] * d_y[i];
-                d_x[i] = dReal;
-                d_x[ni] = dImag;
-            }
+        // multiply the FFT by the complex conjugate of the second FFT
+        const size_t n = d_x.size();
+        d_x[0] *= d_y[0];
+        if (n > 1)
+            d_x[n / 2] *= d_y[n / 2];
+        for (size_t i = 1; i < n / 2; i++) {
+            size_t ni = n - i;
+            double dReal = d_x[i] * d_y[i] + d_x[ni] * d_y[ni];
+            double dImag = d_x[i] * d_y[ni] - d_x[ni] * d_y[i];
+            d_x[i] = dReal;
+            d_x[ni] = dImag;
         }
     } else {
         QMessageBox::warning((ApplicationWindow *)parent(), tr("SciDAVis") + " - " + tr("Error"),

@@ -6,6 +6,7 @@
 #include "PgfplotsExport.h"
 #include "Graph.h"
 #include "Plot.h"
+#include "PlotCurve.h"
 #include "Grid.h"
 
 #include <qwt_plot_curve.h>
@@ -26,9 +27,23 @@ QString tex(const QString &s)
 {
     QString out;
     bool math = false;
+    // Count unescaped '$' first: unmatched '$' should be escaped rather than breaking LaTeX
+    int unescapedDollars = 0;
+    for (int i = 0; i < s.size(); ++i) {
+        if (s[i] == '\\' && i + 1 < s.size() && s[i + 1] == '$') {
+            ++i;
+            continue;
+        }
+        if (s[i] == '$')
+            ++unescapedDollars;
+    }
+    const bool allowMath = (unescapedDollars >= 2 && (unescapedDollars % 2 == 0));
     for (int i = 0; i < s.size(); ++i) {
         const QChar c = s[i];
-        if (c == '$' && !(i > 0 && s[i - 1] == '\\')) {
+        if (!math && c == '\\' && i + 1 < s.size() && s[i + 1] == '$') {
+            out += "\\$";
+            ++i;
+        } else if (allowMath && c == '$') {
             math = !math;
             out += c;
         } else if (math) {
@@ -112,7 +127,9 @@ bool write(Graph *g, const QString &texPath, QString *err)
     int n = 0;
     for (int key : plot->curveKeys()) {
         QwtPlotCurve *c = plot->curve(key);
-        if (!c || c->dataSize() < 1)
+        if (!c || !c->isVisible() || c->dataSize() < 1)
+            continue;
+        if (auto *pc = dynamic_cast<PlotCurve *>(c); pc && pc->type() == Graph::ErrorBars)
             continue;
         const QString datName = fi.completeBaseName() + QString("_%1.dat").arg(n + 1);
         QFile df(base + QString("_%1.dat").arg(n + 1));
@@ -174,8 +191,11 @@ bool write(Graph *g, const QString &texPath, QString *err)
         ax << "ylabel={" + tex(yl) + "}";
     auto scale = [&](int axis, const char *nm) {
         if (const QwtScaleDiv *d = &plot->axisScaleDiv(axis)) {
-            ax << QString("%1min=%2").arg(nm, QString::number(d->lowerBound(), 'g', 12));
-            ax << QString("%1max=%2").arg(nm, QString::number(d->upperBound(), 'g', 12));
+            const double lo = d->lowerBound(), hi = d->upperBound();
+            ax << QString("%1min=%2").arg(nm, QString::number(qMin(lo, hi), 'g', 12));
+            ax << QString("%1max=%2").arg(nm, QString::number(qMax(lo, hi), 'g', 12));
+            if (lo > hi)
+                ax << QString("%1 dir=reverse").arg(nm);
         }
         if (QwtScaleEngine *e = plot->axisScaleEngine(axis))
             if (isLogEngine(e))

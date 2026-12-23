@@ -1243,6 +1243,9 @@ void ConfigDialog::apply()
     app->appTheme = boxTheme->currentIndex();
     app->changeAppStyle(boxStyle->currentText());
     app->applyTheme();
+    buttonBackground->setColor(app->tableBkgdColor);
+    buttonText->setColor(app->tableTextColor);
+    buttonHeader->setColor(app->tableHeaderColor);
 #ifdef SEARCH_FOR_UPDATES
     app->autoSearchUpdates = boxSearchUpdates->isChecked();
 #endif
@@ -1305,8 +1308,10 @@ void ConfigDialog::apply()
     app->updateConfirmOptions(boxTables->isChecked(), boxMatrices->isChecked(),
                               boxPlots2D->isChecked(), boxPlots3D->isChecked(),
                               boxNotes->isChecked());
-    // general page: colors tab
+    // general page: colors tab (keep dark theme workspace background intact when Dark theme is active)
     app->setAppColors(btnWorkspace->color(), btnPanels->color(), btnPanelsText->color());
+    if (app->appTheme == 1)
+        app->applyTheme();
     // 3D plots page
     app->plot3DColors = plot3DColors;
     app->showPlot3DLegend = boxShowLegend->isChecked();

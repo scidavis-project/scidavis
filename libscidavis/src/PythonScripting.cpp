@@ -156,10 +156,10 @@ bool PythonScripting::exec(const QString &code, PyObject *argDict, const char *n
 
 QString PythonScripting::errorMsg()
 {
+    if (!Py_IsInitialized())
+        return "";
+    Gil gil;
     PyObject *exception = 0, *value = 0, *traceback = 0;
-    PyTracebackObject *excit = 0;
-    PyFrameObject *frame;
-    const char *fname;
     QString msg;
     if (!PyErr_Occurred())
         return "";
@@ -170,20 +170,23 @@ QString PythonScripting::errorMsg()
         QString text = toString(PyObject_GetAttrString(value, "text"), true);
         msg.append(text + "\n");
         PyObject *offset = PyObject_GetAttrString(value, "offset");
-        for (int i = 0; i < (PYLong_AsLong(offset) - 1); i++)
-            if (text[i] == '\t')
-                msg.append("\t");
-            else
-                msg.append(" ");
-        msg.append("^\n");
-        Py_DECREF(offset);
+        if (offset && PyLong_Check(offset)) {
+            long off = PYLong_AsLong(offset) - 1;
+            for (int i = 0; i < off && i < text.size(); i++)
+                if (text[i] == '\t')
+                    msg.append("\t");
+                else
+                    msg.append(" ");
+            msg.append("^\n");
+        }
+        Py_XDECREF(offset);
         msg.append("SyntaxError: ");
         msg.append(toString(PyObject_GetAttrString(value, "msg"), true) + "\n");
         msg.append("at ").append(toString(PyObject_GetAttrString(value, "filename"), true));
         msg.append(":").append(toString(PyObject_GetAttrString(value, "lineno"), true));
         msg.append("\n");
-        Py_DECREF(exception);
-        Py_DECREF(value);
+        Py_XDECREF(exception);
+        Py_XDECREF(value);
     } else {
         msg.append(toString(exception, true)).remove("exceptions.").append(": ");
         msg.append(toString(value, true));
@@ -230,87 +233,88 @@ PythonScripting::PythonScripting(ApplicationWindow *parent, bool batch)
 {
     Q_UNUSED(batch)
     PyObject *mainmod = NULL, *scidavismod = NULL, *sysmod = NULL;
+    globals = NULL;
     math = NULL;
     sys = NULL;
     d_initialized = false;
-    if (Py_IsInitialized()) {
-        //		PyEval_AcquireLock();
-        mainmod = PyImport_ImportModule("__main__");
-        if (!mainmod) {
-            PyErr_Print();
-            //			PyEval_ReleaseLock();
-            return;
-        }
-        globals = PyModule_GetDict(mainmod);
-        Py_DECREF(mainmod);
-    } else {
-        // if we need to bundle Python libraries with the executable,
-        // specify the library location here
-        {
-            // the interpreter lives in <exe dir>/python (portable, no system Python needed)
-            static std::wstring home = QDir::toNativeSeparators(bundledHome()).toStdWString();
-            Py_SetPythonHome(home.c_str());
-        }
-        //		PyEval_InitThreads ();
+    bool apiExportOk = true;
+    const bool alreadyInit = Py_IsInitialized() != 0;
+    if (!alreadyInit) {
+        // the interpreter lives in <exe dir>/python (portable, no system Python needed)
+        static std::wstring home = QDir::toNativeSeparators(bundledHome()).toStdWString();
+        Py_SetPythonHome(home.c_str());
 #if PY_MAJOR_VERSION >= 3
         PyImport_AppendInittab("scidavis", &PyInit_scidavis);
 #endif
         Py_Initialize();
         if (!Py_IsInitialized())
             return;
+    }
 
+    {
+        Gil gil;
+        if (alreadyInit) {
+            mainmod = PyImport_ImportModule("__main__");
+            if (!mainmod) {
+                PyErr_Print();
+                return;
+            }
+            globals = PyModule_GetDict(mainmod);
+            Py_DECREF(mainmod);
+        } else {
 #if PY_MAJOR_VERSION < 3
 #ifdef SIP_STATIC_MODULE
-        initsip();
-        initQtCore();
-        initQtGui();
+            initsip();
+            initQtCore();
+            initQtGui();
 #endif
-        initscidavis();
+            initscidavis();
 #endif
-        mainmod = PyImport_AddModule("__main__");
-        if (!mainmod) {
-            //			PyEval_ReleaseLock();
+            mainmod = PyImport_AddModule("__main__");
+            if (!mainmod) {
+                PyErr_Print();
+                return;
+            }
+            globals = PyModule_GetDict(mainmod);
+        }
+
+        if (!globals) {
             PyErr_Print();
             return;
         }
-        globals = PyModule_GetDict(mainmod);
+        Py_INCREF(globals);
+
+        math = PyDict_New();
+        if (!math)
+            PyErr_Print();
+
+        scidavismod = PyImport_ImportModule("scidavis");
+        if (scidavismod) {
+            PyDict_SetItemString(globals, "scidavis", scidavismod);
+            PyObject *scidavisDict = PyModule_GetDict(scidavismod);
+            apiExportOk = setQObject(d_parent, "app", scidavisDict);
+            PyDict_SetItemString(scidavisDict, "mathFunctions", math);
+            Py_DECREF(scidavismod);
+        } else
+            PyErr_Print();
+
+        sysmod = PyImport_ImportModule("sys");
+        if (sysmod) {
+            sys = PyModule_GetDict(sysmod);
+            Py_INCREF(sys);
+            Py_DECREF(sysmod);
+        } else
+            PyErr_Print();
     }
 
-    if (!globals) {
-        PyErr_Print();
-        //		PyEval_ReleaseLock();
-        return;
-    }
-    Py_INCREF(globals);
+    if (!apiExportOk)
+        QMessageBox::warning(
+                d_parent, tr("Failed to export SciDAVis API"),
+                tr("Accessing SciDAVis functions or objects from Python code won't work."
+                   "Probably your version of SIP differs from the one SciDAVis was compiled "
+                   "against;"
+                   "try updating SIP or recompiling SciDAVis."));
 
-    math = PyDict_New();
-    if (!math)
-        PyErr_Print();
-
-    scidavismod = PyImport_ImportModule("scidavis");
-    if (scidavismod) {
-        PyDict_SetItemString(globals, "scidavis", scidavismod);
-        PyObject *scidavisDict = PyModule_GetDict(scidavismod);
-        if (!setQObject(d_parent, "app", scidavisDict))
-            QMessageBox::warning(
-                    d_parent, tr("Failed to export SciDAVis API"),
-                    tr("Accessing SciDAVis functions or objects from Python code won't work."
-                       "Probably your version of SIP differs from the one SciDAVis was compiled "
-                       "against;"
-                       "try updating SIP or recompiling SciDAVis."));
-        PyDict_SetItemString(scidavisDict, "mathFunctions", math);
-        Py_DECREF(scidavismod);
-    } else
-        PyErr_Print();
-
-    sysmod = PyImport_ImportModule("sys");
-    if (sysmod) {
-        sys = PyModule_GetDict(sysmod);
-        Py_INCREF(sys);
-    } else
-        PyErr_Print();
-
-    //	PyEval_ReleaseLock();
     d_initialized = true;
 }
 
@@ -325,9 +329,9 @@ void PythonScripting::redirectStdIO()
 
 bool PythonScripting::initialize()
 {
-    if (!d_initialized)
+    if (!d_initialized || !Py_IsInitialized())
         return false;
-    //	PyEval_AcquireLock();
+    Gil gil;
 
     if (!d_parent->batchMode()) {
         // Redirect output to the print(const QString&) signal.
@@ -354,15 +358,20 @@ bool PythonScripting::initialize()
     if (!initialized)
         initialized = loadInitFile("scidavisrc");
 
-    //	PyEval_ReleaseLock();
     return true;
 }
 
 PythonScripting::~PythonScripting()
 {
-    Py_XDECREF(globals);
-    Py_XDECREF(math);
-    Py_XDECREF(sys);
+    if (Py_IsInitialized()) {
+        Gil gil;
+        Py_XDECREF(globals);
+        Py_XDECREF(math);
+        Py_XDECREF(sys);
+    }
+    globals = NULL;
+    math = NULL;
+    sys = NULL;
 }
 
 #ifndef PYTHON_UTIL_PATH
@@ -389,27 +398,35 @@ bool PythonScripting::available()
 
 bool PythonScripting::loadInitFile(const QString &path)
 {
+    if (!Py_IsInitialized())
+        return false;
+    Gil gil;
     PyRun_SimpleString("import sys\nsys.path.append('" PYTHON_UTIL_PATH "')");
-    PyRun_SimpleString(QString("sys.path.append(r'%1')")
-                               .arg(QDir::toNativeSeparators(QCoreApplication::applicationDirPath()))
-                               .toUtf8()
-                               .constData());
+    QString appDir = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
+    appDir.replace('\\', "\\\\").replace('\'', "\\'");
+    PyRun_SimpleString(QString("sys.path.append('%1')").arg(appDir).toUtf8().constData());
     QFileInfo pyFile(path + ".py"), pycFile(path + ".pyc");
     bool success = false;
     if (pycFile.isReadable() && (pycFile.lastModified() >= pyFile.lastModified())) {
         // if we have a recent pycFile, use it
         FILE *f = fopen(pycFile.filePath().toLocal8Bit(), "rb");
-        success = PyRun_SimpleFileEx(f, pycFile.filePath().toLocal8Bit(), false) == 0;
-        fclose(f);
+        if (f) {
+            success = PyRun_SimpleFileEx(f, pycFile.filePath().toLocal8Bit(), false) == 0;
+            fclose(f);
+        }
     } else if (pyFile.isReadable() && pyFile.exists()) {
         // try to compile pyFile to pycFile
         PyObject *compileModule = PyImport_ImportModule("py_compile");
         if (compileModule) {
             PyObject *compile = PyDict_GetItemString(PyModule_GetDict(compileModule), "compile");
             if (compile) {
-                PyObject *tmp = PyObject_CallFunctionObjArgs(
-                        compile, PYUNICODE_FromString(pyFile.filePath().toUtf8().constData()),
-                        PYUNICODE_FromString(pycFile.filePath().toUtf8().constData()), NULL);
+                PyObject *pyArg = PYUNICODE_FromString(pyFile.filePath().toUtf8().constData());
+                PyObject *pycArg = PYUNICODE_FromString(pycFile.filePath().toUtf8().constData());
+                PyObject *tmp = (pyArg && pycArg)
+                        ? PyObject_CallFunctionObjArgs(compile, pyArg, pycArg, NULL)
+                        : NULL;
+                Py_XDECREF(pyArg);
+                Py_XDECREF(pycArg);
                 if (tmp)
                     Py_DECREF(tmp);
                 else
@@ -423,18 +440,15 @@ bool PythonScripting::loadInitFile(const QString &path)
         if (pycFile.isReadable() && (pycFile.lastModified() >= pyFile.lastModified())) {
             // run the newly compiled pycFile
             FILE *f = fopen(pycFile.filePath().toLocal8Bit(), "rb");
-            success = PyRun_SimpleFileEx(f, pycFile.filePath().toLocal8Bit(), false) == 0;
-            fclose(f);
+            if (f) {
+                success = PyRun_SimpleFileEx(f, pycFile.filePath().toLocal8Bit(), false) == 0;
+                fclose(f);
+            }
         } else {
-            // fallback: just run pyFile
-            /*FILE *f = fopen(pyFile.filePath(), "r");
-            success = PyRun_SimpleFileEx(f, pyFile.filePath(), false) == 0;
-            fclose(f);*/
-            // TODO: code above crashes on Windows - bug in Python?
             QFile f(pyFile.filePath());
             if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
                 QByteArray data = f.readAll();
-                success = PyRun_SimpleString(data.data());
+                success = (PyRun_SimpleString(data.constData()) == 0);
                 f.close();
             }
         }
@@ -449,28 +463,21 @@ bool PythonScripting::isRunning() const
 
 bool PythonScripting::setQObject(QObject *val, const char *name, PyObject *dict)
 {
-    if (!val)
+    if (!val || !Py_IsInitialized())
         return false;
-    PyObject *pyobj = NULL;
-
-    PyGILState_STATE state = PyGILState_Ensure();
-
-    // sipWrapperType * klass = sipFindClass(val->className());
+    Gil gil;
     const sipTypeDef *klass = sipFindType(val->metaObject()->className());
     if (!klass)
         return false;
-    // pyobj = sipConvertFromInstance(val, klass, NULL);
-    pyobj = sipConvertFromType(val, klass, NULL);
+    PyObject *pyobj = sipConvertFromType(val, klass, NULL);
     if (!pyobj)
         return false;
 
     if (dict)
         PyDict_SetItemString(dict, name, pyobj);
-    else
+    else if (globals)
         PyDict_SetItemString(globals, name, pyobj);
     Py_DECREF(pyobj);
-
-    PyGILState_Release(state);
     return true;
 }
 
@@ -521,12 +528,18 @@ const QStringList PythonScripting::mathFunctions() const
 
 const QString PythonScripting::mathFunctionDoc(const QString &name) const
 {
+    if (!Py_IsInitialized() || !math)
+        return "";
     Gil gil;
     PyObject *mathf = PyDict_GetItemString(math, name.toLocal8Bit()); // borrowed
     if (!mathf)
         return "";
     PyObject *pydocstr = PyObject_GetAttrString(mathf, "__doc__"); // new
-    QString qdocstr = PYUNICODE_AsUTF8(pydocstr);
+    QString qdocstr;
+    if (pydocstr && PyUnicode_Check(pydocstr))
+        qdocstr = QString::fromUtf8(PYUNICODE_AsUTF8(pydocstr));
+    else
+        PyErr_Clear();
     Py_XDECREF(pydocstr);
     return qdocstr;
 }

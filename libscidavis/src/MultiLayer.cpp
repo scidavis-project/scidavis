@@ -316,6 +316,9 @@ void MultiLayer::confirmRemoveLayer()
 
 void MultiLayer::removeLayer()
 {
+    if (!active_graph)
+        return;
+
     // remove corresponding button
     LayerButton *btn = 0;
     int i;
@@ -324,6 +327,7 @@ void MultiLayer::removeLayer()
         if (btn->isChecked()) {
             buttonsList.removeAll(btn);
             btn->close();
+            btn->deleteLater();
             break;
         }
     }
@@ -714,6 +718,8 @@ void MultiLayer::exportFigure(const QString &fileName, double widthMm, double he
     if (fileName.isEmpty() || graphsList.isEmpty() || widthMm <= 0)
         return;
     const QSize old = canvas->size();
+    if (old.width() <= 0 || old.height() <= 0)
+        return;
     const double tw = widthMm / 25.4 * 96.0;
     const double th = heightMm > 0 ? heightMm / 25.4 * 96.0 : tw * old.height() / old.width();
     const QSize target(qRound(tw), qRound(th));
@@ -726,11 +732,13 @@ void MultiLayer::exportFigure(const QString &fileName, double widthMm, double he
 
     const bool blocked = blockSignals(true); // do not mark the project as modified
     // layers rescale their fonts when resized: not here, the point is to keep the real text size
-    QList<bool> autoFonts;
+    QList<bool> autoFonts, ignoreResizes;
     for (int i = 0; i < graphsList.count(); i++) {
         Graph *gr = static_cast<Graph *>(graphsList.at(i));
         autoFonts << gr->autoscaleFonts();
+        ignoreResizes << gr->ignoresResizeEvents();
         gr->setAutoscaleFonts(false);
+        gr->setIgnoreResizeEvents(false);
     }
     resizeLayers(target, old, false);
 
@@ -773,6 +781,7 @@ void MultiLayer::exportFigure(const QString &fileName, double widthMm, double he
         gr->setGeometry(geom[i]);
         gr->plotWidget()->resize(geom[i].size());
         gr->setAutoscaleFonts(autoFonts[i]);
+        gr->setIgnoreResizeEvents(ignoreResizes[i]);
     }
     lastSize = oldLast;
     blockSignals(blocked);
@@ -884,7 +893,7 @@ void MultiLayer::printAllLayers(QPainter *painter)
             cr.moveTo(QPoint(margin + int(cr.x() * scaleFactorX),
                              margin + int(cr.y() * scaleFactorY)));
             cr.setWidth(int(cr.width() * scaleFactorX));
-            cr.setHeight(int(cr.height() * scaleFactorX));
+            cr.setHeight(int(cr.height() * scaleFactorY));
         }
 
         for (int i = 0; i < (int)graphsList.count(); i++) {

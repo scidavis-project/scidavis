@@ -792,7 +792,8 @@ public slots:
 
 #ifdef SEARCH_FOR_UPDATES
     //!  connected to the finished(QNetworkReply*) signal of the http object
-    void updateFound(const QString &tag, const QString &url, const QString &notes);
+    void updateFound(const QString &tag, const QString &url, const QString &notes,
+                     bool silent = false);
     void installUpdate(const QString &url, const QString &tag);
     void applyUpdate(const QString &zip);
     //!  called when the user presses the actionCheckUpdates

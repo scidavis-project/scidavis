@@ -98,12 +98,15 @@ void QwtErrorPlotCurve::drawErrorBars(QPainter *painter, const QwtScaleMap &xMap
 
     double d_xOffset = 0.0;
     double d_yOffset = 0.0;
-    if (d_master_curve->type() == Graph::VerticalBars)
-        d_xOffset = ((QwtBarCurve *)d_master_curve)->dataOffset();
-    else if (d_master_curve->type() == Graph::HorizontalBars)
-        d_yOffset = ((QwtBarCurve *)d_master_curve)->dataOffset();
+    if (d_master_curve) {
+        if (d_master_curve->type() == Graph::VerticalBars)
+            d_xOffset = ((QwtBarCurve *)d_master_curve)->dataOffset();
+        else if (d_master_curve->type() == Graph::HorizontalBars)
+            d_yOffset = ((QwtBarCurve *)d_master_curve)->dataOffset();
+    }
 
-    for (int i = from; i <= to; i++) {
+    const int maxIdx = qMin(to, qMin(int(dataSize()), int(err.size())) - 1);
+    for (int i = from; i <= maxIdx; i++) {
         const int xi = xMap.transform(x(i) + d_xOffset);
         const int yi = yMap.transform(y(i) + d_yOffset);
 
@@ -183,7 +186,7 @@ void QwtErrorPlotCurve::drawErrorBars(QPainter *painter, const QwtScaleMap &xMap
 
 double QwtErrorPlotCurve::errorValue(int i)
 {
-    if (i >= 0 && i < dataSize())
+    if (i >= 0 && i < err.size())
         return err[i];
     else
         return 0.0;
@@ -223,50 +226,36 @@ void QwtErrorPlotCurve::setColor(const QColor &c)
 QRectF QwtErrorPlotCurve::boundingRect() const
 {
     QRectF rect = QwtPlotCurve::boundingRect();
+    const int size = qMin(int(dataSize()), int(err.size()));
+    if (size <= 0)
+        return rect;
 
-    int size = dataSize();
-
-    QVector<double> X(size), Y(size), min(size), max(size);
-    for (int i = 0; i < size; i++) {
-        X[i] = x(i);
-        Y[i] = y(i);
+    double minX = x(0), maxX = x(0), minY = y(0), maxY = y(0);
+    if (type == Vertical) {
+        minY = y(0) - err[0];
+        maxY = y(0) + err[0];
+    } else {
+        minX = x(0) - err[0];
+        maxX = x(0) + err[0];
+    }
+    for (int i = 1; i < size; i++) {
+        const double xi = x(i), yi = y(i), ei = err[i];
         if (type == Vertical) {
-            min[i] = y(i) - err[i];
-            max[i] = y(i) + err[i];
+            minX = qMin(minX, xi);
+            maxX = qMax(maxX, xi);
+            minY = qMin(minY, yi - ei);
+            maxY = qMax(maxY, yi + ei);
         } else {
-            min[i] = x(i) - err[i];
-            max[i] = x(i) + err[i];
+            minX = qMin(minX, xi - ei);
+            maxX = qMax(maxX, xi + ei);
+            minY = qMin(minY, yi);
+            maxY = qMax(maxY, yi);
         }
     }
-
-    const QVector<double> &ex = (type == Vertical) ? X : min;
-    const QVector<double> &ey = (type == Vertical) ? min : Y;
-    const QVector<double> &fx = (type == Vertical) ? X : max;
-    const QVector<double> &fy = (type == Vertical) ? max : Y;
-    auto bounds = [](const QVector<double> &bx, const QVector<double> &by) {
-        QRectF r;
-        bool first = true;
-        for (int i = 0; i < qMin(bx.size(), by.size()); ++i) {
-            if (first) {
-                r = QRectF(bx[i], by[i], 0, 0);
-                first = false;
-            } else {
-                r.setLeft(qMin(r.left(), bx[i]));
-                r.setRight(qMax(r.right(), bx[i]));
-                r.setTop(qMin(r.top(), by[i]));
-                r.setBottom(qMax(r.bottom(), by[i]));
-            }
-        }
-        return r;
-    };
-    QRectF minrect = bounds(ex, ey);
-    QRectF maxrect = bounds(fx, fy);
-
-    rect.setTop(qMin(minrect.top(), maxrect.top()));
-    rect.setBottom(qMax(minrect.bottom(), maxrect.bottom()));
-    rect.setLeft(qMin(minrect.left(), maxrect.left()));
-    rect.setRight(qMax(minrect.right(), maxrect.right()));
-
+    rect.setLeft(qMin(rect.left(), minX));
+    rect.setRight(qMax(rect.right(), maxX));
+    rect.setTop(qMin(rect.top(), minY));
+    rect.setBottom(qMax(rect.bottom(), maxY));
     return rect;
 }
 

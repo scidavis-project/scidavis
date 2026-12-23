@@ -82,13 +82,14 @@ Matrix::Matrix() : AbstractPart("temp"), scripted(0)
 Matrix::Matrix() : AbstractPart("temp")
 #endif
 {
+    d_matrix_private = nullptr;
     d_view = NULL;
     createActions();
 }
 
 Matrix::~Matrix()
 {
-    //  delete d_view.data();
+    delete d_matrix_private;
 }
 
 void Matrix::setView(MatrixView *view)
@@ -279,11 +280,11 @@ void Matrix::pasteIntoSelection()
 
     const QClipboard *clipboard = QApplication::clipboard();
     const QMimeData *mimeData = clipboard->mimeData();
-    ;
-    if (mimeData->hasText()) {
+    if (mimeData && mimeData->hasText()) {
         QString input_str = QString(clipboard->text());
         QList<QStringList> cell_texts;
-        QStringList input_rows(input_str.split(QRegularExpression("\\n|\\r\\n|\\r")));
+        static const QRegularExpression rowSplitRe("\\n|\\r\\n|\\r");
+        QStringList input_rows(input_str.split(rowSplitRe));
         input_row_count = input_rows.count();
         input_col_count = 0;
         for (int i = 0; i < input_row_count; i++) {
@@ -317,15 +318,26 @@ void Matrix::pasteIntoSelection()
             d_view->setCellsSelected(first_row, first_col, last_row, last_col);
         }
 
-        rows = last_row - first_row + 1;
-        cols = last_col - first_col + 1;
-        for (int r = 0; r < rows && r < input_row_count; r++) {
-            for (int c = 0; c < cols && c < input_col_count; c++) {
-                if (d_view->isCellSelected(first_row + r, first_col + c)
-                    && (c < cell_texts.at(r).count())) {
-                    setCell(first_row + r, first_col + c, cell_texts.at(r).at(c).toDouble());
+        rows = qMin(last_row - first_row + 1, input_row_count);
+        cols = qMin(last_col - first_col + 1, input_col_count);
+        if (rows > 0 && cols > 0) {
+            const QLocale loc;
+            std::vector<std::vector<std::pair<double, bool>>> vals(
+                    rows, std::vector<std::pair<double, bool>>(cols, { 0.0, false }));
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    if (d_view->isCellSelected(first_row + r, first_col + c)
+                        && (c < cell_texts.at(r).count())) {
+                        const QString &s = cell_texts.at(r).at(c);
+                        bool ok = false;
+                        double v = loc.toDouble(s, &ok);
+                        if (!ok)
+                            v = QLocale::c().toDouble(s, &ok);
+                        vals[r][c] = { ok ? v : 0.0, true };
+                    }
                 }
             }
+            setCells(first_row, first_col, vals);
         }
     }
     endMacro();
@@ -1459,18 +1471,20 @@ void Matrix::setCells(
         const int startRow, const int startCol,
                       const std::vector<std::vector<std::pair<double, bool>>> &values)
 {
+    if (values.empty())
+        return;
+    const auto maxRowIt = std::max_element(values.cbegin(), values.cend(),
+                                           [](const std::vector<std::pair<double, bool>> &a,
+                                              const std::vector<std::pair<double, bool>> &b) {
+                                               return a.size() < b.size();
+                                           });
+    if (maxRowIt->empty())
+        return;
     WAIT_CURSOR;
-    auto lastRow = startRow + values.size() - 1;
-    auto lastCol = startCol
-            + std::max_element(values.cbegin(), values.cend(),
-                               [](const std::vector<std::pair<double, bool>> &a,
-                                  const std::vector<std::pair<double, bool>> &b) {
-                                   return a.size() > b.size();
-                               })
-                      ->size() - 1;
+    auto lastRow = startRow + static_cast<int>(values.size()) - 1;
+    auto lastCol = startCol + static_cast<int>(maxRowIt->size()) - 1;
     exec(new MatrixSetCellsCmd(d_matrix_private, startRow, lastRow, startCol, lastCol, values));
     RESET_CURSOR;
-
 }
 
 void Matrix::mirrorHorizontally()
@@ -1592,8 +1606,7 @@ void Matrix::Private::removeColumns(int first, int count)
     Q_ASSERT(first >= 0);
     Q_ASSERT(first + count <= d_column_count);
     d_data.remove(first, count);
-    for (int i = 0; i < count; i++)
-        d_column_widths.removeAt(first);
+    d_column_widths.remove(first, count);
     d_column_count -= count;
     emit d_owner->columnsRemoved(first, count);
 }
@@ -1604,10 +1617,8 @@ void Matrix::Private::insertRows(int before, int count)
     Q_ASSERT(before >= 0);
     Q_ASSERT(before <= d_row_count);
     for (int col = 0; col < d_column_count; col++)
-        for (int i = 0; i < count; i++)
-            d_data[col].insert(before + i, 0.0);
-    for (int i = 0; i < count; i++)
-        d_row_heights.insert(before + i, Matrix::defaultRowHeight());
+        d_data[col].insert(before, count, 0.0);
+    d_row_heights.insert(before, count, Matrix::defaultRowHeight());
 
     d_row_count += count;
     emit d_owner->rowsInserted(before, count);
@@ -1620,8 +1631,7 @@ void Matrix::Private::removeRows(int first, int count)
     Q_ASSERT(first + count <= d_row_count);
     for (int col = 0; col < d_column_count; col++)
         d_data[col].remove(first, count);
-    for (int i = 0; i < count; i++)
-        d_row_heights.removeAt(first);
+    d_row_heights.remove(first, count);
 
     d_row_count -= count;
     emit d_owner->rowsRemoved(first, count);

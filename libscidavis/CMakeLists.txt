@@ -66,6 +66,10 @@ set( HEADERS
   "src/Script.h"
   "src/ScriptEdit.h"
   "src/CodeEdit.h"
+  "src/ScriptHighlighter.h"
+  "src/SvgIcon.h"
+  "src/RegexUtil.h"
+  "src/CrashHandler.h"
   "src/FunctionCurve.h"
   "src/Fit.h"
   "src/MultiPeakFit.h"
@@ -377,13 +381,19 @@ target_link_libraries( libscidavis
   Qt6::OpenGLWidgets
   Qt6::Svg
   Qt6::Xml
-  m
   )
+if( NOT MSVC )
+  target_link_libraries( libscidavis m )
+endif()
 
 target_include_directories( libscidavis PUBLIC ${MUPARSER_INCLUDE_DIR} )
 # Qt 6 defines _UNICODE on Windows, which would make muParser use wchar_t strings; the muParser
 # library we link against uses plain char strings.
-target_compile_options( libscidavis PUBLIC -U_UNICODE )
+if( MSVC )
+  target_compile_options( libscidavis PUBLIC /U_UNICODE )
+else()
+  target_compile_options( libscidavis PUBLIC -U_UNICODE )
+endif()
 
 # Qwt 6 (system package, Qt 6): the include path and the library come with the imported target
 target_link_libraries( libscidavis Qwt::Qwt )

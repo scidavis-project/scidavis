@@ -1,3 +1,6 @@
+=== Release 3.5.0 ===
+Qt 6 / Qwt 6 / PyQt6 port; notes editor on QScintilla (line numbers, folding, several cursors, cells); new SVG icon set; Origin-like column headers; many fixes. See ChangeLog.md.
+
 === Release 3.4.0 ===
 IPython console keeps what you type (history file, project note IPython_session, question at close); notes have kinds with icons (Python, Markdown, IPython session) and a Run bar; light tool bar icons on the dark theme; axes named after the plotted columns; singular matrix inversion and ASCII export fixed; fixes from a UI and QA review. See ChangeLog.md.
 

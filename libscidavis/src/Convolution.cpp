@@ -165,36 +165,42 @@ void Convolution::convlv(double *sig, int n, double *dres, int m, int sign)
         res[n - m2 + i] = dres[i];
     }
 
-    if (m2 % 2 == 1)
+    if (m > 0 && m2 < n)
         res[m2] = dres[m - 1];
 
     // calculate ffts
     gsl_fft_real_radix2_transform(res, 1, n);
     gsl_fft_real_radix2_transform(sig, 1, n);
 
-    double re, im, size;
-    for (i = 0; i < n / 2; i++) { // multiply/divide both ffts
-        if (i == 0 || i == n / 2 - 1) {
-            if (sign == 1)
-                sig[i] = res[i] * sig[i];
-            else
-                sig[i] = sig[i] / res[i];
-        } else {
-            int ni = n - i;
-            if (sign == 1) {
-                re = res[i] * sig[i] - res[ni] * sig[ni];
-                im = res[i] * sig[ni] + res[ni] * sig[i];
-            } else {
-                size = res[i] * res[i] + res[ni] * res[ni];
-                re = res[i] * sig[i] + res[ni] * sig[ni];
-                im = res[i] * sig[ni] - res[ni] * sig[i];
-                re /= size;
-                im /= size;
-            }
+    // DC (0) and Nyquist (n / 2) bins are purely real in GSL radix-2 halfcomplex layout
+    if (sign == 1) {
+        sig[0] = res[0] * sig[0];
+        if (n > 1)
+            sig[n / 2] = res[n / 2] * sig[n / 2];
+    } else {
+        sig[0] = (res[0] != 0.0) ? (sig[0] / res[0]) : 0.0;
+        if (n > 1)
+            sig[n / 2] = (res[n / 2] != 0.0) ? (sig[n / 2] / res[n / 2]) : 0.0;
+    }
 
-            sig[i] = re;
-            sig[ni] = im;
+    double re, im, size;
+    for (i = 1; i < n / 2; i++) { // multiply/divide complex bins
+        int ni = n - i;
+        if (sign == 1) {
+            re = res[i] * sig[i] - res[ni] * sig[ni];
+            im = res[i] * sig[ni] + res[ni] * sig[i];
+        } else {
+            size = res[i] * res[i] + res[ni] * res[ni];
+            if (size == 0.0) {
+                re = 0.0;
+                im = 0.0;
+            } else {
+                re = (res[i] * sig[i] + res[ni] * sig[ni]) / size;
+                im = (res[i] * sig[ni] - res[ni] * sig[i]) / size;
+            }
         }
+        sig[i] = re;
+        sig[ni] = im;
     }
     delete[] res;
     gsl_fft_halfcomplex_radix2_inverse(sig, 1, n); // inverse fft
@@ -208,7 +214,6 @@ Deconvolution::Deconvolution(ApplicationWindow *parent, Table *t, const QString 
     : Convolution(parent, t, signalColName, responseColName)
 {
     setObjectName(tr("Deconvolution"));
-    setDataFromTable(t, signalColName, responseColName);
 }
 
 void Deconvolution::output()

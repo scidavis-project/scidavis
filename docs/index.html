@@ -55,7 +55,8 @@ code{font:14px ui-monospace,Consolas,monospace}
   <div class="hero">
     <h1>Scientific data analysis<br>and plotting</h1>
     <p class="lead">SciDAVis is free software for tables, publication-quality plots, curve fitting and scripting.
-      Version 3 continues the project after 2.8: modern look, LaTeX in plots, Python with IPython, and a portable Windows build.</p>
+      Version 3 continues the project after 2.8: modern look, LaTeX in plots, Python with IPython, and a portable Windows build.
+      <b>Since 3.5 the program runs on Qt 6.</b></p>
     <a class="btn dl" href="#">Download for Windows</a>
     <a class="btn alt repo" href="#">View on GitHub</a>
     <p class="small">Portable zip, no installer, no registry entries. Windows 10/11, 64 bit. Free, GPL.</p>
@@ -137,11 +138,14 @@ g.exportFigure("fig.pdf", 86)  # 86 mm wide</pre>
 <section id="about"><div class="wrap">
   <h2>About this project</h2>
   <p>SciDAVis was started in 2007 as a free alternative to commercial data analysis programs, and was developed by its original team until release 2.8 in 2022. Since 3.0 it is developed further here, with the same licence (GNU GPL, version 2 or later), the same project file format and the credits of the original authors preserved in <i>Help &rarr; About</i>.</p>
+  <p><b>Qt 6.</b> Release 3.5 moves the whole program from Qt 5 to Qt 6 (Qt 6.12, Qwt 6.3, PyQt6), because Qt 5 is no longer supported. The version number stays in the 3.x line, so the video tutorials and the project files still apply. The last Qt 5 version, 3.4.x, is kept on the <code>qt5</code> branch.</p>
+  <p>The editor of notes and scripts is <b>QScintilla</b> (Riverbank Computing, GNU GPL 3); the other components and their licences are listed in THIRD-PARTY-NOTICES.</p>
+  <p><b>Author of the continued development:</b> Sergiy M. Ponomarenko (aka <a href="https://github.com/sergiokapone">sergiokapone</a>).</p>
 </div></section>
 </main>
 
 <footer><div class="wrap">
-  SciDAVis is free software under the GNU General Public License. Third-party components and their licences are listed in
+  Continued by Sergiy M. Ponomarenko (aka sergiokapone). SciDAVis is free software under the GNU General Public License. Third-party components and their licences are listed in
   <a class="notices" href="#">THIRD-PARTY-NOTICES</a>.
 </div></footer>
 

@@ -25,11 +25,25 @@ _pending = []          # (owner, command): typed in this session, not in a note 
 _session_started = False
 
 
+def _writable_data_path(filename):
+	"""Prefer next to the program (portable), falling back to AppDataLocation if read-only."""
+	import os
+	from PyQt6 import QtCore
+	here = os.path.dirname(os.path.abspath(__file__))
+	if os.access(here, os.W_OK):
+		return os.path.join(here, filename)
+	base = QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.StandardLocation.AppDataLocation)
+	if base:
+		os.makedirs(base, exist_ok=True)
+		return os.path.join(base, filename)
+	return os.path.join(here, filename)
+
+
 def history_file():
 	"""Path of the history file (SCIDAVIS_IPYTHON_HISTORY overrides it; used by the tests)."""
 	import os
 	p = os.environ.get("SCIDAVIS_IPYTHON_HISTORY")
-	return p or os.path.join(os.path.dirname(os.path.abspath(__file__)), "ipython-history.py")
+	return p or _writable_data_path("ipython-history.py")
 
 
 def _stamp():
@@ -192,17 +206,26 @@ def _excepthook(tp, val, tb):
 	# PyQt6 aborts the whole program on an unhandled exception inside a Qt callback; log instead
 	import traceback
 	try:
-		import os
-		with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ipython-errors.log"), "a") as f:
+		with open(_writable_data_path("ipython-errors.log"), "a", encoding="utf-8") as f:
 			traceback.print_exception(tp, val, tb, file=f)
 	except Exception:
 		pass
 
 
+def _is_alive(obj):
+	if obj is None:
+		return False
+	try:
+		from PyQt6 import sip
+		return not sip.isdeleted(obj)
+	except Exception:
+		return True
+
+
 def create():
-	"""Create the console widget (once)."""
+	"""Create the console widget (once; recreates if C++ parent destroyed it)."""
 	global _window
-	if _window is None:
+	if not _is_alive(_window):
 		import sys
 		sys.excepthook = _excepthook
 		_window = _create()
@@ -217,7 +240,25 @@ def create():
 def address():
 	"""Address of the C++ widget, for SciDAVis to place it (a string: it is 64-bit)."""
 	from PyQt6 import sip
+	if not _is_alive(_window):
+		create()
 	return str(int(sip.unwrapinstance(_window)))
+
+
+def apply_theme():
+	"""Refresh console colours/font after a live Light/Dark theme or font change."""
+	if not _is_alive(_window):
+		return
+	try:
+		_window.set_default_style(colors="linux" if _is_dark() else "lightbg")
+		pal = QtWidgets.QApplication.palette()
+		_window.style_sheet = (
+			_window.style_sheet + "\nQPlainTextEdit, QTextEdit { background-color: %s; color: %s; "
+			"selection-background-color: %s; }"
+			% (pal.base().color().name(), pal.text().color().name(), pal.highlight().color().name())
+		)
+	except Exception:
+		_excepthook(*__import__("sys").exc_info())
 
 
 def _create():
@@ -328,12 +369,19 @@ def run_b64(data):
 	The focus stays where it is, so the note can be edited on."""
 	import base64
 	from PyQt6 import QtCore
-	global _keep_focus, _first_run
+	global _first_run
 	code = base64.b64decode(data).decode("utf-8")
-	_keep_focus = True
 
 	def go():
-		_window.execute(code, interactive=True)
+		global _keep_focus
+		if not _is_alive(_window):
+			return
+		_keep_focus = True
+		try:
+			_window.execute(code, interactive=True)
+		except Exception:
+			_keep_focus = False
+			_excepthook(*__import__("sys").exc_info())
 
 	# Not from inside this call: while a script runs, sys.stdout belongs to the script and the
 	# console would lose the output of the code. The first time, the console is still starting.
@@ -354,7 +402,7 @@ def _refocus(w):
 		return
 
 	def back():
-		if not w.isVisible():
+		if not _is_alive(w) or not w.isVisible():
 			return
 		p = QtWidgets.QWidget.parentWidget(w)
 		while p is not None and not isinstance(p, QtWidgets.QMdiSubWindow):

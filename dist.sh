@@ -7,12 +7,16 @@ cd "$(dirname "$0")"
 BUILD=${BUILD:-build-qt6}
 DIST=${DIST:-dist-qt6}
 PREFIX=/ucrt64
-mkdir -p $DIST $DIST/translations
-cp -ru 3rdparty/microtex/res $DIST/
-cp -f $BUILD/scidavis/scidavis_*.qm $DIST/translations/ 2>/dev/null; cp -ruf $BUILD/scidavis/{scidavis.exe,*.dll,iconengines,imageformats,platforms,styles,generic,tls,networkinformation} $DIST/ 2>/dev/null
-mkdir -p $DIST/examples && cp -u examples/*.py $DIST/examples/
-cp -u scidavis/scidavisrc.py scidavis/scidavisUtil.py scidavis/scidavisIPython.py scidavis/scidavisPanel.py scidavis/scidavisTools.py $DIST/
-cp -f THIRD-PARTY-NOTICES.md README-portable.txt $DIST/
+mkdir -p "$DIST" "$DIST/translations" "$DIST/fitPlugins"
+cp -ru 3rdparty/microtex/res "$DIST/"
+cp -f "$BUILD"/scidavis/scidavis_*.qm "$DIST/translations/" 2>/dev/null
+cp -ruf "$BUILD"/scidavis/{scidavis.exe,*.dll,iconengines,imageformats,platforms,styles,generic,tls,networkinformation} "$DIST/" 2>/dev/null
+for plug in "$BUILD"/fitPlugins/*/*.dll; do
+  [ -f "$plug" ] && cp -f "$plug" "$DIST/fitPlugins/"
+done
+mkdir -p "$DIST/examples" && cp -u examples/*.py "$DIST/examples/"
+cp -f scidavis/scidavisrc.py scidavis/scidavisUtil.py scidavis/scidavisIPython.py scidavis/scidavisPanel.py scidavis/scidavisTools.py "$DIST/"
+cp -f THIRD-PARTY-NOTICES.md README-portable.txt "$DIST/"
 
 if [ "${WITH_PYTHON:-1}" = 1 ] && ldd $DIST/scidavis.exe | grep -qi libpython; then
   PYV=$(ls $PREFIX/lib | grep -E '^python3\.[0-9]+$' | sort -V | tail -1)
@@ -54,7 +58,8 @@ python doc/build-manual.py $DIST/manual > /dev/null 2>&1 || echo "warning: handb
 cd $DIST
 # copy every MinGW DLL that an exe / dll / .pyd needs (objdump also works on .pyd, ldd does not)
 for i in 1 2 3 4; do
-  for f in *.exe *.dll platforms/*.dll styles/*.dll tls/*.dll imageformats/*.dll $(find python \( -name '*.pyd' -o -name '*.dll' \) 2>/dev/null); do
+  for f in *.exe *.dll fitPlugins/*.dll platforms/*.dll styles/*.dll tls/*.dll imageformats/*.dll iconengines/*.dll generic/*.dll networkinformation/*.dll $(find python \( -name '*.pyd' -o -name '*.dll' \) 2>/dev/null); do
+    [ -f "$f" ] || continue
     objdump -p "$f" 2>/dev/null | awk '/DLL Name:/ {print $3}'
   done | sort -u | while read n; do
     [ -f "$n" ] || { [ -f "$PREFIX/bin/$n" ] && cp "$PREFIX/bin/$n" . ; }

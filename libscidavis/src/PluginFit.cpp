@@ -114,6 +114,8 @@ bool PluginFit::load(const QString &pluginName)
     if (fitFunction) {
         d_param_names = QString(fitFunction()).split(",", Qt::SkipEmptyParts);
         d_p = (int)d_param_names.count();
+        if (d_p == 0)
+            return false;
         d_min_points = d_p;
         d_param_init = gsl_vector_alloc(d_p);
         covar = gsl_matrix_alloc(d_p, d_p);
@@ -129,7 +131,10 @@ bool PluginFit::load(const QString &pluginName)
             d_param_explain << "";
 
     fitFunction = (fitFunc)lib.resolve("name");
-    setObjectName(QString(fitFunction()));
+    if (fitFunction)
+        setObjectName(QString(fitFunction()));
+    else
+        setObjectName(tr("Plugin"));
 
     fitFunction = (fitFunc)lib.resolve("function");
     if (fitFunction)

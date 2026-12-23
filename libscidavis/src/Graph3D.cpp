@@ -1631,7 +1631,7 @@ void Graph3D::resizeEvent(QResizeEvent *e)
     sp->makeCurrent();
     sp->resize(e->size());
 
-    if (!ignoreFonts && this->isVisible()) {
+    if (!ignoreFonts && this->isVisible() && e->oldSize().isValid() && e->oldSize().height() > 0) {
         double ratio = (double)e->size().height() / (double)e->oldSize().height();
         scaleFonts(ratio);
     }

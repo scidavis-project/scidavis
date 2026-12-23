@@ -76,22 +76,23 @@ void BoxCurve::drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtS
     if (!painter || dataSize() <= 0)
         return;
 
-    int size = dataSize();
-    if (to < 0)
+    int size = int(dataSize());
+    if (to < 0 || to >= size)
         to = size - 1;
+    if (from < 0)
+        from = 0;
 
     painter->save();
     painter->setPen(QwtPlotCurve::pen());
 
-    double *dat = new double[size];
-    for (int i = from; i <= to; i++)
+    std::vector<double> dat(size);
+    for (int i = 0; i < size; i++)
         dat[i] = y(i);
 
-    drawBox(painter, xMap, yMap, dat, size);
-    drawSymbols(painter, xMap, yMap, dat, size);
+    drawBox(painter, xMap, yMap, dat.data(), size);
+    drawSymbols(painter, xMap, yMap, dat.data(), size);
 
     painter->restore();
-    delete[] dat;
 }
 
 void BoxCurve::drawBox(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
@@ -156,8 +157,8 @@ void BoxCurve::drawBox(QPainter *painter, const QwtScaleMap &xMap, const QwtScal
         painter->setBrush(QwtPlotCurve::brush());
         painter->drawPolygon(pa);
     } else if (b_style == Notch) {
-        int j = (int)ceil(0.5 * (size - 1.96 * sqrt((double)size)));
-        int k = (int)ceil(0.5 * (size + 1.96 * sqrt((double)size)));
+        int j = qBound(0, (int)ceil(0.5 * (size - 1.96 * sqrt((double)size))), size - 1);
+        int k = qBound(0, (int)ceil(0.5 * (size + 1.96 * sqrt((double)size))), size - 1);
         const int lowerCI = yMap.transform(dat[j]);
         const int upperCI = yMap.transform(dat[k]);
 

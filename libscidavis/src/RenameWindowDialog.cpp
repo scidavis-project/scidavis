@@ -129,20 +129,24 @@ void RenameWindowDialog::accept()
     QString label = boxLabelEdit->toPlainText();
 
     MyWidget::CaptionPolicy policy = getCaptionPolicy();
-    if (text == name && label == window->windowLabel() && window->captionPolicy() == policy)
+    if (text == name && label == window->windowLabel() && window->captionPolicy() == policy) {
         close();
+        return;
+    }
 
-    ApplicationWindow *app = (ApplicationWindow *)parentWidget();
+    ApplicationWindow *app = qobject_cast<ApplicationWindow *>(parentWidget());
     if (!app)
         return;
 
-    if (text.contains("_")) {
+    const bool isNote = window->inherits("Note");
+    if (!isNote && text.contains("_")) {
         QMessageBox::warning(this, tr("Warning"),
                              tr("For internal consistency reasons the underscore character is "
                                 "replaced with a minus sign."));
+        text.replace("_", "-");
     }
 
-    if (text.replace("_", "-") != name) {
+    if (text != name) {
         if (!app->renameWindow(window, text))
             return;
     }

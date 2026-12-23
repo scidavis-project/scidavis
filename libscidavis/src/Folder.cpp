@@ -49,7 +49,7 @@
 #include <QMouseEvent>
 #include <QDrag>
 
-Folder::Folder(const QString &name) : d_active_window(0)
+Folder::Folder(const QString &name) : d_active_window(0), myFolderListItem(nullptr)
 {
     QObject::setObjectName(name);
     birthdate = ApplicationWindow::localizedDateTime(QDateTime::currentDateTime());
@@ -126,26 +126,16 @@ MyWidget *Folder::findWindow(const QString &s, bool windowNames, bool labels, bo
             QString name = w->name();
             if (partialMatch && name.startsWith(s, cs))
                 return w;
-            else if (caseSensitive && name == s)
+            else if (name.compare(s, cs) == 0)
                 return w;
-            else {
-                QString text = s;
-                if (name == text.toLower())
-                    return w;
-            }
         }
 
         if (labels) {
             QString label = w->windowLabel();
             if (partialMatch && label.startsWith(s, cs))
                 return w;
-            else if (caseSensitive && label == s)
+            else if (label.compare(s, cs) == 0)
                 return w;
-            else {
-                QString text = s;
-                if (label == text.toLower())
-                    return w;
-            }
         }
     }
     return 0;
@@ -270,9 +260,9 @@ void FolderListView::startDrag(Qt::DropActions supportedActions)
 
     QPixmap pix;
     if (item->type() == FolderListItem::FolderType)
-        pix = QPixmap(":/folder_closed.xpm");
+        pix = themeIcon("folder_closed", ":/folder_closed.xpm").pixmap(QSize(24, 24));
     else
-        pix = item->icon(0).pixmap(QSize());
+        pix = item->icon(0).pixmap(QSize(24, 24));
 
     QDrag *drag = new QDrag(viewport());
     drag->setPixmap(pix);

@@ -96,9 +96,10 @@ ScriptEdit::ScriptEdit(ScriptingEnv *env, QWidget *parent, QString name)
 
     // no colour of its own: the line shows the colour of the field. (It used to copy the Base colour
     // at this moment, a white strip when the field was made before the dark theme was applied.)
+    const bool dark = palette().color(QPalette::Base).lightness() < 128;
     d_fmt_default.setBackground(QBrush(Qt::NoBrush));
-    d_fmt_success.setBackground(QBrush(QColor(128, 255, 128)));
-    d_fmt_failure.setBackground(QBrush(QColor(255, 128, 128)));
+    d_fmt_success.setBackground(QBrush(dark ? QColor(36, 92, 48) : QColor(128, 255, 128)));
+    d_fmt_failure.setBackground(QBrush(dark ? QColor(120, 42, 42) : QColor(255, 128, 128)));
 
     printCursor = textCursor();
 
@@ -568,13 +569,25 @@ QString ScriptEdit::exportASCII(const QString &filename)
     return fn;
 }
 
+void ScriptEdit::changeEvent(QEvent *e)
+{
+    QTextEdit::changeEvent(e);
+    if (e->type() == QEvent::PaletteChange || e->type() == QEvent::ApplicationPaletteChange) {
+        const bool dark = palette().color(QPalette::Base).lightness() < 128;
+        d_fmt_success.setBackground(QBrush(dark ? QColor(36, 92, 48) : QColor(128, 255, 128)));
+        d_fmt_failure.setBackground(QBrush(dark ? QColor(120, 42, 42) : QColor(255, 128, 128)));
+        if (d_highlighter)
+            d_highlighter->refreshTheme();
+    }
+}
+
 void ScriptEdit::updateIndentation()
 {
     QTextCursor cursor = textCursor();
     QTextBlock para = cursor.block();
     QString prev = para.previous().text();
     int i;
-    for (i = 0; prev[i].isSpace(); i++)
+    for (i = 0; i < prev.size() && prev[i].isSpace(); i++)
         ;
     QString indent = prev.mid(0, i);
     cursor.movePosition(QTextCursor::StartOfLine, QTextCursor::MoveAnchor);

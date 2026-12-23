@@ -100,9 +100,12 @@ vector<double> Fit::fitGslMultifit(int &iterations, int &status)
         break;
     }
     gsl_multifit_fdfsolver *s = gsl_multifit_fdfsolver_alloc(T, d_x.size(), d_p);
+    iterations = 0;
     status = gsl_multifit_fdfsolver_set(s, &f, d_param_init);
-    if (status)
+    if (status) {
+        gsl_multifit_fdfsolver_free(s);
         return result;
+    }
 
     // iterate solver algorithm
     for (iterations = 0; iterations < d_max_iterations; iterations++) {
@@ -129,7 +132,7 @@ vector<double> Fit::fitGslMultifit(int &iterations, int &status)
         gsl_matrix_free(J);
     }
 #endif
-    if (d_y_error_source == UnknownErrors) {
+    if (d_y_error_source == UnknownErrors && d_x.size() > d_p) {
         // multiply covar by variance of residuals, which is used as an estimate for the
         // statistical errors (this relies on the Y errors being set to 1.0, so that
         // s->f is properly normalized)
@@ -182,7 +185,7 @@ vector<double> Fit::fitGslMultimin(int &iterations, int &status)
     gsl_matrix *J = gsl_matrix_alloc(d_x.size(), d_p);
     d_df(s_min->x, (void *)f.params, J);
     gsl_multifit_covar(J, 0.0, covar);
-    if (d_y_error_source == UnknownErrors) {
+    if (d_y_error_source == UnknownErrors && d_x.size() > d_p) {
         // multiply covar by variance of residuals, which is used as an estimate for the
         // statistical errors (this relies on the Y errors being set to 1.0)
         gsl_matrix_scale(covar, chi_2 / (d_x.size() - d_p));
@@ -258,7 +261,7 @@ QString Fit::logFitInfo(const vector<double> &par, int iterations, int status,
 
     info += tr("From x") + " = " + QLocale().toString(d_x[0], 'g', 15) + " " + tr("to x") + " = "
             + QLocale().toString(d_x.back(), 'g', 15) + "\n";
-    double chi_2_dof = chi_2 / (d_x.size() - d_p);
+    double chi_2_dof = (d_x.size() > d_p) ? (chi_2 / (d_x.size() - d_p)) : 0.0;
     for (unsigned i = 0; i < d_p; i++) {
         info += d_param_names[i] + " " + d_param_explain[i] + " = "
                 + QLocale().toString(par[i], 'g', d_prec) + " +/- ";
@@ -286,23 +289,29 @@ QString Fit::logFitInfo(const vector<double> &par, int iterations, int status,
 
 double Fit::rSquare()
 {
+    if (d_y.empty())
+        return NAN;
     double mean = 0.0, tss = 0.0, weights_sum = 0.0;
 
     if (d_y_error_source == UnknownErrors) {
-        std::accumulate(d_y.cbegin(), d_y.cend(), mean);
-        mean /= d_y.size();
-        for (auto it = d_y.cbegin(); d_y.cend()!=it;++it)
+        mean = std::accumulate(d_y.cbegin(), d_y.cend(), 0.0) / d_y.size();
+        for (auto it = d_y.cbegin(); d_y.cend() != it; ++it)
             tss += (*it - mean) * (*it - mean);
     } else {
         for (unsigned i = 0; i < d_y.size(); i++) {
-            mean += d_y[i] / (d_y_errors[i] * d_y_errors[i]);
-            weights_sum += 1.0 / (d_y_errors[i] * d_y_errors[i]);
+            double w = 1.0 / (d_y_errors[i] * d_y_errors[i]);
+            mean += d_y[i] * w;
+            weights_sum += w;
         }
+        if (weights_sum == 0.0)
+            return NAN;
         mean /= weights_sum;
         for (unsigned i = 0; i < d_y.size(); i++)
             tss += (d_y[i] - mean) * (d_y[i] - mean) / (d_y_errors[i] * d_y_errors[i]);
     }
-    return 1 - chi_2 / tss;
+    if (tss == 0.0)
+        return (chi_2 == 0.0) ? 1.0 : 0.0;
+    return 1.0 - chi_2 / tss;
 }
 
 QString Fit::legendInfo()
@@ -310,7 +319,7 @@ QString Fit::legendInfo()
     QString info = tr("Dataset") + ": " + d_curve->title().text() + "\n";
     info += tr("Function") + ": " + d_formula + "\n\n";
 
-    double chi_2_dof = chi_2 / (d_x.size() - d_p);
+    double chi_2_dof = (d_x.size() > d_p) ? (chi_2 / (d_x.size() - d_p)) : 0.0;
     info += "Chi^2 = " + QLocale().toString(chi_2, 'g', d_prec) + "\n";
     info += tr("R^2") + " = " + QLocale().toString(rSquare(), 'g', d_prec) + "\n";
 
@@ -380,7 +389,7 @@ bool Fit::setYErrorSource(ErrorSource err, const QString &colName, bool fail_sil
         d_y_error_dataset = d_curve->title().text();
 
         for (unsigned i = 0; i < d_y.size(); i++)
-            d_y_errors[i] = sqrt(d_y[i]);
+            d_y_errors[i] = (d_y[i] > 0.0) ? sqrt(d_y[i]) : 1.0;
     } break;
     case CustomErrors: { // d_y_errors are equal to the values of the arbitrary dataset
         if (colName.isEmpty())
@@ -449,7 +458,7 @@ const vector<double> &Fit::errors()
 {
     if (d_result_errors.empty()) {
         d_result_errors.resize(d_p);
-        double chi_2_dof = chi_2 / (d_x.size() - d_p);
+        double chi_2_dof = (d_x.size() > d_p) ? (chi_2 / (d_x.size() - d_p)) : 0.0;
         for (unsigned i = 0; i < d_p; i++) {
             if (d_scale_errors)
                 d_result_errors[i] = sqrt(chi_2_dof * gsl_matrix_get(covar, i, i));
@@ -536,7 +545,7 @@ int Fit::evaluate_f(const gsl_vector *x, gsl_vector *f)
             return GSL_EINVAL;
         gsl_vector_set(f, j, (y.toDouble(&success) - d_y[j]) / d_y_errors[j]);
         if (!success)
-            return GSL_EINVAL;
+            return GSL_NAN;
     }
     return GSL_SUCCESS;
 }
@@ -551,7 +560,7 @@ double Fit::evaluate_d(const gsl_vector *x)
         bool success;
         result += pow((d_script->eval().toDouble(&success) - d_y[j]) / d_y_errors[j], 2);
         if (!success)
-            return GSL_EINVAL;
+            return GSL_NAN;
     }
     return result;
 }
@@ -591,10 +600,12 @@ int Fit::evaluate_df(const gsl_vector *x, gsl_matrix *J)
         d_script->setDouble(d_x[i], "x");
         for (unsigned j = 0; j < d_p; j++) {
             data.param = d_param_names[j];
-            gsl_deriv_central(&F, gsl_vector_get(x, j), 1e-8, &result, &abserr);
+            const double orig = gsl_vector_get(x, j);
+            gsl_deriv_central(&F, orig, 1e-8, &result, &abserr);
+            d_script->setDouble(orig, d_param_names[j].toUtf8());
             if (!data.success)
                 return GSL_EINVAL;
-            gsl_matrix_set(J, i, j, result / d_y_errors[j]);
+            gsl_matrix_set(J, i, j, result / d_y_errors[i]);
         }
     }
     return GSL_SUCCESS;
@@ -656,7 +667,7 @@ void Fit::generateX(std::vector<double> &X) const
 {
     if (d_gen_function) {
         double X0 = d_x.front();
-        double step = (d_x.back() - X0) / (d_points - 1);
+        double step = (d_points > 1) ? ((d_x.back() - X0) / (d_points - 1)) : 0.0;
         for (int i = 0; i < d_points; i++)
             X[i] = X0 + i * step;
     } else

@@ -64,8 +64,9 @@ void TableCommentsHeaderView::setModel(QAbstractItemModel *model)
 TableDoubleHeaderView::TableDoubleHeaderView(QWidget *parent) : QHeaderView(Qt::Horizontal, parent)
 {
     setDefaultAlignment(Qt::AlignLeft | Qt::AlignTop);
-    d_slave = new TableCommentsHeaderView();
+    d_slave = new TableCommentsHeaderView(this);
     d_slave->setDefaultAlignment(Qt::AlignLeft | Qt::AlignTop);
+    d_slave->hide(); // painted directly by TableDoubleHeaderView::paintSection
     d_show_comments = true;
 }
 
@@ -121,18 +122,22 @@ void TableDoubleHeaderView::paintSection(QPainter *painter, const QRect &rect,
         const int tw = fm.horizontalAdvance(tag) + 8;
 
         QStyleOptionHeader label = opt;
-        label.rect = master_rect.adjusted(6, 0, -(tw + 2), 0); // 6: clear of the stripe
+        if (master_rect.width() > tw + 8)
+            label.rect = master_rect.adjusted(6, 0, -(tw + 2), 0); // 6: clear of the stripe
+        else
+            label.rect = master_rect.adjusted(4, 0, -2, 0);
         style()->drawControl(QStyle::CE_HeaderLabel, &label, painter, this);
 
+        const bool dark = palette().color(QPalette::Window).lightness() < 128;
         QColor c;
         if (m.captured(2) == "X")
-            c = QColor(46, 117, 204);
+            c = dark ? QColor(100, 170, 255) : QColor(46, 117, 204);
         else if (m.captured(2) == "Y")
-            c = QColor(201, 82, 48);
+            c = dark ? QColor(235, 115, 80) : QColor(201, 82, 48);
         else if (m.captured(2) == "Z")
-            c = QColor(46, 150, 90);
+            c = dark ? QColor(78, 196, 130) : QColor(46, 150, 90);
         else
-            c = QColor(176, 132, 20); // errors
+            c = dark ? QColor(225, 180, 65) : QColor(176, 132, 20); // errors
         // the role: a coloured stripe on the left edge of the column and the letter on the right
         // (a filled box with an "X" looked like a close button)
         painter->save();

@@ -175,8 +175,7 @@ QString PolynomialFit::legendInfo()
             if (cj > 0 && !legend.isEmpty())
                 legend += "+";
 
-            QString s;
-            s.asprintf("%.5f", cj);
+            const QString s = QString::asprintf("%.5f", cj);
             if (s != "1.00000")
                 legend += QLocale().toString(cj, 'g', d_prec);
 

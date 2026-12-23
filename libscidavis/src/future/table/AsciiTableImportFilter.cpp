@@ -50,7 +50,7 @@ QStringList AsciiTableImportFilter::fileExtensions() const
 }
 
 namespace {
-// redirect to QIODevice's readLine so that we can override it to handle '\r' line terminators
+// Buffered line reader supporting '\n', '\r\n', and standalone '\r' terminators
 struct SciDaVisTextStream
 {
     QIODevice &input;
@@ -59,9 +59,39 @@ struct SciDaVisTextStream
     enum { none, simplify, trim } whiteSpaceTreatment;
     QString separator;
     bool first = true;
+    QByteArray buf;
+    qsizetype bufPos = 0;
+    QStringDecoder utf8Decoder { QStringConverter::Utf8, QStringConverter::Flag::Stateless };
+
     SciDaVisTextStream(QIODevice &inp, const QString &sep)
         : input(inp), good(true), whiteSpaceTreatment(none), separator(sep)
     {
+    }
+
+    bool nextChar(char &out)
+    {
+        if (bufPos >= buf.size()) {
+            buf = input.read(65536);
+            bufPos = 0;
+            if (buf.isEmpty()) {
+                good = false;
+                return false;
+            }
+        }
+        out = buf.at(bufPos++);
+        return true;
+    }
+
+    bool peekChar(char &out)
+    {
+        if (bufPos >= buf.size()) {
+            buf = input.read(65536);
+            bufPos = 0;
+            if (buf.isEmpty())
+                return false;
+        }
+        out = buf.at(bufPos);
+        return true;
     }
 
     // comment lines (# ..., % ..., // ...) are skipped while skipComments is set; the last one seen
@@ -92,7 +122,14 @@ struct SciDaVisTextStream
         return names;
     }
 
-    QStringList readRow()
+    void skipLine()
+    {
+        QString dummy;
+        bool eof = false;
+        readRawRow(dummy, eof);
+    }
+
+    QStringList readRow(bool *eofOut = nullptr)
     {
         for (;;) {
             bool eof = false;
@@ -103,28 +140,33 @@ struct SciDaVisTextStream
                     lastComment = raw;
                 continue;
             }
-            seenData = true;
+            if (!eof)
+                seenData = true;
+            if (eofOut)
+                *eofOut = eof;
             return row;
         }
     }
 
     QStringList readRawRow(QString &raw, bool &eof)
     {
-        char c;
         QByteArray bytes;
+        bytes.reserve(128);
+        bool anyRead = false;
+        char c;
+        while (nextChar(c)) {
+            anyRead = true;
+            if (c == '\r') {
+                char nextC;
+                if (peekChar(nextC) && nextC == '\n')
+                    ++bufPos; // eat \n following \r
+                break;
+            }
+            if (c == '\n')
+                break;
+            bytes.append(c);
+        }
 
-        while ((good = input.getChar(&c)))
-            switch (c) {
-            case '\r':
-                if (input.getChar(&c) && c != '\n') // eat \n following \r
-                    input.ungetChar(c);
-                goto breakLoop;
-            case '\n':
-                goto breakLoop;
-            default:
-                bytes += c;
-            };
-    breakLoop:
         // UTF-8 (with or without BOM) is read as UTF-8; a file that is not valid UTF-8 falls back
         // to the system 8-bit code page (old cp1251 / latin1 data files)
         if (first) {
@@ -132,15 +174,12 @@ struct SciDaVisTextStream
             if (bytes.startsWith("\xEF\xBB\xBF"))
                 bytes.remove(0, 3);
         }
-        QString r;
-        {
-            QStringDecoder utf8(QStringConverter::Utf8, QStringConverter::Flag::Stateless);
-            r = utf8.decode(bytes);
-            if (utf8.hasError())
-                r = QString::fromLocal8Bit(bytes);
-        }
+        utf8Decoder.resetState();
+        QString r = utf8Decoder.decode(bytes);
+        if (utf8Decoder.hasError())
+            r = QString::fromLocal8Bit(bytes);
         raw = r;
-        eof = !good && bytes.isEmpty();
+        eof = !anyRead && bytes.isEmpty();
         switch (whiteSpaceTreatment) {
         case none:
             return r.split(separator);
@@ -158,33 +197,55 @@ struct SciDaVisTextStream
 // matter what the system locale is, and a comma is accepted as a decimal comma as well:
 //   1.5 -> 1.5,  1,5 -> 1.5,  1,234.5 -> 1234.5 (comma = thousands, because a dot is present).
 // An explicitly chosen locale (German, French, system) is used as is.
-static double parseDotFirst(const QString &text)
+static double parseDotFirst(const QString &text, bool *okOut = nullptr)
 {
+    bool ok = false;
+    // Fast path: plain C-locale number without commas/unicode minus/NBSP
+    double v = QLocale::c().toDouble(text, &ok);
+    if (ok) {
+        if (okOut)
+            *okOut = true;
+        return v;
+    }
     QString t = text.trimmed();
+    if (t.isEmpty()) {
+        if (okOut)
+            *okOut = false;
+        return 0.0;
+    }
     t.replace(QChar(0x2212), QLatin1Char('-')); // typographic minus
     t.remove(QChar(0x00A0));                    // no-break space used as thousands separator
     if (t.contains(QLatin1Char(','))) {
-        if (t.contains(QLatin1Char('.')))
+        if (t.contains(QLatin1Char('.')) || t.count(QLatin1Char(',')) > 1)
             t.remove(QLatin1Char(','));
         else
             t.replace(QLatin1Char(','), QLatin1Char('.'));
     }
-    return QLocale::c().toDouble(t); // 0.0 for empty / non-numeric text, like before
+    v = QLocale::c().toDouble(t, &ok);
+    if (okOut)
+        *okOut = ok;
+    return ok ? v : 0.0;
 }
 
 template<class C>
-C conv(const QString &x, const QLocale &loc);
+C conv(const QString &x, const QLocale &loc, bool isC, bool *okOut = nullptr);
 template<>
-QString conv<QString>(const QString &x, const QLocale &)
+QString conv<QString>(const QString &x, const QLocale &, bool, bool *okOut)
 {
+    if (okOut)
+        *okOut = true;
     return x;
 }
 template<>
-qreal conv<qreal>(const QString &x, const QLocale &loc)
+qreal conv<qreal>(const QString &x, const QLocale &loc, bool isC, bool *okOut)
 {
-    if (loc.name() == QLocale::c().name())
-        return (qreal)parseDotFirst(x);
-    return (qreal)(loc.toDouble(x));
+    if (isC)
+        return (qreal)parseDotFirst(x, okOut);
+    bool ok = false;
+    double v = loc.toDouble(x, &ok);
+    if (okOut)
+        *okOut = ok;
+    return ok ? (qreal)v : 0.0;
 }
 
 template<class T>
@@ -198,15 +259,27 @@ template<class C>
 void readCols(QList<Column *> &cols, SciDaVisTextStream &stream, bool readColNames,
               const QLocale &loc)
 {
+    const bool isC = (loc == QLocale::c());
     QStringList row, column_names;
     int i;
+    bool eof = false;
 
     // read first row
-    row = stream.readRow();
+    row = stream.readRow(&eof);
+    if (eof)
+        return;
 
     int dataSize = row.size();
     vector<AP<C>> data(dataSize);
     vector<IntervalAttribute<bool>> invalid_cells(row.size());
+
+    auto appendCell = [&](int colIdx, const QString &txt) {
+        bool ok = true;
+        auto val = conv<typename C::value_type>(txt, loc, isC, &ok);
+        if (!ok)
+            invalid_cells[colIdx].setValue(data[colIdx]->size(), true);
+        *data[colIdx] << val;
+    };
 
     // a "# x y" header comment in front of the data names the columns, so the first row is data
     if (readColNames && !stream.lastComment.isEmpty()
@@ -214,25 +287,26 @@ void readCols(QList<Column *> &cols, SciDaVisTextStream &stream, bool readColNam
         column_names = stream.commentNames(row.size());
         readColNames = false;
         for (i = 0; i < row.size(); ++i)
-            *data[i] << conv<typename C::value_type>(row[i], loc);
+            appendCell(i, row[i]);
     } else if (readColNames)
         column_names = row;
     else
         for (i = 0; i < row.size(); ++i) {
             column_names << QString::number(i + 1);
-            *data[i] << conv<typename C::value_type>(row[i], loc);
+            appendCell(i, row[i]);
         }
 
     // read rest of data
     while (stream) {
-        row = stream.readRow();
-        if (stream || (row != QStringList(""))) {
+        bool rowEof = false;
+        row = stream.readRow(&rowEof);
+        if (!rowEof && (stream || (row != QStringList("")))) {
             for (i = 0; i < row.size() && i < dataSize; ++i)
-                *data[i] << conv<typename C::value_type>(row[i], loc);
+                appendCell(i, row[i]);
             // some rows might have too few columns (re-use value of i from above loop)
             for (; i < dataSize; ++i) {
                 invalid_cells[i].setValue(data[i]->size(), true);
-                *data[i] << conv<typename C::value_type>("", loc);
+                *data[i] << conv<typename C::value_type>(QString(), loc, isC);
             }
         }
     }
@@ -257,9 +331,9 @@ AbstractAspect *AsciiTableImportFilter::importAspect(QIODevice &input)
     else if (d_trim_whitespace)
         stream.whiteSpaceTreatment = SciDaVisTextStream::trim;
 
-    // skip ignored lines
+    // skip ignored lines without setting seenData (so header comments after ignored lines still work)
     for (int i = 0; i < d_ignored_lines; i++)
-        stream.readRow();
+        stream.skipLine();
     stream.skipComments = true;
 
     // build a Table from the gathered data

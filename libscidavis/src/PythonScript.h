@@ -65,8 +65,9 @@ private:
     void beginStdoutRedirect();
     void endStdoutRedirect();
 
-    PyObject *PyCode, *modLocalDict, *modGlobalDict, *stdoutSave, *stderrSave;
-    bool isFunction, hasOldGlobals;
+    PyObject *PyCode = nullptr, *modLocalDict = nullptr, *modGlobalDict = nullptr,
+             *stdoutSave = nullptr, *stderrSave = nullptr;
+    bool isFunction = false, hasOldGlobals = false;
 };
 
 #endif

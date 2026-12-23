@@ -104,7 +104,7 @@ void Column::setColumnMode(SciDAVis::ColumnMode mode, AbstractFilter *conversion
     // mode is not changed, but DateTime numeric converter changed
     else if ((mode == SciDAVis::ColumnMode::DateTime) && (nullptr != conversion_filter)) {
         auto numeric_datetime_converter =
-                reinterpret_cast<NumericDateTimeBaseFilter *>(conversion_filter);
+                dynamic_cast<NumericDateTimeBaseFilter *>(conversion_filter);
         if (nullptr != numeric_datetime_converter)
             // the ownership of converter is taken
             d_column_private->setNumericDateTimeFilter(numeric_datetime_converter);
@@ -313,13 +313,13 @@ void Column::save(QXmlStreamWriter *writer) const
         writer->writeCharacters(formula(interval.start()));
         writer->writeEndElement();
     }
+    const QString typeStr = SciDAVis::enumValueToString(dataType(), "ColumnDataType");
     int i;
     switch (dataType()) {
     case SciDAVis::TypeDouble:
         for (i = 0; i < rowCount(); i++) {
             writer->writeStartElement("row");
-            writer->writeAttribute("type",
-                                   SciDAVis::enumValueToString(dataType(), "ColumnDataType"));
+            writer->writeAttribute("type", typeStr);
             writer->writeAttribute("index", QString::number(i));
             writer->writeAttribute("invalid", isInvalid(i) ? "yes" : "no");
             writer->writeCharacters(QString::number(valueAt(i), 'e', 16));
@@ -329,8 +329,7 @@ void Column::save(QXmlStreamWriter *writer) const
     case SciDAVis::TypeQString:
         for (i = 0; i < rowCount(); i++) {
             writer->writeStartElement("row");
-            writer->writeAttribute("type",
-                                   SciDAVis::enumValueToString(dataType(), "ColumnDataType"));
+            writer->writeAttribute("type", typeStr);
             writer->writeAttribute("index", QString::number(i));
             writer->writeAttribute("invalid", isInvalid(i) ? "yes" : "no");
             writer->writeCharacters(textAt(i));
@@ -348,8 +347,7 @@ void Column::save(QXmlStreamWriter *writer) const
         }
         for (i = 0; i < rowCount(); i++) {
             writer->writeStartElement("row");
-            writer->writeAttribute("type",
-                                   SciDAVis::enumValueToString(dataType(), "ColumnDataType"));
+            writer->writeAttribute("type", typeStr);
             writer->writeAttribute("index", QString::number(i));
             writer->writeAttribute("invalid", isInvalid(i) ? "yes" : "no");
             writer->writeCharacters(dateTimeAt(i).toString("yyyy-dd-MM hh:mm:ss:zzz"));
@@ -546,7 +544,7 @@ bool Column::XmlReadRow(XmlStreamReader *reader)
 
     bool ok;
     int index = reader->readAttributeInt("index", &ok);
-    if (!ok) {
+    if (!ok || index < 0) {
         reader->raiseError(tr("invalid or missing row index"));
         return false;
     }

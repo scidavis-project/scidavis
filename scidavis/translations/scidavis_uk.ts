@@ -3767,7 +3767,7 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13773"/>
         <source>&amp;Rename Project...</source>
-        <translation type="unfinished">&amp;Перейменувати проєкт...</translation>
+        <translation>&amp;Перейменувати проєкт...</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14626"/>
@@ -5195,12 +5195,12 @@ The following special codes can be used:
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="638"/>
         <source>Show windows as tabs</source>
-        <translation type="unfinished">Показувати вікна вкладками</translation>
+        <translation>Показувати вікна вкладками</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="641"/>
         <source>Equal-width tabs with a close button</source>
-        <translation type="unfinished">Вкладки однакової ширини з кнопкою закриття</translation>
+        <translation>Вкладки однакової ширини з кнопкою закриття</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="895"/>
@@ -6207,7 +6207,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/CrashHandler.cpp" line="282"/>
         <source>SciDAVis closed unexpectedly</source>
-        <translation type="unfinished"></translation>
+        <translation>SciDAVis несподівано завершив роботу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CrashHandler.cpp" line="283"/>
@@ -6215,17 +6215,20 @@ p, li { white-space: pre-wrap; }
 %1
 
 It holds the program version and the function names, no data from your project. Please send it to the developers: it helps to fix the error.</source>
-        <translation type="unfinished"></translation>
+        <translation>Минулого разу програма аварійно завершила роботу. Звіт зі стеком викликів збережено:
+%1
+
+Він містить лише версію програми та назви функцій, без даних вашого проєкту. Будь ласка, надішліть його розробникам — це допоможе виправити помилку.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CrashHandler.cpp" line="292"/>
         <source>Report on GitHub</source>
-        <translation type="unfinished"></translation>
+        <translation>Повідомити на GitHub</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/CrashHandler.cpp" line="295"/>
         <source>Open the folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити папку</translation>
     </message>
 </context>
 <context>
@@ -12729,7 +12732,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1705"/>
         <source>Note</source>
-        <translation type="unfinished">Нотатка</translation>
+        <translation>Нотатка</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13082"/>

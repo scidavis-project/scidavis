@@ -536,8 +536,26 @@ void AxesDialog::initAxesPage()
 
     connect(boxShowLabels, SIGNAL(clicked(bool)), this, SLOT(updateTickLabelsList(bool)));
 
-    connect(boxAxisColor, SIGNAL(clicked()), this, SLOT(pickAxisColor()));
-    connect(boxAxisNumColor, SIGNAL(clicked()), this, SLOT(pickAxisNumColor()));
+    connect(boxAxisColor, &ColorButton::changed, this, [this](const QColor &c) {
+        if (!d_graph)
+            return;
+        int axis = mapToQwtAxisId();
+        QString formula = boxShowFormula->isChecked() ? boxFormula->toPlainText() : QString();
+        showAxis(axis, currentSelectedAxisType(), formatInfo[axis], boxShowAxis->isChecked(),
+                 boxMajorTicksType->currentIndex(), boxMinorTicksType->currentIndex(),
+                 boxShowLabels->isChecked(), c, boxFormat->currentIndex(), boxPrecision->value(),
+                 boxAngle->value(), boxBaseline->value(), formula, boxAxisNumColor->color());
+    });
+    connect(boxAxisNumColor, &ColorButton::changed, this, [this](const QColor &c) {
+        if (!d_graph)
+            return;
+        int axis = mapToQwtAxisId();
+        QString formula = boxShowFormula->isChecked() ? boxFormula->toPlainText() : QString();
+        showAxis(axis, currentSelectedAxisType(), formatInfo[axis], boxShowAxis->isChecked(),
+                 boxMajorTicksType->currentIndex(), boxMinorTicksType->currentIndex(),
+                 boxShowLabels->isChecked(), boxAxisColor->color(), boxFormat->currentIndex(),
+                 boxPrecision->value(), boxAngle->value(), boxBaseline->value(), formula, c);
+    });
     connect(boxShowFormula, SIGNAL(clicked()), this, SLOT(showFormulaBox()));
 
     connect(boxMajorTicksType, SIGNAL(activated(int)), this, SLOT(updateMajTicksType(int)));
@@ -600,7 +618,10 @@ void AxesDialog::initFramePage()
 
     generalDialog.addTab(frame, tr("General"));
 
-    connect(boxFrameColor, SIGNAL(clicked()), this, SLOT(pickCanvasFrameColor()));
+    connect(boxFrameColor, &ColorButton::changed, this, [this](const QColor &c) {
+        if (d_graph)
+            d_graph->drawCanvasFrame(boxFramed->isChecked(), boxFrameWidth->value(), c);
+    });
     connect(boxBackbones, SIGNAL(toggled(bool)), this, SLOT(drawAxesBackbones(bool)));
     connect(boxFramed, SIGNAL(toggled(bool)), this, SLOT(drawFrame(bool)));
     connect(boxFrameWidth, SIGNAL(valueChanged(int)), this, SLOT(updateFrame(int)));

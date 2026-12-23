@@ -1737,7 +1737,7 @@ void PlotDialog::setActiveCurve(CurveTreeItem *item)
         boxPieLineWidth->setValue(pie->pen().width());
         boxPieLineColor->setColor(pie->pen().color());
         setPiePenStyle(pie->pen().style());
-        boxFirstColor->setColor(pie->firstColor());
+        boxFirstColor->setColor(ColorButton::color(pie->firstColor()));
         return;
     }
 

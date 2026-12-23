@@ -434,8 +434,10 @@ bool Table::recalculate(int col, bool only_selected_rows)
 {
     QApplication::setOverrideCursor(Qt::WaitCursor);
     Column *col_ptr = column(col);
-    if (!col_ptr)
+    if (!col_ptr) {
+        QApplication::restoreOverrideCursor();
         return false;
+    }
 
     QList<Interval<int>> formula_intervals = col_ptr->formulaIntervals();
     if (only_selected_rows) {
@@ -477,7 +479,7 @@ bool Table::recalculate(int col, bool only_selected_rows)
                     QApplication::restoreOverrideCursor();
                     return false;
                 }
-                if (ret.canConvert(QVariant::Double))
+                if (ret.canConvert<double>())
                     results[i - start_row] = ret.toDouble();
                 else
                     results[i - start_row] = NAN;
@@ -495,9 +497,9 @@ bool Table::recalculate(int col, bool only_selected_rows)
                     QApplication::restoreOverrideCursor();
                     return false;
                 }
-                if (ret.type() == QVariant::Double)
+                if (ret.typeId() == QMetaType::Double)
                     results << QLocale().toString(ret.toDouble(), 'g', 14);
-                else if (ret.canConvert(QVariant::String))
+                else if (ret.canConvert<QString>())
                     results << ret.toString();
                 else
                     results << QString();
@@ -1043,6 +1045,11 @@ bool Table::exportASCII(const QString &fname, const QString &separator, bool wit
         bottomRow = lastSelectedRow();
     }
 
+    if (cols == 0 || (exportSelection && (selectedCols == 0 || topRow < 0))) {
+        file.close();
+        return true;
+    }
+
     if (withLabels) {
         QStringList header = colNames();
         QStringList ls = header.filter(QRegularExpression("\\D"));
@@ -1349,8 +1356,12 @@ void Table::applyFormula()
     d_future_table->beginMacro(tr("%1: apply formula to column").arg(name()));
 
     QString formula = ui.formula_box->toPlainText();
-    for (int col = firstSelectedColumn(); col <= lastSelectedColumn(); col++) {
+    const int firstCol = firstSelectedColumn();
+    const int lastCol = lastSelectedColumn();
+    for (int col = firstCol; firstCol >= 0 && col <= lastCol; col++) {
         Column *col_ptr = column(col);
+        if (!col_ptr)
+            continue;
         col_ptr->insertRows(col_ptr->rowCount(), rowCount() - col_ptr->rowCount());
         col_ptr->setFormula(Interval<int>(0, rowCount() - 1), formula);
         if (!recalculate(col, false))

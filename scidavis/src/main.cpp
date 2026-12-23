@@ -160,9 +160,11 @@ struct Application : public QApplication
 
 int main(int argc, char **argv)
 {
+    // Cap OpenBLAS thread buffers before Python/numpy/scipy loads libopenblas.dll:
+    // MSYS2's default NUM_THREADS=64+ commits >1 GB of private virtual memory on DLL load.
+    if (qEnvironmentVariableIsEmpty("OPENBLAS_NUM_THREADS"))
+        qputenv("OPENBLAS_NUM_THREADS", "4");
 
-    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling, true);
-    QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps, true);
     // exact fractional scaling (125%, 150%) instead of rounding to 100%/200%: sharp text
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(
             Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);

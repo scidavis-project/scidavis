@@ -24,6 +24,15 @@ void ScriptHighlighter::setLanguage(const QString &lang)
     rehighlight();
 }
 
+void ScriptHighlighter::refreshTheme()
+{
+    const bool dark = QGuiApplication::palette().color(QPalette::Base).lightness() < 128;
+    if (dark == d_dark && !d_rules.isEmpty())
+        return;
+    rebuild();
+    rehighlight();
+}
+
 void ScriptHighlighter::rebuild()
 {
     // pick colours for a light or a dark editor background

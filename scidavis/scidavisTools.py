@@ -153,17 +153,30 @@ _S = {  # key: (en, ru, uk)
 
 
 def _lang():
-	"""0 = en, 1 = ru, 2 = uk; from Language= in scidavis.ini next to the program."""
+	"""0 = en, 1 = ru, 2 = uk; from Language= in scidavis.ini next to the program or QSettings."""
 	try:
 		ini = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scidavis.ini")
-		with open(ini, encoding="utf-8", errors="replace") as f:
-			for line in f:
-				if line.startswith("Language="):
-					v = line.split("=", 1)[1].strip().lower()
-					return {"ru": 1, "uk": 2}.get(v, 0)
+		if os.path.exists(ini):
+			with open(ini, encoding="utf-8", errors="replace") as f:
+				for line in f:
+					if line.startswith("Language="):
+						v = line.split("=", 1)[1].strip().lower()
+						return {"ru": 1, "uk": 2}.get(v, 0)
+		v = str(QtCore.QSettings("SciDAVis", "SciDAVis").value("General/Language", "")).strip().lower()
+		return {"ru": 1, "uk": 2}.get(v, 0)
 	except Exception:
 		pass
 	return 0
+
+
+def _is_alive(obj):
+	if obj is None:
+		return False
+	try:
+		from PyQt6 import sip
+		return not sip.isdeleted(obj)
+	except Exception:
+		return True
 
 
 def _t(key):
@@ -346,17 +359,25 @@ def _plot_pixmap(series, size):
 	"""Small matplotlib picture for the previews: series = [(x, y, label, style)], style 'o' or '-'."""
 	from matplotlib.figure import Figure
 	from matplotlib.backends.backend_agg import FigureCanvasAgg
+	pal = QtWidgets.QApplication.palette()
+	bg = pal.base().color().name()
+	fg = pal.text().color().name()
 	dpi = 100.0
-	fig = Figure(figsize=(size.width() / dpi, size.height() / dpi), dpi=dpi)
+	fig = Figure(figsize=(size.width() / dpi, size.height() / dpi), dpi=dpi, facecolor=bg)
 	FigureCanvasAgg(fig)
-	ax = fig.add_subplot(111)
+	ax = fig.add_subplot(111, facecolor=bg)
 	for x, y, label, style in series:
 		if style == "o":
 			ax.plot(x, y, ".", ms=2.5, color="0.55", label=label)
 		else:
 			ax.plot(x, y, "-", lw=1.4, label=label)
-	ax.legend(fontsize=7, loc="best")
-	ax.tick_params(labelsize=7)
+	leg = ax.legend(fontsize=7, loc="best", facecolor=bg, edgecolor=fg)
+	if leg:
+		for t in leg.get_texts():
+			t.set_color(fg)
+	ax.tick_params(labelsize=7, colors=fg)
+	for sp in ax.spines.values():
+		sp.set_color(fg)
 	fig.tight_layout(pad=0.6)
 	fig.canvas.draw()
 	buf = np.asarray(fig.canvas.buffer_rgba())
@@ -429,7 +450,15 @@ class _XYDialog(QtWidgets.QDialog):
 
 	def table(self):
 		i = self.cb_table.currentIndex()
-		return self.tables[i] if 0 <= i < len(self.tables) else None
+		t = self.tables[i] if 0 <= i < len(self.tables) else None
+		if t is not None and not _is_alive(t):
+			self.tables = _tables()
+			self.cb_table.blockSignals(True)
+			self.cb_table.clear()
+			self.cb_table.addItems([tb.name() for tb in self.tables])
+			self.cb_table.blockSignals(False)
+			return self.tables[0] if self.tables else None
+		return t
 
 	def fill_columns(self, *_):
 		t = self.table()
@@ -753,7 +782,15 @@ class _StatsDialog(QtWidgets.QDialog):
 
 	def table(self):
 		i = self.cb_table.currentIndex()
-		return self.tables[i] if 0 <= i < len(self.tables) else None
+		t = self.tables[i] if 0 <= i < len(self.tables) else None
+		if t is not None and not _is_alive(t):
+			self.tables = _tables()
+			self.cb_table.blockSignals(True)
+			self.cb_table.clear()
+			self.cb_table.addItems([tb.name() for tb in self.tables])
+			self.cb_table.blockSignals(False)
+			return self.tables[0] if self.tables else None
+		return t
 
 	def key(self):
 		return _TESTS[max(0, self.cb_test.currentIndex())]
@@ -785,15 +822,16 @@ class _StatsDialog(QtWidgets.QDialog):
 			self.out.setPlainText(_t("need") + "\n" + _t(_NEED[k][2]))
 			return
 		names = [t.names()[j] for j in rows]
-		samples = []
-		for j in rows:
-			a = _col(t, j)
-			samples.append(a[np.isfinite(a)])
-		if k in ("t_ci", "t_cg"):
-			# counts keep their rows: only rows where every selected column has a number
+		if k in ("t_ci", "t_cg", "t_tp", "t_wx"):
+			# paired tests and contingency counts keep row alignment: drop rows with any NaN
 			cols = np.column_stack([_col(t, j) for j in rows])
 			cols = cols[np.all(np.isfinite(cols), axis=1)]
 			samples = [cols[:, i] for i in range(cols.shape[1])]
+		else:
+			samples = []
+			for j in rows:
+				a = _col(t, j)
+				samples.append(a[np.isfinite(a)])
 		if any(len(s) < 2 for s in samples):
 			self.out.setPlainText(_t("nodata"))
 			return

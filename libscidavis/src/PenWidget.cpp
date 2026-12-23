@@ -335,15 +335,19 @@ void PenWidget::customDashCheck(const QString &s)
     QString text = s;
     int i = 0;
     QValidator::State status = dashValidator->validate(text, i);
+    const bool dark = dashLineEdit->palette().color(QPalette::Base).lightness() < 128;
     switch (status) {
     case QValidator::Invalid:
-        dashLineEdit->setStyleSheet("QLineEdit { background-color: #f6989d }");
+        dashLineEdit->setStyleSheet(dark ? "QLineEdit { background-color: #6b2b2f; color: #f0f0f0; }"
+                                         : "QLineEdit { background-color: #f6989d; color: #000000; }");
         break;
     case QValidator::Intermediate:
-        dashLineEdit->setStyleSheet("QLineEdit { background-color: #fff79a }");
+        dashLineEdit->setStyleSheet(dark ? "QLineEdit { background-color: #6b6324; color: #f0f0f0; }"
+                                         : "QLineEdit { background-color: #fff79a; color: #000000; }");
         break;
     case QValidator::Acceptable:
-        dashLineEdit->setStyleSheet("QLineEdit { background-color: #c4df9b }");
+        dashLineEdit->setStyleSheet(dark ? "QLineEdit { background-color: #2f5b31; color: #f0f0f0; }"
+                                         : "QLineEdit { background-color: #c4df9b; color: #000000; }");
         break;
     }
     return;

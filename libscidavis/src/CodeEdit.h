@@ -108,19 +108,17 @@ private:
     void runLines(int first, int last, bool cell = false);
     void markLines(int first, int last, bool ok);
     void insertAtPrint(const QString &s);
-    QAction *makeAction(const QString &text, const char *slot, const QKeySequence &key = {});
 
     Kind d_kind = Plain;
     bool d_cell_run = false;
     bool d_line_start = true;
     bool d_error = false;
+    bool d_needs_newline = false;
     bool d_autoexec_tint = false;
     bool d_changing = false;
     int d_print_pos = 0; //!< where output of a run is inserted (bytes)
-    Script *myScript;
-    QMenu *functionsMenu;
-    QAction *actionExecute, *actionExecuteAll, *actionEval, *actionRunCell, *actionRunCellAdvance,
-            *actionToIPython;
+    Script *myScript = nullptr;
+    QMenu *functionsMenu = nullptr;
     int d_marker_ok = 0, d_marker_err = 0;
 };
 

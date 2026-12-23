@@ -88,19 +88,27 @@ void QwtBarCurve::drawSeries(QPainter *painter, const QwtScaleMap &xMap, const Q
     }
 
     if (bar_style == Vertical) {
-        dx = abs(xMap.transform(x(from + 1)) - xMap.transform(x(from)));
-        for (int i = from + 2; i < to; i++) {
-            int min = abs(xMap.transform(x(i + 1)) - xMap.transform(x(i)));
-            if (min <= dx)
-                dx = min;
+        if (to > from) {
+            dx = abs(xMap.transform(x(from + 1)) - xMap.transform(x(from)));
+            for (int i = from + 1; i < to; i++) {
+                int min = abs(xMap.transform(x(i + 1)) - xMap.transform(x(i)));
+                if (min <= dx)
+                    dx = min;
+            }
+        } else {
+            dx = qMax(10, int(canvasRect.width() / 5.0));
         }
         bar_width = dx * (1 - bar_gap * 0.01);
     } else {
-        dy = abs(yMap.transform(y(from + 1)) - yMap.transform(y(from)));
-        for (int i = from + 2; i < to; i++) {
-            int min = abs(yMap.transform(y(i + 1)) - yMap.transform(y(i)));
-            if (min <= dy)
-                dy = min;
+        if (to > from) {
+            dy = abs(yMap.transform(y(from + 1)) - yMap.transform(y(from)));
+            for (int i = from + 1; i < to; i++) {
+                int min = abs(yMap.transform(y(i + 1)) - yMap.transform(y(i)));
+                if (min <= dy)
+                    dy = min;
+            }
+        } else {
+            dy = qMax(10, int(canvasRect.height() / 5.0));
         }
         bar_width = dy * (1 - bar_gap * 0.01);
     }
@@ -130,6 +138,8 @@ QRectF QwtBarCurve::boundingRect() const
 {
     QRectF rect = QwtPlotCurve::boundingRect();
     double n = (double)dataSize();
+    if (n <= 0.0)
+        return rect;
 
     if (bar_style == Vertical) {
         double dx = (rect.right() - rect.left()) / n;
@@ -162,6 +172,8 @@ void QwtBarCurve::setOffset(int offset)
 
 double QwtBarCurve::dataOffset()
 {
+    if (!plot() || dataSize() < 2)
+        return 0.0;
     if (bar_style == Vertical) {
         const QwtScaleMap &xMap = plot()->canvasMap(xAxis());
         int dx = abs(xMap.transform(x(1)) - xMap.transform(x(0)));

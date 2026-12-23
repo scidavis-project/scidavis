@@ -21,7 +21,7 @@ If you build SciDAVis yourself without the optional Python part, PyQt6 is not in
 
 - **SciDAVis:** the source of each release is the tag of the same name in
   <https://github.com/scidavis-project/scidavis> (each release has a tag, for example `v3.1`). It also contains the built-in
-  libraries in `3rdparty/` (Qwt 5 Qt5 port, QwtPlot3D with gl2ps, liborigin, MicroTeX).
+  libraries in `3rdparty/` (QwtPlot3D with gl2ps, liborigin, MicroTeX).
 - **Everything else** in the zip is an unmodified build of an MSYS2 / MinGW-w64 (UCRT64) package or
   a PyPI / MSYS2 Python package. The exact package versions are in `licenses/PACKAGES.md`. Sources
   and build recipes of the MSYS2 packages are public at <https://github.com/msys2/MINGW-packages>
@@ -36,6 +36,7 @@ If you build SciDAVis yourself without the optional Python part, PyQt6 is not in
 
 | Component | Licence | Where |
 |---|---|---|
+| QScintilla (MSYS2 package qscintilla-qt6, linked; editor of notes and scripts) | GPL 3 (Riverbank Computing; also under a commercial licence) | `licenses/qscintilla-qt6` in the zip |
 | Qwt 6 (MSYS2 package qwt-qt6, linked) | Qwt License 1.0 (LGPL with exceptions) | `licenses/qwt-qt6` in the zip |
 | QwtPlot3D (with gl2ps) | QwtPlot3D licence (zlib-like); gl2ps: GL2PS licence or LGPL | `3rdparty/qwtplot3d/LICENSE`, `COPYING.GL2PS` |
 | liborigin (Origin project import) | GPL 3 | `3rdparty/liborigin/COPYING` |
@@ -49,9 +50,9 @@ The complete, generated list with versions and licences is in **`licenses/PACKAG
 licence texts of the MSYS2 packages are in the folders of `licenses/`, those of the Python
 packages in their `*.dist-info` folders under `python/lib/python3.14/site-packages/`. In short:
 
-- **Qt 5.15** (LGPL 3 with the Qt GPL exception), **GCC runtime** (GPL 3 with the GCC Runtime
+- **Qt 6** (LGPL 3 with the Qt GPL exception), **GCC runtime** (GPL 3 with the GCC Runtime
   Library Exception), **libzmq** (MPL 2.0), **GLib, FriBidi, libiconv, libquadmath** (LGPL 2.1+) are
   dynamically linked libraries.
-- **GSL, PyQt6, libimagequant, libtasn1, gettext-runtime** are GPL 3 (or later) and are the reason
+- **GSL, PyQt6, QScintilla, libimagequant, libtasn1, gettext-runtime** are GPL 3 (or later) and are the reason
   why the zip as a whole is GPL 3.
 - The rest are permissive licences (MIT, BSD, zlib, Apache 2.0, PSF, ICU, public domain ...).

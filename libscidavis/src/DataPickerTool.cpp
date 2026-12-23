@@ -205,7 +205,7 @@ bool DataPickerTool::keyEventFilter(QKeyEvent *ke)
             int start = d_graph->curveIndex(d_selected_curve) + 1;
             QwtPlotCurve *c;
             for (int i = start; i < start + n_curves; ++i)
-                if ((c = d_graph->curve(i % n_curves))->dataSize() > 0) {
+                if ((c = d_graph->curve(i % n_curves)) && c->dataSize() > 0) {
                     setSelection(c, qMin(int(c->dataSize()) - 1, d_selected_point));
                     break;
                 }
@@ -219,7 +219,7 @@ bool DataPickerTool::keyEventFilter(QKeyEvent *ke)
             int start = d_graph->curveIndex(d_selected_curve) + n_curves - 1;
             QwtPlotCurve *c;
             for (int i = start; i > start - n_curves; --i)
-                if ((c = d_graph->curve(i % n_curves))->dataSize() > 0) {
+                if ((c = d_graph->curve(i % n_curves)) && c->dataSize() > 0) {
                     setSelection(c, qMin(int(c->dataSize()) - 1, d_selected_point));
                     break;
                 }
@@ -230,24 +230,26 @@ bool DataPickerTool::keyEventFilter(QKeyEvent *ke)
     case Qt::Key_Right:
     case Qt::Key_Plus:
         if (d_graph) {
-            if (d_selected_curve) {
-                int n_points = d_selected_curve->dataSize();
+            if (d_selected_curve && d_selected_curve->dataSize() > 0) {
+                int n_points = int(d_selected_curve->dataSize());
                 setSelection(d_selected_curve, (d_selected_point + 1) % n_points);
                 d_graph->plotWidget()->replot();
-            } else
-                setSelection(d_graph->curve(0), 0);
+            } else if (QwtPlotCurve *c = d_graph->curve(0); c && c->dataSize() > 0)
+                setSelection(c, 0);
         }
         return true;
 
     case Qt::Key_Left:
     case Qt::Key_Minus:
         if (d_graph) {
-            if (d_selected_curve) {
-                int n_points = d_selected_curve->dataSize();
+            if (d_selected_curve && d_selected_curve->dataSize() > 0) {
+                int n_points = int(d_selected_curve->dataSize());
                 setSelection(d_selected_curve, (d_selected_point - 1 + n_points) % n_points);
                 d_graph->plotWidget()->replot();
-            } else
-                setSelection(d_graph->curve(d_graph->curves() - 1), 0);
+            } else if (d_graph->curves() > 0) {
+                if (QwtPlotCurve *c = d_graph->curve(d_graph->curves() - 1); c && c->dataSize() > 0)
+                    setSelection(c, 0);
+            }
         }
         return true;
 
@@ -413,7 +415,7 @@ void DataPickerTool::moveBy(int dx, int dy)
     end(true);
 }
 
-QwtText DataPickerTool::trackerText(const QPointF &point) const
+QwtText DataPickerTool::trackerTextF(const QPointF &point) const
 {
     return plot()->axisScaleDraw(xAxis())->label(point.x()).text() + ", "
             + plot()->axisScaleDraw(yAxis())->label(point.y()).text();

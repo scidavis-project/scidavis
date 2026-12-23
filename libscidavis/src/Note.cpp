@@ -67,17 +67,16 @@ void Note::init(ScriptingEnv *env)
     lay->setContentsMargins(0, 0, 0, 0);
     lay->setSpacing(0);
     QToolBar *bar = new QToolBar(box);
+    d_run_bar = bar;
     bar->setIconSize(QSize(18, 18));
     bar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     bar->setMovable(false);
     bar->setStyleSheet("QToolButton { padding: 3px 10px 3px 6px; margin: 1px 2px; }");
-    QAction *run = bar->addAction(themeIcon("run_play"), tr("Run"), te, SLOT(execute()));
-    run->setToolTip(tr("Run the current line or selection (Ctrl+J)"));
-    QAction *runAll = bar->addAction(themeIcon("run_all"), tr("Run all"), te, SLOT(executeAll()));
-    runAll->setToolTip(tr("Run the whole note (Ctrl+Shift+J)"));
-    QAction *toIpy = bar->addAction(themeIcon("run_ipython"), tr("To IPython"), te,
-                                    SLOT(sendToIPython()));
-    toIpy->setToolTip(tr("Send the current cell to the IPython console (Ctrl+Alt+Enter)"));
+    d_act_run = bar->addAction(themeIcon("run_play"), QString(), te, SLOT(execute()));
+    d_act_run_all = bar->addAction(themeIcon("run_all"), QString(), te, SLOT(executeAll()));
+    d_act_to_ipy = bar->addAction(themeIcon("run_ipython"), QString(), te, SLOT(sendToIPython()));
+    retranslateBar();
+    bar->setVisible(te->kind() != CodeEdit::Markdown);
     lay->addWidget(bar);
     lay->addWidget(te);
     box->setFocusProxy(te);
@@ -104,28 +103,65 @@ QString Note::saveToString(const QString &info)
     return s;
 }
 
+void Note::setNoteName(const QString &n)
+{
+    te->setNoteName(n);
+    te->setObjectName(n);
+    if (d_run_bar)
+        d_run_bar->setVisible(te->kind() != CodeEdit::Markdown);
+}
+
+void Note::retranslateBar()
+{
+    if (d_act_run) {
+        d_act_run->setText(tr("Run"));
+        d_act_run->setToolTip(tr("Run the current line or selection (Ctrl+J)"));
+    }
+    if (d_act_run_all) {
+        d_act_run_all->setText(tr("Run all"));
+        d_act_run_all->setToolTip(tr("Run the whole note (Ctrl+Shift+J)"));
+    }
+    if (d_act_to_ipy) {
+        d_act_to_ipy->setText(tr("To IPython"));
+        d_act_to_ipy->setToolTip(tr("Send the current cell to the IPython console (Ctrl+Alt+Enter)"));
+    }
+}
+
+void Note::changeEvent(QEvent *e)
+{
+    MyWidget::changeEvent(e);
+    if (e->type() == QEvent::LanguageChange)
+        retranslateBar();
+}
+
 void Note::restore(const QStringList &data)
 {
+    if (data.isEmpty())
+        return;
     QStringList::ConstIterator line = data.begin();
-    QStringList fields;
-
-    fields = (*line).split("\t");
-    if (fields[0] == "AutoExec") {
-        setAutoexec(fields[1] == "1");
-        line++;
+    QStringList fields = (*line).split("\t");
+    if (!fields.isEmpty() && fields[0] == "AutoExec") {
+        autoExec = (fields.size() > 1 && fields[1] == "1");
+        te->setAutoexecTint(autoExec);
+        ++line;
     }
 
-    if (*line == "<content>")
-        line++;
+    if (line != data.end() && *line == "<content>")
+        ++line;
     // the lines between the markers are the text; the last line break was added by saveToString()
     QStringList text;
     while (line != data.end() && *line != "</content>")
         text << *line++;
-    te->insertPlainText(text.join("\n"));
+    const QSignalBlocker blocker(te);
+    te->setText(text.join("\n"));
+    te->SendScintilla(QsciScintillaBase::SCI_EMPTYUNDOBUFFER);
 }
 
 void Note::setAutoexec(bool exec)
 {
+    if (autoExec == exec)
+        return;
     autoExec = exec;
     te->setAutoexecTint(autoExec);
+    modifiedNote();
 }

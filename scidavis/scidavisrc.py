@@ -88,6 +88,8 @@ def __column_getitem(self, index):
   if self.plotDesignation() != "Y":
     return None
   x = self.x()
+  if x is None:
+    return None
   for row in range(self.rowCount()):
       if x.columnMode() == "Numeric":
           xval = x.valueAt(row)
@@ -108,6 +110,8 @@ def __column_setitem(self, index, value):
   if self.plotDesignation() != "Y":
     return None
   x = self.x()
+  if x is None:
+    return None
   for row in range(x.rowCount()):
       if x.columnMode() == "Numeric":
           xval = x.valueAt(row)
@@ -342,9 +346,12 @@ def __table_column(self, c):
 def __table_col(self, c):
 	"""Column c of the table as a numpy array (a list if numpy is not installed)."""
 	col = __table_column(self, c)
+	if col is None:
+		raise ValueError("No column %r in table %s" % (c, self.name()))
 	n = col.rowCount()
-	# a column can be shorter than the table (empty cells): pad with nan
-	vals = [col.valueAt(i) if i < n else float("nan") for i in range(max(n, self.numRows()))]
+	# empty / invalid cells (middle or trailing) become NaN rather than raw 0.0 / stale values
+	vals = [col.valueAt(i) if (i < n and not col.isInvalid(i)) else float("nan")
+	        for i in range(max(n, self.numRows()))]
 	try:
 		import numpy
 		return numpy.array(vals, dtype=float)
@@ -353,16 +360,24 @@ def __table_col(self, c):
 
 def __table_setCol(self, c, values):
 	"""Write a sequence / numpy array into column c; the table grows if needed."""
+	import math
 	values = [float(v) for v in values]
 	if len(values) > self.numRows():
 		self.setNumRows(len(values))
 	col = __table_column(self, c)
+	if col is None:
+		raise ValueError("No column %r in table %s" % (c, self.name()))
 	for i, v in enumerate(values):
-		col.setValueAt(i, v)
+		if math.isnan(v):
+			col.setInvalid(i, True)
+		else:
+			col.setValueAt(i, v)
 
 def __table_array(self):
 	"""The whole table as a 2-D numpy array (rows x columns)."""
 	import numpy
+	if self.numCols() == 0:
+		return numpy.empty((self.numRows(), 0), dtype=float)
 	return numpy.column_stack([self.col(j) for j in range(1, self.numCols() + 1)])
 
 def __table_setArray(self, a):
@@ -382,7 +397,8 @@ def __table_names(self):
 def __table_setNames(self, names):
 	"""Rename the first len(names) columns: t.setNames(["x", "y"]). Needs no deprecated calls."""
 	for i, name in enumerate(names):
-		self.column(i).setName(str(name))
+		if i < self.numCols():
+			self.column(i).setName(str(name))
 
 __main__.scidavis.Table.col = __table_col
 __main__.scidavis.Table.setCol = __table_setCol

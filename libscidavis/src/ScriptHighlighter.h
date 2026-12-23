@@ -17,6 +17,8 @@ public:
     //! "Python" gets keywords, comments, strings, decorators; anything else (muParser) only
     //! numbers, strings and function names.
     void setLanguage(const QString &lang);
+    //! Recompute syntax colours when the application switches between light and dark themes.
+    void refreshTheme();
     //! True for a line that starts a cell: "# %%" with an optional title (as in Spyder / VS Code).
     static bool isCellMarker(const QString &line);
 

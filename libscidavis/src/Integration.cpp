@@ -73,8 +73,9 @@ void Integration::init()
 double Integration::trapezoid()
 {
     double sum = 0.0;
-    vector<double> result(d_x.size());
-    int size = d_x.size() - 1;
+    vector<double> result;
+    result.reserve(d_x.size());
+    int size = static_cast<int>(d_x.size()) - 1;
     for (int i = 0; i < size; i++) {
         int j = i + 1;
         result.push_back(sum);
@@ -87,21 +88,18 @@ double Integration::trapezoid()
     return sum;
 }
 
-bool Integration::isDataAcceptable()
+bool Integration::isDataAcceptable() const
 {
     switch (d_method) {
     case Linear:
-        break;
     case Cubic:
-        break;
     case Akima:
         break;
     default:
         QMessageBox::critical((ApplicationWindow *)parent(), tr("SciDAVis") + " - " + tr("Error"),
                               tr("Unknown interpolation method. Valid values are: 0 - Linear, 1 - "
                                  "Cubic, 2 - Akima."));
-        d_init_err = true;
-        return true;
+        return false;
     }
     // GSL interpolation routines fail with division by zero on such data
     for (unsigned i = 1; i < d_x.size(); i++)

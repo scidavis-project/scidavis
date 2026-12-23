@@ -141,6 +141,7 @@
 #include <QJsonObject>
 #include <QJsonDocument>
 #include <QTextDocument>
+#include <QPlainTextEdit>
 #include <QPrintDialog>
 #include <QPixmapCache>
 #include <QMenuBar>
@@ -809,6 +810,7 @@ void ApplicationWindow::insertTranslatedStrings()
         if (root && root->folderListItem()) {
             root->setName(tr("UNTITLED"));
             root->folderListItem()->setText(0, tr("UNTITLED"));
+            root->setBirthDate(localizedDateTime(QDateTime::currentDateTime()));
         }
     }
     if (projectname == "untitled")
@@ -2970,7 +2972,7 @@ Matrix *ApplicationWindow::newMatrix(const QString &caption, int r, int c)
 
 void ApplicationWindow::matrixDeterminant()
 {
-    Matrix *m = (Matrix *)currentWindow();
+    Matrix *m = qobject_cast<Matrix *>(currentWindow());
     if (!m)
         return;
 
@@ -2987,7 +2989,7 @@ void ApplicationWindow::matrixDeterminant()
 
 void ApplicationWindow::invertMatrix()
 {
-    Matrix *m = (Matrix *)currentWindow();
+    Matrix *m = qobject_cast<Matrix *>(currentWindow());
     if (!m)
         return;
 
@@ -4082,11 +4084,12 @@ bool ApplicationWindow::loadProject(const QString &fn)
             }
             Note *m = openNote(this, list);
             QStringList cont;
-            while (s != "</note>") {
+            while (s != "</note>" && !t.atEnd()) {
                 s = t.readLine();
                 cont << s;
             }
-            cont.pop_back();
+            if (!cont.isEmpty() && cont.last() == "</note>")
+                cont.pop_back();
             m->restore(cont);
             progress.setValue(aux);
         } else if (s == "</folder>") {
@@ -4299,12 +4302,14 @@ void ApplicationWindow::runConsoleLine()
     console.moveCursor(QTextCursor::End);
     console.insertPlainText(">>> " + code + "\n");
 
-    if (!consoleScript || consoleScript->parent() != scriptEnv) {
-        // (re)created after a change of scripting language; the namespace starts empty again
-        consoleScript = scriptEnv->newScript("", scriptEnv, "<console>");
+    if (!consoleScript) {
+        // (re)created after a change of scripting language; the namespace starts empty again.
+        // Parent to `this` rather than `scriptEnv` so Script's incref() on scriptEnv cannot form a
+        // reference cycle keeping the old ScriptingEnv alive forever.
+        consoleScript = scriptEnv->newScript("", this, "<console>");
         if (!consoleScript)
             return;
-        consoleScript->setParent(scriptEnv);
+        consoleScript->setParent(this);
         connect(consoleScript, SIGNAL(print(const QString &)), this,
                 SLOT(scriptPrint(const QString &)));
         connect(consoleScript, &Script::error, this,
@@ -4582,8 +4587,20 @@ void ApplicationWindow::addDataTools(QMenu *menu)
 //! Runs a function of scidavisTools.py (statistics, LOWESS, baseline, digitizer)
 void ApplicationWindow::runPythonTool(const QString &function)
 {
-    Script *s = scriptEnv->newScript("__import__('scidavisTools')." + function + "()", this,
-                                     "<tools>");
+    if (scriptEnv->objectName() != "Python" && !setScriptingLang("Python")) {
+        QMessageBox::critical(this, tr("Data tools"),
+                              tr("Scripting language \"%1\" failed to initialize.").arg("Python"));
+        return;
+    }
+    QString dir = qApp->applicationDirPath();
+    dir.replace("\\", "/");
+    dir.replace("'", "\\'");
+    const QString code = QStringLiteral(
+            "import sys\n"
+            "if '%1' not in sys.path: sys.path.insert(0, '%1')\n"
+            "__import__('scidavisTools').%2()\n")
+                                 .arg(dir, function);
+    Script *s = scriptEnv->newScript(code, this, "<tools>");
     if (!s)
         return;
     s->setEmitErrors(true);
@@ -5926,7 +5943,7 @@ void ApplicationWindow::saveAsTemplate()
 
 void ApplicationWindow::renameActiveWindow()
 {
-    MyWidget *m = (MyWidget *)currentWindow();
+    MyWidget *m = qobject_cast<MyWidget *>(currentWindow());
     if (!m)
         return;
 
@@ -5951,20 +5968,38 @@ bool ApplicationWindow::renameWindow(MyWidget *w, const QString &text)
 
     QString name = w->name();
 
-    QString newName = text;
-    newName.replace("-", "_");
-    if (newName.isEmpty()) {
-        QMessageBox::critical(this, tr("Error"), tr("Please enter a valid name!"));
-        return false;
-    } else if (newName.contains(QRegularExpression("\\W", QRegularExpression::UseUnicodePropertiesOption))) {
-        QMessageBox::critical(
-                this, tr("Error"),
-                tr("The name you chose is not valid: only letters and digits are allowed!") + "<p>"
-                        + tr("Please choose another name!"));
-        return false;
-    }
+    QString newName = text.trimmed();
+    if (w->inherits("Note")) {
+        if (newName.isEmpty()) {
+            QMessageBox::critical(this, tr("Error"), tr("Please enter a valid name!"));
+            return false;
+        }
+        if (newName.contains(QRegularExpression("[^\\w.\\- ]",
+                                                QRegularExpression::UseUnicodePropertiesOption))) {
+            QMessageBox::critical(
+                    this, tr("Error"),
+                    tr("The name you chose is not valid: only letters, digits, '.', '_' and '-' "
+                       "are allowed!")
+                            + "<p>" + tr("Please choose another name!"));
+            return false;
+        }
+    } else {
+        newName.replace("-", "_");
+        if (newName.isEmpty()) {
+            QMessageBox::critical(this, tr("Error"), tr("Please enter a valid name!"));
+            return false;
+        } else if (newName.contains(
+                           QRegularExpression("\\W",
+                                              QRegularExpression::UseUnicodePropertiesOption))) {
+            QMessageBox::critical(
+                    this, tr("Error"),
+                    tr("The name you chose is not valid: only letters and digits are allowed!")
+                            + "<p>" + tr("Please choose another name!"));
+            return false;
+        }
 
-    newName.replace("_", "-");
+        newName.replace("_", "-");
+    }
 
     while (alreadyUsedName(newName)) {
         QMessageBox::critical(this, tr("Error"),
@@ -7722,7 +7757,7 @@ void ApplicationWindow::clearSelection()
         else if (g->markerSelected())
             g->removeMarker();
     } else if (m->inherits("Note"))
-        ((Note *)m)->textWidget()->clear();
+        ((Note *)m)->textWidget()->removeSelectedText();
     emit modified();
 }
 
@@ -7974,6 +8009,27 @@ MyWidget *ApplicationWindow::clone(MyWidget *w)
 
 void ApplicationWindow::undo()
 {
+    QWidget *fw = QApplication::focusWidget();
+    if (auto *ce = qobject_cast<CodeEdit *>(fw)) {
+        ce->undo();
+        return;
+    }
+    if (auto *te = qobject_cast<QTextEdit *>(fw)) {
+        te->undo();
+        return;
+    }
+    if (auto *pe = qobject_cast<QPlainTextEdit *>(fw)) {
+        pe->undo();
+        return;
+    }
+    if (auto *le = qobject_cast<QLineEdit *>(fw)) {
+        le->undo();
+        return;
+    }
+    if (auto *note = qobject_cast<Note *>(currentWindow())) {
+        note->textWidget()->undo();
+        return;
+    }
     QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
     d_project->undoStack()->undo();
     QApplication::restoreOverrideCursor();
@@ -7981,6 +8037,27 @@ void ApplicationWindow::undo()
 
 void ApplicationWindow::redo()
 {
+    QWidget *fw = QApplication::focusWidget();
+    if (auto *ce = qobject_cast<CodeEdit *>(fw)) {
+        ce->redo();
+        return;
+    }
+    if (auto *te = qobject_cast<QTextEdit *>(fw)) {
+        te->redo();
+        return;
+    }
+    if (auto *pe = qobject_cast<QPlainTextEdit *>(fw)) {
+        pe->redo();
+        return;
+    }
+    if (auto *le = qobject_cast<QLineEdit *>(fw)) {
+        le->redo();
+        return;
+    }
+    if (auto *note = qobject_cast<Note *>(currentWindow())) {
+        note->textWidget()->redo();
+        return;
+    }
     QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
     d_project->undoStack()->redo();
     QApplication::restoreOverrideCursor();
@@ -8011,7 +8088,7 @@ void ApplicationWindow::updateWindowStatus(MyWidget *w)
 
 void ApplicationWindow::hideActiveWindow()
 {
-    MyWidget *w = (MyWidget *)currentWindow();
+    MyWidget *w = qobject_cast<MyWidget *>(currentWindow());
     if (!w)
         return;
 
@@ -8063,7 +8140,8 @@ void ApplicationWindow::resizeWindow()
 
 void ApplicationWindow::setWindowGeometry(int x, int y, int w, int h)
 {
-    currentWindow()->setGeometry(x, y, w, h);
+    if (auto *win = currentWindow())
+        win->setGeometry(x, y, w, h);
 }
 
 void ApplicationWindow::activateSubWindow()
@@ -8463,6 +8541,10 @@ void ApplicationWindow::closeEvent(QCloseEvent *ce)
 void ApplicationWindow::customEvent(QEvent *e)
 {
     if (e->type() == SCRIPTING_CHANGE_EVENT) {
+        if (consoleScript) {
+            delete consoleScript;
+            consoleScript = nullptr;
+        }
         scriptingChangeEvent((ScriptingChangeEvent *)e);
         // If the event is triggered by setScriptingLang(), the connections are already made
         // (for messages emitted during initialization). However, it's good programming practice not
@@ -8956,33 +9038,25 @@ void ApplicationWindow::showWindowTitleBarMenu()
 
 void ApplicationWindow::chooseHelpFolder()
 {
-// TODO: move all paths & location handling to anothor class
-#if defined(Q_OS_WIN)
-    const QString locateDefaultHelp =
-            qApp->applicationDirPath() + QDir::toNativeSeparators("/manual/index.html");
-#else
-    const QString locateDefaultHelp =
-            QDir::toNativeSeparators("/usr/share/doc/scidavis/manual/index.html");
-#endif
-    if (QFile(locateDefaultHelp).exists()) {
-        helpFilePath = locateDefaultHelp;
-    } else {
-        const QString dir = QFileDialog::getExistingDirectory(
-                this, tr("Choose the location of the SciDAVis help folder!"),
-                qApp->applicationDirPath());
+    const QString startDir = QFileInfo::exists(helpFilePath)
+            ? QFileInfo(helpFilePath).absolutePath()
+            : qApp->applicationDirPath();
+    const QString dir = QFileDialog::getExistingDirectory(
+            this, tr("Choose the location of the SciDAVis help folder!"), startDir);
 
-        if (!dir.isEmpty()) {
-            const QFile helpFile(dir + QDir::toNativeSeparators("/index.html"));
-            // TODO: Probably some kind of validity check to make sure that the
-            // index.html file belongs to sciDavis
-            if (!helpFile.exists()) {
-                QMessageBox::information(
-                        this, tr("index.html File Not Found!"),
-                        tr("There is no file called <b>index.html</b> in this folder."
-                           "<br>Please choose another folder!"));
-            } else {
-                helpFilePath = dir + QDir::toNativeSeparators("/index.html");
-            }
+    if (!dir.isEmpty()) {
+        const QFile helpFile(dir + QDir::toNativeSeparators("/index.html"));
+        if (!helpFile.exists()) {
+            QMessageBox::information(
+                    this, tr("index.html File Not Found!"),
+                    tr("There is no file called <b>index.html</b> in this folder."
+                       "<br>Please choose another folder!"));
+        } else {
+            helpFilePath = dir + QDir::toNativeSeparators("/index.html");
+            auto &settings = getSettings();
+            settings.beginGroup("/Paths");
+            settings.setValue("/HelpFile", helpFilePath);
+            settings.endGroup();
         }
     }
 }
@@ -8994,18 +9068,15 @@ void ApplicationWindow::showHelp()
         if (QFile::exists(local))
             helpFilePath = local;
     }
-    QFile helpFile(helpFilePath);
-    if (!helpFile.exists()) {
+    if (!QFile::exists(helpFilePath)) {
         QMessageBox::information(
                 this, tr("Help Files Not Found!"),
                 tr("Please indicate the location of the help file!") + "<br>"
                         + tr("The manual can be downloaded from the following internet address:")
                         + "<p><a href = \"" MANUAL_URI "\">" MANUAL_URI "</a></p>");
         chooseHelpFolder();
-        auto &settings = getSettings();
-        settings.beginGroup("/Paths");
-        settings.setValue("/HelpFile", helpFilePath);
-        settings.endGroup();
+        if (!QFile::exists(helpFilePath))
+            return;
     }
 
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(helpFilePath))) {
@@ -11025,7 +11096,8 @@ public:
             const int i = d_tb->tabAt(me->pos());
             if (me->button() == Qt::LeftButton && i >= 0) {
                 d_tb->setCurrentIndex(i);
-                QMetaObject::invokeMethod(d_app, "renameActiveWindow", Qt::QueuedConnection);
+                if (qobject_cast<MyWidget *>(d_app->currentWindow()))
+                    QMetaObject::invokeMethod(d_app, "renameActiveWindow", Qt::QueuedConnection);
                 return true;
             }
         }
@@ -11138,7 +11210,7 @@ private:
             "QMenu::item { padding: 4px 26px 4px 8px; color: #e1e1e1; }"
             "QMenu::item:selected { background: #2a6ebe; color: white; }"
             "QMenu::item:disabled { color: #7f7f7f; }"
-            "QMenu::icon { background: #cdd1d8; border-radius: 3px; padding: 1px; margin-left: 2px; }"
+            "QMenu::icon { padding: 1px; margin-left: 2px; }"
             "QMenu::separator { height: 1px; background: #5a5a60; margin: 3px 6px; }")
                                 : QString());
     }
@@ -11203,17 +11275,20 @@ void ApplicationWindow::applyTabBarStyle()
     const bool fixed = tabbedWindows && fixedWidthTabs;
     d_workspace.setTabsClosable(fixed);
     if (QTabBar *tb = d_workspace.findChild<QTabBar *>()) {
+        delete tb->findChild<QObject *>("closeStyler");
+        for (QAbstractButton *b : tb->findChildren<QAbstractButton *>())
+            b->setStyle(nullptr);
+        tb->setStyle(nullptr);
+        delete tb->findChild<QStyle *>("fixedTabStyle");
         if (fixed) {
             auto *st = new FixedTabStyle(qApp->style()->objectName());
-            st->setParent(tb); // freed with the tab bar
+            st->setObjectName("fixedTabStyle");
+            st->setParent(tb); // freed with the tab bar or next applyTabBarStyle()
             tb->setStyle(st);
-            delete tb->findChild<QObject *>("closeStyler");
             new CloseButtonStyler(tb, st);
             tb->setElideMode(Qt::ElideMiddle);
             tb->setExpanding(false); // otherwise a lone tab is stretched over the whole bar
         } else {
-            delete tb->findChild<QObject *>("closeStyler");
-            tb->setStyle(nullptr);
             tb->setExpanding(true);
         }
     }
@@ -11232,10 +11307,26 @@ QMdiSubWindow *ApplicationWindow::currentWindow() const
         return w;
     if (tabbedWindows) {
         if (QTabBar *tb = d_workspace.findChild<QTabBar *>()) {
-            const QList<QMdiSubWindow *> list = d_workspace.subWindowList(QMdiArea::CreationOrder);
             const int i = tb->currentIndex();
-            if (i >= 0 && i < list.size())
-                return list.at(i);
+            if (i >= 0) {
+                const QList<QMdiSubWindow *> list =
+                        d_workspace.subWindowList(QMdiArea::CreationOrder);
+                // Prefer matching by visible window title so hidden or reordered tabs map accurately
+                const QString tabText = tb->tabText(i);
+                QList<QMdiSubWindow *> visible;
+                for (QMdiSubWindow *sw : list) {
+                    if (!sw->isHidden())
+                        visible.append(sw);
+                }
+                for (QMdiSubWindow *sw : visible) {
+                    if (sw->windowTitle() == tabText)
+                        return sw;
+                }
+                if (i < visible.size())
+                    return visible.at(i);
+                if (i < list.size())
+                    return list.at(i);
+            }
         }
     }
     return nullptr;
@@ -11266,11 +11357,22 @@ void ApplicationWindow::applyTabbedWindows(bool on)
                     if (i < 0)
                         return;
                     tb->setCurrentIndex(i);
+                    QMdiSubWindow *cw = currentWindow();
                     QMenu m(this);
-                    m.addAction(tr("&Rename Window"), this, SLOT(renameActiveWindow()));
-                    m.addAction(tr("&Hide Window"), this, SLOT(hideActiveWindow()));
-                    m.addAction(themeIcon("close", ":/close.xpm"), tr("Close &Window"), this,
-                                SLOT(closeActiveWindow()));
+                    if (cw == ipythonTab) {
+                        m.addAction(themeIcon("close", ":/close.xpm"), tr("Close &Window"), this,
+                                    [this]() {
+                                        if (ipythonTab)
+                                            ipythonTab->close();
+                                    });
+                    } else if (qobject_cast<MyWidget *>(cw)) {
+                        m.addAction(tr("&Rename Window"), this, SLOT(renameActiveWindow()));
+                        m.addAction(tr("&Hide Window"), this, SLOT(hideActiveWindow()));
+                        m.addAction(themeIcon("close", ":/close.xpm"), tr("Close &Window"), this,
+                                    SLOT(closeActiveWindow()));
+                    } else {
+                        return;
+                    }
                     m.exec(tb->mapToGlobal(pos));
                 });
                 tb->installEventFilter(new TabBarDoubleClick(tb, this));
@@ -11394,9 +11496,33 @@ void ApplicationWindow::applyTheme()
             tableHeaderColor = QColor(Qt::black);
         }
     }
-    for (MyWidget *w : windowsList())
+    for (MyWidget *w : windowsList()) {
         if (w->inherits("Table"))
             customTable(static_cast<Table *>(w));
+        else if (w->inherits("Matrix")) {
+            if (QTableView *tv = w->findChild<QTableView *>()) {
+                QStyle *oldGrid = tv->findChild<QStyle *>("gridStyle");
+                tv->setStyle(nullptr);
+                delete oldGrid;
+                if (dark) {
+                    QStyle *gs = makeTableGridStyle(qApp->style()->objectName());
+                    gs->setObjectName("gridStyle");
+                    gs->setParent(tv);
+                    tv->setStyle(gs);
+                }
+            }
+        }
+    }
+    if (ipythonWidget && scriptEnv && scriptEnv->objectName() == "Python") {
+        if (Script *s = scriptEnv->newScript(
+                    "import scidavisIPython\nif hasattr(scidavisIPython, 'apply_theme'): "
+                    "scidavisIPython.apply_theme()",
+                    this, "<theme>")) {
+            s->setEmitErrors(false);
+            s->exec();
+            delete s;
+        }
+    }
 }
 
 void ApplicationWindow::setPlot3DOptions()
@@ -11799,11 +11925,10 @@ void ApplicationWindow::createActions()
     connect(actionShowTitleDialog, SIGNAL(triggered()), this, SLOT(showTitleDialog()));
 
     actionAbout = new QAction(tr("&About SciDAVis"), this);
-    actionAbout->setShortcut(tr("F1"));
     connect(actionAbout, SIGNAL(triggered()), this, SLOT(about()));
 
     actionShowHelp = new QAction(tr("&Help"), this);
-    actionShowHelp->setShortcut(tr("Ctrl+H"));
+    actionShowHelp->setShortcut(tr("F1"));
     connect(actionShowHelp, SIGNAL(triggered()), this, SLOT(showHelp()));
 
 #ifdef DYNAMIC_MANUAL_PATH
@@ -12363,10 +12488,9 @@ void ApplicationWindow::translateActionsStrings()
     actionShowTitleDialog->setText(tr("&Title ..."));
 
     actionAbout->setText(tr("&About SciDAVis"));
-    actionAbout->setShortcut(tr("F1"));
 
     actionShowHelp->setText(tr("&Help"));
-    actionShowHelp->setShortcut(tr("Ctrl+H"));
+    actionShowHelp->setShortcut(tr("F1"));
 
 #ifdef DYNAMIC_MANUAL_PATH
     actionChooseHelpFolder->setText(tr("&Choose Help Folder..."));
@@ -12420,7 +12544,7 @@ void ApplicationWindow::translateActionsStrings()
 #ifdef SEARCH_FOR_UPDATES
     actionCheckUpdates->setText(tr("Search for &Updates"));
 #endif
-    actionHelpForums->setText(tr("Visit SciDAVis &Forums"));
+    actionHelpForums->setText(tr("Questions and &Ideas (GitHub)"));
     actionHelpBugReports->setText(tr("Report a &Bug"));
 #ifdef DOWNLOAD_LINKS
     actionDownloadManual->setText(tr("Download &Manual"));
@@ -13432,11 +13556,12 @@ void ApplicationWindow::appendProject(const QString &fn)
             } else if (s == "<table>") {
                 openTable(this, t);
             } else if (s == "<matrix>") {
-                while (s != "</matrix>") {
+                while (s != "</matrix>" && !t.atEnd()) {
                     s = t.readLine();
                     lst << s;
                 }
-                lst.pop_back();
+                if (!lst.isEmpty() && lst.last() == "</matrix>")
+                    lst.pop_back();
                 openMatrix(this, lst);
             } else if (s == "<note>") {
                 for (int i = 0; i < 3; i++) {
@@ -13445,11 +13570,12 @@ void ApplicationWindow::appendProject(const QString &fn)
                 }
                 Note *m = openNote(this, lst);
                 QStringList cont;
-                while (s != "</note>") {
+                while (s != "</note>" && !t.atEnd()) {
                     s = t.readLine();
                     cont << s;
                 }
-                cont.pop_back();
+                if (!cont.isEmpty() && cont.last() == "</note>")
+                    cont.pop_back();
                 m->restore(cont);
             } else if (s == "</folder>") {
                 Folder *parent = (Folder *)current_folder->parent();
@@ -13546,10 +13672,12 @@ void ApplicationWindow::rawSaveFolder(Folder *folder, QIODevice *device)
     stream.setEncoding(QStringConverter::Utf8);
     foreach (MyWidget *w, folder->windowsList()) {
         Table *t = qobject_cast<Table *>(w);
-        if (t)
+        if (t) {
+            stream.flush();
             t->saveToDevice(device, windowGeometryInfo(w));
-        else
+        } else {
             stream << w->saveToString(windowGeometryInfo(w));
+        }
     }
     foreach (Folder *subfolder, folder->folders()) {
         stream << "<folder>\t" + QString(subfolder->name()) + "\t" + subfolder->birthDate() + "\t"
@@ -13562,6 +13690,7 @@ void ApplicationWindow::rawSaveFolder(Folder *folder, QIODevice *device)
         rawSaveFolder(subfolder, device);
         stream << "</folder>\n";
     }
+    stream.flush();
 }
 
 void ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
@@ -13595,6 +13724,7 @@ void ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
     t.flush();
     rawSaveFolder(folder, &f);
     t << "<log>\n" + logInfo + "</log>";
+    t.flush();
 
     // second part of secure file saving (see comment at the start of this method)
 #ifdef Q_OS_WIN
@@ -13803,7 +13933,7 @@ void ApplicationWindow::startRenameFolder()
 
 void ApplicationWindow::startRenameFolder(QTreeWidgetItem *item, int column)
 {
-    if (!item)
+    if (!item || item == ipythonItem)
         return;
     if (item == folders.topLevelItem(0)) { // the project root
         saveProjectAs();
@@ -13811,10 +13941,8 @@ void ApplicationWindow::startRenameFolder(QTreeWidgetItem *item, int column)
     }
 
     if (item->treeWidget() == &lv && item->type() == FolderListItem::FolderType) {
-        disconnect(
-                &folders,
-                SIGNAL(currentItemChanged(QTreeWidgetItem *, QTreeWidgetItem *, QTreeWidgetItem *)),
-                this, SLOT(folderItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)));
+        disconnect(&folders, SIGNAL(currentItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)), this,
+                   SLOT(folderItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)));
         current_folder = ((FolderListItem *)item)->folder();
         FolderListItem *it = current_folder->folderListItem();
         it->treeWidget()->setCurrentItem(it, 0);
@@ -13831,11 +13959,22 @@ void ApplicationWindow::renameFolder(QTreeWidgetItem *it, int col, const QString
 {
     Q_UNUSED(col)
 
-    if (!it)
-        return;
+    auto reconnectFolders = [this]() {
+        connect(&folders, SIGNAL(currentItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)), this,
+                SLOT(folderItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)),
+                Qt::UniqueConnection);
+    };
 
-    if (it->text(0) == text)
+    if (!it) {
+        reconnectFolders();
         return;
+    }
+
+    if (it->text(0) == text) {
+        it->setFlags(it->flags() & ~Qt::ItemIsEditable);
+        reconnectFolders();
+        return;
+    }
 
     Folder *parent = (Folder *)current_folder->parent();
     if (!parent) // the parent folder is the project folder (it always exists)
@@ -13843,13 +13982,15 @@ void ApplicationWindow::renameFolder(QTreeWidgetItem *it, int col, const QString
 
     if (text.isEmpty()) {
         QMessageBox::critical(this, tr("Error"), tr("Please enter a valid name!"));
-        it->setFlags(it->flags() | Qt::ItemIsEditable);
+        it->setFlags(it->flags() & ~Qt::ItemIsEditable);
+        it->setText(0, current_folder->name());
+        reconnectFolders();
         return;
     }
 
     QStringList lst = parent->subfolders();
     lst.removeAll(current_folder->name());
-    while (lst.contains(text)) {
+    if (lst.contains(text)) {
         QMessageBox::critical(this, tr("Error"),
                               tr("Name already exists!") + "\n"
                                       + tr("Please choose another name!"));
@@ -13863,8 +14004,7 @@ void ApplicationWindow::renameFolder(QTreeWidgetItem *it, int col, const QString
     current_folder->setName(text);
     it->setText(0, text);
     it->setFlags(it->flags() & ~Qt::ItemIsEditable);
-    connect(&folders, SIGNAL(currentItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)), this,
-            SLOT(folderItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)));
+    reconnectFolders();
     folders.scrollToItem(parent->folderListItem(), QAbstractItemView::EnsureVisible);
     folders.setCurrentItem(parent->folderListItem()); // update the list views
 }
@@ -14564,6 +14704,8 @@ static bool updateIsNewer(const QString &tag, const QString &current)
 
 void ApplicationWindow::searchForUpdates()
 {
+    const bool silent = autoSearchUpdatesRequest;
+    autoSearchUpdatesRequest = false;
     // SCIDAVIS_UPDATE_TEST_API: another address for the release information (for testing the updater)
     QNetworkRequest req(QUrl(qEnvironmentVariableIsSet("SCIDAVIS_UPDATE_TEST_API")
                                      ? qEnvironmentVariable("SCIDAVIS_UPDATE_TEST_API")
@@ -14574,9 +14716,10 @@ void ApplicationWindow::searchForUpdates()
                      QNetworkRequest::NoLessSafeRedirectPolicy);
     req.setRawHeader("Accept", "application/vnd.github+json");
     req.setRawHeader("User-Agent", "SciDAVis-updater");
-    statusBar()->showMessage(tr("Looking for a newer version..."), 5000);
+    if (!silent)
+        statusBar()->showMessage(tr("Looking for a newer version..."), 5000);
     QNetworkReply *reply = http.get(req);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, silent]() {
         reply->deleteLater();
         const int code = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (code == 403 || code == 429) { // anonymous API limit: ask the web page instead
@@ -14585,25 +14728,27 @@ void ApplicationWindow::searchForUpdates()
                             QNetworkRequest::ManualRedirectPolicy);
             r2.setRawHeader("User-Agent", "SciDAVis-updater");
             QNetworkReply *web = http.get(r2);
-            connect(web, &QNetworkReply::finished, this, [this, web]() {
+            connect(web, &QNetworkReply::finished, this, [this, web, silent]() {
                 web->deleteLater();
                 const QString loc = web->header(QNetworkRequest::LocationHeader).toUrl().toString();
                 const QString tag = loc.section("/tag/", 1, 1);
                 if (tag.isEmpty()) {
-                    QMessageBox::warning(this, tr("Search for Updates"),
-                                         tr("Could not find the latest release."));
+                    if (!silent)
+                        QMessageBox::warning(this, tr("Search for Updates"),
+                                             tr("Could not find the latest release."));
                     return;
                 }
                 const QString ver = tag.startsWith('v') ? tag.mid(1) : tag;
                 updateFound(tag, "https://github.com/" UPDATE_REPO "/releases/download/" + tag
                                     + "/SciDAVis-" + ver + "-win64-portable.zip",
-                            QString());
+                            QString(), silent);
             });
             return;
         }
         if (reply->error() != QNetworkReply::NoError) {
-            QMessageBox::warning(this, tr("Search for Updates"),
-                                 tr("Could not reach GitHub: %1").arg(reply->errorString()));
+            if (!silent)
+                QMessageBox::warning(this, tr("Search for Updates"),
+                                     tr("Could not reach GitHub: %1").arg(reply->errorString()));
             return;
         }
         const QJsonObject o = QJsonDocument::fromJson(reply->readAll()).object();
@@ -14617,25 +14762,28 @@ void ApplicationWindow::searchForUpdates()
             }
         }
         if (tag.isEmpty()) {
-            QMessageBox::warning(this, tr("Search for Updates"),
-                                 tr("The answer of the server could not be understood."));
+            if (!silent)
+                QMessageBox::warning(this, tr("Search for Updates"),
+                                     tr("The answer of the server could not be understood."));
             return;
         }
-        updateFound(tag, url, o.value("body").toString());
+        updateFound(tag, url, o.value("body").toString(), silent);
     });
 }
 
-void ApplicationWindow::updateFound(const QString &tag, const QString &url, const QString &notes)
+void ApplicationWindow::updateFound(const QString &tag, const QString &url, const QString &notes,
+                                    bool silent)
 {
     // SCIDAVIS_UPDATE_TEST_VERSION: pretend to be another version (for testing the updater)
     const QString current = qEnvironmentVariableIsSet("SCIDAVIS_UPDATE_TEST_VERSION")
             ? qEnvironmentVariable("SCIDAVIS_UPDATE_TEST_VERSION")
             : SciDAVis::schemaVersion().section(' ', 1);
     if (!updateIsNewer(tag, current)) {
-        QMessageBox::information(this, versionString(),
-                                 tr("No updates available. You are already running the latest "
-                                    "version (%1).")
-                                         .arg(current));
+        if (!silent)
+            QMessageBox::information(this, versionString(),
+                                     tr("No updates available. You are already running the latest "
+                                        "version (%1).")
+                                             .arg(current));
         return;
     }
     QString text = tr("A newer version of SciDAVis is available: %1 (you have %2).")
@@ -14955,11 +15103,18 @@ ApplicationWindow *ApplicationWindow::loadScript(const QString &fn, const QStrin
     app->showMaximized();
     Note *script_note = app->newNote(fn);
     if (isPython) {
+        auto pyEscape = [](QString s) {
+            s.replace('\\', QStringLiteral("\\\\"));
+            s.replace('\'', QStringLiteral("\\'"));
+            s.replace('\r', QStringLiteral("\\r"));
+            s.replace('\n', QStringLiteral("\\n"));
+            return s;
+        };
         // copy any arguments into the sys.argv array
         script_note->insert("import sys\n");
-        QString prologue = "sys.argv=['" + fn + "'";
+        QString prologue = "sys.argv=['" + pyEscape(fn) + "'";
         for (auto &a : args)
-            prologue += ",'" + a + "'";
+            prologue += ",'" + pyEscape(a) + "'";
         prologue += "]\n";
         script_note->insert(prologue);
     }

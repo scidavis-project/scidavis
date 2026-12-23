@@ -431,11 +431,11 @@ int Plot::closestCurve(int xpos, int ypos, int &dist, int &point)
 
 void Plot::removeMarker(int index)
 {
-    QwtPlotMarker *m = d_markers[index];
+    QwtPlotMarker *m = d_markers.take(index);
     if (!m)
         return;
     m->detach();
-    d_markers.remove(index);
+    delete m;
 }
 
 int Plot::insertMarker(QwtPlotMarker *m)
@@ -463,7 +463,7 @@ int Plot::insertCurve(QwtPlotItem *c)
 
 void Plot::removeCurve(int index)
 {
-    QwtPlotItem *c = d_curves[index];
+    QwtPlotItem *c = d_curves.take(index);
     if (!c)
         return;
 
@@ -475,7 +475,7 @@ void Plot::removeCurve(int index)
     }
 
     c->detach();
-    d_curves.remove(index);
+    delete c;
 }
 
 QList<int> Plot::getMajorTicksType()

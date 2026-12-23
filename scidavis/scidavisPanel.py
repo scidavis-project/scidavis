@@ -46,7 +46,7 @@ _SHEET = [
 		('a = t.array()', "whole table as 2-D array", "вся таблица как 2-D массив", "уся таблиця як 2-D масив"),
 		('t.setArray(a)', "fill the table from an array", "заполнить таблицу из массива", "заповнити таблицю з масиву"),
 		('t.setNumRows(500)', "number of rows", "число строк", "кількість рядків"),
-		('t.setColumnRole(1, scidavis.Table.X)', "column role X / Y / yErr", "роль столбца X / Y / yErr", "роль стовпця X / Y / yErr"),
+		('t.column(0).setPlotDesignation("X")', "column role X / Y / yErr", "роль столбца X / Y / yErr", "роль стовпця X / Y / yErr"),
 		('t.exportASCII("data.csv", ";")', "save as text / CSV", "сохранить как текст / CSV", "зберегти як текст / CSV"),
 	]),
 	(("Graphs", "Графики", "Графіки"), [
@@ -55,9 +55,9 @@ _SHEET = [
 		('g = graph("Graph1")', "get a graph of the project", "взять график проекта", "взяти графік проєкту"),
 		('l = g.activeLayer()', "the layer (axes) of a graph", "слой (оси) графика", "шар (осі) графіка"),
 		('l.setTitle("Title")', "title", "заголовок", "заголовок"),
-		('l.setAxisTitle(2, "x, s")', "axis title (0 left, 2 bottom)", "подпись оси (0 слева, 2 снизу)", "підпис осі (0 ліворуч, 2 знизу)"),
+		('l.setXTitle("x, s")', "X axis title (also setYTitle/setTopTitle/setRightTitle)", "подпись оси X (также setYTitle/setTopTitle/setRightTitle)", "підпис осі X (також setYTitle/setTopTitle/setRightTitle)"),
 		('l.setScale(2, 0, 10)', "axis range: axis, from, to", "диапазон оси: ось, от, до", "діапазон осі: вісь, від, до"),
-		('l.setAxisTitle(0, r"$\\sin\\,x$")', "LaTeX in labels", "формулы LaTeX в подписях", "формули LaTeX у підписах"),
+		('l.setYTitle(r"$\\sin\\,x$")', "LaTeX in labels", "формулы LaTeX в подписях", "формули LaTeX у підписах"),
 		('l.replot()', "redraw", "перерисовать", "перемалювати"),
 	]),
 	(("Fits", "Подгонка", "Апроксимація"), [
@@ -71,7 +71,7 @@ _SHEET = [
 		('m.setCoordinates(0, 10, 0, 10)', "x from/to, y from/to", "x от/до, y от/до", "x від/до, y від/до"),
 		('m.setFormula("sin(x)*cos(y)")', "formula", "формула", "формула"),
 		('m.recalculate()', "recompute", "пересчитать", "перерахувати"),
-		('g = plot3D(m, "Surface")', "3-D plot", "3D-график", "3D-графік"),
+		('g = plotColorMap(m)', "color map plot (also plotContour / plotGrayScale)", "цветовая карта (также plotContour / plotGrayScale)", "кольорова карта (також plotContour / plotGrayScale)"),
 	]),
 	(("Export", "Экспорт", "Експорт"), [
 		('g.exportImage("fig.png")', "save a graph as an image", "сохранить график картинкой", "зберегти графік картинкою"),
@@ -88,17 +88,30 @@ _SHEET = [
 
 
 def _lang():
-	"""'ru', 'uk' or 'en' from scidavis.ini next to the program."""
+	"""'ru', 'uk' or 'en' from scidavis.ini next to the program or QSettings."""
 	try:
 		ini = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scidavis.ini")
-		with open(ini, encoding="utf-8", errors="replace") as f:
-			for line in f:
-				if line.startswith("Language="):
-					v = line.split("=", 1)[1].strip().lower()
-					return v if v in ("ru", "uk") else "en"
+		if os.path.exists(ini):
+			with open(ini, encoding="utf-8", errors="replace") as f:
+				for line in f:
+					if line.startswith("Language="):
+						v = line.split("=", 1)[1].strip().lower()
+						return v if v in ("ru", "uk") else "en"
+		v = str(QtCore.QSettings("SciDAVis", "SciDAVis").value("General/Language", "")).strip().lower()
+		return v if v in ("ru", "uk") else "en"
 	except Exception:
 		pass
 	return "en"
+
+
+def _is_alive(obj):
+	if obj is None:
+		return False
+	try:
+		from PyQt6 import sip
+		return not sip.isdeleted(obj)
+	except Exception:
+		return True
 
 
 def _tr(key):
@@ -167,7 +180,16 @@ class _Panel(QtWidgets.QTabWidget):
 		self.retranslate()
 		self.timer = QtCore.QTimer(self)
 		self.timer.timeout.connect(self.refresh)
-		self.timer.start(1000)
+		self.timer.setInterval(1000)
+
+	def showEvent(self, event):
+		super().showEvent(event)
+		self.refresh()
+		self.timer.start()
+
+	def hideEvent(self, event):
+		super().hideEvent(event)
+		self.timer.stop()
 
 	def retranslate(self):
 		self.setTabText(0, _tr("project"))
@@ -257,7 +279,10 @@ class _Panel(QtWidgets.QTabWidget):
 			elif isinstance(v, (list, tuple, dict, set, str)):
 				val = "len %d" % len(v)
 			else:
-				val = repr(v)
+				try:
+					val = repr(v)
+				except Exception:
+					val = "<unprintable>"
 			rows.append((k, tn, val[:80]))
 		rows.sort()
 		if rows == getattr(self, "_vrows", None):
@@ -314,7 +339,7 @@ def create(console):
 		_initial = {k: id(v) for k, v in console.kernel_manager.kernel.shell.user_ns.items()}
 	except Exception:
 		_initial = {}
-	if _dock is None:
+	if not _is_alive(_dock):
 		mw = _main_window()
 		if mw is None:
 			return None
@@ -329,7 +354,7 @@ def create(console):
 
 def toggle():
 	"""Show or hide the panel."""
-	if _dock is None:
+	if not _is_alive(_dock):
 		return False
 	_dock.setVisible(not _dock.isVisible())
 	if _dock.isVisible():
@@ -338,4 +363,4 @@ def toggle():
 
 
 def visible():
-	return bool(_dock is not None and _dock.isVisible())
+	return bool(_is_alive(_dock) and _dock.isVisible())

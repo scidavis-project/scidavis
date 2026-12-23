@@ -35,12 +35,17 @@ ImageMarker::ImageMarker(const QString &fn) : d_pos(QPoint(0, 0)), d_x_right(0),
 {
     QList<QByteArray> lst = QImageReader::supportedImageFormats();
     for (int i = 0; i < (int)lst.count(); i++) {
-        if (fn.contains("." + lst[i])) {
+        if (fn.endsWith("." + QString::fromLatin1(lst[i]), Qt::CaseInsensitive)) {
             d_pic.load(fn, lst[i], Qt::AutoColor);
             d_size = d_pic.size();
             d_file_name = fn;
             break;
         }
+    }
+    if (d_pic.isNull() && !fn.isEmpty()) {
+        d_pic.load(fn);
+        d_size = d_pic.size();
+        d_file_name = fn;
     }
 }
 

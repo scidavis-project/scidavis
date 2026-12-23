@@ -63,6 +63,8 @@
 #include <QGridLayout>
 #include <QScrollArea>
 #include <QMenu>
+#include <QPointer>
+#include <QScreen>
 #include "ApplicationWindow.h"
 
 namespace {
@@ -78,9 +80,13 @@ public:
     bool eventFilter(QObject *o, QEvent *e) override
     {
         if (e->type() == QEvent::Show) {
-            QWidget *w = qobject_cast<QWidget *>(o);
-            QTimer::singleShot(0, w, [this, w] { place(w); });
-            place(w);
+            QPointer<QWidget> w = qobject_cast<QWidget *>(o);
+            QTimer::singleShot(0, this, [this, w] {
+                if (w)
+                    place(w);
+            });
+            if (w)
+                place(w);
         }
         return false;
     }
@@ -89,7 +95,10 @@ private:
     void place(QWidget *w)
     {
         const QPoint top = d_box->mapToGlobal(QPoint(0, 0));
-        w->move(top.x(), qMax(0, top.y() - w->height()));
+        int minY = 0;
+        if (QScreen *scr = d_box->screen())
+            minY = scr->availableGeometry().top();
+        w->move(top.x(), qMax(minY, top.y() - w->height()));
     }
     QComboBox *d_box;
 };
@@ -704,7 +713,7 @@ void TableView::applyType()
 {
     int format_index = ui.format_box->currentIndex();
     int type_index = ui.type_box->currentIndex();
-    if (format_index < 0 && type_index < 0)
+    if (type_index < 0 || format_index < 0)
         return;
 
     SciDAVis::ColumnMode new_mode = (SciDAVis::ColumnMode)ui.type_box->itemData(type_index).toInt();
@@ -990,6 +999,8 @@ bool TableView::eventFilter(QObject *watched, QEvent *event)
             d_table->showTableViewRowContextMenu(global_pos);
         else if (watched == d_horizontal_header) {
             int col = d_horizontal_header->logicalIndexAt(cm_event->pos());
+            if (col < 0)
+                return true;
             if (!isColumnSelected(col, true)) {
                 QItemSelectionModel *sel_model = d_view_widget->selectionModel();
                 sel_model->clearSelection();

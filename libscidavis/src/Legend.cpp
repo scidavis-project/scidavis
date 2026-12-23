@@ -409,7 +409,7 @@ int Legend::symbolsMaxLineLength() const
     QString text = d_text->text().trimmed();
     QStringList titles = text.split("\n", Qt::KeepEmptyParts);
     for (int i = 0; i < (int)titles.count(); i++) {
-        if (titles[i].contains("\\c{") && (int)cvs.size() > 0) {
+        if ((titles[i].contains("\\c{") || titles[i].contains("\\l(")) && (int)cvs.size() > 0) {
             QString aux;
             if (titles[i].contains("\\c{")) { // SciDAVis symbol specification
                 int pos = titles[i].indexOf("{", 0);

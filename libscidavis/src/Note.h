@@ -31,8 +31,9 @@
 
 #include "MyWidget.h"
 #include "CodeEdit.h"
-#include <qtextedit.h>
 
+class QToolBar;
+class QAction;
 class ScriptingEnv;
 
 /*!\brief Notes window class.
@@ -58,7 +59,7 @@ public slots:
     CodeEdit *textWidget() { return te; };
     bool autoexec() const { return autoExec; }
     //! The name of the note decides what it is: x.py a Python script, x.md Markdown
-    void setNoteName(const QString &n) { te->setNoteName(n); te->setObjectName(n); }
+    void setNoteName(const QString &n);
     void setAutoexec(bool);
     void modifiedNote();
 
@@ -74,9 +75,17 @@ public slots:
     void evaluate() { te->evaluate(); };
     void insert(const QString &s) { te->insertPlainText(s); }
 
+protected:
+    void changeEvent(QEvent *e) override;
+
 private:
-    CodeEdit *te;
-    bool autoExec;
+    void retranslateBar();
+    CodeEdit *te = nullptr;
+    QToolBar *d_run_bar = nullptr;
+    QAction *d_act_run = nullptr;
+    QAction *d_act_run_all = nullptr;
+    QAction *d_act_to_ipy = nullptr;
+    bool autoExec = false;
 };
 
 #endif

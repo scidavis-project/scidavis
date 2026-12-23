@@ -45,7 +45,7 @@
 #include <QMessageBox>
 
 AssociationsDialog::AssociationsDialog(QWidget *parent, Qt::WindowFlags fl)
-    : QDialog(parent, fl), graph(0)
+    : QDialog(parent, fl), tables(nullptr), active_table(nullptr), graph(nullptr)
 {
     setWindowTitle(tr("Plot Associations"));
     setSizeGripEnabled(true);
@@ -212,9 +212,10 @@ void AssociationsDialog::updateTable(int index)
         table->setRowCount(t->numCols());
 
         QStringList colNames = t->colNames();
+        const QBrush bgBrush = table->palette().alternateBase();
         for (int i = 0; i < table->rowCount(); i++) {
             QTableWidgetItem *cell = new QTableWidgetItem(colNames[i]);
-            cell->setBackground(QBrush(Qt::lightGray));
+            cell->setBackground(bgBrush);
             cell->setFlags(Qt::ItemIsEnabled);
             table->setItem(i, 0, cell);
         }
@@ -222,7 +223,7 @@ void AssociationsDialog::updateTable(int index)
         for (int j = 1; j < table->columnCount(); j++) {
             for (int i = 0; i < table->rowCount(); i++) {
                 QTableWidgetItem *cell = new QTableWidgetItem();
-                cell->setBackground(QBrush(Qt::lightGray));
+                cell->setBackground(bgBrush);
                 table->setItem(i, j, cell);
 
                 QCheckBox *cb = new QCheckBox(table);

@@ -79,7 +79,9 @@ CodeEdit::CodeEdit(ScriptingEnv *env, QWidget *parent, const QString &name)
     : QsciScintilla(parent), scripted(env)
 {
     setObjectName(name);
-    myScript = scriptEnv->newScript("", this, name);
+    QObject *ctx = parent ? static_cast<QObject *>(parent) : static_cast<QObject *>(this);
+    myScript = scriptEnv->newScript("", ctx, name);
+    myScript->setParent(this);
     connect(myScript, SIGNAL(error(const QString &, const QString &, int)), this,
             SLOT(insertErrorMsg(const QString &)));
     connect(myScript, SIGNAL(print(const QString &)), this, SLOT(scriptPrint(const QString &)));
@@ -142,9 +144,12 @@ void CodeEdit::customEvent(QEvent *e)
     if (e->type() == SCRIPTING_CHANGE_EVENT) {
         scriptingChangeEvent((ScriptingChangeEvent *)e);
         setupLexer();
-        applyTheme();
-        myScript->deleteLater();
-        myScript = scriptEnv->newScript("", this, objectName());
+        applyLook();
+        QObject *ctx = myScript ? const_cast<QObject *>(myScript->context()) : parent();
+        if (myScript)
+            myScript->deleteLater();
+        myScript = scriptEnv->newScript("", ctx ? ctx : static_cast<QObject *>(this), objectName());
+        myScript->setParent(this);
         connect(myScript, SIGNAL(error(const QString &, const QString &, int)), this,
                 SLOT(insertErrorMsg(const QString &)));
         connect(myScript, SIGNAL(print(const QString &)), this, SLOT(scriptPrint(const QString &)));
@@ -170,8 +175,9 @@ void CodeEdit::setupLexer()
             lx->setFoldComments(true);
             setLexer(lx);
         }
-    } else if (lexer()) {
+    } else if (QsciLexer *old = lexer()) {
         setLexer(nullptr);
+        delete old;
     }
 }
 
@@ -228,12 +234,16 @@ void CodeEdit::applyTheme()
         lexer()->setColor(num, QsciLexerPython::Number);
         for (int s : { QsciLexerPython::DoubleQuotedString, QsciLexerPython::SingleQuotedString,
                        QsciLexerPython::TripleSingleQuotedString,
-                       QsciLexerPython::TripleDoubleQuotedString })
+                       QsciLexerPython::TripleDoubleQuotedString,
+                       QsciLexerPython::DoubleQuotedFString, QsciLexerPython::SingleQuotedFString,
+                       QsciLexerPython::TripleSingleQuotedFString,
+                       QsciLexerPython::TripleDoubleQuotedFString })
             lexer()->setColor(str, s);
         lexer()->setColor(QColor(220, 60, 60), QsciLexerPython::UnclosedString);
         lexer()->setColor(kw, QsciLexerPython::Keyword);
         lexer()->setColor(def, QsciLexerPython::ClassName);
         lexer()->setColor(def, QsciLexerPython::FunctionMethodName);
+        lexer()->setColor(def, QsciLexerPython::HighlightedIdentifier);
         lexer()->setColor(dark ? QColor(220, 220, 170) : QColor(128, 0, 128), QsciLexerPython::Decorator);
         lexer()->setColor(fg, QsciLexerPython::Operator);
         lexer()->setColor(fg, QsciLexerPython::Identifier);
@@ -247,12 +257,23 @@ void CodeEdit::applyTheme()
     setMarginsBackgroundColor(margin);
     setMarginsForegroundColor(dark ? QColor(135, 135, 135) : QColor(120, 120, 120));
     setFoldMarginColors(margin, margin);
+    const QColor foldFg = dark ? QColor(180, 180, 180) : QColor(90, 90, 90);
+    const QColor foldBg = dark ? bg.lighter(145) : bg.darker(110);
+    for (int m : { SC_MARKNUM_FOLDER, SC_MARKNUM_FOLDEROPEN, SC_MARKNUM_FOLDERSUB,
+                   SC_MARKNUM_FOLDERTAIL, SC_MARKNUM_FOLDEREND, SC_MARKNUM_FOLDEROPENMID,
+                   SC_MARKNUM_FOLDERMIDTAIL }) {
+        SendScintilla(SCI_MARKERSETFORE, m, foldBg);
+        SendScintilla(SCI_MARKERSETBACK, m, foldFg);
+    }
     setSelectionBackgroundColor(p.color(QPalette::Highlight));
     setSelectionForegroundColor(p.color(QPalette::HighlightedText));
     setWhitespaceForegroundColor(dark ? QColor(95, 95, 95) : QColor(185, 185, 185));
     setIndentationGuidesForegroundColor(dark ? QColor(70, 70, 70) : QColor(215, 215, 215));
+    setIndentationGuidesBackgroundColor(bg);
     setMatchedBraceBackgroundColor(dark ? QColor(60, 90, 130) : QColor(190, 215, 250));
     setMatchedBraceForegroundColor(fg);
+    setUnmatchedBraceBackgroundColor(dark ? QColor(130, 45, 45) : QColor(255, 195, 195));
+    setUnmatchedBraceForegroundColor(fg);
     setMarkerBackgroundColor(QColor(80, 200, 100, dark ? 70 : 100), d_marker_ok);
     setMarkerBackgroundColor(QColor(230, 80, 70, dark ? 80 : 100), d_marker_err);
 }
@@ -356,7 +377,7 @@ void CodeEdit::insertAtPrint(const QString &s)
 
 void CodeEdit::insertPlainText(const QString &s)
 {
-    insert(s);
+    replaceSelectedText(s);
 }
 
 // ---- running -----------------------------------------------------------------------------------------
@@ -392,7 +413,7 @@ void CodeEdit::executeCell()
     int first, last;
     cellLines(l, &first, &last);
     clearCellOutput(first, last);
-    cellLines(l, &first, &last);
+    cellLines(qMin(first, qMax(0, lines() - 1)), &first, &last);
     if (last < first || textOfLines(first, last).trimmed().isEmpty())
         return;
     runLines(first, last, true);
@@ -405,7 +426,7 @@ void CodeEdit::executeCellAndAdvance()
     int first, last, next;
     cellLines(l, &first, &last);
     clearCellOutput(first, last);
-    cellLines(l, &first, &last, &next);
+    cellLines(qMin(first, qMax(0, lines() - 1)), &first, &last, &next);
     const int before = lines();
     if (last >= first && !textOfLines(first, last).trimmed().isEmpty())
         runLines(first, last, true);
@@ -437,12 +458,17 @@ void CodeEdit::sendToIPython()
 
 bool CodeEdit::executeAll()
 {
+    d_cell_run = false;
+    d_error = false;
+    d_needs_newline = true;
     myScript->setName(QString("<%1>").arg(objectName()));
     myScript->setCode(text());
     d_changing = true;
+    beginUndoAction();
     d_print_pos = int(SendScintilla(SCI_GETLENGTH));
-    insertAtPrint("\n");
     const bool ok = myScript->exec();
+    endUndoAction();
+    d_needs_newline = false;
     d_changing = false;
     return ok;
 }
@@ -473,6 +499,10 @@ void CodeEdit::evaluate()
 
 void CodeEdit::insertErrorMsg(const QString &message)
 {
+    if (d_needs_newline) {
+        insertAtPrint("\n");
+        d_needs_newline = false;
+    }
     QString err = message;
     err.prepend("\n").replace("\n", "\n#> ");
     const int start = d_print_pos;
@@ -483,6 +513,10 @@ void CodeEdit::insertErrorMsg(const QString &message)
 
 void CodeEdit::scriptPrint(const QString &text)
 {
+    if (d_needs_newline && !text.isEmpty()) {
+        insertAtPrint("\n");
+        d_needs_newline = false;
+    }
     if (!d_cell_run) {
         insertAtPrint(text);
         return;
@@ -664,17 +698,22 @@ void CodeEdit::contextMenuEvent(QContextMenuEvent *e)
     menu.addSeparator();
     QMenu *view = menu.addMenu(tr("&View"));
     act(*view, tr("&Font..."), [this]() { chooseFont(); });
-    act(*view, tr("&Larger") + "\tCtrl++", []() {
+    act(*view, tr("&Larger") + "\tCtrl++", [this]() {
+        zoomTo(0);
         QFont f = editorFont();
-        f.setPointSize(qMin(48, f.pointSize() + 1));
+        int ps = f.pointSize() > 0 ? f.pointSize() : 10;
+        f.setPointSize(qMin(48, ps + 1));
         setEditorFont(f);
     });
-    act(*view, tr("&Smaller") + "\tCtrl+-", []() {
+    act(*view, tr("&Smaller") + "\tCtrl+-", [this]() {
+        zoomTo(0);
         QFont f = editorFont();
-        f.setPointSize(qMax(6, f.pointSize() - 1));
+        int ps = f.pointSize() > 0 ? f.pointSize() : 10;
+        f.setPointSize(qMax(6, ps - 1));
         setEditorFont(f);
     });
-    act(*view, tr("&Reset size"), []() {
+    act(*view, tr("&Reset size"), [this]() {
+        zoomTo(0);
         QFont f = editorFont();
         f.setPointSize(10);
         setEditorFont(f);
@@ -768,7 +807,7 @@ QString CodeEdit::importASCII(const QString &filename)
     while (!s.atEnd())
         all += s.readLine() + "\n";
     file.close();
-    insert(all);
+    replaceSelectedText(all);
     return f;
 }
 

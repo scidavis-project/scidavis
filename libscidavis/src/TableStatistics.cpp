@@ -214,9 +214,10 @@ void TableStatistics::update(Table *t, const QString &colName)
         for (int destRow = 0; destRow < d_targets.size(); destRow++) {
             if (colName == QString(d_base->name()) + "_" + d_base->colLabel(d_targets[destRow])) {
                 int colIndex = d_base->colIndex(colName);
+                if (colIndex < 0)
+                    return;
                 Column *col = d_base->column(colIndex);
-
-                if (col->columnMode() != SciDAVis::ColumnMode::Numeric)
+                if (!col || col->columnMode() != SciDAVis::ColumnMode::Numeric)
                     return;
 
                 int rows = col->rowCount();

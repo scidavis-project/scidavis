@@ -51,3 +51,9 @@ jobs:
 
       - name: The program is built
         run: ls build/scidavis/scidavis.exe
+
+      - name: Run automated test suite
+        shell: pwsh
+        run: |
+          $env:PATH = "D:\a\_temp\msys64\ucrt64\bin;C:\msys64\ucrt64\bin;$env:PATH"
+          ./tests/run-tests.ps1 -Exe build/scidavis/scidavis.exe

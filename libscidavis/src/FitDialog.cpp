@@ -114,9 +114,6 @@ void FitDialog::initFitPage()
     gl1->addWidget(lblFunction, 1, 1);
     boxFunction = new QTextEdit();
     boxFunction->setReadOnly(true);
-    QPalette palette = boxFunction->palette();
-    palette.setColor(QPalette::Active, QPalette::Base, Qt::lightGray);
-    boxFunction->setPalette(palette);
     boxFunction->setMaximumHeight(50);
     gl1->addWidget(boxFunction, 2, 1);
     gl1->addWidget(new QLabel(tr("Initial guesses")), 3, 0);
@@ -218,7 +215,7 @@ void FitDialog::initFitPage()
     fitPage->setLayout(vbox1);
     tw->addWidget(fitPage);
 
-    connect(boxCurve, SIGNAL(activated(const QString &)), this,
+    connect(boxCurve, SIGNAL(textActivated(const QString &)), this,
             SLOT(activateCurve(const QString &)));
     connect(buttonOk, SIGNAL(clicked()), this, SLOT(accept()));
     connect(buttonCancel1, SIGNAL(clicked()), this, SLOT(close()));
@@ -643,11 +640,14 @@ void FitDialog::showFitPage()
         parameters = 7;
     boxParams->setMinimumHeight(4 + (parameters + 1) * boxParams->horizontalHeader()->height());
 
+    const bool dark = boxParams->palette().color(QPalette::Base).lightness() < 128;
+    const QBrush paramBg = boxParams->palette().alternateBase();
+    const QBrush paramFg(dark ? QColor(240, 128, 128) : QColor(Qt::darkRed));
     for (int i = param_table_rows; i < paramList.count(); i++) {
         QTableWidgetItem *it = new QTableWidgetItem(paramList[i]);
         it->setFlags(Qt::ItemFlags(Qt::NoItemFlags));
-        it->setBackground(QBrush(Qt::lightGray));
-        it->setForeground(QBrush(Qt::darkRed));
+        it->setBackground(paramBg);
+        it->setForeground(paramFg);
         QFont font = it->font();
         font.setBold(true);
         it->setFont(font);
@@ -669,7 +669,7 @@ void FitDialog::showFitPage()
         for (int i = 0; i < boxParams->rowCount(); i++) {
             QTableWidgetItem *it = new QTableWidgetItem();
             it->setFlags(Qt::ItemFlags(Qt::NoItemFlags));
-            it->setBackground(QBrush(Qt::lightGray));
+            it->setBackground(paramBg);
             boxParams->setItem(i, 2, it);
 
             QCheckBox *cb = new QCheckBox();

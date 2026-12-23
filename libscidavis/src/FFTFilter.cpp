@@ -108,15 +108,15 @@ void FFTFilter::calculateOutputData(std::vector<double>& x, std::vector<double>&
 
     for (unsigned i = 0, j = 0; j < d_x.size() && xi <= d_x.back(); j++) {
         x[j] = xi;
-        if (i < d_x.size() - 1)
+        while (i + 1 < d_x.size() && xi > d_x[i + 1])
+            i++;
+        if (i + 1 < d_x.size() && d_x[i + 1] != d_x[i])
             y[j] = ((d_x[i + 1] - xi) * d_y[i] + (xi - d_x[i]) * d_y[i + 1])
                     / (d_x[i + 1] - d_x[i]);
         else
-            y[j] = d_y.back();
+            y[j] = d_y[i];
 
         xi += delta;
-        while (i < d_x.size() && xi > d_x[i])
-            i++;
     }
 
     double df = 1.0 / (x.back()- x.front());

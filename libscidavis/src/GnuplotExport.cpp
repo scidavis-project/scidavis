@@ -7,6 +7,7 @@
 #include "ApplicationWindow.h"
 #include "Graph.h"
 #include "Plot.h"
+#include "PlotCurve.h"
 #include "Grid.h"
 
 #include <qwt_plot_curve.h>
@@ -164,7 +165,9 @@ bool write(Graph *g, const QString &pltPath, QString *err)
     int n = 0;
     for (int key : plot->curveKeys()) {
         QwtPlotCurve *c = plot->curve(key);
-        if (!c || c->dataSize() < 1)
+        if (!c || !c->isVisible() || c->dataSize() < 1)
+            continue;
+        if (auto *pc = dynamic_cast<PlotCurve *>(c); pc && pc->type() == Graph::ErrorBars)
             continue;
         ++n;
         const QString dat = base + QString("_%1.dat").arg(n);
