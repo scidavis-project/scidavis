@@ -5105,6 +5105,10 @@ Are you sure you want to continue?</source>
 <context>
     <name>ConfigDialog</name>
     <message>
+        <source>Script editor font (notes, formulas)</source>
+        <translation>Шрифт редактора скриптов (заметки, формулы)</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="179"/>
         <source>The column separator can be customized. 
 The following special codes can be used:
@@ -6556,6 +6560,10 @@ It holds the program version and the function names, no data from your project. 
 </context>
 <context>
     <name>ErrDialog</name>
+    <message>
+        <source>Existing column</source>
+        <translation>Существующий столбец</translation>
+    </message>
     <message>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="63"/>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="200"/>
@@ -14555,6 +14563,10 @@ floating point values
 <context>
     <name>future::Matrix</name>
     <message>
+        <source>Show/Hide Controls</source>
+        <translation>Показать/скрыть панель управления</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="216"/>
         <source>%1: cut selected cell(s)</source>
         <translation>%1: вырезать выбранные ячейки</translation>
@@ -14964,6 +14976,14 @@ floating point values
 </context>
 <context>
     <name>future::Table</name>
+    <message>
+        <source>Show/Hide Controls</source>
+        <translation>Показать/скрыть панель управления</translation>
+    </message>
+    <message>
+        <source>Show/Hide comments</source>
+        <translation>Показать/скрыть комментарии</translation>
+    </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="358"/>
         <source>%1: cut selected cell(s)</source>

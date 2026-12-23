@@ -559,9 +559,9 @@ void Graph3D::updateData(Table *table)
         return;
 
     QString name = plotAssociation;
-    int pos = name.indexOf("_", 0);
-    int posX = name.indexOf("(", pos);
-    QString xColName = name.mid(pos + 1, posX - pos - 1);
+    int posX = name.indexOf("(");
+    int pos;
+    QString xColName = name.left(posX); // "<table>_<column>", the lookup strips the table
 
     pos = name.indexOf(",", posX);
     posX = name.indexOf("(", pos);
@@ -1265,9 +1265,9 @@ void Graph3D::updateScales(double xl, double xr, double yl, double yr, double zl
     else {
         QString name = plotAssociation;
 
-        int pos = name.indexOf("_", 0);
-        int posX = name.indexOf("(", pos);
-        QString xColName = name.mid(pos + 1, posX - pos - 1);
+        int posX = name.indexOf("(");
+        int pos;
+        QString xColName = name.left(posX); // "<table>_<column>", the lookup strips the table
         int xCol = worksheet->colIndex(xColName);
 
         pos = name.indexOf(",", posX);

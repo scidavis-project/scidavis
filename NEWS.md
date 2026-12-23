@@ -1,3 +1,6 @@
+=== Release 3.5.1 ===
+Fit errors fixed: the error of the time constant t (exponential fits) and of the Lorentz fit's area and centre; tables with underscores in their names; Ukrainian/Russian strings; offscreen mode works; plain numbers in setYErrorSource/setAlgorithm. Symbolic regression tool (experimental). See ChangeLog.md.
+
 === Release 3.5.0 ===
 Qt 6 / Qwt 6 / PyQt6 port; notes editor on QScintilla (line numbers, folding, several cursors, cells); new SVG icon set; Origin-like column headers; many fixes. See ChangeLog.md.
 

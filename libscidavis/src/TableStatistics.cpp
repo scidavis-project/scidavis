@@ -288,7 +288,7 @@ void TableStatistics::renameCol(const QString &from, const QString &to)
         return;
     for (int c = 0; c < d_targets.size(); c++)
         if (from == QString(d_base->name()) + "_" + text(c, 0)) {
-            column(0)->setTextAt(c, to.section('_', 1, 1));
+            column(0)->setTextAt(c, to.mid(QString(d_base->name()).length() + 1));
             return;
         }
 }

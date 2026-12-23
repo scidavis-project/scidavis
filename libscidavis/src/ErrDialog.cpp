@@ -27,6 +27,7 @@
  *                                                                         *
  ***************************************************************************/
 #include "ErrDialog.h"
+#include "ApplicationWindow.h"
 #include "Table.h"
 
 #include <QHBoxLayout>
@@ -151,7 +152,7 @@ void ErrDialog::setSrcTables(QList<MyWidget *> *tables)
 
     if (!nameLabel->currentText().contains("="))
         tableNamesBox->setCurrentIndex(tableNamesBox->findText(
-                nameLabel->currentText().split("_", Qt::SkipEmptyParts)[0]));
+                static_cast<ApplicationWindow *>(parent())->tableNameOf(nameLabel->currentText())));
     selectSrcTable(tableNamesBox->currentIndex());
 }
 
@@ -198,5 +199,5 @@ void ErrDialog::languageChange()
     standardBox->setText(tr("Standard Deviation of Data"));
     yErrBox->setText(tr("&Y Error Bars"));
     buttonCancel->setText(tr("&Close"));
-    columnBox->setText("Existing column");
+    columnBox->setText(tr("Existing column"));
 }

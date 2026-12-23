@@ -2517,7 +2517,7 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11721"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12332"/>
         <source>Vectors XY&amp;AM</source>
-        <translation>Vectors XY&amp;AM</translation>
+        <translation>Вектори XY&amp;AM</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11724"/>
@@ -3406,12 +3406,12 @@ Are you sure you want to continue?</source>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12330"/>
         <source>Vectors XYXY</source>
-        <translation>Vectors XYXY</translation>
+        <translation>Вектори XYXY</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12333"/>
         <source>Vectors XYAM</source>
-        <translation>Vectors XYAM</translation>
+        <translation>Вектори XYAM</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12343"/>
@@ -5095,6 +5095,10 @@ Are you sure you want to continue?</source>
 <context>
     <name>ConfigDialog</name>
     <message>
+        <source>Script editor font (notes, formulas)</source>
+        <translation>Шрифт редактора скриптів (нотатки, формули)</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/ConfigDialog.cpp" line="179"/>
         <source>The column separator can be customized. 
 The following special codes can be used:
@@ -6546,6 +6550,10 @@ It holds the program version and the function names, no data from your project. 
 </context>
 <context>
     <name>ErrDialog</name>
+    <message>
+        <source>Existing column</source>
+        <translation>Наявний стовпець</translation>
+    </message>
     <message>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="63"/>
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="200"/>
@@ -14545,6 +14553,10 @@ floating point values
 <context>
     <name>future::Matrix</name>
     <message>
+        <source>Show/Hide Controls</source>
+        <translation>Показати/сховати панель керування</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/future/matrix/future_Matrix.cpp" line="216"/>
         <source>%1: cut selected cell(s)</source>
         <translation>%1: вирізати вибрані комірки</translation>
@@ -14954,6 +14966,14 @@ floating point values
 </context>
 <context>
     <name>future::Table</name>
+    <message>
+        <source>Show/Hide Controls</source>
+        <translation>Показати/сховати панель керування</translation>
+    </message>
+    <message>
+        <source>Show/Hide comments</source>
+        <translation>Показати/сховати коментарі</translation>
+    </message>
     <message>
         <location filename="../../libscidavis/src/future/table/future_Table.cpp" line="358"/>
         <source>%1: cut selected cell(s)</source>

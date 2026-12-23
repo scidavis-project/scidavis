@@ -192,8 +192,10 @@ void MultiPeakFit::storeCustomFitResults(const vector<double> &par)
     d_results = par;
 
     if (d_profile == Lorentz) {
-        for (int j = 0; j < d_peaks && unsigned(j) < d_results.size(); j++)
+        for (int j = 0; j < d_peaks && unsigned(3 * j) < d_results.size(); j++) {
             d_results[3 * j] = M_PI_2 * d_results[3 * j];
+            scaleCovariance(3 * j, M_PI_2);
+        }
     }
 }
 

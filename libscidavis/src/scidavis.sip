@@ -1409,6 +1409,15 @@ public:
   virtual void fit();
 
   bool setYErrorSource(ErrorSource err, const QString& colName = QString());
+  // plain numbers, as scripts written for PyQt5 pass them
+  bool setYErrorSource(int err, const QString& colName = QString());
+%MethodCode
+  if (a0 < Fit::UnknownErrors || a0 > Fit::CustomErrors) {
+    sipIsErr = 1;
+    PyErr_Format(PyExc_ValueError, "Invalid error source %d (0 to 3 expected).", a0);
+  } else
+    sipRes = sipCpp->setYErrorSource(static_cast<Fit::ErrorSource>(a0), *a1);
+%End
 
   bool setDataFromCurve(const QString&, Graph*=0);
 
@@ -1445,6 +1454,14 @@ delete[] values;
   virtual void guessInitialValues();
 
   void setAlgorithm(Algorithm);
+  void setAlgorithm(int);
+%MethodCode
+  if (a0 < Fit::ScaledLevenbergMarquardt || a0 > Fit::NelderMeadSimplex) {
+    sipIsErr = 1;
+    PyErr_Format(PyExc_ValueError, "Invalid algorithm %d (0 to 2 expected).", a0);
+  } else
+    sipCpp->setAlgorithm(static_cast<Fit::Algorithm>(a0));
+%End
 
   void setTolerance(double);
 

@@ -140,8 +140,10 @@ bool Table::setCurrentColumn(int index)
 Column *Table::column(const QString &name, bool legacy_kludge) const
 {
     // TODO for 0.3.0: remove all name concatenation with _ in favor of Column * pointers
-    int pos = name.indexOf("_", Qt::CaseInsensitive);
-    QString label = name.right(name.length() - pos - 1);
+    // "<table>_<column>"; both names may contain underscores themselves
+    const QString prefix = this->name() + "_";
+    const QString label = name.startsWith(prefix) ? name.mid(prefix.length())
+                                                  : name.mid(name.indexOf('_') + 1);
     for (int i = 0; i < columnCount(); i++) {
         Column *col = d_table_private.column(i);
         if (col->name() == name || (legacy_kludge && col->name() == label))
@@ -1177,14 +1179,14 @@ void Table::createActions()
 
     // table related actions
     icon_temp = new QIcon(themeIcon("table_header", ":/32x32/table_header.png"));
-    action_toggle_comments = new QAction(*icon_temp, QString("Show/Hide comments"),
+    action_toggle_comments = new QAction(*icon_temp, tr("Show/Hide comments"),
                                          this); // show/hide column comments
     actionManager()->addAction(action_toggle_comments, "toggle_comments");
     delete icon_temp;
 
     icon_temp = new QIcon(themeIcon("table_options", ":/32x32/table_options.png"));
     action_toggle_tabbar =
-            new QAction(*icon_temp, QString("Show/Hide Controls"), this); // show/hide control tabs
+            new QAction(*icon_temp, tr("Show/Hide Controls"), this); // show/hide control tabs
     action_toggle_tabbar->setShortcut(tr("F12"));
     actionManager()->addAction(action_toggle_tabbar, "toggle_tabbar");
     delete icon_temp;

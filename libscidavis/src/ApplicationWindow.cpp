@@ -149,6 +149,7 @@
 #include <QMdiArea>
 #include <QMdiSubWindow>
 #include <QTranslator>
+#include <QLibraryInfo>
 #include <QSplitter>
 #include <QApplication>
 #include <QMessageBox>
@@ -2167,12 +2168,10 @@ Graph3D *ApplicationWindow::dataPlot3D(Table *table, const QString &colName)
 Graph3D *ApplicationWindow::dataPlot3D(const QString &caption, const QString &formula, double xl,
                                        double xr, double yl, double yr, double zl, double zr)
 {
-    int pos = formula.indexOf("_", 0);
-    QString wCaption = formula.left(pos);
-
-    Table *w = table(wCaption);
+    Table *w = table(formula.section('(', 0, 0)); // "<table>_<x column>(X),..."
     if (!w)
         return 0;
+    int pos = w->name().length();
 
     int posX = formula.indexOf("(", pos);
     QString xCol = formula.mid(pos + 1, posX - pos - 1);
@@ -2245,12 +2244,10 @@ Graph3D *ApplicationWindow::dataPlotXYZ(Table *table, const QString &zColName, i
 Graph3D *ApplicationWindow::dataPlotXYZ(const QString &caption, const QString &formula, double xl,
                                         double xr, double yl, double yr, double zl, double zr)
 {
-    int pos = formula.indexOf("_", 0);
-    QString wCaption = formula.left(pos);
-
-    Table *w = table(wCaption);
+    Table *w = table(formula.section('(', 0, 0)); // "<table>_<x column>(X),..."
     if (!w)
         return 0;
+    int pos = w->name().length();
 
     int posX = formula.indexOf("(X)", pos);
     QString xColName = formula.mid(pos + 1, posX - pos - 1);
@@ -2410,8 +2407,8 @@ void ApplicationWindow::polishGraph(Graph *g, int style)
     for (int i = 0; i < g->curves(); ++i) {
         if (auto *dc = dynamic_cast<DataCurve *>(g->curve(i))) {
             if (xName.isEmpty())
-                xName = dc->xColumnName().section('_', 1);
-            const QString y = dc->title().text().section('_', 1);
+                xName = dc->xColumnName().mid(dc->table()->name().length() + 1);
+            const QString y = dc->title().text().mid(dc->table()->name().length() + 1);
             if (!y.isEmpty() && !ys.contains(y))
                 ys << y;
         }
@@ -3090,16 +3087,45 @@ MyWidget *ApplicationWindow::window(const QString &name)
 
 Table *ApplicationWindow::table(const QString &name)
 {
-    int pos = name.indexOf("_", 0);
-    QString caption = name.left(pos);
-
-    QList<MyWidget *> lst = windowsList();
-    foreach (MyWidget *w, lst) {
-        if (w->inherits("Table") && static_cast<Table *>(w)->name() == caption) {
-            return (Table *)w;
+    // Table names made by scripts may contain underscores, so "a_b_c" can be column "b_c" of "a" or
+    // column "c" of "a_b": the table that has such a column wins, then the longest name.
+    Table *best = nullptr;
+    bool bestHasColumn = false;
+    const QList<MyWidget *> lst = windowsList();
+    for (MyWidget *w : lst) {
+        if (!w->inherits("Table"))
+            continue;
+        auto *t = static_cast<Table *>(w);
+        const QString tableName = t->name();
+        if (name != tableName && !name.startsWith(tableName + "_"))
+            continue;
+        const bool hasColumn = name.length() > tableName.length() + 1
+                && t->column(name.mid(tableName.length() + 1));
+        if (!best || (hasColumn && !bestHasColumn)
+            || (hasColumn == bestHasColumn && tableName.length() > best->name().length())) {
+            best = t;
+            bestHasColumn = hasColumn;
         }
     }
-    return 0;
+    return best;
+}
+
+QString ApplicationWindow::tableNameOf(const QString &columnTitle)
+{
+    Table *t = table(columnTitle);
+    return t ? t->name() : columnTitle.section('_', 0, 0);
+}
+
+QString ApplicationWindow::renamedColumnTitle(const QString &columnTitle) const
+{
+    int best = -1; // renamedTables: old name, new name, old name, ...
+    for (int i = 0; i + 1 < renamedTables.size(); i += 2)
+        if (columnTitle.startsWith(renamedTables[i] + "_")
+            && (best < 0 || renamedTables[i].length() > renamedTables[best].length()))
+            best = i;
+    if (best < 0)
+        return columnTitle;
+    return renamedTables[best + 1] + columnTitle.mid(renamedTables[best].length());
 }
 
 Matrix *ApplicationWindow::matrix(const QString &name)
@@ -4571,6 +4597,11 @@ void ApplicationWindow::translateDataTools()
     actionToolBaseline->setText(tr("&Baseline correction..."));
     actionToolDigitizer->setText(tr("Digitize &image..."));
     actionToolDigitizer->setToolTip(tr("Read the data points of a graph from a picture"));
+    if (actionToolSymReg) {
+        actionToolSymReg->setText(tr("S&ymbolic regression (physics-informed)..."));
+        actionToolSymReg->setToolTip(
+                tr("Discover analytical formulas with dimensional analysis, covariance matrices, and physical priors"));
+    }
 }
 
 void ApplicationWindow::addDataTools(QMenu *menu)
@@ -4581,6 +4612,8 @@ void ApplicationWindow::addDataTools(QMenu *menu)
     menu->addAction(actionToolLowess);
     menu->addAction(actionToolBaseline);
     menu->addAction(actionToolDigitizer);
+    if (actionToolSymReg)
+        menu->addAction(actionToolSymReg);
     menu->addSeparator();
 }
 
@@ -8716,9 +8749,9 @@ QStringList ApplicationWindow::multilayerDependencies(MyWidget *w)
         Graph *ag = (Graph *)graphsList.at(i);
         QStringList onPlot = ag->curvesList();
         for (int j = 0; j < onPlot.count(); j++) {
-            QStringList tl = onPlot[j].split("_", Qt::SkipEmptyParts);
-            if (!tables.contains(tl[0]))
-                tables << tl[0];
+            const QString name = tableNameOf(onPlot[j]);
+            if (!tables.contains(name))
+                tables << name;
         }
     }
     return tables;
@@ -10281,13 +10314,9 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
         } else if (s.contains("PieCurve")) {
             QStringList curve = s.split("\t");
             if (!app->renamedTables.isEmpty()) {
-                QString caption = (curve[1]).left((curve[1]).indexOf("_", 0));
-                if (app->renamedTables.contains(caption)) { // modify the name of the curve
-                                                            // according to the new table name
-                    int index = app->renamedTables.indexOf(caption);
-                    QString newCaption = app->renamedTables[++index];
-                    curve.replaceInStrings(caption + "_", newCaption + "_");
-                }
+                // modify the name of the curve according to the new table name
+                for (QString &field : curve)
+                    field = app->renamedColumnTitle(field);
             }
             QPen pen = QPen(QColor(COLORVALUE(curve[3])), curve[2].toInt(),
                             Graph::getPenStyle(curve[4]));
@@ -10316,14 +10345,9 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
             int s_offset = 0;
             if (curve.count() > 14) {
                 if (!app->renamedTables.isEmpty()) {
-                    QString caption = (curve[2]).left((curve[2]).indexOf("_", 0));
-
-                    if (app->renamedTables.contains(caption)) { // modify the name of the curve
-                                                                // according to the new table name
-                        int index = app->renamedTables.indexOf(caption);
-                        QString newCaption = app->renamedTables[++index];
-                        curve.replaceInStrings(caption + "_", newCaption + "_");
-                    }
+                    // modify the name of the curve according to the new table name
+                    for (QString &field : curve)
+                        field = app->renamedColumnTitle(field);
                 }
 
                 CurveLayout cl;
@@ -12146,6 +12170,7 @@ void ApplicationWindow::createActions()
         actionToolLowess = tool("lowess");
         actionToolBaseline = tool("baseline");
         actionToolDigitizer = tool("digitizer");
+        actionToolSymReg = tool("symreg");
         translateDataTools();
     }
 #endif
@@ -13328,13 +13353,23 @@ void ApplicationWindow::createLanguagesList()
                     if (!appTranslator->load("scidavis_" + lng))
                         if (!appTranslator->load("scidavis_" + slng, qmPath))
                             appTranslator->load("scidavis_" + slng);
-        if (!qtTranslator->load("qt_" + appLanguage, qmPath + "/qt"))
-            if (!qtTranslator->load("qt_" + appLanguage))
-                if (!qtTranslator->load("qt_" + lng, qmPath + "/qt"))
-                    if (!qtTranslator->load("qt_" + lng))
-                        if (!qtTranslator->load("qt_" + slng, qmPath + "/qt"))
-                            qtTranslator->load("qt_" + slng);
+        loadQtTranslation(appLanguage);
     }
+}
+
+void ApplicationWindow::loadQtTranslation(const QString &language)
+{
+    // Qt's own strings (file dialog, OK / Cancel): qtbase_uk.qm, qtbase_pt_BR.qm ...; our names are "pt-br"
+    QString lang = language.section('-', 0, 0);
+    const QString region = language.section('-', 1).toUpper();
+    if (!region.isEmpty())
+        lang += "_" + region; // an unknown region ("cs-alt") falls back to the language in load()
+    for (const QString &dir : { qmPath + "/qt", QLibraryInfo::path(QLibraryInfo::TranslationsPath) })
+        for (const QString &prefix : { QString("qtbase_"), QString("qt_") })
+            if (qtTranslator->load(prefix + lang, dir))
+                return;
+    // nothing for this language: no strings of the language used before
+    static_cast<void>(qtTranslator->load(QString()));
 }
 
 void ApplicationWindow::switchToLanguage(int param)
@@ -13361,8 +13396,7 @@ void ApplicationWindow::switchToLanguage(const QString &locale)
     } else {
         if (!appTranslator->load("scidavis_" + appLanguage, qmPath))
             appTranslator->load("scidavis_" + appLanguage);
-        if (!qtTranslator->load("qt_" + appLanguage, qmPath + "/qt"))
-            qtTranslator->load("qt_" + appLanguage);
+        loadQtTranslation(appLanguage);
     }
     insertTranslatedStrings();
 }
@@ -15238,9 +15272,7 @@ QMenu *ApplicationWindow::showWindowMenuImpl(MyWidget *widget)
         if (!formula.isEmpty()) {
             cm->addSeparator();
             if (formula.contains("_")) {
-                QStringList tl = formula.split("_", Qt::SkipEmptyParts);
-
-                depend_menu->addAction(tl[0], this, SLOT(setActiveWindowFromAction()));
+                depend_menu->addAction(tableNameOf(formula.section('(', 0, 0)), this, SLOT(setActiveWindowFromAction()));
 
                 depend_menu->setTitle(tr("D&epends on"));
                 cm->addMenu(depend_menu);

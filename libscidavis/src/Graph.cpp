@@ -2744,8 +2744,10 @@ int Graph::range(const int index, double& start, double& end) const
     } else {
     QwtPlotCurve *c = curve(index);
         if (!c) return 0;
-        start = c->minXValue();
-        end = c->maxXValue();
+        // the range of the data: PlotCurve::boundingRect() adds a margin for the symbols
+        const QRectF r = c->QwtPlotCurve::boundingRect();
+        start = r.left();
+        end = r.right();
         return c->dataSize();
     }
 }

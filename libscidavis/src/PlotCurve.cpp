@@ -87,14 +87,14 @@ void DataCurve::updateColumnNames(const QString &oldName, const QString &newName
                                   bool updateTableName)
 {
     if (updateTableName) {
-        QString s = title().text();
-        QStringList lst = s.split("_", Qt::KeepEmptyParts);
-        if (lst.size() > 0 && lst[0] == oldName)
-            setTitle(newName + "_" + lst.mid(1).join("_"));
-
-        lst = d_x_column.split("_", Qt::KeepEmptyParts);
-        if (lst.size() > 0 && lst[0] == oldName)
-            d_x_column = newName + "_" + lst.mid(1).join("_");
+        // the prefix alone is not enough: with tables "a" and "a_b", "a_b_c" may belong to either
+        if (d_table && d_table->name() != oldName && d_table->name() != newName)
+            return;
+        const QString s = title().text();
+        if (s.startsWith(oldName + "_"))
+            setTitle(newName + s.mid(oldName.length()));
+        if (d_x_column.startsWith(oldName + "_"))
+            d_x_column = newName + d_x_column.mid(oldName.length());
     } else {
         if (title().text() == oldName)
             setTitle(newName);

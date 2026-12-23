@@ -11,11 +11,25 @@ mkdir -p "$DIST" "$DIST/translations" "$DIST/fitPlugins"
 cp -ru 3rdparty/microtex/res "$DIST/"
 cp -f "$BUILD"/scidavis/scidavis_*.qm "$DIST/translations/" 2>/dev/null
 cp -ruf "$BUILD"/scidavis/{scidavis.exe,*.dll,iconengines,imageformats,platforms,styles,generic,tls,networkinformation} "$DIST/" 2>/dev/null
+# scripts without a window: QT_QPA_PLATFORM=offscreen scidavis.exe -x script.py
+cp -u $PREFIX/share/qt6/plugins/platforms/qoffscreen.dll "$DIST/platforms/"
+# Qt's own strings (file dialog, OK / Cancel) for the languages of the program
+mkdir -p "$DIST/translations/qt"
+for l in cs de es fr ja pl pt_BR ru sv uk zh_CN zh_TW; do
+  cp -u $PREFIX/share/qt6/translations/qtbase_$l.qm "$DIST/translations/qt/"
+done
 for plug in "$BUILD"/fitPlugins/*/*.dll; do
   [ -f "$plug" ] && cp -f "$plug" "$DIST/fitPlugins/"
 done
 mkdir -p "$DIST/examples" && cp -u examples/*.py "$DIST/examples/"
 cp -f scidavis/scidavisrc.py scidavis/scidavisUtil.py scidavis/scidavisIPython.py scidavis/scidavisPanel.py scidavis/scidavisTools.py "$DIST/"
+if [ -f "$BUILD/symreg/scidavis_symreg.dll" ]; then
+  cp -f "$BUILD/symreg/scidavis_symreg.dll" "$DIST/"
+fi
+if [ -d scidavis/symreg ]; then
+  rm -rf "$DIST/symreg"
+  tar -C scidavis --exclude='__pycache__' -cf - symreg | tar -C "$DIST" -xf -
+fi
 cp -f THIRD-PARTY-NOTICES.md README-portable.txt "$DIST/"
 
 if [ "${WITH_PYTHON:-1}" = 1 ] && ldd $DIST/scidavis.exe | grep -qi libpython; then

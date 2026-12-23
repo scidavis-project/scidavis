@@ -1,5 +1,15 @@
 # SciDAVis changelog (main changes)
 
+=== Release 3.5.1 - 2026-12-23 ===
+- Fits: the error of the time constant t in exponential fits (one, two and three exponentials, growth) was the error of the rate 1/t; now t gets its own error (linear error propagation), also in the Results Log, the parameter table and the covariance matrix. The Lorentz fit's area and centre errors were wrong too (wrong derivative, area not scaled); fixed. The errors of a second fit() no longer repeat the first fit's.
+- Tables with underscores in their names (rc_discharge) are found by fits, plots and the project loader: the table is matched by its real name, not by the text before the first "_".
+- Exponential decay dialog: the initial time is the first data point and the offset is the smallest y, without the margin for the symbols. Integration, interpolation and polynomial fit limits use the same exact data range.
+- Scripts: setYErrorSource() and setAlgorithm() accept the plain numbers (0-3, 0-2) besides Fit.ErrorSource / Fit.Algorithm; a wrong number raises ValueError.
+- QT_QPA_PLATFORM=offscreen works (the platform plugin is in the portable package): scripts run without a window.
+- Translation: Ukrainian and Russian for strings that were in English (Existing column, Show/Hide comments, Vectors XYXY, function descriptions in the wizard); Qt's own strings (file dialog, OK/Cancel) are translated in 13 languages.
+- Data tools menu: Symbolic regression (physics-informed), experimental; with its own scripts in symreg/.
+- New test tests/py/test_fit_errors.py (errors against an independent numerical Jacobian).
+
 === Release 3.5.0 - 2026-12-23 ===
 - The program now runs on Qt 6.12 and Qwt 6.3 (Qt 5 is out of support); Python scripting on PyQt6. The Qt 5 line (3.4.x) stays on the branch `qt5`.
 - Notes and scripts are edited in QScintilla: line numbers, folding, invisible characters, several cursors, Alt+Up/Down moves lines, comment/indent commands, cells with markers, context menu by note kind, Run buttons; new .py / .md notes (New Aspect menu); script editor font in Settings.

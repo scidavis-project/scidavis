@@ -397,7 +397,12 @@ public slots:
      * \param text tab/newline - seperated initial content; may be empty
      */
     Table *newHiddenTable(const QString &name, const QString &label, QList<Column *> columns);
+    //! The table called name, or the one a column title "<table>_<column>" belongs to
     Table *table(const QString &name);
+    //! The "<table>" part of a column title "<table>_<column>" (also when the table name has underscores)
+    QString tableNameOf(const QString &columnTitle);
+    //! The title of a loaded curve with its table name replaced, if that table was renamed on loading
+    QString renamedColumnTitle(const QString &columnTitle) const;
     Table *convertMatrixToTable();
     QList<MyWidget *> *tableList();
 
@@ -815,6 +820,8 @@ public slots:
     void createLanguagesList();
     void switchToLanguage(int param);
     void switchToLanguage(const QString &locale);
+    //! Loads the translation of Qt's own strings
+    void loadQtTranslation(const QString &language);
 
     bool alreadyUsedName(const QString &label);
     bool projectHas2DPlots();
@@ -1264,7 +1271,7 @@ private:
     bool ipythonPanelVisible();
     //! Data tools written in Python (scidavisTools.py), in the Analysis menus
     QAction *actionToolStats = nullptr, *actionToolLowess = nullptr, *actionToolBaseline = nullptr,
-            *actionToolDigitizer = nullptr;
+            *actionToolDigitizer = nullptr, *actionToolSymReg = nullptr;
     void runPythonTool(const QString &function);
     void addDataTools(QMenu *menu);
     void translateDataTools();

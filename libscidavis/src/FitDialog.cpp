@@ -530,8 +530,8 @@ void FitDialog::activateCurve(const QString &curveName)
 
     double start, end;
     d_graph->range(d_graph->curveIndex(curveName), start, end);
-    boxFrom->setText(QLocale().toString(qMin(start, end), 'g', 15));
-    boxTo->setText(QLocale().toString(qMax(start, end), 'g', 15));
+    boxFrom->setText(QLocale().toString(qMin(start, end), 'g', QLocale::FloatingPointShortest));
+    boxTo->setText(QLocale().toString(qMax(start, end), 'g', QLocale::FloatingPointShortest));
 }
 
 void FitDialog::saveUserFunction()
@@ -1282,7 +1282,7 @@ void FitDialog::setSrcTables(QList<MyWidget *> *tables)
         tableNamesBox->addItem(i->objectName());
 
     tableNamesBox->setCurrentIndex(
-            tableNamesBox->findText(boxCurve->currentText().split("_", Qt::SkipEmptyParts)[0]));
+            tableNamesBox->findText(static_cast<ApplicationWindow *>(parent())->tableNameOf(boxCurve->currentText())));
     selectSrcTable(tableNamesBox->currentIndex());
 }
 

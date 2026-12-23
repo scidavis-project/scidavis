@@ -587,7 +587,7 @@ int lorentz_multi_peak_df(const gsl_vector *x, void *params, gsl_matrix *J)
             double den = 4 * diff * diff - w2;
 
             gsl_matrix_set(J, i, 3 * j, w[j] * num / s);
-            gsl_matrix_set(J, i, 3 * j + 1, 8 * diff * a[j] * w[j] * num * sqrt(num) / s);
+            gsl_matrix_set(J, i, 3 * j + 1, 8 * diff * a[j] * w[j] * num * num / s);
             gsl_matrix_set(J, i, 3 * j + 2, den * a[j] * num * num / s);
         }
         gsl_matrix_set(J, i, p - 1, 1.0 / s);

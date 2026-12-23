@@ -1214,3 +1214,8 @@ def baseline():
 
 def digitizer():
 	return _raise("digitizer", lambda: _DigitizerDialog(_main_window()))
+
+
+def symreg():
+	from symreg.dialog import open_dialog
+	return open_dialog()

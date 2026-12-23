@@ -271,22 +271,14 @@ void VectorCurve::updateColumnNames(const QString &oldName, const QString &newNa
                                     bool updateTableName)
 {
     if (updateTableName) {
-        QString s = title().text();
-        QStringList lst = s.split("_", Qt::SkipEmptyParts);
-        if (lst[0] == oldName)
-            setTitle(newName + "_" + lst[1]);
-
-        lst = d_x_column.split("_", Qt::SkipEmptyParts);
-        if (lst[0] == oldName)
-            d_x_column = newName + "_" + lst[1];
-
-        lst = d_end_x_a.split("_", Qt::SkipEmptyParts);
-        if (lst[0] == oldName)
-            d_end_x_a = newName + "_" + lst[1];
-
-        lst = d_end_y_m.split("_", Qt::SkipEmptyParts);
-        if (lst[0] == oldName)
-            d_end_y_m = newName + "_" + lst[1];
+        if (d_table && d_table->name() != oldName && d_table->name() != newName)
+            return;
+        const QString s = title().text();
+        if (s.startsWith(oldName + "_"))
+            setTitle(newName + s.mid(oldName.length()));
+        for (QString *column : { &d_x_column, &d_end_x_a, &d_end_y_m })
+            if (column->startsWith(oldName + "_"))
+                *column = newName + column->mid(oldName.length());
     } else {
         if (title().text() == oldName)
             setTitle(newName);

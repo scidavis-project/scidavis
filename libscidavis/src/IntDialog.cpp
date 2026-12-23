@@ -107,16 +107,17 @@ void IntDialog::accept()
     }
 
     double start = 0, stop = 0;
-    double minx = c->minXValue();
-    double maxx = c->maxXValue();
+    const QRectF dataRect = c->QwtPlotCurve::boundingRect(); // without the symbol margin
+    const double minx = dataRect.left();
+    const double maxx = dataRect.right();
 
     // Check the Xmin
     QString from = boxStart->text().toLower();
     if (from == "min") {
-        boxStart->setText(QString::number(minx));
+        boxStart->setText(QString::number(minx, 'g', QLocale::FloatingPointShortest));
         return;
     } else if (from == "max") {
-        boxStart->setText(QString::number(maxx));
+        boxStart->setText(QString::number(maxx, 'g', QLocale::FloatingPointShortest));
         return;
     } else {
         try {
@@ -154,10 +155,10 @@ void IntDialog::accept()
     // Check Xmax
     QString end = boxEnd->text().toLower();
     if (end == "min") {
-        boxEnd->setText(QString::number(minx));
+        boxEnd->setText(QString::number(minx, 'g', QLocale::FloatingPointShortest));
         return;
     } else if (end == "max") {
-        boxEnd->setText(QString::number(maxx));
+        boxEnd->setText(QString::number(maxx, 'g', QLocale::FloatingPointShortest));
         return;
     } else {
         try {
@@ -173,7 +174,7 @@ void IntDialog::accept()
                 boxEnd->setFocus();
                 return;
                 */
-                boxEnd->setText(QString::number(maxx));
+                boxEnd->setText(QString::number(maxx, 'g', QLocale::FloatingPointShortest));
             }
             if (stop < minx) {
                 QMessageBox::warning((ApplicationWindow *)parent(), tr("Input error"),
@@ -228,8 +229,8 @@ void IntDialog::activateCurve(const QString &curveName)
 
     double start, end;
     graph->range(graph->curveIndex(curveName), start, end);
-    boxStart->setText(QString::number(qMin(start, end), 'g', app->d_decimal_digits));
-    boxEnd->setText(QString::number(qMax(start, end), 'g', app->d_decimal_digits));
+    boxStart->setText(QString::number(qMin(start, end), 'g', QLocale::FloatingPointShortest));
+    boxEnd->setText(QString::number(qMax(start, end), 'g', QLocale::FloatingPointShortest));
 }
 
 void IntDialog::changeDataRange()

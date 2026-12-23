@@ -119,9 +119,16 @@ private:
     std::vector<double> fitGslMultifit(int &iterations, int &status);
 
     //! Customs and stores the fit results according to the derived class specifications. Used by exponential fits.
+    //! A class that converts a parameter here must convert its errors too, see scaleCovariance().
     virtual void storeCustomFitResults(const std::vector<double> &par) { d_results = par; }
 
 protected:
+    //! Linear error propagation for a result converted from the fitted parameter i; factor = d(result)/d(parameter)
+    void scaleCovariance(unsigned i, double factor);
+
+    //! Replaces the fitted rate i by the time constant sign/rate, the covariance matrix included
+    void invertRate(unsigned i, double sign = 1.0);
+
     //! Generates argument values wrt to d_gen_function
     void generateX(std::vector<double> &X) const;
 

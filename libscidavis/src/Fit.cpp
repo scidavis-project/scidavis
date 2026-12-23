@@ -454,6 +454,22 @@ Matrix *Fit::covarianceMatrix(const QString &matrixName)
     return m;
 }
 
+void Fit::scaleCovariance(unsigned i, double factor)
+{
+    // the diagonal element is scaled twice (row and column): variance * factor^2
+    gsl_vector_view row = gsl_matrix_row(covar, i);
+    gsl_vector_scale(&row.vector, factor);
+    gsl_vector_view column = gsl_matrix_column(covar, i);
+    gsl_vector_scale(&column.vector, factor);
+}
+
+void Fit::invertRate(unsigned i, double sign)
+{
+    const double rate = d_results[i];
+    d_results[i] = sign / rate;
+    scaleCovariance(i, -sign / (rate * rate));
+}
+
 const vector<double> &Fit::errors()
 {
     if (d_result_errors.empty()) {
@@ -513,6 +529,7 @@ void Fit::fit()
     else
         par = fitGslMultifit(iterations, status);
 
+    d_result_errors.clear(); // cached by errors(), stale after a second fit()
     storeCustomFitResults(par);
     if (status == GSL_SUCCESS)
         generateFitCurve(par);
