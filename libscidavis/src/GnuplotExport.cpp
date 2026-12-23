@@ -120,13 +120,13 @@ bool write(Graph *g, const QString &pltPath, QString *err)
         o << "set ylabel " << q(yl) << "\n";
 
     auto range = [&](int axis, const char *name) {
-        const QwtScaleDiv *d = plot->axisScaleDiv(axis);
+        const QwtScaleDiv *d = &plot->axisScaleDiv(axis);
         if (!d)
             return;
         o << "set " << name << "range [" << QString::number(d->lowerBound(), 'g', 12) << ":"
           << QString::number(d->upperBound(), 'g', 12) << "]\n";
         if (QwtScaleEngine *e = plot->axisScaleEngine(axis))
-            if (e->transformation()->type() == QwtScaleTransformation::Log10)
+            if (isLogEngine(e))
                 o << "set logscale " << name << " 10\n";
     };
     range(QwtPlot::xBottom, "x");
@@ -178,7 +178,7 @@ bool write(Graph *g, const QString &pltPath, QString *err)
               << "\n";
 
         const QPen pen = c->pen();
-        const QwtSymbol sym = c->symbol();
+        const Symbol sym = c->symbol();
         const bool hasSym = sym.style() != QwtSymbol::NoSymbol;
         const bool hasLine = c->style() != QwtPlotCurve::NoCurve && pen.style() != Qt::NoPen;
         QString with = hasLine && hasSym ? "linespoints" : (hasSym ? "points" : "lines");

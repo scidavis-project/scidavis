@@ -69,9 +69,10 @@ void BoxCurve::copy(const BoxCurve *b)
     b_width = b->b_width;
 }
 
-void BoxCurve::draw(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, int from,
-                    int to) const
+void BoxCurve::drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, const QRectF &canvasRect, int from, int to) const
 {
+    if (to < 0)
+        to = int(dataSize()) - 1;
     if (!painter || dataSize() <= 0)
         return;
 
@@ -218,31 +219,31 @@ void BoxCurve::drawSymbols(QPainter *painter, const QwtScaleMap &xMap, const Qwt
 {
     const int px = xMap.transform(x(0));
 
-    QwtSymbol s = this->symbol();
+    Symbol s = this->symbol();
     if (min_style != QwtSymbol::NoSymbol) {
         const int py_min = yMap.transform(y(0));
         s.setStyle(min_style);
-        s.draw(painter, px, py_min);
+        s.drawSymbol(painter, QPointF(px, py_min));
     }
     if (max_style != QwtSymbol::NoSymbol) {
         const int py_max = yMap.transform(y(size - 1));
         s.setStyle(max_style);
-        s.draw(painter, px, py_max);
+        s.drawSymbol(painter, QPointF(px, py_max));
     }
     if (p1_style != QwtSymbol::NoSymbol) {
         const int p1 = yMap.transform(gsl_stats_quantile_from_sorted_data(dat, 1, size, 0.01));
         s.setStyle(p1_style);
-        s.draw(painter, px, p1);
+        s.drawSymbol(painter, QPointF(px, p1));
     }
     if (p99_style != QwtSymbol::NoSymbol) {
         const int p99 = yMap.transform(gsl_stats_quantile_from_sorted_data(dat, 1, size, 0.99));
         s.setStyle(p99_style);
-        s.draw(painter, px, p99);
+        s.drawSymbol(painter, QPointF(px, p99));
     }
     if (mean_style != QwtSymbol::NoSymbol) {
         const int mean = yMap.transform(gsl_stats_mean(dat, 1, size));
         s.setStyle(mean_style);
-        s.draw(painter, px, mean);
+        s.drawSymbol(painter, QPointF(px, mean));
     }
 }
 

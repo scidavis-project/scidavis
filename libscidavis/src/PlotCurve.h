@@ -33,6 +33,14 @@
 #include <qwt_plot_curve.h>
 #include "Table.h"
 
+//! One x value for a whole array of y values (used by box plots).
+struct QwtSingleArrayData
+{
+    QwtSingleArrayData(const double x, QVector<double> y, size_t = 0) : d_x(x), d_y(y) {}
+    double d_x;
+    QVector<double> d_y;
+};
+
 //! Abstract 2D plot curve class
 class PlotCurve : public QwtPlotCurve
 {
@@ -47,7 +55,19 @@ public:
     double x(int i) const { return sample(i).x(); }
     double y(int i) const { return sample(i).y(); }
     void setData(const double *x, const double *y, int size) { setSamples(x, y, size); }
+
+    // Qwt 5 style, value based symbol access (Qwt 6 hands out owned pointers)
+    Symbol symbol() const
+    {
+        const QwtSymbol *s = QwtPlotCurve::symbol();
+        return s ? Symbol(*s) : Symbol();
+    }
+    void setSymbol(const QwtSymbol &s) { QwtPlotCurve::setSymbol(Symbol(s).clone()); }
     void setData(const QVector<double> &x, const QVector<double> &y) { setSamples(x, y); }
+    void setData(const QwtSingleArrayData &d)
+    {
+        setSamples(QVector<double>(d.d_y.size(), d.d_x), d.d_y);
+    }
 
     QRectF boundingRect() const;
 

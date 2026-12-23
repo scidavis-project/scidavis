@@ -32,6 +32,7 @@
 #include <qfont.h>
 #include <qpen.h>
 
+#include "QwtCompat.h"
 #include <qwt_plot.h>
 #include <QVector>
 #include <qwt_text.h>

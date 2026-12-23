@@ -24,8 +24,13 @@
 #include <qwt_plot_marker.h>
 #include <qwt_plot_renderer.h>
 #include <qwt_series_data.h>
+#include <qwt_transform.h>
 #include <qwt_color_map.h>
 #include <QSharedPointer>
+#include <QPen>
+#include <QBrush>
+#include <QFont>
+#include <QPainter>
 #include <QPointF>
 #include <QRectF>
 #include <QVector>
@@ -70,5 +75,37 @@ public:
 private:
     QSharedPointer<QwtLinearColorMap> d;
 };
+
+//! A copyable QwtSymbol (the Qwt 6 one is not); Qwt itself gets a heap copy with clone().
+class Symbol : public QwtSymbol
+{
+public:
+    Symbol() : QwtSymbol(QwtSymbol::NoSymbol) {}
+    Symbol(QwtSymbol::Style style, const QBrush &brush, const QPen &pen, const QSize &size)
+        : QwtSymbol(style, brush, pen, size)
+    {
+    }
+    Symbol(const QwtSymbol &o) : QwtSymbol(o.style(), o.brush(), o.pen(), o.size()) {}
+    Symbol(const Symbol &o) : QwtSymbol(o.style(), o.brush(), o.pen(), o.size()) {}
+    Symbol &operator=(const Symbol &o)
+    {
+        setStyle(o.style());
+        setBrush(o.brush());
+        setPen(o.pen());
+        setSize(o.size());
+        return *this;
+    }
+    Symbol *clone() const { return new Symbol(*this); }
+};
+
+//! True for a logarithmic axis (Qwt 5: transformation()->type() == Log10).
+inline bool isLogEngine(const QwtScaleEngine *e)
+{
+    return e && dynamic_cast<const QwtLogScaleEngine *>(e) != nullptr;
+}
+inline bool isLogMap(const QwtScaleMap &m)
+{
+    return dynamic_cast<const QwtLogTransform *>(m.transformation()) != nullptr;
+}
 
 #endif

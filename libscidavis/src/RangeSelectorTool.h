@@ -33,6 +33,7 @@
 
 #include "PlotToolInterface.h"
 #include <QRectF>
+#include "QwtCompat.h"
 #include <qwt_plot_marker.h>
 #include <qwt_plot_picker.h>
 

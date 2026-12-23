@@ -63,19 +63,20 @@ void VectorCurve::copy(const VectorCurve *vc)
     d_headAngle = vc->d_headAngle;
     d_position = vc->d_position;
     pen = vc->pen;
-    vectorEnd = (QwtArrayData *)vc->vectorEnd->copy();
+    vectorEnd = new VectorEndData(*vc->vectorEnd);
 }
 
-void VectorCurve::draw(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
-                       int from, int to) const
+void VectorCurve::drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, const QRectF &canvasRect, int from, int to) const
 {
+    if (to < 0)
+        to = int(dataSize()) - 1;
     if (!painter || dataSize() <= 0)
         return;
 
     if (to < 0)
         to = dataSize() - 1;
 
-    QwtPlotCurve::draw(painter, xMap, yMap, from, to);
+    QwtPlotCurve::drawSeries(painter, xMap, yMap, canvasRect, from, to);
 
     painter->save();
     painter->setPen(pen);
@@ -184,7 +185,7 @@ void VectorCurve::setVectorEnd(const QString &xColName, const QString &yColName)
 
 void VectorCurve::setVectorEnd(const QVector<double> &x, const QVector<double> &y)
 {
-    vectorEnd = new QwtArrayData(x, y);
+    vectorEnd = new VectorEndData(x, y);
 }
 
 int VectorCurve::width()

@@ -69,9 +69,10 @@ void QwtErrorPlotCurve::copy(const QwtErrorPlotCurve *e)
     err = e->err;
 }
 
-void QwtErrorPlotCurve::draw(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
-                             int from, int to) const
+void QwtErrorPlotCurve::drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, const QRectF &canvasRect, int from, int to) const
 {
+    if (to < 0)
+        to = int(dataSize()) - 1;
     if (!painter || dataSize() <= 0)
         return;
 
@@ -89,7 +90,7 @@ void QwtErrorPlotCurve::drawErrorBars(QPainter *painter, const QwtScaleMap &xMap
 {
     int sh = 0;
     // int sw = 0;
-    const QwtSymbol symbol = d_master_curve->symbol();
+    const Symbol symbol = d_master_curve->symbol();
     if (symbol.style() != QwtSymbol::NoSymbol) {
         sh = symbol.size().height();
         // sw = symbol.size().width();
@@ -111,7 +112,7 @@ void QwtErrorPlotCurve::drawErrorBars(QPainter *painter, const QwtScaleMap &xMap
             int y_minus = yMap.transform(y(i) - err[i]);
             bool y_minus_is_finite = true;
 
-            if (yMap.transformation()->type() == QwtScaleTransformation::Log10 && err[i] >= y(i)) {
+            if (isLogMap(yMap) && err[i] >= y(i)) {
                 y_minus = yMap.transform(qMin(yMap.s1(), yMap.s2()));
                 y_minus_is_finite = false;
             }
@@ -146,7 +147,7 @@ void QwtErrorPlotCurve::drawErrorBars(QPainter *painter, const QwtScaleMap &xMap
             int x_minus = xMap.transform(x(i) - err[i]);
             bool x_minus_is_finite = true;
 
-            if (xMap.transformation()->type() == QwtScaleTransformation::Log10 && err[i] >= x(i)) {
+            if (isLogMap(xMap) && err[i] >= x(i)) {
                 x_minus = xMap.transform(qMin(xMap.s1(), xMap.s2()));
                 x_minus_is_finite = false;
             }
@@ -238,25 +239,33 @@ QRectF QwtErrorPlotCurve::boundingRect() const
         }
     }
 
-    QwtArrayData *erMin, *erMax;
-    if (type == Vertical) {
-        erMin = new QwtArrayData(X, min);
-        erMax = new QwtArrayData(X, max);
-    } else {
-        erMin = new QwtArrayData(min, Y);
-        erMax = new QwtArrayData(max, Y);
-    }
-
-    QRectF minrect = erMin->boundingRect();
-    QRectF maxrect = erMax->boundingRect();
+    const QVector<double> &ex = (type == Vertical) ? X : min;
+    const QVector<double> &ey = (type == Vertical) ? min : Y;
+    const QVector<double> &fx = (type == Vertical) ? X : max;
+    const QVector<double> &fy = (type == Vertical) ? max : Y;
+    auto bounds = [](const QVector<double> &bx, const QVector<double> &by) {
+        QRectF r;
+        bool first = true;
+        for (int i = 0; i < qMin(bx.size(), by.size()); ++i) {
+            if (first) {
+                r = QRectF(bx[i], by[i], 0, 0);
+                first = false;
+            } else {
+                r.setLeft(qMin(r.left(), bx[i]));
+                r.setRight(qMax(r.right(), bx[i]));
+                r.setTop(qMin(r.top(), by[i]));
+                r.setBottom(qMax(r.bottom(), by[i]));
+            }
+        }
+        return r;
+    };
+    QRectF minrect = bounds(ex, ey);
+    QRectF maxrect = bounds(fx, fy);
 
     rect.setTop(qMin(minrect.top(), maxrect.top()));
     rect.setBottom(qMax(minrect.bottom(), maxrect.bottom()));
     rect.setLeft(qMin(minrect.left(), maxrect.left()));
     rect.setRight(qMax(minrect.right(), maxrect.right()));
-
-    delete erMin;
-    delete erMax;
 
     return rect;
 }
@@ -267,7 +276,7 @@ void QwtErrorPlotCurve::setMasterCurve(DataCurve *c)
         return;
 
     d_master_curve = c;
-    setAxis(c->xAxis(), c->yAxis());
+    setAxes(c->xAxis(), c->yAxis());
     d_start_row = c->startRow();
     d_end_row = c->endRow();
     c->addErrorBars(this);

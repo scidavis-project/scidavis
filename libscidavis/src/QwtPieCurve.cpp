@@ -49,9 +49,10 @@ QwtPieCurve::QwtPieCurve(Table *t, const QString &name, int startRow, int endRow
     setType(Graph::Pie);
 }
 
-void QwtPieCurve::draw(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
-                       int from, int to) const
+void QwtPieCurve::drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, const QRectF &canvasRect, int from, int to) const
 {
+    if (to < 0)
+        to = int(dataSize()) - 1;
     if (!painter || dataSize() <= 0)
         return;
 
@@ -65,7 +66,7 @@ void QwtPieCurve::drawPie(QPainter *painter, const QwtScaleMap &, const QwtScale
                           int to) const
 {
     // This has to be synced with Graph::plotPie() for now... until we have a clean solution.
-    QRect canvas_rect = plot()->plotLayout()->canvasRect();
+    QRect canvas_rect = plot()->plotLayout()->canvasRect().toRect();
     int radius = 0.4 * qMin(canvas_rect.width(), canvas_rect.height());
 
     QRect pieRect;

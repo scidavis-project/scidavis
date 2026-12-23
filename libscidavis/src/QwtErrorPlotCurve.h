@@ -30,6 +30,7 @@
 #define ERRORBARS_H
 
 #include "PlotCurve.h"
+#include "QwtCompat.h"
 #include <qwt_plot.h>
 
 //! Error bars curve
@@ -86,8 +87,7 @@ public:
     virtual bool loadData();
 
 private:
-    virtual void draw(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, int from,
-                      int to) const;
+    void drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, const QRectF &canvasRect, int from, int to) const override;
 
     void drawErrorBars(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
                        int from, int to) const;

@@ -513,11 +513,10 @@ void PlotDialog::applyAxes()
             bool ok1, ok2;
             const double a = r.from->text().toDouble(&ok1), b = r.to->text().toDouble(&ok2);
             if (ok1 && ok2 && a != b) {
-                const QwtScaleDiv *d = p->axisScaleDiv(ax);
+                const QwtScaleDiv *d = &p->axisScaleDiv(ax);
                 if (!d || qAbs(d->lowerBound() - a) > 1e-12 * qMax(1.0, qAbs(a))
                     || qAbs(d->upperBound() - b) > 1e-12 * qMax(1.0, qAbs(b))) {
-                    const bool log = p->axisScaleEngine(ax)->transformation()->type()
-                            == QwtScaleTransformation::Log10;
+                    const bool log = isLogEngine(p->axisScaleEngine(ax));
                     if (!log || (a > 0 && b > 0))
                         g->setScale(ax, qMin(a, b), qMax(a, b), g->axisStep(ax),
                                     p->axisMaxMajor(ax), p->axisMaxMinor(ax), log ? 1 : 0, a > b);
@@ -1612,7 +1611,7 @@ int PlotDialog::setPlotType(CurveTreeItem *item)
             if (!c)
                 return -1;
 
-            QwtSymbol s = c->symbol();
+            Symbol s = c->symbol();
             if (s.style() == QwtSymbol::NoSymbol) {
                 boxPlotType->setCurrentIndex(0);
                 return Graph::Line;
@@ -1695,7 +1694,7 @@ void PlotDialog::setActiveLayer(LayerItem *item)
             const int ax = kAxisIds[i];
             AxisRow &r = axRow[i];
             r.show->setChecked(p->axisEnabled(ax));
-            if (const QwtScaleDiv *d = p->axisScaleDiv(ax)) {
+            if (const QwtScaleDiv *d = &p->axisScaleDiv(ax)) {
                 r.from->setText(QString::number(d->lowerBound(), 'g', 10));
                 r.to->setText(QString::number(d->upperBound(), 'g', 10));
             }
@@ -1799,7 +1798,7 @@ void PlotDialog::setActiveCurve(CurveTreeItem *item)
     boxPattern->setPattern(c->brush().style());
 
     // symbol page
-    const QwtSymbol s = c->symbol();
+    const Symbol s = c->symbol();
     boxSymbolSize->setValue(s.size().width() / 2);
     boxSymbolStyle->setStyle(s.style());
     boxSymbolColor->setColor(s.pen().color());
@@ -2026,7 +2025,7 @@ bool PlotDialog::acceptParams()
             if (!boxFillSymbol->isChecked())
                 br = QBrush();
             QPen pen = QPen(boxSymbolColor->color(), boxPenWidth->value(), Qt::SolidLine);
-            QwtSymbol s = QwtSymbol(boxSymbolStyle->selectedSymbol(), br, pen, QSize(size, size));
+            Symbol s = QwtSymbol(boxSymbolStyle->selectedSymbol(), br, pen, QSize(size, size));
             QwtPlotCurve *curve = (QwtPlotCurve *)plotItem;
             curve->setSymbol(s);
         }
@@ -2118,7 +2117,7 @@ bool PlotDialog::acceptParams()
             QBrush br = QBrush(boxPercFillColor->color(), Qt::SolidPattern);
             if (!boxFillSymbols->isChecked())
                 br = QBrush();
-            QwtSymbol s =
+            Symbol s =
                     QwtSymbol(QwtSymbol::NoSymbol, br,
                               QPen(boxEdgeColor->color(), boxEdgeWidth->value(), Qt::SolidLine),
                               QSize(size, size));

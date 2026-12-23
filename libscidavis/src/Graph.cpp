@@ -1207,12 +1207,12 @@ void Graph::updateSecondaryAxis(int axis)
         return;
 
     QwtScaleEngine *se = d_plot->axisScaleEngine(a);
-    const QwtScaleDiv *sd = d_plot->axisScaleDiv(a);
+    const QwtScaleDiv *sd = &d_plot->axisScaleDiv(a);
 
     QwtScaleEngine *sc_engine = 0;
-    if (se->transformation()->type() == QwtScaleTransformation::Log10)
-        sc_engine = new QwtLog10ScaleEngine();
-    else if (se->transformation()->type() == QwtScaleTransformation::Linear)
+    if (isLogEngine(se))
+        sc_engine = new QwtLogScaleEngine(10);
+    else if (!isLogEngine(se))
         sc_engine = new QwtLinearScaleEngine();
 
     if (se->testAttribute(QwtScaleEngine::Inverted))
@@ -1249,7 +1249,7 @@ void Graph::setScale(int axis, double start, double end, double step, int majorT
 {
     QwtScaleEngine *sc_engine = 0;
     if (type)
-        sc_engine = new QwtLog10ScaleEngine();
+        sc_engine = new QwtLogScaleEngine(10);
     else
         sc_engine = new QwtLinearScaleEngine();
 
@@ -2044,7 +2044,7 @@ QString Graph::saveScale()
     for (int i = 0; i < QwtPlot::axisCnt; i++) {
         s += "scale\t" + QString::number(i) + "\t";
 
-        const QwtScaleDiv *scDiv = d_plot->axisScaleDiv(i);
+        const QwtScaleDiv *scDiv = &d_plot->axisScaleDiv(i);
         QList<double> lst = scDiv->ticks(QwtScaleDiv::MajorTick);
 
 #if QWT_VERSION >= 0x050200
@@ -2059,8 +2059,7 @@ QString Graph::saveScale()
         s += QString::number(d_plot->axisMaxMinor(i)) + "\t";
 
         const QwtScaleEngine *sc_eng = d_plot->axisScaleEngine(i);
-        QwtScaleTransformation *tr = sc_eng->transformation();
-        s += QString::number((int)tr->type()) + "\t";
+        s += QString::number(isLogEngine(sc_eng) ? 1 : 0) + "\t";
         s += QString::number(sc_eng->testAttribute(QwtScaleEngine::Inverted)) + "\n";
     }
     return s;
@@ -2263,7 +2262,7 @@ QString Graph::saveCurveLayout(int index)
         s += QString::number(c->pen().style() - 1) + "\t";
         s += QString::number(c->pen().width()) + "\t";
 
-        const QwtSymbol symbol = c->symbol();
+        const Symbol symbol = c->symbol();
         s += QString::number(symbol.size().width()) + "\t";
         s += QString::number(SymbolBox::symbolIndex(symbol.style())) + "\t";
         s += COLORNAME(symbol.pen().color()) + "\t";
@@ -2914,7 +2913,7 @@ void Graph::updateCurveLayout(int index, const CurveLayout *cL)
 
     QPen pen = QPen(ColorButton::color(cL->symCol), cL->penWidth, Qt::SolidLine);
     if (cL->symbolFill)
-        c->setSymbol(QwtSymbol(SymbolBox::style(cL->sType), QBrush(ColorButton::color(cL->fillCol)),
+        c->setSymbol(Symbol(SymbolBox::style(cL->sType), QBrush(ColorButton::color(cL->fillCol)),
                                pen, QSize(cL->sSize, cL->sSize)));
     else
         c->setSymbol(
@@ -3383,7 +3382,7 @@ void Graph::updatePlot()
 
 void Graph::updateScale()
 {
-    const QwtScaleDiv *scDiv = d_plot->axisScaleDiv(QwtPlot::xBottom);
+    const QwtScaleDiv *scDiv = &d_plot->axisScaleDiv(QwtPlot::xBottom);
     QList<double> lst = scDiv->ticks(QwtScaleDiv::MajorTick);
 
     double step = fabs(lst[1] - lst[0]);
@@ -3395,7 +3394,7 @@ void Graph::updateScale()
         d_plot->setAxisScale(QwtPlot::xBottom, scDiv->lBound(), scDiv->hBound(), step);
 #endif
 
-    scDiv = d_plot->axisScaleDiv(QwtPlot::yLeft);
+    scDiv = &d_plot->axisScaleDiv(QwtPlot::yLeft);
     lst = scDiv->ticks(QwtScaleDiv::MajorTick);
 
     step = fabs(lst[1] - lst[0]);
@@ -4574,9 +4573,9 @@ void Graph::copy(ApplicationWindow *parent, Graph *g)
             continue;
 
         QwtScaleEngine *sc_engine = 0;
-        if (se->transformation()->type() == QwtScaleTransformation::Log10)
-            sc_engine = new QwtLog10ScaleEngine();
-        else if (se->transformation()->type() == QwtScaleTransformation::Linear)
+        if (isLogEngine(se))
+            sc_engine = new QwtLogScaleEngine(10);
+        else if (!isLogEngine(se))
             sc_engine = new QwtLinearScaleEngine();
 
         int majorTicks = plot->axisMaxMajor(i);
@@ -4584,7 +4583,7 @@ void Graph::copy(ApplicationWindow *parent, Graph *g)
         d_plot->setAxisMaxMajor(i, majorTicks);
         d_plot->setAxisMaxMinor(i, minorTicks);
 
-        const QwtScaleDiv *sd = plot->axisScaleDiv(i);
+        const QwtScaleDiv *sd = &plot->axisScaleDiv(i);
         QList<double> lst = sd->ticks(QwtScaleDiv::MajorTick);
 
         d_user_step[i] = g->axisStep(i);
@@ -4662,7 +4661,7 @@ void Graph::plotBoxDiagram(Table *w, const QStringList &names, int startRow, int
         c_type[n_curves - 1] = Box;
 
         c->setPen(QPen(ColorButton::color(j), 1));
-        c->setSymbol(QwtSymbol(QwtSymbol::NoSymbol, QBrush(), QPen(ColorButton::color(j), 1),
+        c->setSymbol(Symbol(QwtSymbol::NoSymbol, QBrush(), QPen(ColorButton::color(j), 1),
                                QSize(7, 7)));
     }
 
@@ -4859,7 +4858,7 @@ void Graph::guessUniqueCurveLayout(int &colorIndex, int &symbolIndex)
         if (c && c->rtti() == QwtPlotItem::Rtti_PlotCurve) {
             ++plainCurves;
 
-            QwtSymbol symb = c->symbol();
+            Symbol symb = c->symbol();
             int index = SymbolBox::symbolIndex(symb.style());
             if (index > symbolIndex)
                 symbolIndex = index;

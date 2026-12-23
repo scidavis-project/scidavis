@@ -156,12 +156,12 @@ void Legend::updateOrigin()
     const QwtScaleMap &xMap = d_plot->canvasMap(xAxis());
     const QwtScaleMap &yMap = d_plot->canvasMap(yAxis());
 
-    const QwtScaleDiv *xScDiv = d_plot->axisScaleDiv(xAxis());
+    const QwtScaleDiv *xScDiv = &d_plot->axisScaleDiv(xAxis());
     double xVal = xMap.invTransform(d_pos.x());
     if (!xScDiv->contains(xVal))
         return;
 
-    const QwtScaleDiv *yScDiv = d_plot->axisScaleDiv(yAxis());
+    const QwtScaleDiv *yScDiv = &d_plot->axisScaleDiv(yAxis());
     double yVal = yMap.invTransform(d_pos.y());
     if (!yScDiv->contains(yVal))
         return;
@@ -285,7 +285,7 @@ void Legend::drawSymbols(QPainter *p, const QRect &rect, QVector<long> height,
             else {
                 const QwtPlotCurve *curve = g->curve(cv);
                 if (curve && curve->rtti() != QwtPlotItem::Rtti_PlotSpectrogram) {
-                    QwtSymbol symb = curve->symbol();
+                    Symbol symb = curve->symbol();
                     const QBrush br = curve->brush();
                     QPen pen = curve->pen();
 
@@ -306,7 +306,7 @@ void Legend::drawSymbols(QPainter *p, const QRect &rect, QVector<long> height,
                     else if (symb_size < 3)
                         symb_size = 3;
                     symb.setSize(symb_size);
-                    symb.draw(p, w + l / 2, height[i]);
+                    symb.drawSymbol(p, QPointF(w + l / 2, height[i]));
                     p->restore();
                 }
             }

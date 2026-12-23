@@ -29,6 +29,7 @@
 #ifndef PLOTENRICHEMENT_H
 #define PLOTENRICHEMENT_H
 
+#include "QwtCompat.h"
 #include <qwt_plot.h>
 #include <qwt_plot_marker.h>
 

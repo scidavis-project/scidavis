@@ -126,7 +126,7 @@ bool write(Graph *g, const QString &texPath, QString *err)
         df.close();
 
         const QPen pen = c->pen();
-        const QwtSymbol sym = c->symbol();
+        const Symbol sym = c->symbol();
         const bool hasSym = sym.style() != QwtSymbol::NoSymbol;
         const bool hasLine = c->style() != QwtPlotCurve::NoCurve && pen.style() != Qt::NoPen;
         const QColor col = hasLine ? pen.color() : sym.pen().color();
@@ -174,12 +174,12 @@ bool write(Graph *g, const QString &texPath, QString *err)
     if (!yl.isEmpty())
         ax << "ylabel={" + tex(yl) + "}";
     auto scale = [&](int axis, const char *nm) {
-        if (const QwtScaleDiv *d = plot->axisScaleDiv(axis)) {
+        if (const QwtScaleDiv *d = &plot->axisScaleDiv(axis)) {
             ax << QString("%1min=%2").arg(nm, QString::number(d->lowerBound(), 'g', 12));
             ax << QString("%1max=%2").arg(nm, QString::number(d->upperBound(), 'g', 12));
         }
         if (QwtScaleEngine *e = plot->axisScaleEngine(axis))
-            if (e->transformation()->type() == QwtScaleTransformation::Log10)
+            if (isLogEngine(e))
                 ax << QString("%1mode=log").arg(nm);
     };
     scale(QwtPlot::xBottom, "x");

@@ -53,8 +53,7 @@ public:
     double maximum() { return d_max; };
 
 private:
-    void draw(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, int from,
-              int to) const;
+    void drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, const QRectF &canvasRect, int from, int to) const override;
 
     bool d_autoBin;
     double d_bin_size, d_begin, d_end;

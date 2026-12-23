@@ -1402,7 +1402,7 @@ void AxesDialog::updateScale()
 
     Plot *d_plot = d_graph->plotWidget();
     int a = Graph::mapToQwtAxis(axis);
-    const QwtScaleDiv *scDiv = d_plot->axisScaleDiv(a);
+    const QwtScaleDiv *scDiv = &d_plot->axisScaleDiv(a);
     double astart = std::min(scDiv->lowerBound(), scDiv->upperBound());
     double aend = std::max(scDiv->lowerBound(), scDiv->upperBound());
     double astep = d_graph->axisStep(a);
@@ -1479,11 +1479,11 @@ void AxesDialog::updateScale()
     const QwtScaleEngine *sc_eng = d_plot->axisScaleEngine(a);
     btnInvert->setChecked(sc_eng->testAttribute(QwtScaleEngine::Inverted));
 
-    QwtScaleTransformation *tr = sc_eng->transformation();
-    boxScaleType->setCurrentIndex((int)tr->type());
+    const bool logScale = isLogEngine(sc_eng);
+    boxScaleType->setCurrentIndex(logScale ? 1 : 0);
 
     boxMinorValue->clear();
-    if (tr->type()) // log scale
+    if (logScale) // log scale
         boxMinorValue->addItems(QStringList() << "0"
                                               << "2"
                                               << "4"
