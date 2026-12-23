@@ -288,7 +288,7 @@ void Legend::drawSymbols(QPainter *p, const QRect &rect, QVector<long> height,
 
                     p->save();
 
-                    if (curve->style() != 0) {
+                    if (curve->style() != QwtPlotCurve::NoCurve) {
                         p->setPen(pen);
                         if (br.style() != Qt::NoBrush || g->curveType(cv) == Graph::Box) {
                             QRect lr = QRect(w, height[i] - 4, l, 10);

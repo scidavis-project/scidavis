@@ -5,6 +5,7 @@
 #ifndef QWTCOMPAT_H
 #define QWTCOMPAT_H
 
+#include <QPalette>
 #include <qwt_global.h>
 #include <qwt_math.h>
 #include <qwt_text.h>
@@ -117,5 +118,32 @@ inline Symbol curveSymbol(const QwtPlotCurve *c)
 //! Sample access in the style of Qwt 5 (QwtPlotCurve::x(i), y(i)).
 inline double curveX(const QwtPlotCurve *c, int i) { return c->sample(i).x(); }
 inline double curveY(const QwtPlotCurve *c, int i) { return c->sample(i).y(); }
+
+// Curve styles are stored in project files and used by the dialogs as plain numbers with the Qwt 5
+// numbering (0 none, 1 lines, 2 sticks, 3 steps, 4 dots); Qwt 6 shifted them by one.
+inline int curveStyleToInt(QwtPlotCurve::CurveStyle s)
+{
+    return s == QwtPlotCurve::UserCurve ? int(s) : int(s) + 1;
+}
+inline QwtPlotCurve::CurveStyle curveStyleFromInt(int i)
+{
+    return i == int(QwtPlotCurve::UserCurve) ? QwtPlotCurve::UserCurve
+                                             : QwtPlotCurve::CurveStyle(i - 1);
+}
+
+// A plot is "paper": dark text on white, also in the dark UI theme (Qt 6 would otherwise hand the
+// plot and its axes the dark palette of the application).
+inline QPalette paperPalette()
+{
+    QPalette p;
+    p.setColor(QPalette::Window, Qt::white);
+    p.setColor(QPalette::Base, Qt::white);
+    p.setColor(QPalette::WindowText, Qt::black);
+    p.setColor(QPalette::Text, Qt::black);
+    p.setColor(QPalette::ButtonText, Qt::black);
+    p.setColor(QPalette::Button, QColor(240, 240, 240));
+    p.setColor(QPalette::ToolTipText, Qt::black);
+    return p;
+}
 
 #endif

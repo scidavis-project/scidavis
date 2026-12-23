@@ -1783,7 +1783,7 @@ void PlotDialog::setActiveCurve(CurveTreeItem *item)
         btnEditCurve->setText(tr("&Plot Associations..."));
 
     // line page
-    int style = c->style();
+    int style = curveStyleToInt(c->style());
     if (curveType == Graph::Spline)
         style = 5;
     else if (curveType == Graph::VerticalSteps)

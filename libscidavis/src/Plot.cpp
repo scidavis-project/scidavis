@@ -56,6 +56,7 @@ Plot::Plot(QWidget *parent, QString) : QwtPlot(parent)
     minTickLength = 5;
     majTickLength = 9;
 
+    setPalette(paperPalette()); // before the axes copy it
     setGeometry(QRect(0, 0, 500, 400));
     setAxisTitle(QwtPlot::yLeft, tr("Y Axis Title"));
     setAxisTitle(QwtPlot::xBottom, tr("X Axis Title"));
@@ -115,7 +116,7 @@ Plot::Plot(QWidget *parent, QString) : QwtPlot(parent)
     QColor background = QColor(Qt::white);
     background.setAlpha(255);
 
-    QPalette cg;
+    QPalette cg = paperPalette();
     cg.setColor(QPalette::Window, background);
     setPalette(cg);
 

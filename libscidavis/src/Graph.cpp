@@ -2255,7 +2255,7 @@ QString Graph::saveCurveLayout(int index)
         else if (style == VerticalSteps)
             s += "6\t";
         else
-            s += QString::number(c->style()) + "\t";
+            s += QString::number(curveStyleToInt(c->style())) + "\t";
         s += COLORNAME(c->pen().color()) + "\t";
         s += QString::number(c->pen().style() - 1) + "\t";
         s += QString::number(c->pen().width()) + "\t";
@@ -2938,7 +2938,7 @@ void Graph::updateCurveLayout(int index, const CurveLayout *cL)
         c->setStyle(QwtPlotCurve::Steps);
         c->setCurveAttribute(QwtPlotCurve::Inverted, true);
     } else
-        c->setStyle((QwtPlotCurve::CurveStyle)cL->connectType);
+        c->setStyle(curveStyleFromInt(cL->connectType));
 
     QBrush brush = QBrush(ColorButton::color(cL->aCol));
     if (cL->filledArea)
@@ -4689,22 +4689,22 @@ void Graph::setCurveStyle(int index, int s)
 
     if (s == 5) // ancient spline style in Qwt 4.2.0
     {
-        s = QwtPlotCurve::Lines;
+        s = 1;
         c->setCurveAttribute(QwtPlotCurve::Fitted, true);
         c_type[index] = Spline;
-    } else if (s == QwtPlotCurve::Lines)
+    } else if (s == 1) // lines
         c->setCurveAttribute(QwtPlotCurve::Fitted, false);
     else if (s == 6) // Vertical Steps
     {
-        s = QwtPlotCurve::Steps;
+        s = 3;
         c->setCurveAttribute(QwtPlotCurve::Inverted, true);
         c_type[index] = VerticalSteps;
-    } else if (s == QwtPlotCurve::Steps) // Horizontal Steps
+    } else if (s == 3) // Horizontal Steps
     {
         c->setCurveAttribute(QwtPlotCurve::Inverted, false);
         c_type[index] = HorizontalSteps;
     }
-    c->setStyle((QwtPlotCurve::CurveStyle)s);
+    c->setStyle(curveStyleFromInt(s));
 }
 
 void Graph::setCurveSymbol(int index, const QwtSymbol &s)
