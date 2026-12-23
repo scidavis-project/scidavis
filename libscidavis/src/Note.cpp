@@ -32,6 +32,7 @@
 #include "ApplicationWindow.h"
 #include "Note.h"
 #include "CodeEdit.h"
+#include "FindBar.h"
 
 #include <QDateTime>
 #include <QLayout>
@@ -41,6 +42,7 @@
 #include <QPaintDevice>
 #include <QVBoxLayout>
 #include <QToolBar>
+#include <QKeyEvent>
 #include "SvgIcon.h"
 #include <QStyle>
 #include <QPrintDialog>
@@ -79,11 +81,41 @@ void Note::init(ScriptingEnv *env)
     bar->setVisible(te->kind() != CodeEdit::Markdown);
     lay->addWidget(bar);
     lay->addWidget(te);
+    d_find_bar = new FindBar(te, box);
+    lay->addWidget(d_find_bar);
+    te->installEventFilter(this);
+    connect(te, &CodeEdit::findRequested, d_find_bar, &FindBar::open);
     box->setFocusProxy(te);
     this->setWidget(box);
 
     setGeometry(0, 0, 500, 200);
     connect(te, SIGNAL(textChanged()), this, SLOT(modifiedNote()));
+}
+
+//! In a note Ctrl+F, Ctrl+H and F3 mean find and replace, whatever the main menu uses them for.
+bool Note::eventFilter(QObject *o, QEvent *e)
+{
+    if (o == te && (e->type() == QEvent::ShortcutOverride || e->type() == QEvent::KeyPress)) {
+        auto *k = static_cast<QKeyEvent *>(e);
+        const bool ctrl = k->modifiers() == Qt::ControlModifier;
+        const bool shift = k->modifiers() == Qt::ShiftModifier;
+        const bool open = ctrl && (k->key() == Qt::Key_F || k->key() == Qt::Key_H);
+        const bool next = k->key() == Qt::Key_F3 && (shift || k->modifiers() == Qt::NoModifier);
+        const bool close = k->key() == Qt::Key_Escape && d_find_bar->isVisible() && !te->isListActive();
+        if (open || next || close) {
+            if (e->type() == QEvent::KeyPress) {
+                if (open)
+                    d_find_bar->open(k->key() == Qt::Key_H);
+                else if (next)
+                    d_find_bar->find(!shift);
+                else
+                    d_find_bar->closeBar();
+            }
+            e->accept();
+            return true;
+        }
+    }
+    return MyWidget::eventFilter(o, e);
 }
 
 void Note::modifiedNote()

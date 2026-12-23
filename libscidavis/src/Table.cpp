@@ -31,6 +31,7 @@
 #include "ApplicationWindow.h"
 #include "ComboSearch.h"
 #include "Table.h"
+#include "Journal.h"
 #include "core/column/Column.h"
 #include "lib/Interval.h"
 #include "table/TableModel.h"
@@ -1366,6 +1367,9 @@ void Table::applyFormula()
         col_ptr->setFormula(Interval<int>(0, rowCount() - 1), formula);
         if (!recalculate(col, false))
             break;
+        Journal::record(QString("sp.set_formula(%1, %2, %3, %4)")
+                                .arg(Journal::quoted(name()), Journal::quoted(col_ptr->name()),
+                                     Journal::quoted(formula), Journal::quoted(scriptEnv->objectName())));
     }
 
     d_future_table->endMacro();
@@ -1410,6 +1414,9 @@ void Table::handleAspectDescriptionChange(const AbstractAspect *aspect)
         QString old_name = d_stored_column_labels.value(col);
         QString new_name = col->name();
         emit changedColHeader(name() + "_" + old_name, name() + "_" + new_name);
+        if (old_name != new_name)
+            Journal::record(QString("sp.rename_column(%1, %2, %3)")
+                                    .arg(Journal::quoted(name()), Journal::quoted(old_name), Journal::quoted(new_name)));
 
         for (int i = 0; i < d_future_table->columnCount(); i++) {
             QList<Interval<int>> formula_intervals = column(i)->formulaIntervals();

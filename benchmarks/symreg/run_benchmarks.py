@@ -20,7 +20,7 @@ import time
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / "scidavis"))
+sys.path.insert(0, str(ROOT / "plugins" / "symreg"))
 
 import symreg
 from symreg.cosmology import (

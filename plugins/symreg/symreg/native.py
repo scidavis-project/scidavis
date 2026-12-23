@@ -83,17 +83,15 @@ _DLL_SEARCHED = False
 
 
 def _find_dll_paths() -> List[Path]:
-    here = Path(__file__).resolve().parent
-    cands = [
-        here.parent / "scidavis_symreg.dll",
-        here.parent / "libscidavis_symreg.so",
-        here.parent / "libscidavis_symreg.dylib",
-        here.parent.parent / "build-qt6" / "symreg" / "scidavis_symreg.dll",
-        here.parent.parent / "dist-qt6" / "scidavis_symreg.dll",
-        Path.cwd() / "scidavis_symreg.dll",
-        Path.cwd() / "dist-qt6" / "scidavis_symreg.dll",
-        Path.cwd() / "build-qt6" / "symreg" / "scidavis_symreg.dll",
-    ]
+    # installed plugin: <app>/plugins/symreg/{plugin.json, scidavis_symreg.dll, symreg/native.py}
+    plugin = Path(__file__).resolve().parent.parent
+    repo = plugin.parent.parent
+    cands = []
+    for name in ("scidavis_symreg.dll", "libscidavis_symreg.so", "libscidavis_symreg.dylib"):
+        cands.append(plugin / name)
+    # source tree: built by the SciDAVis build or on its own (plugins/build-plugin.sh)
+    for b in ("build-qt6/plugins/symreg/native", "build-plugins/symreg", "dist-qt6/plugins/symreg"):
+        cands.append(repo / b / "scidavis_symreg.dll")
     return cands
 
 
@@ -106,11 +104,9 @@ def load_native_dll() -> Optional[ctypes.CDLL]:
     # Ensure MSYS2 / dist DLL search directories are registered on Windows Python 3.8+
     dll_dirs = []
     if hasattr(os, "add_dll_directory"):
-        for d in [
-            Path(__file__).resolve().parent.parent,
-            Path(__file__).resolve().parent.parent.parent / "dist-qt6",
-            Path(r"D:\Programs\Programming\msys64\ucrt64\bin"),
-        ]:
+        here = Path(__file__).resolve().parent
+        # libgsl*.dll lives next to scidavis.exe (<app>/plugins/symreg/symreg -> <app>)
+        for d in [here.parent, here.parent.parent.parent]:
             if d.is_dir():
                 try:
                     dll_dirs.append(os.add_dll_directory(str(d)))

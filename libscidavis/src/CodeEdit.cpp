@@ -116,6 +116,7 @@ CodeEdit::CodeEdit(ScriptingEnv *env, QWidget *parent, const QString &name)
             [this](int pos, int type, const char *text, int len, int linesAdded, int line, int, int,
                    int, int) { onModified(pos, type, text, len, linesAdded, line); });
     connect(this, &QsciScintilla::linesChanged, this, &CodeEdit::updateLineNumberWidth);
+    connect(this, &QsciScintilla::SCN_ZOOM, this, &CodeEdit::updateLineNumberWidth);
 
     setNoteName(name);
 }
@@ -183,9 +184,12 @@ void CodeEdit::setupLexer()
 
 void CodeEdit::updateLineNumberWidth()
 {
-    if (s_lineNumbers)
-        setMarginWidth(0, QString(QString::number(lines()).size() + 1, QLatin1Char('9')));
-    else
+    if (s_lineNumbers) {
+        // at least two digits, so that the text does not jump at the tenth line
+        const QByteArray widest(qMax(2, int(QString::number(lines()).size())), '9');
+        const int digits = SendScintilla(SCI_TEXTWIDTH, STYLE_LINENUMBER, widest.constData());
+        setMarginWidth(0, digits + 10);
+    } else
         setMarginWidth(0, 0);
 }
 
@@ -670,6 +674,8 @@ void CodeEdit::contextMenuEvent(QContextMenuEvent *e)
     act(menu, tr("&Copy") + "\tCtrl+C", [this]() { copy(); }, hasSelectedText());
     act(menu, tr("&Paste") + "\tCtrl+V", [this]() { paste(); });
     act(menu, tr("Select &All") + "\tCtrl+A", [this]() { selectAll(); });
+    act(menu, tr("Find...") + "\tCtrl+F", [this]() { emit findRequested(false); });
+    act(menu, tr("Replace...") + "\tCtrl+H", [this]() { emit findRequested(true); });
     menu.addSeparator();
     if (code)
         act(menu, tr("Toggle &comment") + "\tCtrl+/", [this]() { toggleComment(); });

@@ -684,6 +684,7 @@ public:
   void setBackgroundColor(const QColor&);
   void setFont(const QFont&);
   void setOriginCoord(double, double);
+  void setOrigin(const QPoint&); // pixels from the corner of the plot area
 
 private:
   Legend(const Legend&);
@@ -814,6 +815,21 @@ class QwtPlotCurve
 		void setBrush(const QBrush &);
 		const QBrush &brush() const;
 
+		// size and colour of the symbols, the shape stays; an invalid colour is ignored
+		void setSymbolLook(int size, const QColor &color);
+%MethodCode
+	Symbol sym = curveSymbol(sipCpp);
+	sym.setSize(QSize(a0, a0));
+	if (a1->isValid()) {
+		QPen pen = sym.pen();
+		pen.setColor(*a1);
+		sym.setPen(pen);
+		QBrush brush = sym.brush();
+		brush.setColor(*a1);
+		sym.setBrush(brush);
+	}
+	sipCpp->setSymbol(sym.clone());
+%End
 		void setSymbol(const QwtSymbol &s);
 %MethodCode
 	sipCpp->setSymbol(Symbol(*a0).clone());
@@ -1047,6 +1063,7 @@ public:
 	for (int i = 0; i<sipCpp->curves(); i++)
 		sipRes->append(sipCpp->curve(i));
 %End
+  QStringList curvesList() /PyName=curveNames/; // "table_column"
   void showCurve(int index, bool visible=true);
 
   QwtPlotCurve* curve(int index);
@@ -1062,6 +1079,9 @@ public:
   ImageMarker* addImage(const QString& fileName);
   
   void setTitle(const QString& t);
+  void setTitleFont(const QFont& font);
+  void setAxisTitleFont(int axis, const QFont& font);
+  void setAxisFont(int axis, const QFont& font);
   Legend* newLegend();
   Legend* newLegend(const QString&);
   void setLegend(const QString&);

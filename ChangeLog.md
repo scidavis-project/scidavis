@@ -1,5 +1,29 @@
 # SciDAVis changelog (main changes)
 
+=== Unreleased ===
+- Plugins: Plugins are folders `plugins/<id>/` with a `plugin.json` and Python code; SciDAVis is not rebuilt for them. Scripting > Plugins > Manage plugins: switch on/off, install from a zip, remove. A plugin (also its DLL) is built and packed on its own with `plugins/build-plugin.sh`; see `plugins/README.md`.
+- Plugins: Symbolic regression is now a plugin. New plugins in the Analysis menu:
+  - Fit workbench: several data sets with shared parameters, residuals, confidence and prediction bands, LaTeX table.
+  - Error propagation: a column from a formula with its error (derivatives or Monte Carlo) and a check of the units given as `[unit]` in the column comments.
+  - Peak fitting: Gauss, Lorentz, pseudo-Voigt with a baseline; peaks are added and removed by mouse.
+  - Batch fit of files: one function for many text files, the parameters in one table.
+  - Figure style and panel labels: fonts and lines for print, axis titles with the units of the columns, labels (a), (b), (c).
+- Find a command (Ctrl+Shift+P): search over all menus in a box at the top of the window, the last used commands first; it can be switched off in Preferences.
+- Start page with recent projects, import and examples; it can be switched off.
+- Graph properties panel (View menu): curve, symbols, axes and titles, applied at once.
+- Find and replace in notes and scripts (Ctrl+F, Ctrl+H, F3).
+- Statistics of the selected cells in the status bar.
+- Text files dropped on the window: preview with the guessed separator, decimal sign and header.
+- Tables remember the file they were imported from; Table > Reload from the source file reads it again and recalculates the formulas.
+- Record steps to a journal (Scripting menu): imports, formulas, renames, reloads and fits as Python code that repeats them.
+- Fixes: The previews of LOWESS and baseline correction were empty without matplotlib, which the portable package does not have.
+- Fixes: Line numbers in notes and scripts were cut at the left edge: the margin now grows with the number of lines and with the zoom. The "has been run" mark of a line goes away when the line is edited.
+- Fixes: The grid of a matrix made in the dark theme and the grey hint texts of input fields are visible in the dark theme.
+- Message boxes have the layout of Windows: a 32-pixel icon, text aligned on the left, buttons on a strip below.
+- Fixes: Icons in a selected row of the project explorer are drawn in the colour of the selected text.
+- Fixes: A Python error in a button or a timer of a script or a plugin closed the program at once, without saving; now the error is shown and the program goes on.
+- Fixes: The hourglass cursor stayed over the formula error box.
+
 === Release 3.5.1 - 2026-12-23 ===
 - Fits: the error of the time constant t in exponential fits (one, two and three exponentials, growth) was the error of the rate 1/t; now t gets its own error (linear error propagation), also in the Results Log, the parameter table and the covariance matrix. The Lorentz fit's area and centre errors were wrong too (wrong derivative, area not scaled); fixed. The errors of a second fit() no longer repeat the first fit's.
 - Tables with underscores in their names (rc_discharge) are found by fits, plots and the project loader: the table is matched by its real name, not by the text before the first "_".

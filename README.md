@@ -20,6 +20,8 @@ What 3.0 brings, in short (details in [ChangeLog.md](ChangeLog.md)):
 - LaTeX in plot labels; export to gnuplot and pgfplots, figure sizes for journals;
 - Python 3 scripting with an interactive console, an IPython console, numpy helpers and
   `# %%` cells in notes (the Python part is optional and bundled in the portable build);
+- plugins, built and installed apart from the program ([plugins/README.md](plugins/README.md)): fits of several
+  data sets with shared parameters, error propagation, peaks, batch fits, figure styles, symbolic regression;
 - a handbook as a single HTML page and a tutorial from a table to a figure;
 - Russian and Ukrainian translations;
 - *Help > Search for Updates* installs new releases from GitHub by itself.

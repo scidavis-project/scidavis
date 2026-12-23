@@ -28,6 +28,7 @@
  ***************************************************************************/
 #include "ApplicationWindow.h"
 #include "Fit.h"
+#include "Journal.h"
 #include "fit_gsl.h"
 #include "Table.h"
 #include "Matrix.h"
@@ -533,6 +534,18 @@ void Fit::fit()
     storeCustomFitResults(par);
     if (status == GSL_SUCCESS)
         generateFitCurve(par);
+    if (Journal::instance().enabled && d_curve && status == GSL_SUCCESS) {
+        QStringList names, values;
+        for (unsigned i = 0; i < d_p; ++i) {
+            names << Journal::quoted(d_param_names[i]);
+            values << QString::number(d_results[i], 'g', 8);
+        }
+        Journal::record(QString("sp.fit(%1, %2, %3, [%4], [%5], %6, %7)")
+                                .arg(Journal::quoted(d_graph->parentPlotName()),
+                                     Journal::quoted(d_curve->title().text()), Journal::quoted(d_formula),
+                                     names.join(", "), values.join(", "), QString::number(d_from, 'g', 12),
+                                     QString::number(d_to, 'g', 12)));
+    }
 
     ApplicationWindow *app = (ApplicationWindow *)parent();
     if (app->writeFitResultsToLog)

@@ -12,6 +12,11 @@ $dir = Split-Path $Exe
 $ini = Join-Path $dir 'scidavis.ini'
 $bak = Join-Path ([IO.Path]::GetTempPath()) 'scidavis-ini.bak'
 if (Test-Path $ini) { Copy-Item $ini $bak -Force }
+# a saved open side panel creates the IPython console 1.2 s after the start, in the middle of a test
+if (Test-Path $ini) { [IO.File]::WriteAllText($ini, ([IO.File]::ReadAllText($ini) -replace '(?m)^HelperPanel=true', 'HelperPanel=false')) }
+# a crash in a test is reported here, not in a system box on the screen of the user (inherited by the program)
+Add-Type -Namespace SciDAVis -Name Err -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetErrorMode(uint mode);'
+[void][SciDAVis.Err]::SetErrorMode(0x8003)
 $env:SCIDAVIS_TESTS_DIR = Join-Path $PSScriptRoot 'py'
 $failed = 0; $total = 0
 try {

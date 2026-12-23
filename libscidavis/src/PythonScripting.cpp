@@ -358,6 +358,12 @@ bool PythonScripting::initialize()
     if (!initialized)
         initialized = loadInitFile("scidavisrc");
 
+    // PyQt ends the whole program on an unhandled exception in a slot while sys.excepthook is the default one
+    PyRun_SimpleString("try:\n"
+                       "    import scidavisPlugins\n"
+                       "    scidavisPlugins.install_error_hook()\n"
+                       "except ImportError:\n"
+                       "    pass\n");
     return true;
 }
 

@@ -66,6 +66,10 @@ private:
             return pm;
         QByteArray svg = d_svg;
         svg.replace("currentColor", c.name(QColor::HexRgb).toLatin1());
+        if (mode == QIcon::Selected) {
+            // the blue accent of the icons (header band, etc.) disappears on the blue selection: use the text colour
+            svg.replace("#3d7fd9", c.name(QColor::HexRgb).toLatin1());
+        }
         QSvgRenderer r(svg);
         pm = QPixmap(px);
         pm.fill(Qt::transparent);

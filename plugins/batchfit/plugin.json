@@ -1,0 +1,35 @@
+{
+  "id": "batchfit",
+  "name": {
+    "en": "Batch fit of files",
+    "uk": "Масова підгонка файлів",
+    "ru": "Пакетная подгонка файлов"
+  },
+  "version": "1.0.0",
+  "scidavis": "3.5",
+  "author": "SciDAVis project",
+  "license": "GPL-2.0-or-later",
+  "module": "batchfit_plugin",
+  "description": {
+    "en": "Fits the same function to many text files and collects the parameters in one table",
+    "uk": "Підганяє ту саму функцію до багатьох текстових файлів і збирає параметри в одну таблицю",
+    "ru": "Подгоняет одну функцию ко многим текстовым файлам и собирает параметры в одну таблицу"
+  },
+  "actions": [
+    {
+      "id": "open",
+      "menu": "analysis",
+      "call": "show",
+      "text": {
+        "en": "Batch fit of files...",
+        "uk": "Масова підгонка файлів...",
+        "ru": "Пакетная подгонка файлов..."
+      },
+      "tooltip": {
+        "en": "Fits the same function to many text files and collects the parameters in one table",
+        "uk": "Підганяє ту саму функцію до багатьох текстових файлів і збирає параметри в одну таблицю",
+        "ru": "Подгоняет одну функцию ко многим текстовым файлам и собирает параметры в одну таблицу"
+      }
+    }
+  ]
+}

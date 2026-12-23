@@ -210,6 +210,14 @@ def _excepthook(tp, val, tb):
 			traceback.print_exception(tp, val, tb, file=f)
 	except Exception:
 		pass
+	# an error of a script or a plugin (nothing of the console in it) is shown as usual
+	try:
+		names = [f.filename.replace("\\", "/") for f in traceback.extract_tb(tb)]
+		if not any(k in n for n in names for k in ("/IPython/", "/ipykernel/", "/qtconsole/", "scidavisIPython.py", "scidavisPanel.py")):
+			import scidavisPlugins
+			scidavisPlugins._show_error(tp, val, tb)
+	except Exception:
+		pass
 
 
 def _is_alive(obj):

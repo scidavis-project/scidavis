@@ -22,14 +22,20 @@ for plug in "$BUILD"/fitPlugins/*/*.dll; do
   [ -f "$plug" ] && cp -f "$plug" "$DIST/fitPlugins/"
 done
 mkdir -p "$DIST/examples" && cp -u examples/*.py "$DIST/examples/"
-cp -f scidavis/scidavisrc.py scidavis/scidavisUtil.py scidavis/scidavisIPython.py scidavis/scidavisPanel.py scidavis/scidavisTools.py "$DIST/"
-if [ -f "$BUILD/symreg/scidavis_symreg.dll" ]; then
-  cp -f "$BUILD/symreg/scidavis_symreg.dll" "$DIST/"
-fi
-if [ -d scidavis/symreg ]; then
-  rm -rf "$DIST/symreg"
-  tar -C scidavis --exclude='__pycache__' -cf - symreg | tar -C "$DIST" -xf -
-fi
+cp -f scidavis/scidavisrc.py scidavis/scidavisUtil.py scidavis/scidavisIPython.py scidavis/scidavisPanel.py scidavis/scidavisTools.py scidavis/scidavisPlugins.py scidavis/scidavisPluginUi.py scidavis/scidavisPluginMath.py "$DIST/"
+# plugins shipped with the program: plugins/<id>/ without its native/ sources, plus the DLL
+# built from native/ (the old layout had symreg/ and its DLL at the top of the folder)
+rm -rf "$DIST/symreg" "$DIST/scidavis_symreg.dll"
+mkdir -p "$DIST/plugins"
+for pdir in plugins/*/; do
+  id=$(basename "$pdir")
+  [ -f "$pdir/plugin.json" ] || continue
+  rm -rf "$DIST/plugins/$id"
+  tar -C plugins --exclude='__pycache__' --exclude="$id/native" -cf - "$id" | tar -C "$DIST/plugins" -xf -
+  for dll in "$BUILD/plugins/$id/native"/*.dll; do
+    [ -f "$dll" ] && cp -f "$dll" "$DIST/plugins/$id/"
+  done
+done
 cp -f THIRD-PARTY-NOTICES.md README-portable.txt "$DIST/"
 
 if [ "${WITH_PYTHON:-1}" = 1 ] && ldd $DIST/scidavis.exe | grep -qi libpython; then
@@ -72,7 +78,7 @@ python doc/build-manual.py $DIST/manual > /dev/null 2>&1 || echo "warning: handb
 cd $DIST
 # copy every MinGW DLL that an exe / dll / .pyd needs (objdump also works on .pyd, ldd does not)
 for i in 1 2 3 4; do
-  for f in *.exe *.dll fitPlugins/*.dll platforms/*.dll styles/*.dll tls/*.dll imageformats/*.dll iconengines/*.dll generic/*.dll networkinformation/*.dll $(find python \( -name '*.pyd' -o -name '*.dll' \) 2>/dev/null); do
+  for f in *.exe *.dll fitPlugins/*.dll plugins/*/*.dll platforms/*.dll styles/*.dll tls/*.dll imageformats/*.dll iconengines/*.dll generic/*.dll networkinformation/*.dll $(find python \( -name '*.pyd' -o -name '*.dll' \) 2>/dev/null); do
     [ -f "$f" ] || continue
     objdump -p "$f" 2>/dev/null | awk '/DLL Name:/ {print $3}'
   done | sort -u | while read n; do

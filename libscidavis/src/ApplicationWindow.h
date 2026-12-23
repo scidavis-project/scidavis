@@ -59,6 +59,7 @@
 #include "Script.h"
 #include "SciDAVisObject.h"
 
+class PlotPropertyPanel;
 class QPixmap;
 class QCloseEvent;
 class QDropEvent;
@@ -252,6 +253,9 @@ public slots:
     void changeAppStyle(const QString &s);
     void applyTheme();
     void applyTabbedWindows(bool on);
+    //! Ctrl+Shift+P and its entries; saved in the settings
+    void setCommandPaletteEnabled(bool on);
+    static bool commandPaletteEnabled();
     void applyTabBarStyle();
     void changeAppFont(const QFont &f);
     void updateAppFonts();
@@ -1271,10 +1275,59 @@ private:
     bool ipythonPanelVisible();
     //! Data tools written in Python (scidavisTools.py), in the Analysis menus
     QAction *actionToolStats = nullptr, *actionToolLowess = nullptr, *actionToolBaseline = nullptr,
-            *actionToolDigitizer = nullptr, *actionToolSymReg = nullptr;
+            *actionToolDigitizer = nullptr;
     void runPythonTool(const QString &function);
+    //! runs Python code with the program folder on sys.path; errors go to a message box titled title
+    void runPythonCode(const QString &code, const QString &title);
     void addDataTools(QMenu *menu);
     void translateDataTools();
+    //! Plugins: <app>/plugins/<id>/plugin.json (PluginManager.h); their actions go to the
+    //! Analysis menus ("analysis") or to Scripting > Plugins ("plugins")
+    QList<QAction *> d_pluginActions;
+    struct PluginAnchor
+    {
+        QPointer<QMenu> menu;
+        QPointer<QAction> before;
+    };
+    QList<PluginAnchor> d_pluginAnchors; //!< where the "analysis" actions are put in each menu
+    QMenu *pluginsMenu = nullptr;
+    QAction *actionManagePlugins = nullptr;
+    void loadPlugins();
+    void fillPluginsMenu();
+    void runPlugin(const QString &id, const QString &call);
+public Q_SLOTS:
+    void showPluginDialog();
+    void showCommandPalette();
+    void showStartPage();
+    //! the start page, unless it is switched off or the last project is opened
+    void showStartPageAtStart();
+    void showPropertyPanel(bool on);
+    //! reads the file of an imported table again and recalculates the columns with formulas
+    void reloadFromFile();
+    //! new table 'name' from the file and format in 'json' (Table::importSource); for scripts
+    void importLinked(const QString &name, const QString &json);
+    //! switches the record of the steps (note "Journal") on or off
+    void setJournalEnabled(bool on);
+    //! steps of the journal, called by scidavisPlugins.py: a formula of a column, calculated in the
+    //! language it was written for; reloadFromFile() for a table given by its name
+    void applyColumnFormula(const QString &table, const QString &column, const QString &formula,
+                            const QString &language);
+    void reloadTableByName(const QString &table);
+
+private:
+    QAction *actionCommandPalette = nullptr, *actionStartPage = nullptr, *actionPropertyPanel = nullptr,
+            *actionReloadFile = nullptr, *actionJournal = nullptr;
+    QDockWidget *propertyDock = nullptr;
+    PlotPropertyPanel *propertyPanel = nullptr;
+    QLabel *d_selection_info = nullptr; //!< statistics of the selected cells
+    QTimer *d_selection_timer = nullptr;
+    void createExtras();
+    void translateExtras();
+    void showSelectionStatistics();
+    void appendToJournal(const QString &code);
+    bool reloadTable(Table *t, QString *error);
+    static QString importSourceJson(const QString &file, const QString &sep, int lines, bool rename, bool strip,
+                                    bool simplify, bool numeric, const QLocale &locale);
     QSet<MyWidget *> d_changedWindows; //!< windows changed since the project was saved
     void markWindowChanged(MyWidget *w);
     void toggleIPythonPanel();

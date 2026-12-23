@@ -32,14 +32,12 @@
 #include "MyWidget.h"
 #include "CodeEdit.h"
 
+class FindBar;
 class QToolBar;
 class QAction;
 class ScriptingEnv;
 
 /*!\brief Notes window class.
- *
- * \section future_plans Future Plans
- * - Search and replace
  */
 class Note : public MyWidget
 {
@@ -77,10 +75,12 @@ public slots:
 
 protected:
     void changeEvent(QEvent *e) override;
+    bool eventFilter(QObject *o, QEvent *e) override;
 
 private:
     void retranslateBar();
     CodeEdit *te = nullptr;
+    FindBar *d_find_bar = nullptr;
     QToolBar *d_run_bar = nullptr;
     QAction *d_act_run = nullptr;
     QAction *d_act_run_all = nullptr;

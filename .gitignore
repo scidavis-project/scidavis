@@ -17,3 +17,4 @@ __pycache__/
 /dist-qt6/
 benchmarks/symreg/data/
 benchmarks/symreg/results/
+/build-plugins/

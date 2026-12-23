@@ -133,7 +133,7 @@ add_subdirectory( scidavis )
 
 add_subdirectory( fitPlugins )
 
-add_subdirectory( symreg )
+add_subdirectory( plugins )
 
 
 # Documentation

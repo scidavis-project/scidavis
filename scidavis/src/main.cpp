@@ -205,7 +205,10 @@ int main(int argc, char **argv)
         if (CrashHandler::enabled()) // the report of a crash in the last run, once the window is up
             QTimer::singleShot(1500, mw, [mw]() { CrashHandler::offerLastReport(mw); });
         if (args.isEmpty())
+        {
             QTimer::singleShot(0, mw, SLOT(openLastProject()));
+            QTimer::singleShot(0, mw, SLOT(showStartPageAtStart()));
+        }
     }
     app.connect(&app, SIGNAL(lastWindowClosed()), &app, SLOT(quit()));
     return app.exec();

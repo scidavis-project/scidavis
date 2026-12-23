@@ -1,0 +1,35 @@
+{
+  "id": "errprop",
+  "name": {
+    "en": "Error propagation",
+    "uk": "Поширення похибок",
+    "ru": "Распространение погрешностей"
+  },
+  "version": "1.0.0",
+  "scidavis": "3.5",
+  "author": "SciDAVis project",
+  "license": "GPL-2.0-or-later",
+  "module": "errprop_plugin",
+  "description": {
+    "en": "Calculates a column by a formula together with its error (derivatives or Monte Carlo) and checks the units",
+    "uk": "Обчислює стовпець за формулою разом із похибкою (через похідні або Монте-Карло) і перевіряє одиниці",
+    "ru": "Вычисляет столбец по формуле вместе с погрешностью (через производные или Монте-Карло) и проверяет единицы"
+  },
+  "actions": [
+    {
+      "id": "open",
+      "menu": "analysis",
+      "call": "show",
+      "text": {
+        "en": "Error propagation...",
+        "uk": "Поширення похибок...",
+        "ru": "Распространение погрешностей..."
+      },
+      "tooltip": {
+        "en": "Calculates a column by a formula together with its error (derivatives or Monte Carlo) and checks the units",
+        "uk": "Обчислює стовпець за формулою разом із похибкою (через похідні або Монте-Карло) і перевіряє одиниці",
+        "ru": "Вычисляет столбец по формуле вместе с погрешностью (через производные или Монте-Карло) и проверяет единицы"
+      }
+    }
+  ]
+}

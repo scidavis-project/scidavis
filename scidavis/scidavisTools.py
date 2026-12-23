@@ -356,34 +356,11 @@ def _raise(name, make):
 
 
 def _plot_pixmap(series, size):
-	"""Small matplotlib picture for the previews: series = [(x, y, label, style)], style 'o' or '-'."""
-	from matplotlib.figure import Figure
-	from matplotlib.backends.backend_agg import FigureCanvasAgg
-	pal = QtWidgets.QApplication.palette()
-	bg = pal.base().color().name()
-	fg = pal.text().color().name()
-	dpi = 100.0
-	fig = Figure(figsize=(size.width() / dpi, size.height() / dpi), dpi=dpi, facecolor=bg)
-	FigureCanvasAgg(fig)
-	ax = fig.add_subplot(111, facecolor=bg)
-	for x, y, label, style in series:
-		if style == "o":
-			ax.plot(x, y, ".", ms=2.5, color="0.55", label=label)
-		else:
-			ax.plot(x, y, "-", lw=1.4, label=label)
-	leg = ax.legend(fontsize=7, loc="best", facecolor=bg, edgecolor=fg)
-	if leg:
-		for t in leg.get_texts():
-			t.set_color(fg)
-	ax.tick_params(labelsize=7, colors=fg)
-	for sp in ax.spines.values():
-		sp.set_color(fg)
-	fig.tight_layout(pad=0.6)
-	fig.canvas.draw()
-	buf = np.asarray(fig.canvas.buffer_rgba())
-	h, w = buf.shape[:2]
-	img = QtGui.QImage(buf.tobytes(), w, h, 4 * w, QtGui.QImage.Format.Format_RGBA8888)
-	return QtGui.QPixmap.fromImage(img)
+	"""Small picture for the previews: series = [(x, y, label, style)], style 'o' or '-'."""
+	from scidavisPluginUi import PlotView
+	view = PlotView()
+	view.set_series([{"x": x, "y": y, "label": label, "kind": style} for x, y, label, style in series])
+	return view.pixmap(size)
 
 
 class _XYDialog(QtWidgets.QDialog):
@@ -1214,8 +1191,3 @@ def baseline():
 
 def digitizer():
 	return _raise("digitizer", lambda: _DigitizerDialog(_main_window()))
-
-
-def symreg():
-	from symreg.dialog import open_dialog
-	return open_dialog()

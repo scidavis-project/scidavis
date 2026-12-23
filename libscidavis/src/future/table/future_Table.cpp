@@ -2296,6 +2296,9 @@ void Table::save(QXmlStreamWriter *writer) const
         writer->writeCharacters(QString::number(columnWidth(col)));
         writer->writeEndElement();
     }
+    // older versions skip this element with a warning
+    if (!d_import_source.isEmpty())
+        writer->writeTextElement("import_source", d_import_source);
     writer->writeEndElement(); // "table"
 }
 
@@ -2343,6 +2346,8 @@ bool Table::load(XmlStreamReader *reader)
                 } else if (reader->name() == "column_width") {
                     if (!readColumnWidthElement(reader))
                         return false;
+                } else if (reader->name() == "import_source") {
+                    d_import_source = reader->readElementText();
                 } else // unknown element
                 {
                     reader->raiseWarning(tr("unknown element '%1'").arg(reader->name().toString()));

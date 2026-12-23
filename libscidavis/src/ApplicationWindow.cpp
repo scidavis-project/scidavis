@@ -118,6 +118,7 @@
 #include "QwtHistogram.h"
 #include "OpenProjectDialog.h"
 #include "IconLoader.h"
+#include "MessageBoxLook.h"
 #include "core/Project.h"
 #include "core/column/Column.h"
 #include "lib/XmlStreamReader.h"
@@ -149,6 +150,16 @@
 #include <QMdiArea>
 #include <QMdiSubWindow>
 #include <QTranslator>
+#include "ErrorBox.h"
+#include "PluginManager.h"
+#include "CommandPalette.h"
+#include "ImportPreviewDialog.h"
+#include "Journal.h"
+#include "PlotPropertyPanel.h"
+#include "WelcomePage.h"
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QTableView>
 #include <QLibraryInfo>
 #include <QSplitter>
 #include <QApplication>
@@ -247,6 +258,7 @@ ApplicationWindow::ApplicationWindow()
 
     // Icons
     IconLoader::init();
+    MessageBoxLook::install();
     IconLoader::lumen_ = IconLoader::isLight(palette().color(QPalette::Window));
 
     initFonts();
@@ -748,6 +760,11 @@ void ApplicationWindow::initToolBars()
             SLOT(showStatusBarContextMenu(const QPoint &)));
 
     statusBar()->addWidget(d_status_info, 1);
+    d_selection_info = new QLabel(this);
+    d_selection_info->setObjectName("selectionInfo");
+    d_selection_info->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    statusBar()->addPermanentWidget(d_selection_info);
+    d_selection_info->hide();
 
     matrix_plot_tools = new QToolBar(tr("Matrix Plot"), this);
     matrix_plot_tools->setObjectName("matrix_plot_tools");
@@ -954,6 +971,8 @@ void ApplicationWindow::initMainMenu()
     edit->addAction(actionClearLogInfo);
 
     edit->addSeparator();
+    edit->addAction(actionCommandPalette);
+    edit->addSeparator();
 
     edit->addAction(actionShowConfigureDialog);
 
@@ -972,6 +991,8 @@ void ApplicationWindow::initMainMenu()
     view->addAction(actionShowExplorer);
     view->addAction(actionShowLog);
     view->addAction(actionShowHistory);
+    view->addAction(actionPropertyPanel);
+    view->addAction(actionStartPage);
 #ifdef SCRIPTING_CONSOLE
     view->addAction(actionShowConsole);
 #endif
@@ -1246,6 +1267,9 @@ void ApplicationWindow::customMenu(MyWidget *w)
     scriptingMenu->addAction(actionRestartScripting);
     if (ipythonMenu)
         scriptingMenu->addMenu(ipythonMenu);
+    if (pluginsMenu)
+        scriptingMenu->addMenu(pluginsMenu);
+    scriptingMenu->addAction(actionJournal);
 
     // these use the same keyboard shortcut (Ctrl+Return) and should not be enabled at the same time
     actionNoteEvaluate->setEnabled(false);
@@ -1306,6 +1330,8 @@ void ApplicationWindow::customMenu(MyWidget *w)
             tableMenu->clear();
             static_cast<Table *>(w)->d_future_table->fillProjectMenu(tableMenu);
             tableMenu->addSeparator();
+            actionReloadFile->setEnabled(!static_cast<Table *>(w)->d_future_table->importSource().isEmpty());
+            tableMenu->addAction(actionReloadFile);
             tableMenu->addAction(actionShowExportASCIIDialog);
             tableMenu->addSeparator();
             tableMenu->addAction(actionConvertTable);
@@ -2660,6 +2686,23 @@ void ApplicationWindow::customizeTables(const QColor &bgColor, const QColor &tex
 
 static QStyle *makeTableGridStyle(const QString &baseKey); // defined with the other theme helpers
 
+//! The grid of tables and matrices is hardly visible in the dark theme without a style of its own.
+static void applyGridStyle(QWidget *w, bool dark)
+{
+    QTableView *tv = w->findChild<QTableView *>();
+    if (!tv)
+        return;
+    QStyle *oldGrid = tv->findChild<QStyle *>("gridStyle");
+    tv->setStyle(nullptr); // let go of the old style before it is deleted
+    delete oldGrid;
+    if (dark) {
+        QStyle *gs = makeTableGridStyle(qApp->style()->objectName());
+        gs->setObjectName("gridStyle");
+        gs->setParent(tv);
+        tv->setStyle(gs);
+    }
+}
+
 void ApplicationWindow::customTable(Table *w)
 {
     QPalette cg;
@@ -2667,17 +2710,7 @@ void ApplicationWindow::customTable(Table *w)
     cg.setColor(QPalette::Text, QColor(tableTextColor));
     w->setPalette(cg);
 
-    if (QTableView *tv = w->findChild<QTableView *>()) {
-        QStyle *oldGrid = tv->findChild<QStyle *>("gridStyle");
-        tv->setStyle(nullptr); // let go of the old style before it is deleted
-        delete oldGrid;
-        if (appTheme == 1) {
-            QStyle *gs = makeTableGridStyle(qApp->style()->objectName());
-            gs->setObjectName("gridStyle");
-            gs->setParent(tv);
-            tv->setStyle(gs);
-        }
-    }
+    applyGridStyle(w, appTheme == 1);
 
     w->setHeaderColor(tableHeaderColor);
     w->setTextFont(tableTextFont);
@@ -2767,6 +2800,10 @@ Table *ApplicationWindow::newTable(const QString &fname, const QString &sep, int
     if (w) {
         w->setName(generateUniqueName(tr("Table")));
         d_project->addChild(w->d_future_table);
+        const QString link = importSourceJson(fname, sep, lines, renameCols, stripSpaces, simplifySpaces,
+                                              convertToNumeric, numericLocale);
+        w->d_future_table->setImportSource(link);
+        Journal::record(QString("sp.import_table(%1, %2)").arg(Journal::quoted(w->name()), Journal::quoted(link)));
     }
     return w;
 }
@@ -3028,6 +3065,8 @@ void ApplicationWindow::initMatrix(Matrix *m)
     m->setWindowIcon(themeIcon("matrix", ":/matrix.xpm"));
     m->askOnCloseEvent(confirmCloseMatrix);
     m->setNumericFormat(d_default_numeric_format, d_decimal_digits);
+    if (appTheme == 1)
+        applyGridStyle(m, true);
     m->setFolder(current_folder);
 
     current_folder->addWindow(m);
@@ -3185,6 +3224,9 @@ void ApplicationWindow::windowActivated(QMdiSubWindow *w)
         w->showMaximized(); // a tab fills the whole work area
     customToolBars((MyWidget *)w);
     customMenu((MyWidget *)w);
+    d_selection_timer->start();
+    if (propertyPanel)
+        propertyPanel->setPlot(qobject_cast<MultiLayer *>(w));
 
     Folder *f = ((MyWidget *)w)->folder();
     if (f)
@@ -4274,6 +4316,7 @@ void ApplicationWindow::scriptError(const QString &message, const QString &scrip
 {
     Q_UNUSED(scriptName)
     Q_UNUSED(lineNumber)
+    ArrowCursorScope arrow; // the calculation that failed is still showing its hourglass
     QMessageBox::critical(this, tr("SciDAVis") + " - " + tr("Script Error"), message);
 }
 
@@ -4597,48 +4640,468 @@ void ApplicationWindow::translateDataTools()
     actionToolBaseline->setText(tr("&Baseline correction..."));
     actionToolDigitizer->setText(tr("Digitize &image..."));
     actionToolDigitizer->setToolTip(tr("Read the data points of a graph from a picture"));
-    if (actionToolSymReg) {
-        actionToolSymReg->setText(tr("S&ymbolic regression (physics-informed)..."));
-        actionToolSymReg->setToolTip(
-                tr("Discover analytical formulas with dimensional analysis, covariance matrices, and physical priors"));
-    }
 }
 
 void ApplicationWindow::addDataTools(QMenu *menu)
 {
-    if (!actionToolStats)
+    if (actionToolStats) {
+        menu->addAction(actionToolStats);
+        menu->addAction(actionToolLowess);
+        menu->addAction(actionToolBaseline);
+        menu->addAction(actionToolDigitizer);
+    }
+    if (!actionManagePlugins) {
+        if (actionToolStats)
+            menu->addSeparator();
         return;
-    menu->addAction(actionToolStats);
-    menu->addAction(actionToolLowess);
-    menu->addAction(actionToolBaseline);
-    menu->addAction(actionToolDigitizer);
-    if (actionToolSymReg)
-        menu->addAction(actionToolSymReg);
-    menu->addSeparator();
+    }
+    // plugin entries go before this separator; loadPlugins() replaces them when plugins change
+    QAction *sep = menu->addSeparator();
+    d_pluginAnchors.erase(std::remove_if(d_pluginAnchors.begin(), d_pluginAnchors.end(),
+                                         [](const PluginAnchor &a) { return !a.menu || !a.before; }),
+                          d_pluginAnchors.end());
+    d_pluginAnchors.append({ menu, sep });
+    for (QAction *a : std::as_const(d_pluginActions))
+        if (a->property("pluginMenu").toString() == "analysis")
+            menu->insertAction(sep, a);
+}
+
+void ApplicationWindow::loadPlugins()
+{
+    if (!actionManagePlugins)
+        return;
+    actionManagePlugins->setText(tr("&Manage plugins..."));
+    actionManagePlugins->setToolTip(tr("Switch plugins on or off, install them from a zip archive, remove them"));
+    pluginsMenu->setTitle(tr("&Plugins"));
+    for (const PluginAnchor &a : std::as_const(d_pluginAnchors))
+        if (a.menu)
+            for (QAction *old : std::as_const(d_pluginActions))
+                a.menu->removeAction(old);
+    qDeleteAll(d_pluginActions);
+    d_pluginActions.clear();
+
+    const QStringList disabled = getSettings().value("/Plugins/Disabled").toStringList();
+    const QString lang = appLanguage.isEmpty() ? QString("en") : appLanguage.section('_', 0, 0);
+    for (const PluginInfo &p : PluginManager::scan(lang, disabled)) {
+        if (!p.enabled || !p.compatible)
+            continue;
+        for (const PluginActionInfo &ai : p.actions) {
+            auto *a = new QAction(ai.text, this);
+            a->setObjectName("plugin_" + p.id + "_" + ai.id);
+            a->setToolTip(ai.toolTip.isEmpty() ? p.description : ai.toolTip);
+            a->setStatusTip(a->toolTip());
+            a->setProperty("pluginMenu", ai.menu == "analysis" ? "analysis" : "plugins");
+            if (!ai.shortcut.isEmpty())
+                a->setShortcut(QKeySequence(ai.shortcut));
+            const QString id = p.id, call = ai.call;
+            connect(a, &QAction::triggered, this, [this, id, call]() { runPlugin(id, call); });
+            d_pluginActions << a;
+            if (!ai.shortcut.isEmpty())
+                addAction(a); // the shortcut works whatever menu is shown
+        }
+    }
+    for (const PluginAnchor &a : std::as_const(d_pluginAnchors))
+        if (a.menu && a.before)
+            for (QAction *act : std::as_const(d_pluginActions))
+                if (act->property("pluginMenu").toString() == "analysis")
+                    a.menu->insertAction(a.before, act);
+    fillPluginsMenu();
+}
+
+void ApplicationWindow::fillPluginsMenu()
+{
+    if (!pluginsMenu)
+        return;
+    pluginsMenu->clear();
+    for (QAction *a : std::as_const(d_pluginActions))
+        if (a->property("pluginMenu").toString() == "plugins")
+            pluginsMenu->addAction(a);
+    if (!pluginsMenu->isEmpty())
+        pluginsMenu->addSeparator();
+    pluginsMenu->addAction(actionManagePlugins);
+}
+
+void ApplicationWindow::showPluginDialog()
+{
+    const QString lang = appLanguage.isEmpty() ? QString("en") : appLanguage.section('_', 0, 0);
+    PluginDialog dlg(lang, getSettings().value("/Plugins/Disabled").toStringList(), this);
+    connect(&dlg, &PluginDialog::pluginsChanged, this, [this, &dlg]() {
+        getSettings().setValue("/Plugins/Disabled", dlg.disabled());
+        loadPlugins();
+    });
+    dlg.exec();
+}
+
+void ApplicationWindow::runPlugin(const QString &id, const QString &call)
+{
+    auto quote = [](QString v) { return v.replace("\\", "\\\\").replace("'", "\\'"); };
+    runPythonCode(QStringLiteral("__import__('scidavisPlugins').run('%1', '%2')\n").arg(quote(id), quote(call)),
+                  tr("Plugins"));
 }
 
 //! Runs a function of scidavisTools.py (statistics, LOWESS, baseline, digitizer)
+void ApplicationWindow::createExtras()
+{
+    actionCommandPalette = new QAction(this);
+    actionCommandPalette->setShortcut(QKeySequence("Ctrl+Shift+P"));
+    connect(actionCommandPalette, &QAction::triggered, this, &ApplicationWindow::showCommandPalette);
+    actionCommandPalette->setVisible(commandPaletteEnabled());
+    actionCommandPalette->setEnabled(commandPaletteEnabled());
+    actionStartPage = new QAction(this);
+    connect(actionStartPage, &QAction::triggered, this, &ApplicationWindow::showStartPage);
+    actionPropertyPanel = new QAction(this);
+    actionPropertyPanel->setCheckable(true);
+    connect(actionPropertyPanel, &QAction::triggered, this, &ApplicationWindow::showPropertyPanel);
+    actionReloadFile = new QAction(this);
+    connect(actionReloadFile, &QAction::triggered, this, &ApplicationWindow::reloadFromFile);
+    actionJournal = new QAction(this);
+    actionJournal->setCheckable(true);
+    connect(actionJournal, &QAction::triggered, this, &ApplicationWindow::setJournalEnabled);
+    connect(&Journal::instance(), &Journal::step, this, &ApplicationWindow::appendToJournal);
+    d_selection_timer = new QTimer(this);
+    d_selection_timer->setSingleShot(true);
+    d_selection_timer->setInterval(80);
+    connect(d_selection_timer, &QTimer::timeout, this, &ApplicationWindow::showSelectionStatistics);
+    translateExtras();
+    if (getSettings().value("/General/PropertyPanel", false).toBool())
+        QTimer::singleShot(0, this, [this]() { showPropertyPanel(true); });
+}
+
+void ApplicationWindow::translateExtras()
+{
+    actionCommandPalette->setText(tr("&Find a command..."));
+    actionStartPage->setText(tr("&Start page"));
+    actionPropertyPanel->setText(tr("Graph &properties panel"));
+    actionReloadFile->setText(tr("&Reload from the source file"));
+    actionReloadFile->setToolTip(
+            tr("Read the imported file again; columns with formulas are recalculated, graphs are updated"));
+    actionJournal->setText(tr("&Record steps to a journal"));
+    actionJournal->setToolTip(tr("Imports, column formulas and fits are written as Python code to the note "
+                                 "\"Journal\"; run the note to repeat them"));
+    if (propertyDock)
+        propertyDock->setWindowTitle(tr("Graph properties"));
+}
+
+bool ApplicationWindow::commandPaletteEnabled()
+{
+    return getSettings().value("/General/CommandPalette", true).toBool();
+}
+
+void ApplicationWindow::setCommandPaletteEnabled(bool on)
+{
+    getSettings().setValue("/General/CommandPalette", on);
+    actionCommandPalette->setVisible(on);
+    actionCommandPalette->setEnabled(on);
+}
+
+void ApplicationWindow::showCommandPalette()
+{
+    if (!commandPaletteEnabled())
+        return;
+    CommandPalette dlg(menuBar(), getSettings().value("/General/RecentCommands").toStringList(), this);
+    if (dlg.exec() == QDialog::Accepted && dlg.chosen()) {
+        getSettings().setValue("/General/RecentCommands", dlg.recent());
+        dlg.chosen()->trigger();
+    }
+}
+
+void ApplicationWindow::showStartPageAtStart()
+{
+    const bool last = reopenLastProject && !recentProjects.isEmpty() && QFile::exists(recentProjects.first());
+    if (!last && getSettings().value("/General/StartPage", true).toBool())
+        showStartPage();
+}
+
+void ApplicationWindow::showStartPage()
+{
+    QStringList examples;
+    const QDir dir(qApp->applicationDirPath() + "/examples");
+    for (const QFileInfo &f : dir.entryInfoList({ "*.py", "*.sciprj", "*.sciprj.gz" }, QDir::Files, QDir::Name))
+        examples << f.absoluteFilePath();
+    auto *page = new WelcomePage(recentProjects, examples, getSettings().value("/General/StartPage", true).toBool(),
+                               this);
+    if (auto *b = page->findChild<QWidget *>("start_palette"))
+        b->setVisible(commandPaletteEnabled());
+    connect(page, &WelcomePage::showAtStartChanged, this,
+            [](bool on) { getSettings().setValue("/General/StartPage", on); });
+    connect(page, &WelcomePage::openFile, this, [this](const QString &file) {
+        if (file.endsWith(".py", Qt::CaseInsensitive)) {
+            if (Note *n = newNote(QFileInfo(file).completeBaseName()))
+                n->importASCII(file);
+        } else
+            open(file);
+    });
+    connect(page, &WelcomePage::command, this, [this](const QString &id) {
+        if (id == "open")
+            actionOpen->trigger();
+        else if (id == "import")
+            actionLoad->trigger();
+        else if (id == "function")
+            actionNewFunctionPlot->trigger();
+        else if (id == "palette")
+            showCommandPalette();
+    });
+    page->show();
+}
+
+void ApplicationWindow::showPropertyPanel(bool on)
+{
+    if (on && !propertyDock) {
+        propertyDock = new QDockWidget(tr("Graph properties"), this);
+        propertyDock->setObjectName("propertyDock"); // needed for QMainWindow::restoreState()
+        propertyPanel = new PlotPropertyPanel(propertyDock);
+        propertyDock->setWidget(propertyPanel);
+        addDockWidget(Qt::RightDockWidgetArea, propertyDock);
+        connect(propertyPanel, &PlotPropertyPanel::allPropertiesRequested, actionShowPlotDialog, &QAction::trigger);
+        connect(propertyDock->toggleViewAction(), &QAction::toggled, actionPropertyPanel, &QAction::setChecked);
+        propertyPanel->setPlot(qobject_cast<MultiLayer *>(currentWindow()));
+    }
+    if (propertyDock)
+        propertyDock->setVisible(on);
+    actionPropertyPanel->setChecked(on);
+    getSettings().setValue("/General/PropertyPanel", on);
+}
+
+void ApplicationWindow::showSelectionStatistics()
+{
+    auto *t = qobject_cast<Table *>(currentWindow());
+    QItemSelection sel;
+    if (t)
+        for (QTableView *v : t->findChildren<QTableView *>())
+            if (v->selectionModel())
+                sel.append(v->selectionModel()->selection());
+    qint64 n = 0;
+    double sum = 0, mean = 0, m2 = 0, lo = 0, hi = 0;
+    for (const QItemSelectionRange &r : std::as_const(sel)) {
+        for (int c = r.left(); c <= r.right() && c < t->columnCount(); ++c) {
+            const Column *col = t->column(c);
+            if (!col || col->columnMode() != SciDAVis::ColumnMode::Numeric)
+                continue;
+            for (int i = r.top(); i <= r.bottom() && i < col->rowCount(); ++i) {
+                if (col->isInvalid(i))
+                    continue;
+                const double v = col->valueAt(i);
+                if (!std::isfinite(v))
+                    continue;
+                ++n;
+                sum += v;
+                const double d = v - mean; // Welford: no loss of digits for large offsets
+                mean += d / n;
+                m2 += d * (v - mean);
+                lo = n == 1 ? v : qMin(lo, v);
+                hi = n == 1 ? v : qMax(hi, v);
+            }
+        }
+    }
+    d_selection_info->setVisible(n > 1);
+    if (n < 2)
+        return;
+    auto num = [](double v) { return QString::number(v, 'g', 8); };
+    d_selection_info->setText(tr("n = %1   sum = %2   mean = %3   sd = %4   min = %5   max = %6")
+                                      .arg(QString::number(n), num(sum), num(mean), num(std::sqrt(m2 / (n - 1))),
+                                           num(lo), num(hi)));
+}
+
+QString ApplicationWindow::importSourceJson(const QString &file, const QString &sep, int lines, bool rename,
+                                            bool strip, bool simplify, bool numeric, const QLocale &locale)
+{
+    QJsonObject o { { "file", QFileInfo(file).absoluteFilePath() },
+                    { "separator", sep },
+                    { "skip", lines },
+                    { "header", rename },
+                    { "strip", strip },
+                    { "simplify", simplify },
+                    { "numeric", numeric },
+                    { "locale", locale.name() },
+                    { "locale_options", int(locale.numberOptions().toInt()) } };
+    return QString::fromUtf8(QJsonDocument(o).toJson(QJsonDocument::Compact));
+}
+
+static Table *tableFromSource(ScriptingEnv *env, const QJsonObject &o, const QString &file, const QString &name)
+{
+    QLocale loc(o.value("locale").toString("C"));
+    loc.setNumberOptions(QLocale::NumberOptions::fromInt(o.value("locale_options").toInt()));
+    return new Table(env, file, o.value("separator").toString("\t"), o.value("skip").toInt(),
+                     o.value("header").toBool(), o.value("strip").toBool(), o.value("simplify").toBool(),
+                     o.value("numeric").toBool(true), loc, name);
+}
+
+void ApplicationWindow::importLinked(const QString &name, const QString &json)
+{
+    const QJsonObject o = QJsonDocument::fromJson(json.toUtf8()).object();
+    const QString file = o.value("file").toString();
+    if (!QFile::exists(file)) {
+        showCalcError(this, tr("Import"), tr("The file %1 does not exist.").arg(QDir::toNativeSeparators(file)));
+        return;
+    }
+    QLocale loc(o.value("locale").toString("C"));
+    loc.setNumberOptions(QLocale::NumberOptions::fromInt(o.value("locale_options").toInt()));
+    const bool journal = Journal::instance().enabled;
+    Journal::instance().enabled = false; // the step is recorded below, with the final name
+    Table *t = newTable(file, o.value("separator").toString("\t"), o.value("skip").toInt(),
+                        o.value("header").toBool(), o.value("strip").toBool(), o.value("simplify").toBool(),
+                        o.value("numeric").toBool(true), loc);
+    if (t && !name.isEmpty())
+        t->setName(generateUniqueName(name, false));
+    Journal::instance().enabled = journal;
+    if (t)
+        Journal::record(QString("sp.import_table(%1, %2)").arg(Journal::quoted(t->name()), Journal::quoted(json)));
+}
+
+void ApplicationWindow::reloadFromFile()
+{
+    auto *t = qobject_cast<Table *>(currentWindow());
+    if (!t)
+        return;
+    QString error;
+    if (!reloadTable(t, &error))
+        showCalcError(this, tr("Reload from the source file"), error);
+}
+
+bool ApplicationWindow::reloadTable(Table *t, QString *error)
+{
+    const QJsonObject o = QJsonDocument::fromJson(t->d_future_table->importSource().toUtf8()).object();
+    QString file = o.value("file").toString();
+    if (!QFile::exists(file)) // the project was moved together with its data
+        file = QFileInfo(projectname).absolutePath() + "/" + QFileInfo(file).fileName();
+    if (o.isEmpty() || !QFile::exists(file)) {
+        *error = tr("The file %1 does not exist.").arg(QDir::toNativeSeparators(o.value("file").toString()));
+        return false;
+    }
+    std::unique_ptr<Table> temp(tableFromSource(scriptEnv, o, file, "temp"));
+    if (!temp->columnCount() || !temp->rowCount()) {
+        *error = tr("No data was read from %1; the table is not changed.").arg(QDir::toNativeSeparators(file));
+        return false;
+    }
+    const int oldRows = t->rowCount(), rows = temp->rowCount();
+    QList<int> calculated, data;
+    for (int c = 0; c < t->columnCount(); ++c)
+        (t->column(c)->formulaIntervals().isEmpty() ? data : calculated) << c;
+    if (data.size() < temp->columnCount()) {
+        *error = tr("The file has %1 columns, but the table has only %2 without formulas; the table is not changed.")
+                         .arg(temp->columnCount())
+                         .arg(data.size());
+        return false;
+    }
+    t->d_future_table->beginMacro(tr("%1: reload from file").arg(t->name()));
+    if (rows != oldRows)
+        t->setNumRows(rows);
+    for (int i = 0; i < temp->columnCount(); ++i) {
+        Column *dst = t->column(data[i]);
+        if (dst->columnMode() != temp->column(i)->columnMode())
+            dst->setColumnMode(temp->column(i)->columnMode());
+        dst->copy(temp->column(i));
+    }
+    for (int c : std::as_const(calculated)) {
+        Column *col = t->column(c);
+        const QList<Interval<int>> iv = col->formulaIntervals();
+        // a formula of the whole column also covers the new rows
+        if (iv.size() == 1 && iv[0].start() == 0 && iv[0].end() >= qMin(oldRows, rows) - 1) {
+            const QString f = col->formula(0);
+            if (col->rowCount() < rows)
+                col->insertRows(col->rowCount(), rows - col->rowCount());
+            col->setFormula(Interval<int>(0, rows - 1), f);
+        }
+        t->recalculate(c, false);
+    }
+    t->d_future_table->endMacro();
+    for (int c = 0; c < t->columnCount(); ++c)
+        updateCurves(t, t->colName(c));
+    modifiedProject(t);
+    Journal::record(QString("sp.reload_table(%1)").arg(Journal::quoted(t->name())));
+    return true;
+}
+
+void ApplicationWindow::reloadTableByName(const QString &table)
+{
+    Table *t = projectFolder()->table(table, true);
+    QString error = tr("There is no table %1.").arg(table);
+    if (!t || !reloadTable(t, &error))
+        showCalcError(this, tr("Reload from the source file"), error);
+}
+
+void ApplicationWindow::applyColumnFormula(const QString &table, const QString &column, const QString &formula,
+                                           const QString &language)
+{
+    Table *t = projectFolder()->table(table, true);
+    const int col = t ? t->colNames().indexOf(column) : -1;
+    if (col < 0) {
+        showCalcError(this, tr("Formula"), tr("There is no column %1 in table %2.").arg(column, table));
+        return;
+    }
+    t->column(col)->setFormula(Interval<int>(0, t->rowCount() - 1), formula);
+    if (language == scriptEnv->objectName()) {
+        t->recalculate(col, false);
+        return;
+    }
+    // the table calculates with its own scripting environment; the program stays with the current one
+    ScriptingEnv *env = ScriptingLangManager::newEnv(language.toStdString(), this);
+    if (!env)
+        return;
+    connect(env, SIGNAL(error(const QString &, const QString &, int)), this,
+            SLOT(scriptError(const QString &, const QString &, int)));
+    if (!env->initialize()) {
+        delete env;
+        return;
+    }
+    ScriptingChangeEvent use(env), back(scriptEnv);
+    t->scriptingChangeEvent(&use);
+    t->recalculate(col, false);
+    t->scriptingChangeEvent(&back);
+}
+
+void ApplicationWindow::setJournalEnabled(bool on)
+{
+    Journal::instance().enabled = on;
+    actionJournal->setChecked(on);
+}
+
+void ApplicationWindow::appendToJournal(const QString &code)
+{
+    // Journal is shared by all main windows; the step belongs to the active one
+    if (!isActiveWindow() && QApplication::activeWindow() && qobject_cast<ApplicationWindow *>(QApplication::activeWindow()))
+        return;
+    Note *journal = nullptr;
+    for (MyWidget *w : windowsList())
+        if (w->name() == "Journal")
+            journal = qobject_cast<Note *>(w);
+    if (!journal) {
+        QPointer<MyWidget> before = qobject_cast<MyWidget *>(currentWindow());
+        journal = newNote("Journal");
+        if (!journal)
+            return;
+        journal->setText("# Steps recorded by SciDAVis: run this note (Python) in a new project to repeat them\n"
+                         "import scidavisPlugins as sp\n");
+        if (before)
+            activateSubWindow(before);
+    }
+    journal->setText(journal->text() + code + "\n");
+}
+
 void ApplicationWindow::runPythonTool(const QString &function)
 {
+    runPythonCode(QStringLiteral("__import__('scidavisTools').%1()\n").arg(function), tr("Data tools"));
+}
+
+void ApplicationWindow::runPythonCode(const QString &body, const QString &title)
+{
     if (scriptEnv->objectName() != "Python" && !setScriptingLang("Python")) {
-        QMessageBox::critical(this, tr("Data tools"),
-                              tr("Scripting language \"%1\" failed to initialize.").arg("Python"));
+        QMessageBox::critical(this, title, tr("Scripting language \"%1\" failed to initialize.").arg("Python"));
         return;
     }
     QString dir = qApp->applicationDirPath();
     dir.replace("\\", "/");
     dir.replace("'", "\\'");
-    const QString code = QStringLiteral(
-            "import sys\n"
-            "if '%1' not in sys.path: sys.path.insert(0, '%1')\n"
-            "__import__('scidavisTools').%2()\n")
-                                 .arg(dir, function);
+    const QString code = QStringLiteral("import sys\n"
+                                        "if '%1' not in sys.path: sys.path.insert(0, '%1')\n")
+                                 .arg(dir)
+            + body;
     Script *s = scriptEnv->newScript(code, this, "<tools>");
     if (!s)
         return;
     s->setEmitErrors(true);
-    connect(s, &Script::error, this, [this](const QString &msg, const QString &, int) {
-        QMessageBox::critical(this, tr("Data tools"), msg);
+    connect(s, &Script::error, this, [this, title](const QString &msg, const QString &, int) {
+        QMessageBox::critical(this, title, msg);
     });
     s->exec();
     delete s;
@@ -6060,6 +6523,8 @@ bool ApplicationWindow::renameWindow(MyWidget *w, const QString &text)
     w->setName(newName);
     w->setCaptionPolicy(w->captionPolicy());
     renameListViewItem(name, newName);
+    if (w->inherits("Table") || w->inherits("MultiLayer"))
+        Journal::record(QString("sp.rename(%1, %2)").arg(Journal::quoted(name), Journal::quoted(newName)));
     return true;
 }
 
@@ -8515,9 +8980,15 @@ void ApplicationWindow::dropEvent(QDropEvent *e)
             }
         }
         if (!asciiFiles.isEmpty()) {
-            importASCII(asciiFiles, ImportASCIIDialog::NewTables, columnSeparator, ignoredLines,
-                        renameColumns, strip_spaces, simplify_spaces, d_convert_to_numeric,
-                        d_ASCII_import_locale);
+            // after the drop is finished: the dialog must not block the program the files come from
+            QTimer::singleShot(0, this, [this, asciiFiles]() {
+                ImportPreviewDialog dlg(asciiFiles, this);
+                if (dlg.exec() != QDialog::Accepted)
+                    return;
+                const TextFormat f = dlg.format();
+                importASCII(asciiFiles, ImportASCIIDialog::NewTables, f.separator, f.ignoredLines, f.header, true,
+                            f.simplify, true, f.locale());
+            });
         }
     }
 }
@@ -11086,6 +11557,10 @@ void ApplicationWindow::connectTable(Table *w)
     connect(w->d_future_table, SIGNAL(requestColumnStatistics()), this, SLOT(showColStatistics()));
 #endif
     w->askOnCloseEvent(confirmCloseTable);
+    for (QTableView *v : w->findChildren<QTableView *>())
+        if (v->selectionModel())
+            connect(v->selectionModel(), &QItemSelectionModel::selectionChanged, d_selection_timer,
+                    qOverload<>(&QTimer::start));
 }
 
 void ApplicationWindow::setAppColors(const QColor &wc, const QColor &pc, const QColor &tpc)
@@ -11435,6 +11910,7 @@ void ApplicationWindow::applyTheme()
         pal.setColor(QPalette::ToolTipBase, button);
         pal.setColor(QPalette::ToolTipText, text);
         pal.setColor(QPalette::Text, text);
+        pal.setColor(QPalette::PlaceholderText, QColor(150, 150, 150));
         pal.setColor(QPalette::Button, button);
         pal.setColor(QPalette::ButtonText, text);
         pal.setColor(QPalette::BrightText, Qt::red);
@@ -11523,19 +11999,8 @@ void ApplicationWindow::applyTheme()
     for (MyWidget *w : windowsList()) {
         if (w->inherits("Table"))
             customTable(static_cast<Table *>(w));
-        else if (w->inherits("Matrix")) {
-            if (QTableView *tv = w->findChild<QTableView *>()) {
-                QStyle *oldGrid = tv->findChild<QStyle *>("gridStyle");
-                tv->setStyle(nullptr);
-                delete oldGrid;
-                if (dark) {
-                    QStyle *gs = makeTableGridStyle(qApp->style()->objectName());
-                    gs->setObjectName("gridStyle");
-                    gs->setParent(tv);
-                    tv->setStyle(gs);
-                }
-            }
-        }
+        else if (w->inherits("Matrix"))
+            applyGridStyle(w, dark);
     }
     if (ipythonWidget && scriptEnv && scriptEnv->objectName() == "Python") {
         if (Script *s = scriptEnv->newScript(
@@ -12170,10 +12635,17 @@ void ApplicationWindow::createActions()
         actionToolLowess = tool("lowess");
         actionToolBaseline = tool("baseline");
         actionToolDigitizer = tool("digitizer");
-        actionToolSymReg = tool("symreg");
         translateDataTools();
     }
+    if (PythonScripting::available()) {
+        actionManagePlugins = new QAction(this);
+        connect(actionManagePlugins, &QAction::triggered, this, &ApplicationWindow::showPluginDialog);
+        pluginsMenu = new QMenu(this);
+        loadPlugins();
+    }
 #endif
+
+    createExtras();
 
     actionNoteExecute = new QAction(tr("E&xecute"), this);
     actionNoteExecute->setShortcut(tr("Ctrl+J"));
@@ -12580,6 +13052,8 @@ void ApplicationWindow::translateActionsStrings()
 #endif
     actionRestartScripting->setText(tr("&Restart Scripting"));
     translateDataTools();
+    translateExtras();
+    loadPlugins();
     if (ipythonMenu) {
         ipythonMenu->setTitle(tr("&IPython Console"));
         ipythonModeActions[0]->setText(tr("In a separate &window"));

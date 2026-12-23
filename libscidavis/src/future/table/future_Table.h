@@ -237,8 +237,13 @@ public:
     static void initActionManager();
     static int defaultColumnWidth() { return default_column_width; }
     static void setDefaultColumnWidth(int width) { default_column_width = width; }
+    //! The text file the table was imported from and its format (JSON, see
+    //! ApplicationWindow::reloadFromFile()); empty: not imported
+    QString importSource() const { return d_import_source; }
+    void setImportSource(const QString &json) { d_import_source = json; }
 
 private:
+    QString d_import_source;
     static ActionManager *action_manager;
     // TODO: the default sizes are to be controlled by the global Table settings
     static int default_column_width;

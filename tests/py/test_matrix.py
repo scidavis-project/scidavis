@@ -63,6 +63,26 @@ def tests():
         near_list("row/column formula", [m.cell(2, 3), m.cell(4, 1), m.cell(1, 4)], [23, 41, 14])
 
     @case
+    def formula_error_box_has_no_hourglass():
+        # a wrong formula: the error box must not sit under the wait cursor of the calculation
+        from PyQt6 import QtCore, QtGui, QtWidgets
+        seen = []
+
+        def look():
+            box = QtWidgets.QApplication.activeModalWidget()
+            seen.append((box is not None, QtGui.QGuiApplication.overrideCursor()))
+            if box is not None:
+                box.close()
+        m = M.newMatrix("badformula", 3, 3); m.confirmClose(False)
+        m.setFormula("i*")
+        QtCore.QTimer.singleShot(400, look)
+        ok = m.recalculate()
+        check("the wrong formula is refused", ok is False, ok)
+        check("the error box was shown", bool(seen) and seen[0][0], seen)
+        check("no hourglass over the error box", bool(seen) and seen[0][1] is None, seen)
+        check("the cursor is normal afterwards", QtGui.QGuiApplication.overrideCursor() is None)
+
+    @case
     def recalculate_without_selection_does_not_crash():
         m = M.newMatrix("mc", 3, 3)
         m.setFormula("1")

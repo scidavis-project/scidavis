@@ -4338,6 +4338,94 @@ Are you sure you want to continue?</source>
         <comment>translate this to the language of the translation file, NOT to the meaning of English!</comment>
         <translation>Русский</translation>
     </message>
+    <message>
+        <source>%1: reload from file</source>
+        <translation>%1: перечитать из файла</translation>
+    </message>
+    <message>
+        <source>&amp;Manage plugins...</source>
+        <translation>&amp;Управление плагинами...</translation>
+    </message>
+    <message>
+        <source>Switch plugins on or off, install them from a zip archive, remove them</source>
+        <translation>Включить или выключить плагины, установить их из архива zip, удалить</translation>
+    </message>
+    <message>
+        <source>&amp;Plugins</source>
+        <translation>&amp;Плагины</translation>
+    </message>
+    <message>
+        <source>Plugins</source>
+        <translation>Плагины</translation>
+    </message>
+    <message>
+        <source>&amp;Find a command...</source>
+        <translation>&amp;Найти команду...</translation>
+    </message>
+    <message>
+        <source>&amp;Start page</source>
+        <translation>&amp;Стартовая страница</translation>
+    </message>
+    <message>
+        <source>Graph &amp;properties panel</source>
+        <translation>Панель &amp;свойств графика</translation>
+    </message>
+    <message>
+        <source>Graph properties</source>
+        <translation>Свойства графика</translation>
+    </message>
+    <message>
+        <source>&amp;Reload from the source file</source>
+        <translation>Пе&amp;речитать из исходного файла</translation>
+    </message>
+    <message>
+        <source>Reload from the source file</source>
+        <translation>Перечитать из исходного файла</translation>
+    </message>
+    <message>
+        <source>Read the imported file again; columns with formulas are recalculated, graphs are updated</source>
+        <translation>Прочитать импортированный файл ещё раз; столбцы с формулами пересчитываются, графики обновляются</translation>
+    </message>
+    <message>
+        <source>&amp;Record steps to a journal</source>
+        <translation>&amp;Записывать шаги в журнал</translation>
+    </message>
+    <message>
+        <source>Imports, column formulas and fits are written as Python code to the note &quot;Journal&quot;; run the note to repeat them</source>
+        <translation>Импорт, формулы столбцов и подгонки записываются как код Python в заметку «Journal»; запустите её, чтобы повторить их</translation>
+    </message>
+    <message>
+        <source>n = %1   sum = %2   mean = %3   sd = %4   min = %5   max = %6</source>
+        <translation>n = %1   сумма = %2   среднее = %3   σ = %4   мин. = %5   макс. = %6</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Импорт</translation>
+    </message>
+    <message>
+        <source>Formula</source>
+        <translation>Формула</translation>
+    </message>
+    <message>
+        <source>The file %1 does not exist.</source>
+        <translation>Файл %1 не существует.</translation>
+    </message>
+    <message>
+        <source>No data was read from %1; the table is not changed.</source>
+        <translation>Из %1 не прочитано данных; таблица не изменена.</translation>
+    </message>
+    <message>
+        <source>The file has %1 columns, but the table has only %2 without formulas; the table is not changed.</source>
+        <translation>В файле %1 столбцов, а в таблице только %2 без формул; таблица не изменена.</translation>
+    </message>
+    <message>
+        <source>There is no table %1.</source>
+        <translation>Нет таблицы %1.</translation>
+    </message>
+    <message>
+        <source>There is no column %1 in table %2.</source>
+        <translation>В таблице %2 нет столбца %1.</translation>
+    </message>
 </context>
 <context>
     <name>AsciiTableImportFilter</name>
@@ -5104,6 +5192,10 @@ Are you sure you want to continue?</source>
 </context>
 <context>
     <name>ConfigDialog</name>
+    <message>
+        <source>Command search at the top of the window (Ctrl+Shift+P)</source>
+        <translation>Поиск команд вверху окна (Ctrl+Shift+P)</translation>
+    </message>
     <message>
         <source>Script editor font (notes, formulas)</source>
         <translation>Шрифт редактора скриптов (заметки, формулы)</translation>
@@ -13200,6 +13292,58 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
         <source>Export to pgfplots</source>
         <translation>Экспорт в pgfplots</translation>
     </message>
+    <message>
+        <source>This is not a zip archive.</source>
+        <translation>Это не архив zip.</translation>
+    </message>
+    <message>
+        <source>The zip archive is damaged.</source>
+        <translation>Архив zip повреждён.</translation>
+    </message>
+    <message>
+        <source>Unsafe file name in the archive: %1</source>
+        <translation>Небезопасное имя файла в архиве: %1</translation>
+    </message>
+    <message>
+        <source>Cannot unpack %1 from the archive.</source>
+        <translation>Не удалось распаковать %1 из архива.</translation>
+    </message>
+    <message>
+        <source>Unsupported compression in the archive (%1).</source>
+        <translation>Неподдерживаемое сжатие в архиве (%1).</translation>
+    </message>
+    <message>
+        <source>plugin.json cannot be read</source>
+        <translation>не удалось прочитать plugin.json</translation>
+    </message>
+    <message>
+        <source>plugin.json: %1</source>
+        <translation>plugin.json: %1</translation>
+    </message>
+    <message>
+        <source>needs SciDAVis %1 or newer</source>
+        <translation>нужен SciDAVis %1 или новее</translation>
+    </message>
+    <message>
+        <source>The archive has no plugin.json.</source>
+        <translation>В архиве нет plugin.json.</translation>
+    </message>
+    <message>
+        <source>plugin.json has no valid &quot;id&quot;.</source>
+        <translation>В plugin.json нет правильного &quot;id&quot;.</translation>
+    </message>
+    <message>
+        <source>The old copy of the plugin cannot be deleted (%1). Is a file of it in use? Restart SciDAVis and try again.</source>
+        <translation>Не удалось удалить старую копию плагина (%1). Возможно, её файл используется. Перезапустите SciDAVis и попробуйте ещё раз.</translation>
+    </message>
+    <message>
+        <source>Cannot move the plugin to %1.</source>
+        <translation>Не удалось переместить плагин в %1.</translation>
+    </message>
+    <message>
+        <source>Some files of the plugin are in use; restart SciDAVis and delete the folder %1.</source>
+        <translation>Некоторые файлы плагина используются; перезапустите SciDAVis и удалите папку %1.</translation>
+    </message>
 </context>
 <context>
     <name>RangeSelectorTool</name>
@@ -15571,6 +15715,436 @@ floating point values
     <message>
         <source>Run</source>
         <translation>Выполнить</translation>
+    </message>
+    <message>
+        <source>Find...</source>
+        <translation>Найти...</translation>
+    </message>
+    <message>
+        <source>Replace...</source>
+        <translation>Заменить...</translation>
+    </message>
+</context>
+<context>
+    <name>PluginDialog</name>
+    <message>
+        <source>Plugins</source>
+        <translation>Плагины</translation>
+    </message>
+    <message>
+        <source>Plugin</source>
+        <translation>Плагин</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Версия</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Состояние</translation>
+    </message>
+    <message>
+        <source>&amp;Install from zip...</source>
+        <translation>&amp;Установить из zip...</translation>
+    </message>
+    <message>
+        <source>&amp;Remove</source>
+        <translation>&amp;Удалить</translation>
+    </message>
+    <message>
+        <source>Open plugins &amp;folder</source>
+        <translation>Открыть &amp;папку плагинов</translation>
+    </message>
+    <message>
+        <source>A plugin is a folder with plugin.json and Python code in %1. Untick a plugin to hide its menu entries.</source>
+        <translation>Плагин — это папка с plugin.json и кодом Python в %1. Снимите отметку, чтобы скрыть пункты меню плагина.</translation>
+    </message>
+    <message>
+        <source>on</source>
+        <translation>включён</translation>
+    </message>
+    <message>
+        <source>off</source>
+        <translation>выключен</translation>
+    </message>
+    <message>
+        <source>No plugins are installed.</source>
+        <translation>Плагины не установлены.</translation>
+    </message>
+    <message>
+        <source>Menu entries:</source>
+        <translation>Пункты меню:</translation>
+    </message>
+    <message>
+        <source>Install plugin</source>
+        <translation>Установка плагина</translation>
+    </message>
+    <message>
+        <source>Plugin archives (*.zip)</source>
+        <translation>Архивы плагинов (*.zip)</translation>
+    </message>
+    <message>
+        <source>Remove plugin</source>
+        <translation>Удаление плагина</translation>
+    </message>
+    <message>
+        <source>Delete the plugin &quot;%1&quot; and its folder?</source>
+        <translation>Удалить плагин «%1» вместе с его папкой?</translation>
+    </message>
+</context>
+<context>
+    <name>CommandPalette</name>
+    <message>
+        <source>No such command</source>
+        <translation>Такой команды нет</translation>
+    </message>
+    <message>
+        <source>Find a command</source>
+        <translation>Поиск команды</translation>
+    </message>
+    <message>
+        <source>Type a part of the name of a command</source>
+        <translation>Введите часть названия команды</translation>
+    </message>
+</context>
+<context>
+    <name>ImportPreviewDialog</name>
+    <message>
+        <source>Import text data</source>
+        <translation>Импорт текстовых данных</translation>
+    </message>
+    <message>
+        <source>Tab</source>
+        <translation>Табуляция</translation>
+    </message>
+    <message>
+        <source>Semicolon ;</source>
+        <translation>Точка с запятой ;</translation>
+    </message>
+    <message>
+        <source>Comma ,</source>
+        <translation>Запятая ,</translation>
+    </message>
+    <message>
+        <source>Space(s)</source>
+        <translation>Пробелы</translation>
+    </message>
+    <message>
+        <source>Point: 1.5</source>
+        <translation>Точка: 1.5</translation>
+    </message>
+    <message>
+        <source>Comma: 1,5</source>
+        <translation>Запятая: 1,5</translation>
+    </message>
+    <message>
+        <source>The first line has the names of the columns</source>
+        <translation>В первой строке имена столбцов</translation>
+    </message>
+    <message>
+        <source>Columns are separated by</source>
+        <translation>Разделитель столбцов</translation>
+    </message>
+    <message>
+        <source>Decimal separator</source>
+        <translation>Десятичный знак</translation>
+    </message>
+    <message>
+        <source>Skip lines at the top</source>
+        <translation>Пропустить строк сверху</translation>
+    </message>
+    <message>
+        <source>&amp;Import</source>
+        <translation>&amp;Импортировать</translation>
+    </message>
+    <message>
+        <source>The file is empty or cannot be read.</source>
+        <translation>Файл пуст или не читается.</translation>
+    </message>
+    <message>
+        <source>Red cells are not numbers in this format and will be empty.</source>
+        <translation>Красные ячейки в этом формате не являются числами и будут пустыми.</translation>
+    </message>
+    <message>
+        <source>Columns: %1. All cells shown are numbers.</source>
+        <translation>Столбцов: %1. Все показанные ячейки — числа.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 and %n more file(s): the same format is used for all</source>
+        <translation>
+            <numerusform>%1 и ещё %n файл: формат одинаковый для всех</numerusform>
+            <numerusform>%1 и ещё %n файла: формат одинаковый для всех</numerusform>
+            <numerusform>%1 и ещё %n файлов: формат одинаковый для всех</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>WelcomePage</name>
+    <message>
+        <source>Start page</source>
+        <translation>Стартовая страница</translation>
+    </message>
+    <message>
+        <source>Import data...</source>
+        <translation>Импортировать данные...</translation>
+    </message>
+    <message>
+        <source>A text file: CSV, TXT, DAT. You can also drop files on the window.</source>
+        <translation>Текстовый файл: CSV, TXT, DAT. Файлы можно также перетащить в окно.</translation>
+    </message>
+    <message>
+        <source>Open a project...</source>
+        <translation>Открыть проект...</translation>
+    </message>
+    <message>
+        <source>Plot a function...</source>
+        <translation>Построить функцию...</translation>
+    </message>
+    <message>
+        <source>A curve given by a formula</source>
+        <translation>Кривая, заданная формулой</translation>
+    </message>
+    <message>
+        <source>Find a command...</source>
+        <translation>Найти команду...</translation>
+    </message>
+    <message>
+        <source>Ctrl+Shift+P searches all menus by name</source>
+        <translation>Ctrl+Shift+P ищет по названию во всех меню</translation>
+    </message>
+    <message>
+        <source>Empty table</source>
+        <translation>Пустая таблица</translation>
+    </message>
+    <message>
+        <source>Close this page and type the data</source>
+        <translation>Закрыть эту страницу и вводить данные</translation>
+    </message>
+    <message>
+        <source>Recent projects</source>
+        <translation>Недавние проекты</translation>
+    </message>
+    <message>
+        <source>No projects yet</source>
+        <translation>Проектов ещё нет</translation>
+    </message>
+    <message>
+        <source>Examples</source>
+        <translation>Примеры</translation>
+    </message>
+    <message>
+        <source>No examples found</source>
+        <translation>Примеры не найдены</translation>
+    </message>
+    <message>
+        <source>Double-click to open</source>
+        <translation>Двойной щелчок открывает</translation>
+    </message>
+    <message>
+        <source>Show this page when the program starts</source>
+        <translation>Показывать эту страницу при запуске</translation>
+    </message>
+</context>
+<context>
+    <name>PlotPropertyPanel</name>
+    <message>
+        <source>Open a graph to see its properties here.</source>
+        <translation>Откройте график, чтобы увидеть здесь его свойства.</translation>
+    </message>
+    <message>
+        <source>Show the curve</source>
+        <translation>Показывать кривую</translation>
+    </message>
+    <message>
+        <source>No line</source>
+        <translation>Без линии</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Сплошная</translation>
+    </message>
+    <message>
+        <source>Dashed</source>
+        <translation>Штриховая</translation>
+    </message>
+    <message>
+        <source>Dotted</source>
+        <translation>Пунктирная</translation>
+    </message>
+    <message>
+        <source>Dash-dot</source>
+        <translation>Штрихпунктирная</translation>
+    </message>
+    <message>
+        <source>Dash-dot-dot</source>
+        <translation>Штрих с двумя точками</translation>
+    </message>
+    <message>
+        <source>No symbol</source>
+        <translation>Без символа</translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation>Круг</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Квадрат</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>Ромб</translation>
+    </message>
+    <message>
+        <source>Triangle up</source>
+        <translation>Треугольник вверх</translation>
+    </message>
+    <message>
+        <source>Triangle down</source>
+        <translation>Треугольник вниз</translation>
+    </message>
+    <message>
+        <source>Triangle left</source>
+        <translation>Треугольник влево</translation>
+    </message>
+    <message>
+        <source>Triangle right</source>
+        <translation>Треугольник вправо</translation>
+    </message>
+    <message>
+        <source>Plus</source>
+        <translation>Плюс</translation>
+    </message>
+    <message>
+        <source>Cross</source>
+        <translation>Крестик</translation>
+    </message>
+    <message>
+        <source>Star</source>
+        <translation>Звезда</translation>
+    </message>
+    <message>
+        <source>Hexagon</source>
+        <translation>Шестиугольник</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Кривая</translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation>Линия</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Толщина</translation>
+    </message>
+    <message>
+        <source>Line color</source>
+        <translation>Цвет линии</translation>
+    </message>
+    <message>
+        <source>Symbol</source>
+        <translation>Символ</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Размер</translation>
+    </message>
+    <message>
+        <source>Symbol color</source>
+        <translation>Цвет символа</translation>
+    </message>
+    <message>
+        <source>Bottom (X)</source>
+        <translation>Нижняя (X)</translation>
+    </message>
+    <message>
+        <source>Left (Y)</source>
+        <translation>Левая (Y)</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Верхняя</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Правая</translation>
+    </message>
+    <message>
+        <source>Logarithmic scale</source>
+        <translation>Логарифмическая шкала</translation>
+    </message>
+    <message>
+        <source>Fit all axes to the data</source>
+        <translation>Подогнать все оси под данные</translation>
+    </message>
+    <message>
+        <source>Axis</source>
+        <translation>Ось</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Заголовок</translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation>От</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation>До</translation>
+    </message>
+    <message>
+        <source>All properties...</source>
+        <translation>Все свойства...</translation>
+    </message>
+</context>
+<context>
+    <name>FindBar</name>
+    <message>
+        <source>Find</source>
+        <translation>Найти</translation>
+    </message>
+    <message>
+        <source>Replace with</source>
+        <translation>Заменить на</translation>
+    </message>
+    <message>
+        <source>Match case</source>
+        <translation>С учётом регистра</translation>
+    </message>
+    <message>
+        <source>Whole words</source>
+        <translation>Слова целиком</translation>
+    </message>
+    <message>
+        <source>Previous (Shift+F3)</source>
+        <translation>Предыдущее (Shift+F3)</translation>
+    </message>
+    <message>
+        <source>Next (F3)</source>
+        <translation>Следующее (F3)</translation>
+    </message>
+    <message>
+        <source>Close (Esc)</source>
+        <translation>Закрыть (Esc)</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Заменить</translation>
+    </message>
+    <message>
+        <source>Replace all</source>
+        <translation>Заменить всё</translation>
+    </message>
+    <message>
+        <source>Not found</source>
+        <translation>Не найдено</translation>
+    </message>
+    <message>
+        <source>Replaced: %1</source>
+        <translation>Заменено: %1</translation>
     </message>
 </context>
 </TS>

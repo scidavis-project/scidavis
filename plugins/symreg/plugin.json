@@ -1,0 +1,35 @@
+{
+  "id": "symreg",
+  "name": {
+    "en": "Symbolic regression",
+    "uk": "Символьна регресія",
+    "ru": "Символьная регрессия"
+  },
+  "version": "1.0.0",
+  "scidavis": "3.5",
+  "author": "SciDAVis project",
+  "license": "GPL-2.0-or-later",
+  "module": "symreg",
+  "description": {
+    "en": "Physics-informed symbolic regression: finds analytical formulas for the data, with dimensional analysis, covariance matrices and physical priors. A native C++/GSL accelerator is used when its DLL is present.",
+    "uk": "Фізично-інформована символьна регресія: шукає аналітичні формули для даних з аналізом розмірностей, матрицями коваріацій і фізичними обмеженнями. Якщо є DLL, рахує прискорювач на C++/GSL.",
+    "ru": "Физически-информированная символьная регрессия: ищет аналитические формулы для данных с анализом размерностей, матрицами ковариаций и физическими ограничениями. Если есть DLL, считает ускоритель на C++/GSL."
+  },
+  "actions": [
+    {
+      "id": "open",
+      "menu": "analysis",
+      "call": "dialog.open_dialog",
+      "text": {
+        "en": "S&ymbolic regression (physics-informed)...",
+        "uk": "С&имвольна регресія (фізично-інформована)...",
+        "ru": "С&имвольная регрессия (физически-информированная)..."
+      },
+      "tooltip": {
+        "en": "Discover analytical formulas with dimensional analysis, covariance matrices, and physical priors",
+        "uk": "Пошук аналітичних формул з аналізом розмірностей, матрицями коваріацій і фізичними обмеженнями",
+        "ru": "Поиск аналитических формул с анализом размерностей, матрицами ковариаций и физическими ограничениями"
+      }
+    }
+  ]
+}

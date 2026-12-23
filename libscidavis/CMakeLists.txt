@@ -10,6 +10,14 @@ set( HEADERS
   "src/PlotDialog.h"
   "src/Plot3DDialog.h"
   "src/PlotWizard.h"
+  "src/PluginManager.h"
+  "src/CommandPalette.h"
+  "src/ImportPreviewDialog.h"
+  "src/WelcomePage.h"
+  "src/FindBar.h"
+  "src/MessageBoxLook.h"
+  "src/Journal.h"
+  "src/PlotPropertyPanel.h"
   "src/ExportDialog.h"
   "src/AxesDialog.h"
   "src/PolynomFitDialog.h"
@@ -178,6 +186,14 @@ set( SRCS
   "src/PlotDialog.cpp"
   "src/Plot3DDialog.cpp"
   "src/PlotWizard.cpp"
+  "src/PluginManager.cpp"
+  "src/CommandPalette.cpp"
+  "src/ImportPreviewDialog.cpp"
+  "src/WelcomePage.cpp"
+  "src/FindBar.cpp"
+  "src/MessageBoxLook.cpp"
+  "src/Journal.cpp"
+  "src/PlotPropertyPanel.cpp"
   "src/ExportDialog.cpp"
   "src/AxesDialog.cpp"
   "src/PolynomFitDialog.cpp"
@@ -403,6 +419,10 @@ find_library( QSCINTILLA_LIBRARY NAMES qscintilla2_qt6 REQUIRED )
 find_path( QSCINTILLA_INCLUDE_DIR NAMES Qsci/qsciscintilla.h PATH_SUFFIXES qt6 REQUIRED )
 target_include_directories( libscidavis PUBLIC ${QSCINTILLA_INCLUDE_DIR} )
 target_link_libraries( libscidavis ${QSCINTILLA_LIBRARY} )
+if( WIN32 )
+  # without the import attribute connect( &QsciScintilla::signal ) finds no signal of the DLL
+  target_compile_definitions( libscidavis PUBLIC QSCINTILLA_DLL )
+endif()
 
 if( NOT BUILD_QWTPLOT3D )
   target_include_directories( libscidavis PUBLIC ${QWTPLOT3D_INCLUDE_DIR} )

@@ -80,6 +80,8 @@ public slots:
 signals:
     //! Code that should be run in the IPython console (the application connects this).
     void ipythonRequested(const QString &code);
+    //! Show the find bar (the note has it), with the replace row or without.
+    void findRequested(bool replace);
 
 protected:
     void contextMenuEvent(QContextMenuEvent *e) override;

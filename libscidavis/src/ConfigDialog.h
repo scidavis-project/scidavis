@@ -152,7 +152,7 @@ private:
     QPushButton *buttonAxesFont, *buttonNumbersFont, *buttonLegendFont, *buttonTitleFont, *fontsBtn, *scriptFontBtn;
     QCheckBox *boxSearchUpdates, *boxOrthogonal, *logBox, *plotLabelBox, *scaleErrorsBox;
     QCheckBox *boxTitle, *boxFrame, *boxPlots3D, *boxPlots2D, *boxTables, *boxNotes, *boxFolders;
-    QCheckBox *boxTabbedWindows, *boxFixedTabs, *boxTabsOnTop;
+    QCheckBox *boxTabbedWindows, *boxFixedTabs, *boxTabsOnTop, *boxCommandPalette;
     QCheckBox *boxSave, *boxBackbones, *boxAllAxes, *boxShowLegend, *boxSmoothMesh;
     QCheckBox *boxAutoscaling, *boxShowProjection, *boxMatrices, *boxScaleFonts, *boxResize,
             *boxUseGroupSeparator, *boxUseForeignSeparator, *boxConvertToTextColumn;

@@ -659,7 +659,11 @@ void ConfigDialog::initAppPage()
     scriptFontBtn->setFont(scriptFont);
     connect(scriptFontBtn, SIGNAL(clicked()), this, SLOT(pickScriptFont()));
     topBoxLayout->addWidget(scriptFontBtn, 12, 1);
-    topBoxLayout->setRowStretch(13, 1);
+    boxCommandPalette = new QCheckBox(tr("Command search at the top of the window (Ctrl+Shift+P)"));
+    boxCommandPalette->setObjectName("boxCommandPalette");
+    boxCommandPalette->setChecked(ApplicationWindow::commandPaletteEnabled());
+    topBoxLayout->addWidget(boxCommandPalette, 13, 0, 1, 2);
+    topBoxLayout->setRowStretch(14, 1);
 
     appTabWidget->addTab(application, QString());
 
@@ -1250,6 +1254,7 @@ void ConfigDialog::apply()
     app->autoSearchUpdates = boxSearchUpdates->isChecked();
 #endif
     app->setSaveSettings(boxSave->isChecked(), boxMinutes->value());
+    app->setCommandPaletteEnabled(boxCommandPalette->isChecked());
     if (app->fixedWidthTabs != boxFixedTabs->isChecked()) {
         app->fixedWidthTabs = boxFixedTabs->isChecked();
         app->applyTabBarStyle();
