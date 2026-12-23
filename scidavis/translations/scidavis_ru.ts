@@ -4270,6 +4270,10 @@ Are you sure you want to continue?</source>
         <comment>translate this to the language of the translation file, NOT to the meaning of English!</comment>
         <translation>Русский</translation>
     </message>
+    <message>
+        <source>&amp;Rename Project...</source>
+        <translation>&amp;Переименовать проект...</translation>
+    </message>
 </context>
 <context>
     <name>AsciiTableImportFilter</name>
