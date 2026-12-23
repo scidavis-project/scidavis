@@ -5,6 +5,8 @@ set( RESOURCES
 
 if( WIN32 )
   list( APPEND RESOURCES "scidavis.rc" )
+  # rebuild the resource file when the icon changes (the .rc only names it)
+  set_source_files_properties( "scidavis.rc" PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/icons/scidavis.ico" )
 endif()
 
 # Translation Files
