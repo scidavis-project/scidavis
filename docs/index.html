@@ -4,8 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
-<title>SciDAVis 3 - scientific data analysis and plotting</title>
-<meta name="description" content="SciDAVis 3: free, portable software for scientific data analysis and plotting on Windows. Tables, 2D and 3D plots, fits, LaTeX labels, Python and IPython scripting.">
+<title>SciDAVis 3 - free scientific data analysis and plotting software (Origin alternative)</title>
+<meta name="description" content="SciDAVis 3: free, open-source, portable software for scientific data analysis and plotting on Windows. Tables, 2D and 3D plots, curve fitting, LaTeX labels, Python and IPython scripting. Qt 6.">
+<meta name="keywords" content="SciDAVis, data analysis, plotting, curve fitting, scientific graphs, Origin alternative, QtiPlot alternative, Python, IPython, LaTeX, portable, open source">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://scidavis-project.github.io/scidavis/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SciDAVis">
+<meta property="og:title" content="SciDAVis 3 - free scientific data analysis and plotting">
+<meta property="og:description" content="Tables, publication-quality 2D/3D plots, curve fitting, LaTeX labels, Python and IPython. Portable, free, GPL.">
+<meta property="og:url" content="https://scidavis-project.github.io/scidavis/">
+<meta property="og:image" content="https://scidavis-project.github.io/scidavis/img/console-en.png">
+<meta property="og:image:alt" content="SciDAVis 3 with a graph, the IPython console and the side panel">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SciDAVis 3 - free scientific data analysis and plotting">
+<meta name="twitter:description" content="Tables, 2D/3D plots, curve fitting, LaTeX labels, Python and IPython. Portable, free, GPL.">
+<meta name="twitter:image" content="https://scidavis-project.github.io/scidavis/img/console-en.png">
+<meta name="theme-color" content="#0b6bcb">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SciDAVis","alternateName":"SciDAVis 3","url":"https://scidavis-project.github.io/scidavis/","applicationCategory":"ScientificApplication","applicationSubCategory":"Data analysis and plotting","operatingSystem":"Windows 10, Windows 11","description":"Free, open-source, portable software for scientific data analysis and plotting: tables, 2D and 3D plots, curve fitting, LaTeX labels, Python and IPython scripting.","image":"https://scidavis-project.github.io/scidavis/img/console-en.png","downloadUrl":"https://github.com/scidavis-project/scidavis/releases/latest","softwareHelp":"https://scidavis-project.github.io/scidavis/#tutorials","license":"https://www.gnu.org/licenses/old-licenses/gpl-2.0.html","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Sergiy M. Ponomarenko","url":"https://github.com/sergiokapone"},"codeRepository":"https://github.com/scidavis-project/scidavis"}
+</script>
 <style>
 :root{--bg:#fff;--fg:#1d2430;--muted:#5b6678;--line:#e3e7ee;--accent:#0b6bcb;--accent2:#d55e00;--card:#f6f8fb}
 @media (prefers-color-scheme:dark){:root{--bg:#10141b;--fg:#e6eaf1;--muted:#9aa5b8;--line:#263041;--accent:#5aa9ff;--accent2:#ff9a4d;--card:#161c26}}
@@ -44,10 +62,10 @@ code{font:14px ui-monospace,Consolas,monospace}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <img src="img/logo.svg" alt="" width="30" height="30"><b>SciDAVis 3</b>
+  <img src="img/logo.svg" alt="SciDAVis logo" width="30" height="30"><b>SciDAVis 3</b>
   <nav>
     <a href="#video">Video</a><a href="#tutorials">Tutorials</a><a href="#features">Features</a><a href="#scripting">Scripting</a><a href="#download">Download</a>
-    <a class="repo" href="#">GitHub</a>
+    <a class="repo" href="https://github.com/scidavis-project/scidavis">GitHub</a>
   </nav>
 </div></header>
 
@@ -58,8 +76,8 @@ code{font:14px ui-monospace,Consolas,monospace}
     <p class="lead">SciDAVis is free software for tables, publication-quality plots, curve fitting and scripting.
       Version 3 continues the project after 2.8: modern look, LaTeX in plots, Python with IPython, and a portable Windows build.
       <b>Since 3.5 the program runs on Qt 6.</b></p>
-    <a class="btn dl" href="#">Download for Windows</a>
-    <a class="btn alt repo" href="#">View on GitHub</a>
+    <a class="btn dl" href="https://github.com/scidavis-project/scidavis/releases/latest">Download for Windows</a>
+    <a class="btn alt repo" href="https://github.com/scidavis-project/scidavis">View on GitHub</a>
     <a class="btn donate" href="https://send.monobank.ua/jar/7EiyaxfeWZ">&#9749; Donate</a>
     <p class="small">Portable zip, no installer, no registry entries. Windows 10/11, 64 bit. Free, GPL.</p>
     <figure class="shot"><img src="img/console-en.png" alt="SciDAVis 3 with a graph, the IPython console and the side panel"><figcaption>A graph, the IPython console and the side panel with the cheat sheet.</figcaption></figure>
@@ -72,7 +90,7 @@ code{font:14px ui-monospace,Consolas,monospace}
   <figcaption>From a table to a plot, and the IPython console with the side panel (with English narration).</figcaption></figure>
   <h2 style="margin-top:42px">Nonlinear regression with Python</h2>
   <figure class="shot"><video controls preload="metadata" poster="video/poster-fit.jpg" style="width:100%;border:1px solid var(--line);border-radius:10px;background:#000"><source src="video/SciDAVis-3-nonlinear-fit.mp4" type="video/mp4">Your browser does not play this video. <a href="video/SciDAVis-3-nonlinear-fit.mp4">Download it</a>.</video>
-  <figcaption>A damped oscillation fitted with scipy in the IPython console: parameters with errors, R&sup2; and the fitted curve in a graph. The script is in <a class="repo" data-path="blob/main/examples/nonlinear_fit.py" href="#">examples/nonlinear_fit.py</a> and in the zip.</figcaption></figure>
+  <figcaption>A damped oscillation fitted with scipy in the IPython console: parameters with errors, R&sup2; and the fitted curve in a graph. The script is in <a class="repo" data-path="blob/main/examples/nonlinear_fit.py" href="https://github.com/scidavis-project/scidavis/blob/main/examples/nonlinear_fit.py">examples/nonlinear_fit.py</a> and in the zip.</figcaption></figure>
 </div></section>
 
 <section id="tutorials"><div class="wrap">
@@ -131,11 +149,11 @@ g.exportFigure("fig.pdf", 86)  # 86 mm wide</pre>
 
 <section id="download"><div class="wrap">
   <h2>Download</h2>
-  <p><a class="btn dl" href="#">SciDAVis-3.x-win64-portable.zip</a></p>
+  <p><a class="btn dl" href="https://github.com/scidavis-project/scidavis/releases/latest">SciDAVis-3.x-win64-portable.zip</a></p>
   <p>Unpack the zip anywhere and run <code>scidavis.exe</code>. It contains the program, Qt, Python with numpy, scipy and IPython, the fonts for LaTeX and the handbook. Later versions can be installed from the program itself: <b>Help &rarr; Search for Updates</b>.</p>
   <p class="small">The program is new and not code-signed, so Windows SmartScreen may show a warning: choose "More info" and "Run anyway". Every release lists the SHA-256 of the zip.</p>
   <p><a class="btn donate" href="https://send.monobank.ua/jar/7EiyaxfeWZ">&#9749; Donate</a> SciDAVis is free; a small donation helps to keep it going.</p>
-  <p>The source code and the release notes are on <a class="repo" href="#">GitHub</a>. Bug reports and wishes: <a class="issues" href="#">issues</a>.</p>
+  <p>The source code and the release notes are on <a class="repo" href="https://github.com/scidavis-project/scidavis">GitHub</a>. Bug reports and wishes: <a class="issues" href="https://github.com/scidavis-project/scidavis/issues">issues</a>.</p>
 </div></section>
 
 <section id="about"><div class="wrap">
@@ -149,7 +167,7 @@ g.exportFigure("fig.pdf", 86)  # 86 mm wide</pre>
 
 <footer><div class="wrap">
   Continued by Sergiy M. Ponomarenko (aka sergiokapone). SciDAVis is free software under the GNU General Public License. Third-party components and their licences are listed in
-  <a class="notices" href="#">THIRD-PARTY-NOTICES</a>.
+  <a class="notices" href="https://github.com/scidavis-project/scidavis/blob/main/THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES</a>.
 </div></footer>
 
 <script>
