@@ -1,6 +1,7 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- IPython console: it can run in another Python with its packages (a venv, uv, conda or a system one): Scripting > IPython Console > Python of the console. table(), newTable(), plot() and the rest work with the open project as before. ipykernel is needed there; nothing is installed or downloaded by itself. The built-in Python stays the default.
 - Tables: every other row is shaded.
 - Symbolic regression: numbers chosen by the search count as fitted constants in AICc, BIC and MDL (the rank of the Jacobian); the bank of textbook forms can be switched off (seed_bank="none").
 - Symbolic regression: PySR as an optional search engine. It runs in its own Python, a virtual environment `.venv` next to the project file (or a chosen folder), and sees only the packages of that environment; its formulas are refitted and scored by SciDAVis. Only y = f(x) from a table, with errors or a covariance matrix.

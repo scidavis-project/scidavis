@@ -3086,6 +3086,14 @@ Are you sure you want to continue?</source>
         <translation>&amp;Сохранить команды консоли в заметку</translation>
     </message>
     <message>
+        <source>Python of the &amp;console...</source>
+        <translation>Python &amp;консоли...</translation>
+    </message>
+    <message>
+        <source>Run the console in another Python (a venv, uv, conda or a system one) with its packages</source>
+        <translation>Запустить консоль на другом Python (venv, uv, conda или системном) с его пакетами</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12057"/>
         <source>Put the commands typed in the console into the note &quot;IPython_session&quot; of the project</source>
         <translation>Поместить команды, введённые в консоли, в заметку «IPython_session» проекта</translation>

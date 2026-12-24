@@ -261,6 +261,12 @@ class _Panel(QtWidgets.QTabWidget):
 
 	# ---- Variables ----
 	def _refresh_vars(self):
+		if getattr(_console, "remote", None) is not None:       # a kernel in another Python: it sends the list
+			if _console.var_rows is None:
+				_console.var_rows = []
+				__import__("scidavisIPython").refresh_variables()
+			self._show_vars(_console.var_rows)
+			return
 		try:
 			ns = _console.kernel_manager.kernel.shell.user_ns
 		except Exception:
@@ -285,6 +291,9 @@ class _Panel(QtWidgets.QTabWidget):
 					val = "<unprintable>"
 			rows.append((k, tn, val[:80]))
 		rows.sort()
+		self._show_vars(rows)
+
+	def _show_vars(self, rows):
 		if rows == getattr(self, "_vrows", None):
 			return
 		self._vrows = rows

@@ -12652,6 +12652,15 @@ void ApplicationWindow::createActions()
         ipythonSaveAction->setToolTip(
                 tr("Put the commands typed in the console into the note \"IPython_session\" of the project"));
         connect(ipythonSaveAction, &QAction::triggered, this, &ApplicationWindow::saveIPythonSessionToNote);
+        ipythonPythonAction = ipythonMenu->addAction(tr("Python of the &console..."));
+        ipythonPythonAction->setToolTip(
+                tr("Run the console in another Python (a venv, uv, conda or a system one) with its packages"));
+        connect(ipythonPythonAction, &QAction::triggered, this, [this]() {
+            if (!ipythonWidget || !ipythonWidget->isVisible())
+                openIPythonConsole(ipythonMode);
+            runPythonCode("import scidavisKernelDialog\nscidavisKernelDialog.show()\n",
+                          tr("IPython Console"));
+        });
         connect(ipythonMenu, &QMenu::aboutToShow, this,
                 [this]() { ipythonPanelAction->setChecked(ipythonPanelVisible()); });
         ipythonMode = qBound(0, getSettings().value("/General/IPythonMode", 0).toInt(), 2);
@@ -13092,6 +13101,7 @@ void ApplicationWindow::translateActionsStrings()
         ipythonModeActions[2]->setText(tr("In a &panel at the bottom"));
         ipythonPanelAction->setText(tr("Side pa&nel: project, variables, cheat sheet"));
         ipythonSaveAction->setText(tr("&Save the console commands to a note"));
+        ipythonPythonAction->setText(tr("Python of the &console..."));
     }
 
     actionNoteExecute->setText(tr("E&xecute"));

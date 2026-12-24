@@ -1276,6 +1276,7 @@ private:
     QAction *ipythonModeActions[3] = { nullptr, nullptr, nullptr };
     QPointer<Note> ipythonNote; //!< the session note, found again even if the user renamed it
     QAction *ipythonSaveAction = nullptr; //!< console commands -> note
+    QAction *ipythonPythonAction = nullptr; //!< chooses the Python of the console
     QAction *ipythonPanelAction = nullptr; //!< shows the side panel (project, variables, cheat sheet)
     bool ipythonPanelVisible();
     //! Data tools written in Python (scidavisTools.py), in the Analysis menus

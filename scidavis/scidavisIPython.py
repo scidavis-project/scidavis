@@ -1,4 +1,8 @@
-"""IPython console for SciDAVis (qtconsole with an in-process kernel).
+"""IPython console for SciDAVis (qtconsole).
+
+The built-in kernel runs inside the program; use_python() gives the console a kernel in another Python
+instead (a venv, uv, conda, a system Python: scidavisKernels.py), where the names below are stand-ins
+that work with the project over scidavisRemote.py. The window of the console stays the same.
 
 The kernel runs inside SciDAVis, so the console sees the live objects of the
 project: table("Table1"), newTable(...), plot(...), graph(...), np, scidavis.app ...
@@ -237,11 +241,13 @@ def create():
 		import sys
 		sys.excepthook = _excepthook
 		_window = _create()
+		QtWidgets.QApplication.instance().aboutToQuit.connect(_quit)
 		try:
 			import scidavisPanel
 			scidavisPanel.create(_window)       # the side panel; hidden until it is asked for
 		except Exception:
 			_excepthook(*__import__("sys").exc_info())
+		_start_chosen()
 	return _window
 
 
@@ -303,7 +309,8 @@ def _create():
 	kc = km.client()
 	kc.start_channels()
 
-	w = RichJupyterWidget()
+	w = _console_class(RichJupyterWidget)()
+	w.builtin = (km, kc)
 	w.kernel_manager = km
 	w.kernel_client = kc
 	w.set_default_style(colors="linux" if _is_dark() else "lightbg")
@@ -313,7 +320,8 @@ def _create():
 	            "What you type is kept in ipython-history.py and in the note IPython_session "
 	            "(right click: save to the note).\n")
 	kernel.shell.push(_namespace())
-	w.executed.connect(lambda *a: _refocus(w))
+	w.executed.connect(lambda msg: _executed(w, msg))
+	w.executing.connect(lambda code: _executing(w, code))
 	kernel.shell.events.register("post_run_cell", _after_run)
 	_restore_history(w)
 	return w
@@ -340,6 +348,7 @@ def _look(w):
 		m.addSeparator()
 		a = m.addAction("Save the commands to the note " + SESSION_NOTE)
 		a.triggered.connect(save_to_note)
+		_python_menu(m)
 		return m
 	w._context_menu_make = menu
 
@@ -367,7 +376,7 @@ def _restore_history(w):
 	orig = w._set_history
 
 	def merged(items):      # the kernel's list is only sent once, at the start, before anything is typed
-		orig(old)
+		orig(load_history())
 	w._set_history = merged
 	orig(old)
 
@@ -383,6 +392,11 @@ def run_b64(data):
 	def go():
 		global _keep_focus
 		if not _is_alive(_window):
+			return
+		if _window.remote is not None:
+			_window._waiting.append(code)       # the program does not stand still while another Python works
+			if len(_window._waiting) == 1:
+				_next_cell(_window)
 			return
 		_keep_focus = True
 		try:
@@ -420,3 +434,263 @@ def _refocus(w):
 		w._control.setFocus()
 	QtCore.QTimer.singleShot(0, back)
 	QtCore.QTimer.singleShot(200, back)    # once more, after a new window has finished appearing
+
+
+# ---- a kernel in another Python ------------------------------------------------------------------
+_T = {
+	"builtin": ("Built-in Python", "Вбудований Python", "Встроенный Python"),
+	"python": ("Python of the console", "Python консолі", "Python консоли"),
+	"choose": ("Choose...", "Вибрати...", "Выбрать..."),
+	"restart": ("Restart the kernel", "Перезапустити ядро", "Перезапустить ядро"),
+	"interrupt": ("Interrupt", "Перервати", "Прервать"),
+	"now": ("Python of the console: %s", "Python консолі: %s", "Python консоли: %s"),
+	"names": ("table(), newTable(), plot() ... work with the open project.", "table(), newTable(), plot() ... працюють із відкритим проєктом.",
+	          "table(), newTable(), plot() ... работают с открытым проектом."),
+	"failed": ("This Python does not work as the kernel of the console:", "Цей Python не працює як ядро консолі:",
+	           "Этот Python не работает как ядро консоли:"),
+	"missing": ("There is no Python there any more: %s", "Там більше немає Python: %s", "Там больше нет Python: %s"),
+	"need": ("ipykernel is not installed there. In a terminal:", "Там не встановлено ipykernel. У терміналі:",
+	         "Там не установлен ipykernel. В терминале:"),
+	"back": ("The console uses the built-in Python.", "Консоль використовує вбудований Python.", "Консоль использует встроенный Python."),
+	"dropped": ("%d cell(s) of the note were not run after the error.", "Комірок нотатки не виконано після помилки: %d.",
+	            "Ячеек заметки не выполнено после ошибки: %d."),
+}
+
+
+def _t(key, *args):
+	import scidavisPlugins
+	en, uk, ru = _T[key]
+	return scidavisPlugins.tr({"en": en, "uk": uk, "ru": ru}, *args)
+
+
+def _console_class(base):
+	from scidavisRemote import MARK
+
+	class SciDAVisJupyterWidget(base):
+		"""The console; remote is the Kernel of another Python or None for the built-in kernel."""
+		remote = None
+		server = None
+		builtin = None
+		keep_text = False
+		var_rows = None
+
+		def __init__(self, *a, **kw):
+			self._waiting = []
+			super().__init__(*a, **kw)
+
+		def _handle_input_request(self, msg):
+			prompt = msg["content"]["prompt"]
+			if self.remote is None or not prompt.startswith(MARK):
+				return super()._handle_input_request(msg)
+			client, had = self.kernel_client, self._control.hasFocus()
+			answer = self.server.answer(prompt[len(MARK):])
+			if client is self.kernel_client:       # not changed while the call ran
+				client.input(answer)
+				if had and not self._control.hasFocus():
+					_focus_back(self)              # the call opened a window
+
+		def reset(self, clear=False):
+			# a change or a restart of the kernel does not wipe the text of the console
+			super().reset(clear=clear and not self.keep_text)
+
+		def _handle_kernel_restarted(self, died=True):
+			self._waiting.clear()
+			self.server = _new_server()
+			self.var_rows = None
+			self._prompt_requested = False
+			super()._handle_kernel_restarted(died)
+	return SciDAVisJupyterWidget
+
+
+def _new_server():
+	import scidavisRemote
+	return scidavisRemote.Server()
+
+
+def _executing(w, code):
+	if w.remote is not None:            # the built-in kernel tells it itself, see _after_run
+		global _keep_focus
+		try:
+			record(code, from_note=_keep_focus)
+		except Exception:
+			_excepthook(*__import__("sys").exc_info())
+		_keep_focus = False
+
+
+def _executed(w, msg):
+	if w.remote is None:
+		_refocus(w)
+		return
+	refresh_variables()
+	if w._waiting and msg["content"].get("status") != "ok":
+		n = len(w._waiting)
+		w._waiting.clear()
+		w._append_plain_text(_t("dropped", n) + "\n", before_prompt=True)
+
+
+def _next_cell(w):
+	global _keep_focus
+	if not _is_alive(w) or not w._waiting:
+		return
+	from PyQt6 import QtCore
+	if w.remote is None:
+		w._waiting.clear()
+		return
+	if w._executing or w._reading or getattr(w, "_starting", False) or not w.remote.is_ready or not w._previous_prompt_obj:
+		QtCore.QTimer.singleShot(50, lambda: _next_cell(w))
+		return
+	_keep_focus = True
+	w.execute(w._waiting.pop(0))
+	if w._waiting:
+		QtCore.QTimer.singleShot(50, lambda: _next_cell(w))
+
+
+def _focus_back(w):
+	global _keep_focus
+	keep, _keep_focus = _keep_focus, False
+	_refocus(w)
+	_keep_focus = keep
+
+
+def refresh_variables():
+	"""Ask the kernel of another Python for its variables (for the side panel)."""
+	w = _window
+	if not _is_alive(w) or w.remote is None or not w.remote.is_ready or w._executing:
+		return
+
+	def got(r):
+		import ast
+		import json
+		try:
+			w.var_rows = [tuple(x) for x in json.loads(ast.literal_eval(r["data"]["text/plain"]))]
+		except Exception:
+			w.var_rows = []
+	w._silent_exec_callback("__import__('scidavis_kernel').variables()", got)
+
+
+def _project_dir():
+	import os
+	from PyQt6 import QtCore
+	try:
+		p = str(__main__.app.property("projectFile") or "")
+	except Exception:
+		p = ""
+	if os.path.isfile(p):
+		return os.path.dirname(p)
+	return QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.StandardLocation.DocumentsLocation)
+
+
+def current_python():
+	"""The interpreter of the kernel, "" for the built-in one."""
+	return _window.remote.python if _is_alive(_window) and _window.remote is not None else ""
+
+
+def use_python(path="", remember=True):
+	"""Give the console a kernel in the Python `path` (an interpreter or a folder of an environment), "" = built-in.
+	The variables of the kernel used before are gone (those of the built-in one stay). Returns True if it was started."""
+	import html
+	import scidavisKernels as K
+	import scidavisRemote
+	w = create()
+	python = K.python_of(path)
+	if path and not python:
+		_say(w, _t("missing", path))
+		return False
+	if remember:
+		K.save(current=python)
+	old = w.remote
+	kernel = None
+	if python:
+		kernel = K.Kernel(python, _project_dir(), scidavisRemote.boot())
+		try:
+			kernel.start()
+		except OSError as e:
+			kernel.shutdown()
+			_say(w, _t("failed") + "\n" + python + "\n" + str(e))
+			return False
+	w.keep_text = True
+	w._waiting.clear()
+	w.remote, w.server, w.var_rows = kernel, _new_server() if kernel else None, None
+	if kernel:
+		w.in_prompt = "[%s] " % html.escape(K.label(python)).replace("%", "%%") + _in_prompt()
+		kernel.failed.connect(lambda text: _kernel_failed(w, kernel, text))
+		km, kc = kernel, kernel.client()
+	else:
+		w.in_prompt = _in_prompt()
+		km, kc = w.builtin
+	w._executing = False
+	w._reading = w._prompt_requested = False
+	w._request_info["execute"] = {}
+	_say(w, _t("now", python or _t("builtin")) + ("\n" + _t("names") if kernel else ""), prompt=False)
+	w.kernel_manager = km
+	w.kernel_client = kc
+	if old is not None:
+		old.shutdown()
+	return True
+
+
+def _in_prompt():
+	from qtconsole.jupyter_widget import default_in_prompt
+	return default_in_prompt
+
+
+def _say(w, text, prompt=True):
+	w._append_plain_text("\n" + text + "\n", before_prompt=False)
+	if prompt and not w._executing:
+		w._show_interpreter_prompt()
+
+
+def _kernel_failed(w, kernel, text):
+	import scidavisKernels as K
+	if not _is_alive(w) or w.remote is not kernel:
+		return
+	info = K.probe(kernel.python, timeout=20)
+	if K.problem(info) == "ipykernel":
+		why = _t("need") + "\n" + K.install_command(kernel.python, info)
+		if info.get("why"):
+			why = info["why"] + "\n" + why
+	else:
+		why = text
+	use_python("", remember=False)
+	_say(w, _t("failed") + "\n" + kernel.python + "\n" + why + "\n" + _t("back"))
+
+
+def _start_chosen():
+	"""The Python that was chosen last time; if it is not there any more, the built-in one."""
+	try:
+		import scidavisKernels as K
+		path = K.load()["current"]
+		if path:
+			use_python(path, remember=False)
+	except Exception:
+		_excepthook(*__import__("sys").exc_info())
+
+
+def _quit():
+	if _window is not None and _window.remote is not None:
+		_window.remote.shutdown()
+
+
+def choose_python():
+	"""The dialog with the list of Pythons."""
+	import scidavisKernelDialog
+	return scidavisKernelDialog.show()
+
+
+def _python_menu(menu):
+	import scidavisKernels as K
+	sub = menu.addMenu(_t("python"))
+	now = current_python()
+	paths = [""] + [p for p in K.load()["own"] if K.python_of(p)]
+	if now and not any(p and K.same(p, now) for p in paths):
+		paths.append(now)
+	for p in paths:
+		a = sub.addAction(K.label(p) + "   " + p if p else _t("builtin"))
+		a.setCheckable(True)
+		a.setChecked(p == now or bool(p and now) and K.same(p, now))
+		a.triggered.connect(lambda _=False, q=p: use_python(q))
+	sub.addSeparator()
+	sub.addAction(_t("choose")).triggered.connect(lambda *_: choose_python())
+	if now:
+		sub.addAction(_t("interrupt")).triggered.connect(lambda *_: _window.interrupt_kernel())
+		sub.addAction(_t("restart")).triggered.connect(lambda *_: _window.request_restart_kernel())
