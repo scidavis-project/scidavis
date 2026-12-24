@@ -7,6 +7,7 @@ Sections (each one is saved to results/<section>.json as soon as it is ready):
   mocks   correlated cosmology mocks, many noise realizations: diagonal / full covariance / template
   real    CC + DESI DR2 (+ Pantheon+): multi-seed study with and without the seed bank
   timing  wall times of the searches, one at a time (like "speed", needs an idle machine)
+  pysr    this program and PySR on the same laws with equal time (only on request, see --pysr-python)
 
 Rules that keep the numbers honest:
   * the seed bank of the engine holds most of the target laws, so discovery is measured with
@@ -22,12 +23,14 @@ Usage:
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
 import platform
+import subprocess
 import sys
+import tempfile
 import time
 
 import numpy as np
@@ -189,10 +192,9 @@ def law_recovered(model, law, extrap) -> bool:
     return bool(np.all(np.abs(pred - y_true) <= 1e-5 * np.abs(y_true)))
 
 
-def run_law(law_index: int, config: str, run: int, fast: bool) -> dict:
-    law = LAWS[law_index]
-    bank, use_dim, lit, tries = LAW_CONFIGS[config]
-    _, _, vnames, vunits, yunit, fn, ranges, _ = law
+def law_data(law, run: int):
+    """The noisy data of one run and the noiseless check outside the training range."""
+    _, _, _, _, _, fn, ranges, _ = law
     n = 40
     rng = np.random.default_rng(1000 + run)  # new points and new noise in every run
     X = np.vstack([rng.uniform(a, b, n) for a, b in ranges])
@@ -202,6 +204,14 @@ def run_law(law_index: int, config: str, run: int, fast: bool) -> dict:
     Xe = np.vstack([rng.uniform(a, 2 * b, 200) for a, b in ranges])
     ye = fn(*Xe)
     extrap = (symreg.ProbeData("truth", X=Xe, y=ye, sigma=np.full(200, 1e-4 * np.std(ye))), ye)
+    return probe, extrap
+
+
+def run_law(law_index: int, config: str, run: int, fast: bool) -> dict:
+    law = LAWS[law_index]
+    bank, use_dim, lit, tries = LAW_CONFIGS[config]
+    vnames, vunits, yunit = law[2:5]
+    probe, extrap = law_data(law, run)
     cfg = symreg.SearchConfig(
         var_names=vnames, var_dims=tuple(parse_units(u) for u in vunits), target_dim=parse_units(yunit),
         use_dimensions=use_dim, allow_dimful_params=False,
@@ -267,6 +277,89 @@ def bench_laws(args) -> dict:
     return {"laws": {l[0]: {"formula": l[1], "k_true": l[7]} for l in LAWS},
             "configs": {k: dict(zip(("seed_bank", "dimensions", "literals", "tries_factor"), v)) for k, v in LAW_CONFIGS.items()},
             "totals": totals, "table": table, "runs": runs}
+
+
+# ---------------------------------------------------------------- equal time: this program and PySR
+MAXSIZE = 14
+
+
+def run_equal_time(law_index: int, units: bool, run: int, seconds: float) -> dict:
+    law = LAWS[law_index]
+    probe, extrap = law_data(law, run)
+    cfg = symreg.SearchConfig(
+        var_names=law[2], var_dims=tuple(parse_units(u) for u in law[3]), target_dim=parse_units(law[4]),
+        use_dimensions=units, allow_dimful_params=False, generations=10**6, population_size=72,
+        max_complexity=MAXSIZE, max_params=2, seed=run, backend="cpp_gsl", seed_bank="none",
+        tries_factor=60 if units else 4)
+    t0 = time.perf_counter()
+    res = symreg.run_symbolic_regression([probe], cfg, lambda *_: time.perf_counter() - t0 < seconds)
+    sec = time.perf_counter() - t0
+    b = res.best_model
+    return {"law": law[0], "units": units, "run": run, "sec": sec, "fits": res.stats.evaluated,
+            "formula": b.formula_math(True) if b else None, "recovered": bool(b and law_recovered(b, law, extrap))}
+
+
+def pysr_process(python: str, jobs: list, seconds: float) -> dict:
+    from symreg.external import _BINARY, _UNARY, _units, clean_environ
+    cfg = symreg.SearchConfig()
+    request = {"seconds": seconds, "maxsize": MAXSIZE, "binary": [_BINARY[o] for o in cfg.binary_ops],
+               "unary": [_UNARY[o] for o in cfg.unary_ops], "jobs": []}
+    for i, units, run in jobs:
+        law = LAWS[i]
+        p, _ = law_data(law, run)
+        request["jobs"].append({
+            "X": p.X.tolist(), "y": p.y.tolist(), "sigma": p.sigma.tolist(), "names": list(law[2]), "seed": run,
+            "X_units": [_units(parse_units(u)) for u in law[3]] if units else None,
+            "y_units": _units(parse_units(law[4])) if units else None})
+    with tempfile.TemporaryDirectory() as tmp:
+        fin, fout = Path(tmp) / "jobs.json", Path(tmp) / "out.json"
+        fin.write_text(json.dumps(request), encoding="utf-8")
+        env = dict(clean_environ(Path(python)), JULIA_NUM_THREADS="1", PYTHON_JULIACALL_THREADS="1")
+        r = subprocess.run([python, "-I", str(Path(__file__).with_name("pysr_batch.py")), str(fin), str(fout)],
+                           env=env, cwd=tmp, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode:
+            raise RuntimeError(r.stderr[-3000:])
+        return json.loads(fout.read_text(encoding="utf-8"))
+
+
+def score_pysr(law_index: int, units: bool, run: int, equations: list, sec: float) -> dict:
+    """The same choice (lowest BIC, constants refitted) and the same check as for this program."""
+    from symreg.external import score_formula
+    law = LAWS[law_index]
+    probe, extrap = law_data(law, run)
+    cfg = symreg.SearchConfig(var_names=law[2], backend="cpp_gsl")
+    models = []
+    for eq in equations:
+        try:
+            models.append(score_formula(eq, probe, cfg))
+        except ValueError:
+            pass
+    b = min((m for m in models if m), key=lambda m: m.bic, default=None)
+    return {"law": law[0], "units": units, "run": run, "sec": sec, "n_equations": len(equations),
+            "formula": b.formula_math(True) if b else None, "recovered": bool(b and law_recovered(b, law, extrap)),
+            "any_on_front": any(m and law_recovered(m, law, extrap) for m in models)}
+
+
+def bench_pysr(args) -> dict:
+    """Equal wall time per search, one thread each, same data, operators, size limit and check."""
+    if not args.pysr_python:
+        sys.exit("--only pysr needs --pysr-python <python of an environment with PySR>")
+    runs, seconds = min(args.runs, args.pysr_runs), args.seconds
+    jobs = [(i, u, r) for r in range(runs) for i in range(len(LAWS)) for u in (False, True)]
+    ours = run_jobs(run_equal_time, [(*j, seconds) for j in jobs], args.workers)
+    parts = [jobs[w::args.workers] for w in range(args.workers)]
+    with ThreadPoolExecutor(args.workers) as ex:
+        outs = list(ex.map(lambda p: pysr_process(args.pysr_python, p, seconds), parts))
+    theirs = [score_pysr(*j, r["equations"], r["sec"]) for p, o in zip(parts, outs) for j, r in zip(p, o["results"])]
+    out = {"seconds": seconds, "runs": runs, "pysr_version": outs[0]["pysr"], "raw": {"this": ours, "pysr": theirs}, "table": {}, "totals": {}}
+    for tool, rs in out["raw"].items():
+        for u in (False, True):
+            sel = [r for r in rs if r["units"] == u]
+            key, k = f"{tool}_{'units' if u else 'free'}", sum(r["recovered"] for r in sel)
+            out["table"][key] = {l[0]: sum(r["recovered"] for r in sel if r["law"] == l[0]) for l in LAWS}
+            out["totals"][key] = {"recovered": k, "runs": len(sel), "rate_ci95": wilson(k, len(sel)), "sec": summary([r["sec"] for r in sel])}
+            print(f"  {key:12s} {k}/{len(sel)} | {out['totals'][key]['sec']['median']:.1f} s", flush=True)
+    return out
 
 
 # ---------------------------------------------------------------- 3. mocks
@@ -379,16 +472,20 @@ def bench_timing(args) -> dict:
     return {"laws_ms": laws, "mocks_ms": mocks, "real": real}
 
 
-SECTIONS = {"speed": bench_speed, "laws": bench_laws, "mocks": bench_mocks, "real": bench_real, "timing": bench_timing}
+SECTIONS = {"speed": bench_speed, "laws": bench_laws, "mocks": bench_mocks, "real": bench_real, "timing": bench_timing,
+            "pysr": bench_pysr}
 
 
 def main():
     ap = argparse.ArgumentParser(description="SciDAVis-SymReg benchmark suite")
-    ap.add_argument("--only", nargs="+", choices=list(SECTIONS), default=list(SECTIONS))
+    ap.add_argument("--only", nargs="+", choices=list(SECTIONS), default=[s for s in SECTIONS if s != "pysr"])
     ap.add_argument("--runs", type=int, default=30, help="random seeds per law and per mock")
     ap.add_argument("--real-runs", type=int, default=10, help="random seeds on the real data")
     ap.add_argument("--workers", type=int, default=4, help="processes for the multi-seed parts")
     ap.add_argument("--time-runs", type=int, default=3, help="runs per case in the timing section")
+    ap.add_argument("--pysr-python", help="python of an environment with PySR (for --only pysr)")
+    ap.add_argument("--pysr-runs", type=int, default=15, help="random seeds per law in the comparison with PySR")
+    ap.add_argument("--seconds", type=float, default=5.0, help="time limit of one search in the comparison with PySR")
     ap.add_argument("--no-pantheon", dest="pantheon", action="store_false")
     ap.add_argument("--fast", action="store_true", help="small budget, only to check that everything runs")
     args = ap.parse_args()
