@@ -26,11 +26,11 @@ If you build SciDAVis yourself without the optional Python part, PyQt6 is not in
   a PyPI / MSYS2 Python package. The exact package versions are in `licenses/PACKAGES.md`. Sources
   and build recipes of the MSYS2 packages are public at <https://github.com/msys2/MINGW-packages>
   (and <https://repo.msys2.org/mingw/sources/>); sources of the Python packages are on
-  <https://pypi.org/>. Qt 5.15 sources are at <https://download.qt.io/>.
+  <https://pypi.org/>. Qt 6 sources are at <https://download.qt.io/>.
 - **Written offer:** if you cannot get the source of a GPL or LGPL component from these places,
   open an issue at <https://github.com/scidavis-project/scidavis/issues> and the source of the exact
   version in this release will be provided. Qt is used as a dynamically linked library (the Qt
-  DLLs next to `scidavis.exe`), so you can replace them with your own build of Qt 5.15.
+  DLLs next to `scidavis.exe`), so you can replace them with your own build of Qt 6 (the same minor version).
 
 ## Built-in libraries (source in `3rdparty/`)
 
@@ -56,3 +56,16 @@ packages in their `*.dist-info` folders under `python/lib/python3.14/site-packag
 - **GSL, PyQt6, QScintilla, libimagequant, libtasn1, gettext-runtime** are GPL 3 (or later) and are the reason
   why the zip as a whole is GPL 3.
 - The rest are permissive licences (MIT, BSD, zlib, Apache 2.0, PSF, ICU, public domain ...).
+
+## Names, trademarks and affiliation
+
+SciDAVis 3 is an **independent continuation (fork)** of SciDAVis 2.8 (GNU GPL, version 2 or later). It is
+not affiliated with, endorsed by or signed by the original repository
+[SciDAVis/scidavis](https://github.com/SciDAVis/scidavis) (High Performance Coders), the old SourceForge
+project or the website scidavis.org. The credits of the original authors are kept in *Help > About SciDAVis*
+and in the headers of the source files.
+
+Origin and OriginPro are trademarks of OriginLab Corporation, QtiPlot is a product of its authors, Windows
+is a trademark of Microsoft Corporation, Qt is a trademark of The Qt Company, Python is a trademark of the
+Python Software Foundation. They are named only to say what SciDAVis can open, replace or run on; SciDAVis has no
+connection with these companies and products.

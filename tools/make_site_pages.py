@@ -200,7 +200,8 @@ def shell(lang, nav, crumb_home, crumb_title, h1, img, body, footer):
 en_nav = (f'<a href="{U}#tutorials">Tutorials</a><a href="{U}#features">Features</a>' +
   "".join(f'<a href="{U}{q["slug"]}.html">{q["nav"]}</a>' for q in PAGES["en"]) +
   f'<a href="{R}">GitHub</a><a href="{U}uk/" hreflang="uk" lang="uk">Українською</a>')
-en_foot = f'Continued by Sergiy M. Ponomarenko (aka sergiokapone). Free software under the GNU GPL. <a href="{U}">Home</a>'
+NOTE = "Origin and OriginPro are trademarks of OriginLab Corporation; Windows is a trademark of Microsoft Corporation; they are named only for identification. SciDAVis 3 is an independent fork of SciDAVis 2.8 and is not affiliated with them, with High Performance Coders or with scidavis.org."
+en_foot = f'Continued by Sergiy M. Ponomarenko (aka sergiokapone). Free software under the GNU GPL. <a href="{U}">Home</a><br><span class="small">' + NOTE + '</span>'
 guides_en = PAGES["en"]
 for p in guides_en:
     url = f"{U}{p['slug']}.html"
@@ -246,7 +247,7 @@ uk_body = f'''
 uk_url = U + "uk/"
 alt = [("en", U), ("uk", uk_url), ("x-default", U)]
 uk_nav = (f'<a href="{U}#tutorials">Відеоуроки</a>' + "".join(f'<a href="{U}{q["slug"]}.html">{q["nav"]}</a>' for q in PAGES["en"]) + f'<a href="{R}">GitHub</a><a href="{U}" hreflang="en" lang="en">English</a>')
-uk_foot = f'Розробку продовжує Сергій М. Пономаренко (sergiokapone). Вільне програмне забезпечення за ліцензією GNU GPL. <a href="{U}">English</a>'
+uk_foot = f'Розробку продовжує Сергій М. Пономаренко (sergiokapone). Вільне програмне забезпечення за ліцензією GNU GPL. <a href="{U}">English</a><br><span class="small">Origin, OriginPro - торгові марки OriginLab Corporation; Windows - торгова марка Microsoft Corporation; згадані лише для ідентифікації. SciDAVis 3 - незалежний форк SciDAVis 2.8, не пов’язаний з ними, з High Performance Coders і з scidavis.org.</span>'
 (ROOT / "uk").mkdir(exist_ok=True)
 out = head("uk", uk_title, uk_desc, uk_url, alt=alt, extra_ld=ld(uk_title, uk_desc, uk_url, "uk").replace("TechArticle","WebPage"))
 out = out.replace('og:type" content="article"', 'og:type" content="website"')
