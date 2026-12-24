@@ -1,6 +1,6 @@
 # SciDAVis changelog (main changes)
 
-=== Unreleased ===
+=== Release 3.6.0 - 2026-12-24 ===
 - Plugins: Plugins are folders `plugins/<id>/` with a `plugin.json` and Python code; SciDAVis is not rebuilt for them. Scripting > Plugins > Manage plugins: switch on/off, install from a zip, remove. A plugin (also its DLL) is built and packed on its own with `plugins/build-plugin.sh`; see `plugins/README.md`.
 - Plugins: Symbolic regression is now a plugin. New plugins in the Analysis menu:
   - Fit workbench: several data sets with shared parameters, residuals, confidence and prediction bands, LaTeX table.

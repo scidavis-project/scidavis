@@ -9,7 +9,7 @@ endif()
 cmake_policy(SET CMP0091 NEW)
 
 project( scidavis
-  VERSION 3.5.1
+  VERSION 3.6.0
   DESCRIPTION "SciDAVis is a free application for Scientific Data Analysis and Visualization."
   HOMEPAGE_URL "https://scidavis.sourceforge.net"
   LANGUAGES CXX C)

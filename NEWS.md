@@ -1,3 +1,6 @@
+=== Release 3.6.0 ===
+Plugins (fit workbench, error propagation, peak fitting, batch fit, figure style, symbolic regression), find a command (Ctrl+Shift+P), start page, graph properties panel, import preview, reload from the source file, journal of steps, Jupyter notebooks (.ipynb), find and replace; Python errors in scripts and plugins no longer close the program. See ChangeLog.md.
+
 === Release 3.5.1 ===
 Fit errors fixed: the error of the time constant t (exponential fits) and of the Lorentz fit's area and centre; tables with underscores in their names; Ukrainian/Russian strings; offscreen mode works; plain numbers in setYErrorSource/setAlgorithm. Symbolic regression tool (experimental). See ChangeLog.md.
 
