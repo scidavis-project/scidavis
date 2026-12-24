@@ -28,7 +28,7 @@ a{color:var(--accent)}
 header.top{border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:20px;height:56px}
 header.top b{font-size:18px}
-header.top nav{margin-left:auto;display:flex;gap:18px;font-size:15px}
+header.top nav{margin-left:auto;display:flex;gap:18px;font-size:15px;flex-wrap:wrap}
 header.top nav a{text-decoration:none;color:var(--muted)}
 header.top nav a:hover{color:var(--fg)}
 .hero{padding:56px 0 32px;text-align:center}
@@ -49,7 +49,7 @@ section h2{font-size:28px;margin:0 0 20px}
 .card p{margin:0;color:var(--muted);font-size:15px}
 pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font:14px/1.5 ui-monospace,Consolas,monospace}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
-@media(max-width:800px){.two{grid-template-columns:1fr}.hero h1{font-size:34px}header.top nav{display:none}}
+@media(max-width:800px){.two{grid-template-columns:1fr}.hero h1{font-size:34px}header.top .wrap{height:auto;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}header.top nav{margin-left:0;flex-wrap:wrap;gap:6px 14px;font-size:14px}}
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
 code{font:14px ui-monospace,Consolas,monospace}
 .crumbs{font-size:14px;color:var(--muted);margin:22px 0 0}.art{max-width:780px;margin:0 auto;padding:12px 20px 40px}.art h1{font-size:34px;line-height:1.2}.art h2{font-size:24px;margin-top:34px}.art img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px}.art table{border-collapse:collapse;width:100%;font-size:15px}.art th,.art td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.art th{background:var(--card)}.more ul{padding-left:20px}</style>
@@ -57,7 +57,7 @@ code{font:14px ui-monospace,Consolas,monospace}
 <body>
 <header class="top"><div class="wrap">
   <img src="https://scidavis-project.github.io/scidavis/img/logo.svg" alt="SciDAVis logo" width="30" height="30"><b>SciDAVis 3</b>
-  <nav><a href="https://scidavis-project.github.io/scidavis/#tutorials">Tutorials</a><a href="https://scidavis-project.github.io/scidavis/#features">Features</a><a href="https://github.com/scidavis-project/scidavis">GitHub</a><a href="https://scidavis-project.github.io/scidavis/uk/">Українською</a></nav>
+  <nav><a href="https://scidavis-project.github.io/scidavis/#tutorials">Tutorials</a><a href="https://scidavis-project.github.io/scidavis/#features">Features</a><a href="https://scidavis-project.github.io/scidavis/origin-alternative.html">Origin alternative</a><a href="https://scidavis-project.github.io/scidavis/nonlinear-fit.html">Fitting</a><a href="https://scidavis-project.github.io/scidavis/export-figures.html">Export</a><a href="https://scidavis-project.github.io/scidavis/latex-labels.html">LaTeX labels</a><a href="https://github.com/scidavis-project/scidavis">GitHub</a><a href="https://scidavis-project.github.io/scidavis/uk/" hreflang="uk" lang="uk">Українською</a></nav>
 </div></header>
 <main><div class="art">
 <p class="crumbs"><a href="https://scidavis-project.github.io/scidavis/">SciDAVis</a> &rsaquo; SciDAVis as a free alternative to Origin</p>

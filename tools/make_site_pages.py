@@ -15,7 +15,7 @@ CSS += ".crumbs{font-size:14px;color:var(--muted);margin:22px 0 0}.art{max-width
 
 PAGES = {
  "en": [
-  dict(slug="origin-alternative", title="Free Origin alternative for data analysis and graphs: SciDAVis",
+  dict(slug="origin-alternative", nav="Origin alternative", title="Free Origin alternative for data analysis and graphs: SciDAVis",
    desc="SciDAVis is a free, open-source alternative to Origin and QtiPlot for tables, publication-quality graphs, curve fitting and Python scripting. Portable, no installer.",
    h1="SciDAVis as a free alternative to Origin", img=("img/graph-en.png","A damped oscillation plot with a LaTeX title made in SciDAVis"),
    body="""
@@ -40,7 +40,7 @@ PAGES = {
 <h2>An honest note</h2>
 <p>SciDAVis is a smaller project than commercial packages. It has no cloud features, no batch report designer and no built-in signal-processing suite comparable to the largest products; for the usual lab workflow of tables, graphs and fits it is enough, and Python covers the rest. The program is not code-signed yet, so Windows SmartScreen may ask for confirmation on the first start.</p>
 <p><a class="btn dl" href="%(R)s/releases/latest">Download SciDAVis</a> <a class="btn alt" href="%(U)s#tutorials">Video tutorials</a></p>"""),
-  dict(slug="nonlinear-fit", title="Nonlinear curve fitting in SciDAVis: wizard and scipy example",
+  dict(slug="nonlinear-fit", nav="Fitting", title="Nonlinear curve fitting in SciDAVis: wizard and scipy example",
    desc="How to fit a nonlinear function to data in SciDAVis 3: the Fit Wizard, parameters with errors, R squared, and a ready scipy curve_fit script that draws the fitted curve.",
    h1="Nonlinear curve fitting in SciDAVis", img=("img/console-en.png","SciDAVis with a graph and the IPython console"),
    body="""
@@ -77,7 +77,7 @@ g = plot(tab, "fit_y", 1)                       # data as symbols
 g.activeLayer().insertCurve(tab, "fit_t", "fit_fit", 0)   # fit as a line</pre>
 <p>Paste it in <b>Scripts &rarr; IPython Console</b>, or in a note and press <kbd>Ctrl+J</kbd>. See also <a href="latex-labels.html">LaTeX in the graph title</a> and <a href="export-figures.html">exporting the figure</a>.</p>
 <p><a class="btn dl" href="%(R)s/releases/latest">Download SciDAVis</a></p>"""),
-  dict(slug="export-figures", title="Export publication-quality figures from SciDAVis: PDF, SVG, EPS, pgfplots",
+  dict(slug="export-figures", nav="Export", title="Export publication-quality figures from SciDAVis: PDF, SVG, EPS, pgfplots",
    desc="Export graphs from SciDAVis as PNG, PDF, SVG or EPS with a width in millimetres for a journal column, or as gnuplot and pgfplots (LaTeX) code.",
    h1="Exporting figures for papers from SciDAVis", img=("img/graph-en.png","A graph ready for export in SciDAVis"),
    body="""
@@ -91,7 +91,7 @@ g.exportFigure("fig.pdf", 86)   # PDF, 86 mm wide</pre>
 <h2>Into a LaTeX document</h2>
 <p>Include the PDF with <code>\\includegraphics[width=\\columnwidth]{fig.pdf}</code>. If you want the graph to use exactly the fonts of the document, export it as <b>pgfplots code</b> and compile it together with your paper. Formulas in titles and labels can be written in LaTeX directly, see <a href="latex-labels.html">LaTeX labels</a>.</p>
 <p><a class="btn dl" href="%(R)s/releases/latest">Download SciDAVis</a></p>"""),
-  dict(slug="latex-labels", title="LaTeX formulas in graph titles and axis labels: SciDAVis",
+  dict(slug="latex-labels", nav="LaTeX labels", title="LaTeX formulas in graph titles and axis labels: SciDAVis",
    desc="Write LaTeX formulas in graph titles, axis labels and legends in SciDAVis 3. Rendered with MicroTeX, no TeX installation needed.",
    h1="LaTeX formulas in graph titles and axis labels", img=("img/graph-en.png","A SciDAVis graph with a LaTeX formula in the title"),
    body="""
@@ -159,7 +159,9 @@ def shell(lang, nav, crumb_home, crumb_title, h1, img, body, footer):
 </html>
 '''
 
-en_nav = f'<a href="{U}#tutorials">Tutorials</a><a href="{U}#features">Features</a><a href="{R}">GitHub</a><a href="{U}uk/">Українською</a>'
+en_nav = (f'<a href="{U}#tutorials">Tutorials</a><a href="{U}#features">Features</a>' +
+  "".join(f'<a href="{U}{q["slug"]}.html">{q["nav"]}</a>' for q in PAGES["en"]) +
+  f'<a href="{R}">GitHub</a><a href="{U}uk/" hreflang="uk" lang="uk">Українською</a>')
 en_foot = f'Continued by Sergiy M. Ponomarenko (aka sergiokapone). Free software under the GNU GPL. <a href="{U}">Home</a>'
 guides_en = PAGES["en"]
 for p in guides_en:
@@ -203,7 +205,7 @@ uk_body = f'''
 <p><a class="btn donate" href="https://send.monobank.ua/jar/7EiyaxfeWZ">&#9749; Підтримати</a></p>'''
 uk_url = U + "uk/"
 alt = [("en", U), ("uk", uk_url), ("x-default", U)]
-uk_nav = f'<a href="{U}#tutorials">Відеоуроки</a><a href="{R}">GitHub</a><a href="{U}">English</a>'
+uk_nav = (f'<a href="{U}#tutorials">Відеоуроки</a>' + "".join(f'<a href="{U}{q["slug"]}.html">{q["nav"]}</a>' for q in PAGES["en"]) + f'<a href="{R}">GitHub</a><a href="{U}" hreflang="en" lang="en">English</a>')
 uk_foot = f'Розробку продовжує Сергій М. Пономаренко (sergiokapone). Вільне програмне забезпечення за ліцензією GNU GPL. <a href="{U}">English</a>'
 (ROOT / "uk").mkdir(exist_ok=True)
 out = head("uk", uk_title, uk_desc, uk_url, alt=alt, extra_ld=ld(uk_title, uk_desc, uk_url, "uk").replace("TechArticle","WebPage"))
