@@ -2,6 +2,7 @@
 
 === Unreleased ===
 - Tables: every other row is shaded.
+- Symbolic regression: numbers chosen by the search count as fitted constants in AICc, BIC and MDL (the rank of the Jacobian); the bank of textbook forms can be switched off (seed_bank="none").
 - Fixes: Error propagation lost unit prefixes: U [V] / I [mA] was labelled as ohms. The written unit is kept (V mA^-1); adding values with different prefixes, and functions of values in deg, % or mV/V, are refused.
 - Fixes: A script could crash the program when it created a table while no window was open in the work area.
 

@@ -265,6 +265,50 @@ def reindex_params(node: ExprNode) -> Tuple[ExprNode, int]:
     return walk(node), counter[0]
 
 
+def _is_basis_unit(n: ExprNode) -> bool:
+    """The building block (1 + x0), a declared vocabulary item in cosmology mode."""
+    if n.kind != "binary" or n.op != "add":
+        return False
+    a, b = n.left, n.right
+    if a.kind == "var":
+        a, b = b, a
+    return a.kind == "lit" and a.val == 1.0 and b.kind == "var" and b.index == 0
+
+
+def promote_literals(
+    node: ExprNode,
+    params: Sequence[float],
+    keep_basis_unit: bool = False,
+) -> Tuple[ExprNode, List[float], int]:
+    """Turn every numeric literal into a free parameter that starts at the literal's value.
+
+    Returns (promoted tree, its parameter values, number of promoted literals). With
+    `keep_basis_unit` the 1 of the building block (1 + x0) stays a literal.
+    """
+    values: List[float] = []
+    n_lits = [0]
+
+    def walk(n: ExprNode) -> ExprNode:
+        if n.kind == "param":
+            values.append(float(params[n.index]))
+            return Param(len(values) - 1)
+        if n.kind == "lit":
+            values.append(float(n.val))
+            n_lits[0] += 1
+            return Param(len(values) - 1)
+        if keep_basis_unit and _is_basis_unit(n):
+            return n
+        if n.kind == "unary":
+            return Unary(n.op, walk(n.left))
+        if n.kind == "binary":
+            left = walk(n.left)
+            return Binary(n.op, left, walk(n.right))
+        return n
+
+    tree = walk(node)
+    return tree, values, n_lits[0]
+
+
 def _clean_literal(v: float) -> Optional[ExprNode]:
     """Allow literal folding only for clean integers/halves to prevent BIC constant-cheating."""
     if not math.isfinite(v) or abs(v) > 6.0:
