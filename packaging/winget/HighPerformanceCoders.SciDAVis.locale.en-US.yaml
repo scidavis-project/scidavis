@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
-PackageIdentifier: SciDAVis.SciDAVis
+PackageIdentifier: HighPerformanceCoders.SciDAVis
 PackageVersion: 3.6.0
 PackageLocale: en-US
-Publisher: SciDAVis project
+Publisher: High Performance Coders
 PublisherUrl: https://scidavis-project.github.io/scidavis/
 PublisherSupportUrl: https://github.com/scidavis-project/scidavis/issues
 PackageName: SciDAVis

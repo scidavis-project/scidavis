@@ -10,12 +10,23 @@
         }
     },
     "bin": "scidavis.exe",
-    "shortcuts": [["scidavis.exe", "SciDAVis"]],
-    "persist": [],
-    "checkver": {"github": "https://github.com/scidavis-project/scidavis"},
+    "shortcuts": [
+        [
+            "scidavis.exe",
+            "SciDAVis"
+        ]
+    ],
+    "persist": [
+        "scidavis.ini"
+    ],
+    "checkver": {
+        "github": "https://github.com/scidavis-project/scidavis"
+    },
     "autoupdate": {
         "architecture": {
-            "64bit": {"url": "https://github.com/scidavis-project/scidavis/releases/download/v$version/SciDAVis-$version-win64-portable.zip"}
+            "64bit": {
+                "url": "https://github.com/scidavis-project/scidavis/releases/download/v$version/SciDAVis-$version-win64-portable.zip"
+            }
         }
     }
 }
