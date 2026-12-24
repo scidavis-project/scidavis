@@ -990,4 +990,11 @@ void Plot3DDialog::showAxisTab()
     generalDialog->setCurrentIndex(1);
 }
 
+void Plot3DDialog::setPlot(Graph3D *plot)
+{
+    d_plot = plot;
+    // the dialog has nothing to work with once the plot is deleted
+    connect(plot, &QObject::destroyed, this, &QWidget::close);
+}
+
 Plot3DDialog::~Plot3DDialog() { }

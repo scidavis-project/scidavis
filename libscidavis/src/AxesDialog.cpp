@@ -1361,6 +1361,8 @@ void AxesDialog::setGraph(Graph *g)
         return;
 
     d_graph = g;
+    // the dialog has nothing to work with once the graph is deleted
+    connect(g, &QObject::destroyed, this, &QWidget::close);
     Plot *p = d_graph->plotWidget();
 
     tablesList = app->tableWindows();

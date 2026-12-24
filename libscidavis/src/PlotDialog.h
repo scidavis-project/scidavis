@@ -30,6 +30,7 @@
 #define PLOTDIALOG_H
 
 #include <QDialog>
+#include <QPointer>
 #include <QTreeWidgetItem>
 #include "MultiLayer.h"
 
@@ -139,6 +140,8 @@ protected slots:
 
 private:
     void closeEvent(QCloseEvent *e);
+    //! Take the curves that are not in the graph any more out of the list
+    void dropRemovedCurves();
 
     void clearTabWidget();
     void initAxesPage();
@@ -159,7 +162,7 @@ private:
 
     QFont titleFont, legendFont, axesFont, numbersFont;
 
-    MultiLayer *d_ml;
+    QPointer<MultiLayer> d_ml;
     QStringList columnNames;
 
     QPushButton *btnTitle, *btnAxesLabels, *btnAxesNumbers, *btnLegend;

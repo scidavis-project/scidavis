@@ -303,6 +303,8 @@ void CurvesDialog::init()
 void CurvesDialog::setGraph(Graph *graph)
 {
     d_graph = graph;
+    // the dialog has nothing to work with once the graph is deleted
+    connect(graph, &QObject::destroyed, this, &QWidget::close);
     contents->addItems(d_graph->plotItemsList());
     enableRemoveBtn();
     enableAddBtn();

@@ -3524,6 +3524,7 @@ void Graph::removeCurve(int index)
     }
     c_type.resize(n_curves);
     c_keys.resize(n_curves);
+    emit curveRemoved();
     emit modifiedGraph();
 }
 

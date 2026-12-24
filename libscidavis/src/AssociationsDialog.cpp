@@ -330,6 +330,8 @@ void AssociationsDialog::uncheckCol(int col)
 void AssociationsDialog::setGraph(Graph *g)
 {
     graph = g;
+    // the dialog has nothing to work with once the graph is deleted
+    connect(g, &QObject::destroyed, this, &QWidget::close);
 
     for (int i = 0; i < graph->curves(); i++) {
         const QwtPlotItem *it = (QwtPlotItem *)graph->plotItem(i);

@@ -189,12 +189,19 @@ void FunctionDialog::raiseWidget(int index)
     optionStack->setCurrentIndex(index);
 }
 
+void FunctionDialog::setGraph(Graph *g)
+{
+    graph = g;
+    // the dialog has nothing to work with once the graph is deleted
+    connect(g, &QObject::destroyed, this, &QWidget::close);
+}
+
 void FunctionDialog::setCurveToModify(Graph *g, int curve)
 {
     if (!g)
         return;
 
-    graph = g;
+    setGraph(g);
 
     FunctionCurve *c = (FunctionCurve *)graph->curve(curve);
     if (!c)

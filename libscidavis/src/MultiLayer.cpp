@@ -369,6 +369,8 @@ void MultiLayer::removeLayer()
 
 void MultiLayer::setGraphGeometry(int x, int y, int w, int h)
 {
+    if (!active_graph) // the last layer was removed
+        return;
     if (active_graph->pos() == QPoint(x, y) && active_graph->size() == QSize(w, h))
         return;
 

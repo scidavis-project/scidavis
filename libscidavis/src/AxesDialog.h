@@ -30,6 +30,7 @@
 #define AXESDIALOG_H
 
 #include <QDialog>
+#include <QPointer>
 #include <QLabel>
 #include <QList>
 #include <QVector>
@@ -203,7 +204,7 @@ protected:
     bool xAxisOn, yAxisOn, topAxisOn, rightAxisOn;
     int xBottomLabelsRotation, xTopLabelsRotation;
 
-    Graph *d_graph;
+    QPointer<Graph> d_graph;
     //! Last selected tab
     QWidget *lastPage;
 };
