@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://scidavis-project.github.io/scidavis/sitemap.xml
