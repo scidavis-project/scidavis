@@ -8,10 +8,13 @@ SciDAVis is a free application for <i>Sci</i>entific <i>D</i>ata <i>A</i>nalysis
 
 # About this fork
 
-SciDAVis was developed by the original team until release 2.8 (April 2022) and then stopped.
-**This repository continues it: since version 3.0 SciDAVis is developed further by
+SciDAVis was developed by the original team until release 2.8 (April 2022).
+**This repository is an independent continuation (fork) of it: since version 3.0 SciDAVis is developed further by
 [sergiokapone](https://github.com/sergiokapone)**, starting from the source of 2.8, with the
 same license (GPL-2.0-or-later) and the same project file format (older projects open as before).
+It is **not affiliated** with the original repository [SciDAVis/scidavis](https://github.com/SciDAVis/scidavis)
+(High Performance Coders, which continues separately), with the old SourceForge project or with scidavis.org;
+the builds published here are not signed by them.
 
 What 3.0 brings, in short (details in [ChangeLog.md](ChangeLog.md)):
 
