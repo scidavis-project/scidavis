@@ -176,7 +176,7 @@ protected:
     virtual void changeEvent(QEvent *event);
     void setVisible(bool visible) override;
     //!Pointer to the parent folder of the window
-    Folder *parentFolder;
+    Folder *parentFolder = nullptr;
     //! The window label
     /**
      * \sa setWindowLabel(), windowLabel(), setCaptionPolicy()

@@ -62,11 +62,25 @@ def tests():
         d.formula.setText("U/I")
         d.name.setText("R")
         shot(d, "errprop")
-        check("errors found by the column names, unit calculated", "[kg m^2 s^-3 A^-2]" in d.info.text(), d.info.text())
+        check("errors found by the column names, unit calculated", "[V mA^-1]" in d.info.text(), d.info.text())
         d.findChild(W.QPushButton, "apply").click()
         want = [5 * np.hypot(.01, .025), 5 * np.hypot(.005, .0125)]
         check("value and error columns", t.names()[4:] == ["R", "dR"] and np.allclose(t.col("dR"), want, rtol=1e-6), (t.names(), t.array()))
         check("the error column is a Y error", t.column("dR").plotDesignation() == "yErr", t.column("dR").plotDesignation())
+        import scidavisPluginMath as pm
+        U = pm.Unit.parse
+        check("a prefix is not lost", str(U("V") / U("mA")) == "V mA^-1", U("V") / U("mA"))
+        check("equal prefixes cancel", str(U("mV") / U("mA")) == "kg m^2 s^-3 A^-2", U("mV") / U("mA"))
+        check("the written unit reads back", U(str(U("V") / U("mA"))) == U("V") / U("mA"))
+        check("mV and V are not the same", U("mV") != U("V"))
+        for bad, units in (("a+b", {"a": U("V"), "b": U("mV")}), ("sin(a)", {"a": U("deg")}),
+                           ("exp(a/b)", {"a": U("ms"), "b": U("s")})):
+            try:
+                pm.formula_unit(pm.Expression(bad), units)
+                refused = False
+            except ValueError:
+                refused = True
+            check("refused: " + bad, refused)
         d.formula.setText("U+I")
         check("different units are refused", not d.go.isEnabled() and "cannot be added" in d.info.text(), d.info.text())
         d.close()

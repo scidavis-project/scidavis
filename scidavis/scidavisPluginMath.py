@@ -297,14 +297,23 @@ _UNITS = {"m": "m", "g": "kg", "kg": "kg", "s": "s", "A": "A", "K": "K", "mol": 
           "S": "kg^-1 m^-2 s^3 A^2", "Wb": "kg m^2 s^-2 A^-1", "T": "kg s^-2 A^-1", "H": "kg m^2 s^-2 A^-2",
           "eV": "kg m^2 s^-2", "min": "s", "h": "s", "l": "m^3", "L": "m^3", "bar": "kg m^-1 s^-2",
           "rad": "", "deg": "", "%": "", "1": ""}
-_PREFIX = "Y Z E P T G M k h d c m u µ μ n p f a z y".split()
+_PREFIX = {"Y": 1e24, "Z": 1e21, "E": 1e18, "P": 1e15, "T": 1e12, "G": 1e9, "M": 1e6, "k": 1e3, "h": 1e2,
+           "d": 1e-1, "c": 1e-2, "m": 1e-3, "u": 1e-6, "µ": 1e-6, "μ": 1e-6, "n": 1e-9, "p": 1e-12,
+           "f": 1e-15, "a": 1e-18, "z": 1e-21, "y": 1e-24}
+# symbols of _UNITS that are not 1 in the base units
+_FACTOR = {"g": 1e-3, "eV": 1.602176634e-19, "min": 60.0, "h": 3600.0, "l": 1e-3, "L": 1e-3, "bar": 1e5,
+           "deg": math.pi / 180, "%": 1e-2}
 
 
 class Unit:
-    """Dimension of a unit such as "m/s^2" or "kg*m^2/s" (scale factors are ignored)."""
+    """A unit such as "m/s^2" or "mV": its dimension, its factor to the base units and the symbols it
+    was written with. The values are never converted, so str() keeps the written symbols when the
+    factor is not 1: U [V] / I [mA] is "V mA^-1", not ohms."""
 
-    def __init__(self, powers=None):
+    def __init__(self, powers=None, scale=1.0, symbols=None):
         self.p = {k: Fraction(v) for k, v in (powers or {}).items() if v}
+        self.scale = scale
+        self.symbols = {k: v for k, v in (symbols or {}).items() if v}
 
     @classmethod
     def parse(cls, text):
@@ -325,29 +334,38 @@ class Unit:
 
     @classmethod
     def _symbol(cls, s):
-        if s not in _UNITS:
+        base, factor = s, 1.0
+        if base not in _UNITS:
             if s[0] in _PREFIX and s[1:] in _UNITS and s[1:] not in ("kg", "%", "1", ""):
-                s = s[1:]
+                base, factor = s[1:], _PREFIX[s[0]]
             else:
                 raise ValueError("unit %r is not known" % s)
-        if s in _BASE:
-            return cls({s: 1})
-        return cls.parse(_UNITS[s]) if _UNITS[s] else cls()
+        factor *= _FACTOR.get(base, 1.0)
+        if base == "g" or base in _BASE:
+            powers = {_UNITS.get(base, base): 1}
+        else:
+            powers = cls.parse(_UNITS[base]).p if _UNITS[base] else {}
+        return cls(powers, factor, {s: 1} if s != "1" else {})
 
     def __mul__(self, o):
-        return Unit({k: self.p.get(k, 0) + o.p.get(k, 0) for k in {*self.p, *o.p}})
+        return Unit({k: self.p.get(k, 0) + o.p.get(k, 0) for k in {*self.p, *o.p}}, self.scale * o.scale,
+                    {k: self.symbols.get(k, 0) + o.symbols.get(k, 0) for k in {**self.symbols, **o.symbols}})
 
     def __truediv__(self, o):
         return self * o ** -1
 
     def __pow__(self, n):
-        return Unit({k: v * Fraction(n) for k, v in self.p.items()})
+        n = Fraction(n)
+        return Unit({k: v * n for k, v in self.p.items()}, self.scale ** float(n),
+                    {k: v * n for k, v in self.symbols.items()})
 
     def __eq__(self, o):
-        return self.p == o.p
+        return self.p == o.p and math.isclose(self.scale, o.scale, rel_tol=1e-9)
 
     def __str__(self):
-        return " ".join(k if self.p[k] == 1 else "%s^%s" % (k, self.p[k]) for k in _BASE if k in self.p) or "1"
+        powers = self.p if math.isclose(self.scale, 1.0, rel_tol=1e-9) else self.symbols
+        order = _BASE if powers is self.p else list(powers)
+        return " ".join(k if powers[k] == 1 else "%s^%s" % (k, powers[k]) for k in order if k in powers) or "1"
 
 
 def unit_from_comment(comment):

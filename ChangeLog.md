@@ -1,5 +1,10 @@
 # SciDAVis changelog (main changes)
 
+=== Unreleased ===
+- Tables: every other row is shaded.
+- Fixes: Error propagation lost unit prefixes: U [V] / I [mA] was labelled as ohms. The written unit is kept (V mA^-1); adding values with different prefixes, and functions of values in deg, % or mV/V, are refused.
+- Fixes: A script could crash the program when it created a table while no window was open in the work area.
+
 === Release 3.6.0 - 2026-12-24 ===
 - Plugins: Plugins are folders `plugins/<id>/` with a `plugin.json` and Python code; SciDAVis is not rebuilt for them. Scripting > Plugins > Manage plugins: switch on/off, install from a zip, remove. A plugin (also its DLL) is built and packed on its own with `plugins/build-plugin.sh`; see `plugins/README.md`.
 - Plugins: Symbolic regression is now a plugin. New plugins in the Analysis menu:

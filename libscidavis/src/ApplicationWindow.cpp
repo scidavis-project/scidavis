@@ -2708,6 +2708,12 @@ void ApplicationWindow::customTable(Table *w)
     QPalette cg;
     cg.setColor(QPalette::Base, QColor(tableBkgdColor));
     cg.setColor(QPalette::Text, QColor(tableTextColor));
+    // every other row is shaded: the background with a little of the text colour, so that it
+    // works for any colours chosen in the preferences and in the dark theme
+    const QColor bg(tableBkgdColor), fg(tableTextColor);
+    cg.setColor(QPalette::AlternateBase,
+                QColor((bg.red() * 93 + fg.red() * 7) / 100, (bg.green() * 93 + fg.green() * 7) / 100,
+                       (bg.blue() * 93 + fg.blue() * 7) / 100));
     w->setPalette(cg);
 
     applyGridStyle(w, appTheme == 1);
