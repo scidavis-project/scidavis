@@ -31,6 +31,7 @@
 
 #include "MyWidget.h"
 #include <QDialog>
+#include <QPointer>
 
 class QLabel;
 class QListWidget;
@@ -68,7 +69,7 @@ private:
 
     QList<MyWidget *> *tables;
     Table *active_table;
-    Graph *graph;
+    QPointer<Graph> graph;
     QStringList plotAssociationsList;
     QList<int> dataCurvesList;
 

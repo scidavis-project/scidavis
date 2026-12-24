@@ -749,6 +749,7 @@ public slots:
 signals:
     void selectedGraph(Graph *);
     void closedGraph();
+    void curveRemoved(); //!< removeCurve() has deleted a curve
     void drawTextOff();
     void drawLineEnded(bool);
     void cursorInfo(const QString &);

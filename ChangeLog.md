@@ -9,6 +9,7 @@
 - Scripts: Layer has setAxesColor(), axisColor(), axisFont(), axisTitleFont(), axesLinewidth(), setAxesLinewidth(), frameWidth(), canvasColor(), backgroundColor().
 - Export: a graph window whose layers have the same background is exported without a white border.
 - Fixes: Error propagation lost unit prefixes: U [V] / I [mA] was labelled as ohms. The written unit is kept (V mA^-1); adding values with different prefixes, and functions of values in deg, % or mV/V, are refused.
+- Fixes: The program could crash when a graph, a layer, a curve or its table was deleted while "Plot details", "Add/remove curve", "Add function" or another dialog of that graph was open. The dialogs close with their graph, and "Plot details" takes the removed curves out of its list.
 - Fixes: A script could crash the program when it created a table while no window was open in the work area.
 
 === Release 3.6.0 - 2026-12-24 ===

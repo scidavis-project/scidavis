@@ -1192,6 +1192,8 @@ void PlotDialog::setMultiLayer(MultiLayer *ml)
         return;
 
     d_ml = ml;
+    // the dialog has nothing to work with once the graph window or one of its layers is deleted
+    connect(ml, &QObject::destroyed, this, &QWidget::close);
     boxScaleLayers->setChecked(d_ml->scaleLayersOnPrint());
     boxPrintCrops->setChecked(d_ml->printCropmarksEnabled());
 
@@ -1206,6 +1208,8 @@ void PlotDialog::setMultiLayer(MultiLayer *ml)
         if (!g)
             continue;
 
+        connect(g, &QObject::destroyed, this, &QWidget::close);
+        connect(g, &Graph::curveRemoved, this, &PlotDialog::dropRemovedCurves);
         LayerItem *layer = new LayerItem(g, item, tr("Layer") + QString::number(i + 1));
         item->addChild(layer);
 
@@ -1326,14 +1330,21 @@ void PlotDialog::removeSelectedCurve()
 
     Graph *graph = item->graph();
     if (graph) {
-        graph->removeCurve(item->plotItemIndex());
+        graph->removeCurve(item->plotItemIndex()); // dropRemovedCurves() deletes the item
         graph->updatePlot();
-
-        int index = item->parent()->indexOfChild(item);
-        QTreeWidgetItem *it = item->parent()->takeChild(index);
-        if (it)
-            delete it;
     }
+}
+
+void PlotDialog::dropRemovedCurves()
+{
+    QList<QTreeWidgetItem *> gone;
+    for (QTreeWidgetItemIterator i(listBox); *i; ++i)
+        if ((*i)->type() == CurveTreeItem::PlotCurveTreeItem
+            && static_cast<CurveTreeItem *>(*i)->plotItemIndex() < 0)
+            gone << *i;
+    if (gone.contains(listBox->currentItem()))
+        listBox->setCurrentItem(listBox->currentItem()->parent());
+    qDeleteAll(gone);
 }
 
 void PlotDialog::changeErrorBarsPlus()
