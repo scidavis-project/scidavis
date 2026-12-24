@@ -30,6 +30,7 @@ from .expr import (
     canonical_key,
     format_expr,
     parse_template,
+    promote_literals,
     reindex_params,
     simplify,
 )
@@ -42,6 +43,7 @@ from .native import (
     FitOutcome,
     ProbeData,
     fit_expression,
+    predict_probe,
 )
 
 
@@ -83,6 +85,15 @@ class SearchConfig:
     backend: str = "auto"  # 'auto', 'cpp_gsl', 'python_scipy'
     criterion: str = "bic"  # 'bic', 'aicc', 'mdl', 'chi2'
     cosmology_basis: bool = False  # include (1+z) building blocks in seeding/mutation
+    # 'full': start from the bank of textbook forms; 'none': random initial population only.
+    # Use 'none' to measure discovery: the bank already contains many of the usual target laws.
+    seed_bank: str = "full"
+    # 'rank': numeric literals chosen by the search count as fitted constants in AICc/BIC/MDL;
+    # 'none': only the explicit parameters c0, c1, ... count
+    literal_accounting: str = "rank"
+    # Trees generated per free place in a generation. Dimensional pruning rejects most random trees
+    # at almost no cost, so a strict search needs a larger value or its population stays nearly empty.
+    tries_factor: int = 4
 
 
 @dataclass
@@ -107,6 +118,7 @@ class CandidateModel:
     var_names: Tuple[str, ...] = ("z",)
     model_mode: int = MODE_DIRECT
     constraints: int = CONSTR_NONE
+    n_literals: int = 0
 
     def formula_math(self, substitute_params: bool = True) -> str:
         return format_expr(
@@ -183,6 +195,83 @@ def compute_information_criteria(
     # MDL combines negative log-likelihood (chi2/2), parameter bits, and structural tree bits
     mdl = 0.5 * chi2 + 0.5 * k * math.log(max(n, 2)) + complexity * math.log(max(n_op_symbols, 2))
     return aicc, bic, mdl
+
+
+def effective_parameter_count(
+    node: ExprNode,
+    params: Sequence[float],
+    probes: Sequence[ProbeData],
+    model_mode: int = MODE_DIRECT,
+    constraints: int = CONSTR_NONE,
+    fit_H0: bool = False,
+    fit_rd: bool = False,
+    H0: float = 70.0,
+    rd: float = 147.09,
+    keep_basis_unit: bool = False,
+    count_literals: bool = True,
+    rtol: float = 1e-6,
+) -> Tuple[int, int]:
+    """Number of independent continuous degrees of freedom: (k, number of literals).
+
+    Every literal is promoted to a free parameter, and k is the numerical rank of the Jacobian
+    of the predictions with respect to parameters, promoted literals and (H0, rd). The rank does
+    not depend on how the expression is written: 3*3*c0*x, 2*x/0.87 and c0*x all give 1, and a
+    literal that only rescales E(z) under the E(0)=1 normalization adds nothing. Whitening is
+    invertible, so diagonal errors are enough here. Offsets and scales profiled inside a probe
+    are projected out by predict_probe and must be added by the caller.
+    """
+    if count_literals:
+        tree, vals, n_lits = promote_literals(node, params, keep_basis_unit)
+    else:
+        tree, vals, n_lits = node, [float(v) for v in params], 0
+    n_p = len(vals)
+    x0 = np.asarray(vals + ([H0] if fit_H0 else []) + ([rd] if fit_rd else []), dtype=np.float64)
+    if x0.size == 0:
+        return 0, n_lits
+    light = [
+        ProbeData(
+            name=p.name, X=p.X, y=p.y, sigma=p.sigma, obs_types=p.obs_types,
+            marginalize_offset=p.marginalize_offset, marginalize_scale=p.marginalize_scale,
+        )
+        for p in probes
+    ]
+
+    def predict(v: np.ndarray) -> Optional[np.ndarray]:
+        h0 = float(v[n_p]) if fit_H0 else H0
+        r_d = float(v[-1]) if fit_rd else rd
+        parts = []
+        for p in light:
+            y, _, _ = predict_probe(tree, v[:n_p], p, model_mode, constraints, h0, r_d)
+            parts.append(y / p.sigma if p.sigma is not None else y)
+        out = np.concatenate(parts)
+        return out if np.all(np.isfinite(out)) else None
+
+    base = predict(x0)
+    if base is None:
+        return int(x0.size), n_lits
+    floor = 1e-9 * max(float(np.linalg.norm(base)), 1e-300)
+    cols: List[np.ndarray] = []
+    unknown = 0
+    for i in range(x0.size):
+        h = 1e-5 * max(abs(x0[i]), 1e-2)
+        up, dn = x0.copy(), x0.copy()
+        up[i] += h
+        dn[i] -= h
+        fu, fd = predict(up), predict(dn)
+        if fu is not None and fd is not None:
+            col = (fu - fd) / (2.0 * h)
+        elif fu is not None or fd is not None:
+            col = (fu - base) / h if fu is not None else (base - fd) / h
+        else:
+            unknown += 1  # cannot be tested: count it, the conservative choice
+            continue
+        nrm = float(np.linalg.norm(col))
+        if nrm * max(abs(x0[i]), 1e-2) > floor:
+            cols.append(col / nrm)
+    if not cols:
+        return unknown, n_lits
+    sv = np.linalg.svd(np.column_stack(cols), compute_uv=False)
+    return int(np.sum(sv > rtol * sv[0])) + unknown, n_lits
 
 
 def extract_pareto_front(models: Sequence[CandidateModel]) -> List[CandidateModel]:
@@ -534,7 +623,17 @@ class SymbolicRegressionEngine:
 
         # Count effective parameters: if E(0)=1 is enforced as constraint, 1 degree of freedom is constrained
         constrained_dof = 1 if (self.cfg.constraints & CONSTR_E0_EQ_1 and n_params > 0) else 0
-        k_eff = max(0, n_params - constrained_dof) + self.n_nuis_params
+        n_lits = 0
+        if self.cfg.literal_accounting == "rank":
+            n_marg = sum(1 for p in self.probes if p.marginalize_offset or p.marginalize_scale)
+            k_rank, n_lits = effective_parameter_count(
+                indexed, best_out.params, self.probes, self.cfg.model_mode, self.cfg.constraints,
+                self.cfg.fit_H0, self.cfg.fit_rd, best_out.nuisance_H0, best_out.nuisance_rd,
+                keep_basis_unit=self.cfg.cosmology_basis,
+            )
+            k_eff = max(0, k_rank - constrained_dof) + n_marg
+        else:
+            k_eff = max(0, n_params - constrained_dof) + self.n_nuis_params
         aicc, bic, mdl = compute_information_criteria(
             best_out.chi2, self.n_obs, k_eff, comp, self._op_vocab_size
         )
@@ -559,6 +658,7 @@ class SymbolicRegressionEngine:
             var_names=self.cfg.var_names,
             model_mode=self.cfg.model_mode,
             constraints=self.cfg.constraints,
+            n_literals=n_lits,
         )
         self.stats.valid_fits += 1
         self.cache[key] = cand
@@ -576,15 +676,15 @@ class SymbolicRegressionEngine:
         t0 = time.perf_counter()
         population: List[Tuple[ExprNode, CandidateModel]] = []
 
-        # Phase 1: Deterministic seed bank
-        for seed_tree in self._seed_expressions():
+        # Phase 1: Deterministic seed bank (skipped with seed_bank="none")
+        for seed_tree in (self._seed_expressions() if self.cfg.seed_bank == "full" else ()):
             cand = self.evaluate_subtree(seed_tree)
             if cand is not None:
                 population.append((seed_tree, cand))
 
         # Top up initial population with random trees
         attempts = 0
-        max_init_attempts = self.cfg.population_size * 8
+        max_init_attempts = self.cfg.population_size * 2 * self.cfg.tries_factor
         while len(population) < self.cfg.population_size and attempts < max_init_attempts:
             attempts += 1
             depth = self.rng.randint(2, min(4, self.cfg.max_depth))
@@ -612,7 +712,7 @@ class SymbolicRegressionEngine:
             offspring: List[Tuple[ExprNode, CandidateModel]] = list(elites_by_key.values())
             n_target = self.cfg.population_size
             tries = 0
-            max_tries = n_target * 4
+            max_tries = n_target * self.cfg.tries_factor
 
             def tournament() -> ExprNode:
                 k = min(self.cfg.tournament_size, len(population))

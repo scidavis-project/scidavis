@@ -2708,6 +2708,12 @@ void ApplicationWindow::customTable(Table *w)
     QPalette cg;
     cg.setColor(QPalette::Base, QColor(tableBkgdColor));
     cg.setColor(QPalette::Text, QColor(tableTextColor));
+    // every other row is shaded: the background with a little of the text colour, so that it
+    // works for any colours chosen in the preferences and in the dark theme
+    const QColor bg(tableBkgdColor), fg(tableTextColor);
+    cg.setColor(QPalette::AlternateBase,
+                QColor((bg.red() * 93 + fg.red() * 7) / 100, (bg.green() * 93 + fg.green() * 7) / 100,
+                       (bg.blue() * 93 + fg.blue() * 7) / 100));
     w->setPalette(cg);
 
     applyGridStyle(w, appTheme == 1);
@@ -4426,7 +4432,7 @@ void ApplicationWindow::runConsoleLine()
         const bool isExpr = s->compile(false);
         s->setEmitErrors(true);
         if (isExpr) {
-            if (s->exec()) {
+            if (s->exec() && s == consoleScript) { // else the command changed the language
                 s->setCode("__r__");
                 show(s->eval());
             }
@@ -9071,7 +9077,7 @@ void ApplicationWindow::customEvent(QEvent *e)
 {
     if (e->type() == SCRIPTING_CHANGE_EVENT) {
         if (consoleScript) {
-            delete consoleScript;
+            consoleScript->release(); // the change may come from a command of the console itself
             consoleScript = nullptr;
         }
         scriptingChangeEvent((ScriptingChangeEvent *)e);
@@ -15655,7 +15661,7 @@ ApplicationWindow *ApplicationWindow::loadScript(const QString &fn, const QStrin
     QApplication::restoreOverrideCursor();
     if (execute) {
         // we need to disable the redirect of stdio, as this is batch processing
-        Script *script = nullptr;
+        QPointer<Script> script; // gone if the script changes the scripting language
         if (auto scriptEdit = script_note->findChild<CodeEdit *>())
             if ((script = scriptEdit->findChild<Script *>()))
                 script->batchMode = true;

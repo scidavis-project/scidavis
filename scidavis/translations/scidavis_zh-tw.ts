@@ -4201,7 +4201,7 @@ p, li { white-space: pre-wrap; }
         <translation>回應資料集 %1 不存在！</translation>
     </message>
     <message>
-        <source>The response dataset &apos;%1&apos; must be less then half the size of the signal dataset &apos;%2&apos;!</source>
+        <source>The response dataset &apos;%1&apos; must be less than half the size of the signal dataset &apos;%2&apos;!</source>
         <translation>回應資料集 &apos;%1 &apos;必須少於信號資料集 &apos;%2&apos; 的一半!</translation>
     </message>
     <message>

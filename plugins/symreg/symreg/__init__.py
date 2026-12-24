@@ -15,6 +15,7 @@ from .engine import (
     SearchResult,
     SearchStats,
     SymbolicRegressionEngine,
+    effective_parameter_count,
     run_symbolic_regression,
 )
 from .expr import (
@@ -60,5 +61,5 @@ __all__ = [
     "CONSTR_NONE", "CONSTR_POSITIVE", "CONSTR_MONO_INC", "CONSTR_MONO_DEC",
     "CONSTR_E0_EQ_1", "CONSTR_NORM_E0", "CONSTR_PASS_ORIGIN",
     "SearchConfig", "CandidateModel", "SearchStats", "SearchResult",
-    "SymbolicRegressionEngine", "run_symbolic_regression",
+    "SymbolicRegressionEngine", "run_symbolic_regression", "effective_parameter_count",
 ]

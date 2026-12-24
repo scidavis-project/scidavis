@@ -149,6 +149,7 @@ void TableView::init()
     settings.endGroup();
     d_view_widget->verticalHeader()->setDefaultSectionSize(defaultRowHeight);
     d_view_widget->setModel(d_model);
+    d_view_widget->setAlternatingRowColors(true);
     connect(d_view_widget, SIGNAL(advanceCell()), this, SLOT(advanceCell()));
     d_main_layout->addWidget(d_view_widget);
 

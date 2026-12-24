@@ -149,7 +149,7 @@ void CodeEdit::customEvent(QEvent *e)
         applyLook();
         QObject *ctx = myScript ? const_cast<QObject *>(myScript->context()) : parent();
         if (myScript)
-            myScript->deleteLater();
+            myScript->release();
         myScript = scriptEnv->newScript("", ctx ? ctx : static_cast<QObject *>(this), objectName());
         myScript->setParent(this);
         connect(myScript, SIGNAL(error(const QString &, const QString &, int)), this,

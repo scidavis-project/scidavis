@@ -106,6 +106,7 @@ PythonScript::~PythonScript()
 {
     if (Py_IsInitialized()) {
         ScriptGil gil;
+        PythonScripting::detachOutput(this); // the code may have kept sys.stdout
         Py_XDECREF(modLocalDict);
         Py_XDECREF(modGlobalDict);
         Py_XDECREF(PyCode);
@@ -227,6 +228,7 @@ bool PythonScript::compile(bool for_eval)
 
 QVariant PythonScript::eval()
 {
+    RunGuard running(this);
     if (!isFunction && compiled == isCompiled) {
         // An expression compiled with Py_eval_input works for both eval() and exec();
         // a statement block compiled with Py_file_input must be recompiled for eval().
@@ -308,6 +310,7 @@ QVariant PythonScript::eval()
 
 bool PythonScript::exec()
 {
+    RunGuard running(this);
     if (isFunction)
         compiled = notCompiled;
     if (compiled != Script::isCompiled && !compile(false))
@@ -369,11 +372,13 @@ void PythonScript::endStdoutRedirect()
 {
     if (!batchMode && env() && env()->sysDict()) {
         if (stdoutSave) {
+            env()->keepNewOutput(stdoutSave);
             PyDict_SetItemString(env()->sysDict(), "stdout", stdoutSave);
             Py_DECREF(stdoutSave);
             stdoutSave = nullptr;
         }
         if (stderrSave) {
+            env()->keepNewOutput(stderrSave);
             PyDict_SetItemString(env()->sysDict(), "stderr", stderrSave);
             Py_DECREF(stderrSave);
             stderrSave = nullptr;

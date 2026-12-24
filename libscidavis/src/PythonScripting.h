@@ -106,8 +106,17 @@ public:
     PyObject *globalDict() { return globals; }
     PyObject *sysDict() { return sys; }
 
+    //! To be called (with the GIL) when obj, used as sys.stdout / sys.stderr, is destroyed: the streams
+    //! go to a living object, and Python code that still holds obj gets an exception, not a crash.
+    static void detachOutput(QObject *obj);
+    //! A finished script restores the stream it found (new reference in saved). If that was this
+    //! environment and the script changed the language meanwhile, the newer environment is right.
+    void keepNewOutput(PyObject *&saved);
+
 private:
     bool loadInitFile(const QString &path);
+    //! make this environment sys.stdout and sys.stderr
+    void takeOutput();
 
     PyObject *globals; // PyDict of global environment
     PyObject *math; // PyDict of math functions

@@ -122,7 +122,8 @@ scripted::~scripted()
 
 void scripted::scriptingChangeEvent(ScriptingChangeEvent *sce)
 {
-    scriptEnv->decref();
-    sce->scriptingEnv()->incref();
+    ScriptingEnv *old = scriptEnv;
+    sce->scriptingEnv()->incref(); // first: it may be the same environment
     scriptEnv = sce->scriptingEnv();
+    old->decref();
 }

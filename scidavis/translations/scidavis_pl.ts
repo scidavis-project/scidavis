@@ -5857,7 +5857,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="77"/>
-        <source>The response dataset &apos;%1&apos; must be less then half the size of the signal dataset &apos;%2&apos;!</source>
+        <source>The response dataset &apos;%1&apos; must be less than half the size of the signal dataset &apos;%2&apos;!</source>
         <translation>Zbiór odpowiedzi &apos;%1&apos; musi być niewiększy niż połowa zbioru sygnału &apos;%2&apos;!</translation>
     </message>
     <message>
