@@ -629,7 +629,10 @@ class SymRegDialog(QtWidgets.QDialog):
         splitter.addWidget(right_w)
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([430, 790])
+        # the panel has no horizontal scroll bar, so its content must fit
+        need = left_scroll.widget().minimumSizeHint().width() + left_scroll.verticalScrollBar().sizeHint().width() + 4
+        left_scroll.setMinimumWidth(max(425, need))
+        splitter.setSizes([max(430, need), 790])
 
         # Top canvases
         plots_row = QtWidgets.QHBoxLayout()
