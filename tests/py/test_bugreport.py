@@ -3,7 +3,7 @@ a script, messages of (de)convolution, start value of the exponential fit dialog
 import os, sys
 sys.path.insert(0, os.environ["SCIDAVIS_TESTS_DIR"])
 from harness import *
-from PyQt6 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtGui, QtWidgets
 
 DIRECT = QtCore.Qt.ConnectionType.DirectConnection
 
@@ -88,6 +88,31 @@ def tests():
         edits[0].setText("__import__('__main__').console_ok = 5")
         edits[0].returnPressed.emit()
         check("the console works after it", getattr(M, "console_ok", 0) == 5)
+
+    @case
+    def commands_that_need_python_after_muparser():
+        # everything in one go: the change events of the languages are still in the queue
+        lang("muParser"); lang("Python"); lang("muParser")
+        QtCore.QMetaObject.invokeMethod(M.app, "openIPythonConsole", DIRECT, QtCore.Q_ARG(int, 1))
+        events(500)
+        consoles = lambda: [w for w in QtWidgets.QApplication.allWidgets()
+                            if type(w).__name__.endswith("JupyterWidget") or "IPython" in type(w).__name__]
+        check("IPython console opened after muParser", len(consoles()) >= 1)
+        lang("muParser"); events(); print("x" * 100)
+        QtCore.QMetaObject.invokeMethod(M.app, "openIPythonConsole", DIRECT, QtCore.Q_ARG(int, 1))
+        events(300)
+        check("and once more", len(consoles()) >= 1)
+        lang("muParser"); events()
+        a = [a for a in M.app.findChildren(QtGui.QAction) if a.objectName() == "plugin_errprop_open"]
+        shown = []
+
+        def shut():
+            for w in QtWidgets.QApplication.topLevelWidgets():
+                if isinstance(w, QtWidgets.QDialog) and w.isVisible():
+                    shown.append(type(w).__name__); w.close()
+        QtCore.QTimer.singleShot(400, shut)
+        a[0].trigger(); events(600)
+        check("a plugin opens after muParser", shown and "QMessageBox" not in shown, shown)
 
     @case
     def new_table_is_the_active_window():

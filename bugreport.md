@@ -93,7 +93,7 @@ Real crashes (access violation, all reproduced before the fix):
 - a note that changes the language twice: the posted `ScriptingChangeEvent` had a deleted environment. The event now holds a reference;
 - a change from a command of the Scripting Console: the running script was deleted. `Script::release()` now waits for its end.
 
-Test: `tests/py/test_bugreport.py`; the whole suite (19 files, 408 checks) passes.
+Test: `tests/py/test_bugreport.py`; the whole suite (19 files, 408 checks) passed on 2026-12-24.
 
 **What:** `Python -> muParser -> Python` kills the whole process silently: no message box, no crash dump in `crash\`
 (exit code empty). The first switch to muParser returns `True`, the second one (back to Python) never returns.
@@ -129,6 +129,22 @@ nothing running. The same code path is used, so it probably does; this needs a r
 when switching back to it; show an error message instead of ending the process.
 
 **Workaround:** none for scripts; in the UI, avoid switching Python -> muParser -> Python in one session (unverified).
+
+
+**Update (2026-12-24, later): the same crash through a normal menu command.** `View/Scripting > IPython Console` calls
+`ApplicationWindow::openIPythonConsole()`, which does `if (scriptEnv->objectName() != "Python" && !setScriptingLang("Python"))` first.
+So when Python was already initialised, then the language was changed to muParser, opening the IPython console (or the side panel, which
+opens the console) ends the process silently. Reproduced with `scidavis.exe -x repro3.py` (offscreen): `setScriptingLang("muParser")`
+returns `True`, then `QMetaObject::invokeMethod(app, "openIPythonConsole", int 1)` never returns; no message box, no dump.
+The same applies to every command that needs Python while the language is muParser (Python tools of the Analysis menu, plugins).
+This makes the bug much more likely for users: it is enough to try a muParser note once and then open the IPython console.
+Workaround: restart the program before opening the IPython console after a muParser session (unverified in the real menu path).
+
+**Status of the update: repro3.py does NOT crash; a real crash next to it is FIXED (commit d0f89bf, not released).**
+repro3.py also writes to `sys.stderr` and ends with `os._exit(0)`: with `os._exit(42)` the exit code is 42 in the old build too, the
+last lines go to the console of the program. But muParser -> Python -> muParser -> IPython console in one go did crash the old build
+(access violation, the deleted environment in the posted event). The new build passes that, and also the side panel and
+plugins opened from muParser. Checked in `tests/py/test_bugreport.py` (28 checks). No restart is needed with the new build.
 
 ## 7. Notes from the demo recording (2026-12-24)
 
