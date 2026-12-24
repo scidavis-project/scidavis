@@ -4144,7 +4144,7 @@ p, li { white-space: pre-wrap; }
         <translation>Záznam s údaji o odpovědi %1 neexistuje!</translation>
     </message>
     <message>
-        <source>The response dataset &apos;%1&apos; must be less then half the size of the signal dataset &apos;%2&apos;!</source>
+        <source>The response dataset &apos;%1&apos; must be less than half the size of the signal dataset &apos;%2&apos;!</source>
         <translation>Záznam s údaji o odpovědi &apos;%1&apos; musí být menší než poloviční oproti souboru s daty signálu &apos;%2&apos;!</translation>
     </message>
     <message>

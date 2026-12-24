@@ -6184,6 +6184,10 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>Convolution</name>
     <message>
+        <source>The response is the second of the two columns: it has %1 points, the table has %2 rows.</source>
+        <translation>Отклик - второй из двух столбцов: в нём %1 точек, а в таблице %2 строк.</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="44"/>
         <source>Convolution</source>
         <translation>Свёртка</translation>
@@ -6218,7 +6222,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="77"/>
-        <source>The response dataset &apos;%1&apos; must be less then half the size of the signal dataset &apos;%2&apos;!</source>
+        <source>The response dataset &apos;%1&apos; must be less than half the size of the signal dataset &apos;%2&apos;!</source>
         <translation>Объём данных отклика &apos;%1&apos; должен составлять менее половины объёма данных сигнала &apos;%2&apos;!</translation>
     </message>
     <message>
@@ -6583,6 +6587,10 @@ It holds the program version and the function names, no data from your project. 
 </context>
 <context>
     <name>Deconvolution</name>
+    <message>
+        <source>Deconvolution: the response function has almost no signal at some frequencies, so noise in the data is amplified there up to %1 times. If the result oscillates or has huge values, smooth the signal first (there is no regularisation).</source>
+        <translation>Деконволюция: на некоторых частотах функция отклика почти нулевая, поэтому шум в данных там усиливается до %1 раз. Если результат осциллирует или имеет огромные значения, сначала сгладьте сигнал (регуляризации нет).</translation>
+    </message>
     <message>
         <location filename="../../libscidavis/src/Convolution.cpp" line="210"/>
         <source>Deconvolution</source>

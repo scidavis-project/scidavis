@@ -133,6 +133,29 @@ _STR = {
     "lock_btn": ("Lock as Template (+ [SLOT])", "Зафиксировать как шаблон", "Зафіксувати як шаблон"),
     "note_btn": ("Export # %% Note", "Экспорт в # %% заметку", "Експорт у # %% нотатку"),
     "latex_btn": ("Copy LaTeX Table", "Копировать LaTeX-таблицу", "Копіювати LaTeX-таблицю"),
+    "preset": ("Preset", "Заготовка", "Заготовка"),
+    "evo": ("Evolution && Optimizer", "Эволюция и оптимизатор", "Еволюція та оптимізатор"),
+    "preview": ("Preview:", "Просмотр:", "Перегляд:"),
+    "direct": ("Direct y(x) = f(x)", "Прямо y(x) = f(x)", "Прямо y(x) = f(x)"),
+    "native": ("cpp_gsl (native DLL)", "cpp_gsl (своя DLL)", "cpp_gsl (власна DLL)"),
+    "no_native": ("cpp_gsl (unavailable)", "cpp_gsl (недоступен)", "cpp_gsl (недоступний)"),
+    "pv_fit": ("Data & Fit (Probe 1)", "Данные и кривая (набор 1)", "Дані й крива (набір 1)"),
+    "pv_res": ("Whitened Residuals", "Нормированные остатки", "Нормовані залишки"),
+    "pv_qw": ("Cosmology: q(z) & w_eff(z)", "Космология: q(z) и w_eff(z)", "Космологія: q(z) і w_eff(z)"),
+    "pv_om": ("Cosmology: Om(z) diagnostic", "Космология: диагностика Om(z)", "Космологія: діагностика Om(z)"),
+    "pareto": ("Pareto Front (Complexity vs {0})", "Фронт Парето (сложность и {0})", "Фронт Парето (складність і {0})"),
+    "no_cand": ("No Pareto candidates yet", "Кандидатов пока нет", "Кандидатів ще немає"),
+    "pv_title": ("Model Preview", "Просмотр модели", "Перегляд моделі"),
+    "pv_empty": ("Select a model to preview", "Выберите модель для просмотра", "Виберіть модель для перегляду"),
+    "fit_of": ("Fit: {0}", "Аппроксимация: {0}", "Апроксимація: {0}"),
+    "sym_fit": ("Symbolic fit", "Найденная формула", "Знайдена формула"),
+    "h_formula": ("Formula", "Формула", "Формула"),
+    "d_symb": ("Symbolic", "Формула", "Формула"),
+    "d_fit": ("Fitted", "С числами", "З числами"),
+    "d_metr": ("Metrics", "Критерии", "Критерії"),
+    "d_par": ("Params", "Параметры", "Параметри"),
+    "d_nuis": ("Nuisance", "Мешающие", "Заважальні"),
+    "d_base": ("Baselines", "Эталоны", "Еталони"),
     "ready": ("Ready. Choose data and click Discover Formulas.", "Готово. Выберите данные и нажмите «Найти формулы».", "Готово. Оберіть дані та натисніть «Знайти формули»."),
 }
 
@@ -251,7 +274,7 @@ class ParetoCanvas(QtWidgets.QWidget):
         font = p.font()
         font.setPointSizeF(8.5)
         p.setFont(font)
-        p.drawText(ml, 15, f"Pareto Front (Complexity vs {self._criterion.upper()})")
+        p.drawText(ml, 15, _tr("pareto").format(self._criterion.upper()))
 
         grid_c = QtGui.QColor(fg)
         grid_c.setAlpha(45)
@@ -261,7 +284,7 @@ class ParetoCanvas(QtWidgets.QWidget):
         self._pts_px = []
         if not self._models:
             p.setPen(fg)
-            p.drawText(QtCore.QRect(ml, mt, pw, ph), QtCore.Qt.AlignmentFlag.AlignCenter, "No Pareto candidates yet")
+            p.drawText(QtCore.QRect(ml, mt, pw, ph), QtCore.Qt.AlignmentFlag.AlignCenter, _tr("no_cand"))
             return
 
         xs = np.array([m.complexity for m in self._models], dtype=float)
@@ -319,7 +342,7 @@ class CurvePreviewCanvas(QtWidgets.QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setMinimumSize(280, 175)
-        self._title = "Model Preview"
+        self._title = _tr("pv_title")
         self._series: List[Tuple[str, np.ndarray, np.ndarray, Optional[np.ndarray], str, bool]] = []
         self._hline: Optional[float] = None
 
@@ -369,7 +392,7 @@ class CurvePreviewCanvas(QtWidgets.QWidget):
                     ys_all.append(y[m] + ye[m])
         if not xs_all:
             p.setPen(fg)
-            p.drawText(QtCore.QRect(ml, mt, pw, ph), QtCore.Qt.AlignmentFlag.AlignCenter, "Select a model to preview")
+            p.drawText(QtCore.QRect(ml, mt, pw, ph), QtCore.Qt.AlignmentFlag.AlignCenter, _tr("pv_empty"))
             return
 
         xcat = np.concatenate(xs_all)
@@ -448,6 +471,7 @@ class SymRegDialog(QtWidgets.QDialog):
         self._selected_model: Optional[CandidateModel] = None
 
         self._build_ui()
+        self.cb_repr.currentIndexChanged.connect(self._sync_cosmo_widgets)
         self._refresh_project_lists()
         self._on_mode_changed()
 
@@ -536,7 +560,7 @@ class SymRegDialog(QtWidgets.QDialog):
         pr_box = QtWidgets.QGroupBox(_tr("priors"))
         pr_f = QtWidgets.QFormLayout(pr_box)
         self.cb_repr = QtWidgets.QComboBox()
-        self.cb_repr.addItems(["E²(z) = f(z)", "E(z) = f(z)", "Direct y(x) = f(x)"])
+        self.cb_repr.addItems(["E²(z) = f(z)", "E(z) = f(z)", _tr("direct")])
         self.cb_tmpl_preset = QtWidgets.QComboBox()
         self.cb_tmpl_preset.addItems(list(COSMO_TEMPLATES.keys()))
         self.cb_tmpl_preset.currentTextChanged.connect(self._on_template_preset)
@@ -551,7 +575,8 @@ class SymRegDialog(QtWidgets.QDialog):
         self.ck_orig = QtWidgets.QCheckBox(_tr("orig_chk"))
 
         pr_f.addRow(_tr("repr"), self.cb_repr)
-        pr_f.addRow("Preset", self.cb_tmpl_preset)
+        self.lbl_preset = QtWidgets.QLabel(_tr("preset"))
+        pr_f.addRow(self.lbl_preset, self.cb_tmpl_preset)
         pr_f.addRow(_tr("template"), self.ed_template)
         pr_f.addRow(self.ck_dim)
         pr_f.addRow(self.ck_e0)
@@ -561,7 +586,7 @@ class SymRegDialog(QtWidgets.QDialog):
         left.addWidget(pr_box)
 
         # Search Budget
-        sb_box = QtWidgets.QGroupBox("Evolution && Optimizer")
+        sb_box = QtWidgets.QGroupBox(_tr("evo"))
         sb_f = QtWidgets.QFormLayout(sb_box)
         self.sp_gens = QtWidgets.QSpinBox()
         self.sp_gens.setRange(1, 200)
@@ -577,7 +602,7 @@ class SymRegDialog(QtWidgets.QDialog):
         self.cb_backend = QtWidgets.QComboBox()
         has_cpp = native_available()
         self.cb_backend.addItems(
-            ["cpp_gsl (native DLL)" if has_cpp else "cpp_gsl (unavailable)", "python_scipy", "PySR (.venv)"]
+            [_tr("native") if has_cpp else _tr("no_native"), "python_scipy", "PySR (.venv)"]
         )
         self.ed_env = QtWidgets.QLineEdit()
         self.ed_env.setPlaceholderText(_tr("env_auto"))
@@ -644,13 +669,13 @@ class SymRegDialog(QtWidgets.QDialog):
         prev_ctrl = QtWidgets.QHBoxLayout()
         self.cb_preview_mode = QtWidgets.QComboBox()
         self.cb_preview_mode.addItems([
-            "Data & Fit (Probe 1)",
-            "Whitened Residuals",
-            "Cosmology: q(z) & w_eff(z)",
-            "Cosmology: Om(z) diagnostic",
+            _tr("pv_fit"),
+            _tr("pv_res"),
+            _tr("pv_qw"),
+            _tr("pv_om"),
         ])
         self.cb_preview_mode.currentIndexChanged.connect(self._refresh_preview)
-        prev_ctrl.addWidget(QtWidgets.QLabel("Preview:"))
+        prev_ctrl.addWidget(QtWidgets.QLabel(_tr("preview")))
         prev_ctrl.addWidget(self.cb_preview_mode, 1)
         prev_col.addLayout(prev_ctrl)
         self.preview_canvas = CurvePreviewCanvas()
@@ -660,7 +685,7 @@ class SymRegDialog(QtWidgets.QDialog):
 
         # Pareto table
         self.tbl_pareto = QtWidgets.QTableWidget(0, 7)
-        self.tbl_pareto.setHorizontalHeaderLabels(["C", "k", "Formula", "χ²", "ΔBIC", "AICc", "MDL"])
+        self.tbl_pareto.setHorizontalHeaderLabels(["C", "k", _tr("h_formula"), "χ²", "ΔBIC", "AICc", "MDL"])
         self.tbl_pareto.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
         self.tbl_pareto.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.SingleSelection)
         self.tbl_pareto.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -746,6 +771,17 @@ class SymRegDialog(QtWidgets.QDialog):
             self.ck_e0.setChecked(False)
             self.ck_pos.setChecked(False)
             self.ed_template.setText("[SLOT]")
+        self._sync_cosmo_widgets()
+
+    def _sync_cosmo_widgets(self, _i: int = 0):
+        """The ready templates and the two last previews are about E(z): hidden / off for y = f(x)."""
+        ez = self.cb_repr.currentIndex() != 2
+        self.lbl_preset.setVisible(ez)
+        self.cb_tmpl_preset.setVisible(ez)
+        for i in (2, 3):
+            self.cb_preview_mode.model().item(i).setEnabled(ez)
+        if not ez and self.cb_preview_mode.currentIndex() > 1:
+            self.cb_preview_mode.setCurrentIndex(0)
 
     def _on_template_preset(self, name: str):
         if name in COSMO_TEMPLATES:
@@ -1102,24 +1138,24 @@ class SymRegDialog(QtWidgets.QDialog):
         self.pareto_canvas.update()
 
         lines = [
-            f"Symbolic : {m.formula_math(False)}",
-            f"Fitted   : {m.formula_math(True)}",
-            f"LaTeX    : ${m.formula_latex(False)}$",
-            f"Metrics  : χ² = {m.chi2:.4f} | AICc = {m.aicc:.3f} | BIC = {m.bic:.3f} | MDL = {m.mdl:.3f}",
+            f"{_tr('d_symb')}: {m.formula_math(False)}",
+            f"{_tr('d_fit')}: {m.formula_math(True)}",
+            f"LaTeX: ${m.formula_latex(False)}$",
+            f"{_tr('d_metr')}: χ² = {m.chi2:.4f} | AICc = {m.aicc:.3f} | BIC = {m.bic:.3f} | MDL = {m.mdl:.3f}",
         ]
         if len(m.params):
             pstr = ", ".join(
                 f"c{i} = {v:.5g} ± {se:.2g}" for i, (v, se) in enumerate(zip(m.params, m.param_se))
             )
-            lines.append(f"Params   : {pstr}")
+            lines.append(f"{_tr('d_par')}: {pstr}")
         if self._is_cosmo_mode():
             lines.append(
-                f"Nuisance : H0 = {m.nuisance_H0:.2f} km/s/Mpc, r_d = {m.nuisance_rd:.2f} Mpc"
+                f"{_tr('d_nuis')}: H0 = {m.nuisance_H0:.2f} km/s/Mpc, r_d = {m.nuisance_rd:.2f} Mpc"
                 + (f", M_B = {m.nuisance_M:.3f}" if m.nuisance_M != 0 else "")
             )
             if self._baselines:
                 btxt = " | ".join(f"{k}: χ²={b.chi2:.2f}, BIC={b.bic:.2f}" for k, b in self._baselines.items())
-                lines.append(f"Baselines: {btxt}")
+                lines.append(f"{_tr('d_base')}: {btxt}")
         self.txt_details.setPlainText("\n".join(lines))
         self._refresh_preview()
 
@@ -1155,10 +1191,10 @@ class SymRegDialog(QtWidgets.QDialog):
                     yg = yg + m.nuisance_M
                 elif p0.marginalize_scale:
                     yg = yg * m.nuisance_bao_scale
-                series.append(("Symbolic fit", xg, yg, None, "#e53935", True))
+                series.append((_tr("sym_fit"), xg, yg, None, "#e53935", True))
             else:
-                series.append(("Symbolic fit", p0.X[0], y_pred, None, "#e53935", False))
-            self.preview_canvas.set_series(f"Fit: {p0.name}", series)
+                series.append((_tr("sym_fit"), p0.X[0], y_pred, None, "#e53935", False))
+            self.preview_canvas.set_series(_tr("fit_of").format(p0.name), series)
         elif mode == 1:
             y_pred, _, _ = predict_probe(
                 m.expr, m.params, p0,
@@ -1168,7 +1204,7 @@ class SymRegDialog(QtWidgets.QDialog):
             r = p0.y - y_pred
             w = (p0.L_inv @ r) if p0.L_inv is not None else (r / p0.sigma if p0.sigma is not None else r)
             self.preview_canvas.set_series(
-                f"Whitened Residuals ({p0.name})",
+                f"{_tr('pv_res')} ({p0.name})",
                 [("L⁻¹(y - ŷ)", p0.X[0], w, None, "#1976d2", False)],
                 hline=0.0,
             )
@@ -1177,7 +1213,7 @@ class SymRegDialog(QtWidgets.QDialog):
             zg = np.linspace(0.0, zmax, 160)
             _, q, weff, _ = cosmology_diagnostics(m.expr, m.params, zg, m.model_mode, m.constraints)
             self.preview_canvas.set_series(
-                "Cosmology: q(z) & w_eff(z)",
+                _tr("pv_qw"),
                 [
                     ("q(z) deceleration", zg, q, None, "#e53935", True),
                     ("w_eff(z)", zg, weff, None, "#1976d2", True),
@@ -1250,11 +1286,11 @@ class SymRegDialog(QtWidgets.QDialog):
         if m is None or self._result is None:
             return
         cfg = self._result.config
-        script = "\n".join([
+        cosmo = m.model_mode in (MODE_EZ, MODE_E2Z)
+        lines = [
             "# %% SciDAVis Physics-Informed Symbolic Regression — Reproducible Recipe",
             "import numpy as np",
             "import symreg",
-            "from symreg.cosmology import build_joint_cosmology, evaluate_cosmology_baselines",
             "",
             f"# Discovered formula : {m.formula_math(False)}",
             f"# Fitted parameters  : {m.params.tolist()}",
@@ -1265,12 +1301,26 @@ class SymRegDialog(QtWidgets.QDialog):
             "expr = symreg.parse_template(%r, %r)" % (m.formula_math(False), cfg.var_names),
             "params = np.array(%r, dtype=float)" % (m.params.tolist(),),
             "print('LaTeX:', symreg.format_expr(expr, %r, params, style='latex'))" % (cfg.var_names,),
-            "",
-            "# %% Evaluate cosmology diagnostics (E(z), q(z), w_eff(z), Om(z))",
-            "z = np.linspace(0.0, 2.5, 200)",
-            f"Ez, qz, weff, omz = symreg.cosmology_diagnostics(expr, params, z, model_mode={m.model_mode}, constraints={m.constraints})",
-            "print('q(0) =', round(float(qz[0]), 4), 'w_eff(0) =', round(float(weff[0]), 4))",
-        ])
+        ]
+        if cosmo:
+            lines += [
+                "",
+                "# %% Evaluate cosmology diagnostics (E(z), q(z), w_eff(z), Om(z))",
+                "z = np.linspace(0.0, 2.5, 200)",
+                f"Ez, qz, weff, omz = symreg.cosmology_diagnostics(expr, params, z, model_mode={m.model_mode}, constraints={m.constraints})",
+                "print('q(0) =', round(float(qz[0]), 4), 'w_eff(0) =', round(float(weff[0]), 4))",
+            ]
+        elif self._probes:
+            x = self._probes[0].X[0]
+            lines += [
+                "",
+                "# %% Evaluate the formula on the range of the data",
+                f"x = np.linspace({float(np.min(x))!r}, {float(np.max(x))!r}, 200)",
+                "probe = symreg.ProbeData(name='curve', X=x, y=np.zeros_like(x))",
+                f"y = symreg.predict_probe(expr, params, probe, model_mode={m.model_mode}, constraints={m.constraints})[0]",
+                "print('y(%g) = %g, y(%g) = %g' % (x[0], y[0], x[-1], y[-1]))",
+            ]
+        script = "\n".join(lines)
         try:
             note = __main__.newNote("SymReg_Recipe.py")
             note.setText(script)

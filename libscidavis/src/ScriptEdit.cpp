@@ -149,7 +149,7 @@ void ScriptEdit::customEvent(QEvent *e)
     if (e->type() == SCRIPTING_CHANGE_EVENT) {
         scriptingChangeEvent((ScriptingChangeEvent *)e);
         d_highlighter->setLanguage(scriptEnv->objectName());
-        myScript->deleteLater();
+        myScript->release();
         myScript = scriptEnv->newScript("", this, objectName());
         connect(myScript, SIGNAL(error(const QString &, const QString &, int)), this,
                 SLOT(insertErrorMsg(const QString &)));

@@ -318,13 +318,77 @@ PythonScripting::PythonScripting(ApplicationWindow *parent, bool batch)
     d_initialized = true;
 }
 
-void PythonScripting::redirectStdIO()
+namespace {
+//! environments that were made sys.stdout, the newest one last
+QList<PythonScripting *> outputEnvs;
+
+//! the existing Python wrapper of a QObject (new reference) or nullptr
+PyObject *wrapperOf(QObject *obj)
+{
+    if (!sipAPI_scidavis)
+        return nullptr;
+    const sipTypeDef *type = sipFindType(obj->metaObject()->className());
+    PyObject *w = type ? sipGetPyObject(obj, type) : nullptr;
+    Py_XINCREF(w);
+    return w;
+}
+} // namespace
+
+void PythonScripting::takeOutput()
 {
     // Redirect output to the print(const QString&) signal.
     // Also see method write(const QString&) and Python documentation on
     // sys.stdout and sys.stderr.
+    outputEnvs.removeAll(this);
+    outputEnvs.append(this);
     setQObject(this, "stdout", sys);
     setQObject(this, "stderr", sys);
+}
+
+void PythonScripting::redirectStdIO()
+{
+    takeOutput();
+}
+
+void PythonScripting::detachOutput(QObject *obj)
+{
+    PyObject *w = wrapperOf(obj);
+    if (!w)
+        return;
+    for (const char *name : { "stdout", "stderr" }) {
+        if (PySys_GetObject(name) != w)
+            continue;
+        PyObject *next = nullptr;
+        if (!outputEnvs.isEmpty() && outputEnvs.last() != obj)
+            next = sipConvertFromType(outputEnvs.last(), sipFindType("PythonScripting"), nullptr);
+        if (!next) {
+            PyErr_Clear();
+            next = PySys_GetObject(name[3] == 'o' ? "__stdout__" : "__stderr__"); // borrowed
+            if (!next)
+                next = Py_None; // print() to None does nothing
+            Py_INCREF(next);
+        }
+        PySys_SetObject(name, next);
+        Py_DECREF(next);
+    }
+    sipSimpleWrapper *self = reinterpret_cast<sipSimpleWrapper *>(w);
+    sipInstanceDestroyedEx(&self);
+    Py_DECREF(w);
+}
+
+void PythonScripting::keepNewOutput(PyObject *&saved)
+{
+    if (outputEnvs.isEmpty() || outputEnvs.last() == this)
+        return;
+    PyObject *mine = wrapperOf(this);
+    if (mine && mine == saved) {
+        if (PyObject *w = sipConvertFromType(outputEnvs.last(), sipFindType("PythonScripting"), nullptr)) {
+            Py_DECREF(saved);
+            saved = w;
+        } else
+            PyErr_Clear();
+    }
+    Py_XDECREF(mine);
 }
 
 bool PythonScripting::initialize()
@@ -333,13 +397,13 @@ bool PythonScripting::initialize()
         return false;
     Gil gil;
 
-    if (!d_parent->batchMode()) {
-        // Redirect output to the print(const QString&) signal.
-        // Also see method write(const QString&) and Python documentation on
-        // sys.stdout and sys.stderr.
-        setQObject(this, "stdout", sys);
-        setQObject(this, "stderr", sys);
-    }
+    // A program started with "-x script" writes to the real stdout / stderr. That holds for its whole
+    // life: an environment made later by a change of the language must not take the output away.
+    static bool keepStdio = false;
+    if (d_parent->batchMode())
+        keepStdio = true;
+    if (!keepStdio)
+        takeOutput();
     bool initialized;
     initialized = loadInitFile(QDir::homePath() + "/scidavisrc");
     if (!initialized)
@@ -371,6 +435,8 @@ PythonScripting::~PythonScripting()
 {
     if (Py_IsInitialized()) {
         Gil gil;
+        outputEnvs.removeAll(this);
+        detachOutput(this);
         Py_XDECREF(globals);
         Py_XDECREF(math);
         Py_XDECREF(sys);
