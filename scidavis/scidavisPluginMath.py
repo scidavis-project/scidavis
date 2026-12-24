@@ -1,6 +1,7 @@
 """Numeric functions shared by the plugins (no GUI; numpy and scipy only).
 
 Expression   a formula typed by the user: only arithmetic and known functions, never arbitrary code
+PythonModel  a Python function typed by the user as a model for fit_models: any code, run on request only
 fit_models   least squares for one or several data sets with shared parameters, bands of the curve
 propagate    error of a calculated value, linear or Monte Carlo
 Unit         dimensions of a formula from the units of its variables
@@ -81,6 +82,105 @@ class Expression:
             return ev(self.tree)
 
 
+class PythonModel:
+    """def f(x, a, b=2): ... as a model: names() are x and the parameters, defaults their start values.
+
+    The code is run here, with all rights of the program. The last function of the text is the model;
+    np and the names of numpy.* that formulas have (exp, sin, pi ...) are ready. The function gets x as an array;
+    if it can only work with one number, it is called for each point. tick(), if set, is called before each call."""
+
+    step = 1e-4     # relative step of the derivatives: results of solvers and integrals are not smooth to 1e-8
+
+    def __init__(self, text):
+        self.text = text
+        self.tick = None
+        self._pointwise = False
+        try:
+            tree = ast.parse(text, "<function>")
+        except (SyntaxError, ValueError) as e:
+            raise ValueError("line %s: %s" % (getattr(e, "lineno", None) or "?", getattr(e, "msg", e))) from None
+        funcs = [n.name for n in tree.body if isinstance(n, ast.FunctionDef)]
+        if not funcs:
+            raise ValueError("no function: write def f(x, a, b): ...")
+        self.name = funcs[-1]
+        ns = {k: v for k, v in FUNCTIONS.items() if k not in ("min", "max")}     # Python has its own
+        ns.update({**CONSTANTS, "np": np, "numpy": np, "math": math, "__name__": "fit_function"})
+        try:
+            exec(compile(tree, "<function>", "exec"), ns)
+        except Exception as e:
+            raise ValueError(self._where(e)) from None
+        self.f = ns[self.name]
+        args = next(n for n in reversed(tree.body) if isinstance(n, ast.FunctionDef) and n.name == self.name).args
+        if args.vararg or args.kwarg or args.kwonlyargs or args.posonlyargs:
+            raise ValueError("%s: only plain arguments, def %s(x, a, b)" % (self.name, self.name))
+        names = [a.arg for a in args.args]
+        if len(names) < 2 or names[0] != "x":
+            raise ValueError("%s: the first argument is x, the others are the parameters" % self.name)
+        self._names = names
+        self.defaults = {}
+        values = self.f.__defaults__ or ()
+        for n, v in zip(names[len(names) - len(values):], values):
+            try:
+                self.defaults[n] = float(v)
+            except (TypeError, ValueError):
+                raise ValueError("%s: the start value of %s is not a number" % (self.name, n)) from None
+
+    @staticmethod
+    def _where(e):
+        line, tb = None, e.__traceback__
+        while tb is not None:
+            if tb.tb_frame.f_code.co_filename == "<function>":
+                line = tb.tb_lineno
+            tb = tb.tb_next
+        return "%s%s: %s" % ("line %d: " % line if line else "", type(e).__name__, e)
+
+    def names(self):
+        return list(self._names)
+
+    def signature(self):
+        return "%s(%s)" % (self.name, ", ".join(self._names))
+
+    def _points(self, x, p):
+        out = np.empty(x.size)
+        for i, v in enumerate(x.ravel()):
+            if self.tick is not None and i % 50 == 0:
+                self.tick()
+            out[i] = self.f(float(v), **p)
+        return out.reshape(x.shape)
+
+    def __call__(self, x, **p):
+        if self.tick is not None:
+            self.tick()
+        x = np.asarray(x, float)
+        p = {k: float(v) for k, v in p.items()}
+        with np.errstate(all="ignore"):
+            try:
+                if self._pointwise:
+                    return self._points(x, p)
+                try:
+                    y = np.asarray(self.f(x.copy(), **p), float)      # the function may change its x
+                    if y.shape not in ((), x.shape):
+                        raise TypeError("the function gives %s values for %s points" % (y.shape, x.shape))
+                    return y
+                except (TypeError, ValueError):       # if x > 0, math.exp(x), quad(..., 0, x)
+                    try:
+                        y = self._points(x, p)
+                    except (TypeError, ValueError):
+                        y = None
+                    if y is None:
+                        raise                         # the error of the call with the array says more
+                    self._pointwise = True
+                    return y
+            except (Cancelled, KeyboardInterrupt):
+                raise
+            except Exception as e:
+                raise ValueError(self._where(e)) from None
+
+
+class Cancelled(Exception):
+    """Raised by PythonModel.tick to stop a fit."""
+
+
 # ---- error propagation -------------------------------------------------------------------------
 def propagate(expr, values, errors, method="linear", samples=20000, seed=1):
     """(f, sigma_f) for independent errors. values/errors: {name: array or number}.
@@ -130,7 +230,7 @@ class FitResult:
         y = self.predict(i, x)
         J = np.zeros((x.size, len(self.free)))
         for k, j in enumerate(self.free):
-            h = max(abs(self.full[j]) * 1e-6, 1e-3 * self.errors[j] if np.isfinite(self.errors[j]) else 0, 1e-12)
+            h = max(abs(self.full[j]) * getattr(self.model, "step", 1e-6), 1e-3 * self.errors[j] if np.isfinite(self.errors[j]) else 0, 1e-12)
             keep = self.full[j]
             self.full[j] = keep + h
             up = self.predict(i, x)
@@ -147,14 +247,15 @@ class FitResult:
 
 
 def fit_models(formula, data, params, scale_errors=None):
-    """Fit y = formula(x; params) to several data sets at once.
+    """Fit y = formula(x; params) to several data sets at once. formula: text, Expression or PythonModel.
 
     data: [(x, y, err or None), ...]; params: [{"name", "value" (number or one per data set),
     "shared": bool, "fixed": bool, "min", "max"}, ...]. Parameters that are not shared get a value for
     each data set (named a_1, a_2 ...). With errors the residuals are weighted by 1/err.
     scale_errors: multiply the parameter errors by sqrt(chi2/dof); default: only without err columns."""
     from scipy.optimize import least_squares
-    model = formula if isinstance(formula, Expression) else Expression(formula)
+    model = Expression(formula) if isinstance(formula, str) else formula
+    step = getattr(model, "step", None)
     pnames = [p["name"] for p in params]
     missing = [n for n in model.names() if n != "x" and n not in pnames]
     if missing:
@@ -210,7 +311,7 @@ def fit_models(formula, data, params, scale_errors=None):
     bounded = np.isfinite(lo[free]).any() or np.isfinite(hi[free]).any()
     sol = least_squares(residuals, start, bounds=(lo[free], hi[free]) if bounded else (-np.inf, np.inf),
                         method="trf" if bounded else "lm", x_scale="jac" if bounded else 1.0,
-                        xtol=1e-12, ftol=1e-12, gtol=1e-12, max_nfev=20000)
+                        diff_step=step, xtol=1e-12, ftol=1e-12, gtol=1e-12, max_nfev=20000)
     r.full[free] = sol.x
     r.converged = bool(sol.success)
     r.message = sol.message
@@ -221,7 +322,7 @@ def fit_models(formula, data, params, scale_errors=None):
     # to see that two parameters do the same); a direction without information gives infinite errors
     J = np.empty((npts, len(free)))
     for k, j in enumerate(free):
-        h = max(abs(r.full[j]) * 1e-5, 1e-8)
+        h = max(abs(r.full[j]) * (step or 1e-5), 1e-8)
         q = r.full[free]
         up, dn = q.copy(), q.copy()
         up[k] += h

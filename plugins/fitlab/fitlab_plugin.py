@@ -1,6 +1,6 @@
 """Fit workbench: data sets, function and parameters on the left, live plot with residuals on the right."""
 import numpy as np
-from PyQt6 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtGui, QtWidgets
 
 import scidavisPluginMath as pm
 import scidavisPluginUi as ui
@@ -19,6 +19,53 @@ MODELS = [
     (("Damped oscillation", "Затухаючі коливання", "Затухающие колебания"), "y0 + A*exp(-x/t)*sin(2*pi*f*x + phi)"),
     (("Michaelis-Menten", "Міхаеліса — Ментен", "Михаэлиса — Ментен"), "V*x/(K + x)"),
 ]
+
+
+PYTHON = "python"       # data of the entry "Python function" in the list of functions
+TEMPLATE = {
+    "en": """# x is an array of the data, the other arguments are the parameters (= start value)
+def f(x, a=1, t=2):
+    return a*np.exp(-x/t)
+""",
+    "uk": """# x - масив даних, решта аргументів - параметри (= початкове значення)
+def f(x, a=1, t=2):
+    return a*np.exp(-x/t)
+""",
+    "ru": """# x - массив данных, остальные аргументы - параметры (= начальное значение)
+def f(x, a=1, t=2):
+    return a*np.exp(-x/t)
+"""}
+
+
+class Progress:
+    """Keeps the window alive during a slow Python function and lets the user stop the fit."""
+
+    def __init__(self, parent):
+        self.parent, self.box = parent, None
+        self.clock = QtCore.QElapsedTimer()
+        self.clock.start()
+        self.last = 0
+
+    def __call__(self):
+        now = self.clock.elapsed()
+        if now - self.last < 100:
+            return
+        self.last = now
+        if self.box is None and now > 700:
+            self.box = QtWidgets.QProgressDialog(T("Calculating...", "Обчислення...", "Вычисление..."),
+                                                 T("Stop", "Зупинити", "Остановить"), 0, 0, self.parent)
+            self.box.setWindowModality(Qt.WindowModality.ApplicationModal)
+            self.box.setMinimumDuration(0)
+            self.box.show()
+        if self.box is not None:
+            QtWidgets.QApplication.processEvents()
+            if self.box.wasCanceled():
+                raise pm.Cancelled(T("Stopped.", "Зупинено.", "Остановлено."))
+
+    def close(self):
+        if self.box is not None:
+            self.box.close()
+            self.box.deleteLater()
 
 
 def guess(formula, sets):
@@ -71,6 +118,7 @@ class FitDialog(QtWidgets.QDialog):
         self.setWindowTitle(T("Fit workbench", "Майстерня підгонки", "Мастерская подгонки"))
         self.resize(1080, 680)
         self.sets, self.result, self.values = [], None, {}
+        self.py = None      # the applied Python function
         self.filling = False
         lay = QtWidgets.QHBoxLayout(self)
         left = QtWidgets.QVBoxLayout()
@@ -102,6 +150,40 @@ class FitDialog(QtWidgets.QDialog):
         self.formula.setObjectName("formula")
         form.addRow(self.model)
         form.addRow("y(x) =", self.formula)
+        self.formula_label = form.labelForField(self.formula)
+        self.model.addItem(T("Python function", "Функція Python", "Функция Python"), PYTHON)
+        self.code_box = QtWidgets.QWidget()
+        v = QtWidgets.QVBoxLayout(self.code_box)
+        v.setContentsMargins(0, 0, 0, 0)
+        self.code = QtWidgets.QPlainTextEdit(sp.tr(TEMPLATE))
+        self.code.setObjectName("code")
+        self.code.setFont(QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.SystemFont.FixedFont))
+        self.code.setTabStopDistance(4 * self.code.fontMetrics().horizontalAdvance(" "))
+        self.code.setLineWrapMode(QtWidgets.QPlainTextEdit.LineWrapMode.NoWrap)
+        self.code.setMinimumHeight(130)
+        self.code.setToolTip(T(
+            "np and scipy are available. The code runs with your rights when you press \"Apply the function\" or \"Fit\".\n"
+            "For solve_ivp set rtol=1e-8: with its usual accuracy the errors of the parameters are not reliable.",
+            "Доступні np і scipy. Код виконується з вашими правами після «Застосувати функцію» або «Підігнати».\n"
+            "Для solve_ivp задайте rtol=1e-8: зі звичайною точністю похибки параметрів ненадійні.",
+            "Доступны np и scipy. Код выполняется с вашими правами после «Применить функцию» или «Подогнать».\n"
+            "Для solve_ivp задайте rtol=1e-8: с обычной точностью погрешности параметров ненадёжны."))
+        v.addWidget(self.code)
+        row = QtWidgets.QHBoxLayout()
+        v.addLayout(row)
+        self.b_apply = QtWidgets.QPushButton(T("&Apply the function", "&Застосувати функцію", "&Применить функцию"))
+        self.b_apply.setObjectName("applyFunction")
+        b_open = QtWidgets.QPushButton(T("Open...", "Відкрити...", "Открыть..."))
+        b_save = QtWidgets.QPushButton(T("Save...", "Зберегти...", "Сохранить..."))
+        for b in (self.b_apply, b_open, b_save):
+            b.setAutoDefault(False)
+            row.addWidget(b)
+        form.addRow(self.code_box)
+        self.code_box.hide()
+        self.b_apply.clicked.connect(self.apply_code)
+        b_open.clicked.connect(self.open_code)
+        b_save.clicked.connect(self.save_code)
+        self.code.textChanged.connect(self.code_edited)
         left.addWidget(box)
 
         self.params = QtWidgets.QTableWidget(0, 7)
@@ -202,9 +284,67 @@ class FitDialog(QtWidgets.QDialog):
         self.values = {}
         self.fill_params()
 
+    # ---- the Python function
+    def python(self):
+        return self.model.currentData() == PYTHON
+
+    def code_edited(self):
+        """Half-typed code is never run: the old function is dropped until the new one is applied."""
+        self.py = None
+        self.fill_params()
+
+    def apply_code(self):
+        try:
+            self.py = pm.PythonModel(self.code.toPlainText())
+        except ValueError as e:
+            self.py = None
+            self.fill_params()
+            self.msg.setText(str(e))
+            return False
+        self.fill_params()
+        return True
+
+    FILTER = "Python (*.py)"
+
+    def open_code(self):
+        path, _ = QtWidgets.QFileDialog.getOpenFileName(self, self.windowTitle(), "", self.FILTER)
+        if path:
+            try:
+                with open(path, encoding="utf-8-sig") as f:
+                    self.code.setPlainText(f.read())
+            except (OSError, ValueError) as e:
+                self.msg.setText(str(e))
+
+    def save_code(self):
+        path, _ = QtWidgets.QFileDialog.getSaveFileName(self, self.windowTitle(), "function.py", self.FILTER)
+        if path:
+            try:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(self.code.toPlainText())
+            except OSError as e:
+                self.msg.setText(str(e))
+
+    def function(self):
+        """What is fitted: the applied Python function or the formula."""
+        if not self.python():
+            return pm.Expression(self.formula.text())
+        if self.py is None:
+            raise ValueError(T("Press \"Apply the function\".", "Натисніть «Застосувати функцію».", "Нажмите «Применить функцию»."))
+        return self.py
+
+    def title(self):
+        return "y = " + (self.py.signature() if self.python() and self.py is not None else self.formula.text())
+
     # ---- function and parameters
     def model_changed(self, *_):
         f = self.model.currentData()
+        for w in (self.formula, self.formula_label):
+            w.setVisible(f != PYTHON)
+        self.code_box.setVisible(f == PYTHON)
+        if f == PYTHON:
+            self.values = {}
+            self.fill_params()
+            return
         if f:
             self.formula.setText(f)
             self.values = {}
@@ -213,22 +353,23 @@ class FitDialog(QtWidgets.QDialog):
     def formula_edited(self, *_):
         i = self.model.findData(self.formula.text())
         self.model.blockSignals(True)
-        self.model.setCurrentIndex(i if i >= 0 else self.model.count() - 1)
+        self.model.setCurrentIndex(i if i >= 0 else self.model.findData(""))
         self.model.blockSignals(False)
         self.fill_params()
 
     def fill_params(self):
         self.result = None
         try:
-            names = [n for n in pm.Expression(self.formula.text()).names() if n != "x"]
+            names = [n for n in self.function().names() if n != "x"]
         except ValueError as e:
             self.msg.setText(str(e))
-            self.b_fit.setEnabled(False)
+            self.b_fit.setEnabled(self.python())      # "Fit" applies the function first
+            self.draw()
             return
         self.b_fit.setEnabled(True)
         self.msg.setText("")
         try:
-            start = guess(self.formula.text(), self.data())
+            start = dict(self.py.defaults) if self.python() else guess(self.formula.text(), self.data())
         except (ValueError, np.linalg.LinAlgError):
             start = {}
         old = {p["name"]: p for p in self.read_params(strict=False)}
@@ -282,16 +423,25 @@ class FitDialog(QtWidgets.QDialog):
 
     # ---- fit
     def fit(self):
+        if self.python() and self.py is None and not self.apply_code():
+            return
+        tick = Progress(self) if self.python() else None
         QtWidgets.QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            r = pm.fit_models(self.formula.text(), self.data(), self.read_params(), True if self.scale.isChecked() else None)
-        except (ValueError, np.linalg.LinAlgError) as e:
+            f = self.function()
+            if tick:
+                f.tick = tick
+            r = pm.fit_models(f, self.data(), self.read_params(), True if self.scale.isChecked() else None)
+        except (ValueError, np.linalg.LinAlgError, pm.Cancelled) as e:
             self.result = None
             self.msg.setText(str(e))
             self.draw()
             return
         finally:
             QtWidgets.QApplication.restoreOverrideCursor()
+            if tick:
+                f.tick = None
+                tick.close()
         self.result = r
         self.filling = True
         for row in range(self.params.rowCount()):
@@ -357,13 +507,14 @@ class FitDialog(QtWidgets.QDialog):
             else:
                 try:      # the curve for the start values
                     p = {q["name"]: q["value"] for q in self.read_params()}
-                    yy = np.broadcast_to(pm.Expression(self.formula.text())(x=xx, **p), xx.shape)
+                    yy = np.broadcast_to(self.function()(x=xx, **p), xx.shape)
                     lo, hi = np.nanmin(y), np.nanmax(y)
                     d = (hi - lo) or 1.0
                     yy = np.where((yy > lo - d) & (yy < hi + d), yy, np.nan)   # a bad start must not squeeze the data
                     series.append({"x": xx, "y": yy, "kind": "-", "color": "#999999"})
-                except (ValueError, KeyError):
-                    pass
+                except (ValueError, KeyError) as e:
+                    if self.python() and self.py is not None:
+                        self.msg.setText(str(e))
         panels = [{"series": series, "weight": 3}]
         if res:
             lo = min(float(s["x"].min()) for s in res)
@@ -373,7 +524,7 @@ class FitDialog(QtWidgets.QDialog):
         self.view.set_panels(panels)
 
     def latex(self):
-        QtWidgets.QApplication.clipboard().setText(pm.latex_table(self.result, "y = " + self.formula.text()))
+        QtWidgets.QApplication.clipboard().setText(pm.latex_table(self.result, self.title()))
         self.msg.setText(T("The LaTeX table is in the clipboard.", "Таблиця LaTeX у буфері обміну.", "Таблица LaTeX в буфере обмена."))
 
     def output(self):

@@ -4,6 +4,10 @@
 - Tables: every other row is shaded.
 - Symbolic regression: numbers chosen by the search count as fitted constants in AICc, BIC and MDL (the rank of the Jacobian); the bank of textbook forms can be switched off (seed_bank="none").
 - Symbolic regression: PySR as an optional search engine. It runs in its own Python, a virtual environment `.venv` next to the project file (or a chosen folder), and sees only the packages of that environment; its formulas are refitted and scored by SciDAVis. Only y = f(x) from a table, with errors or a covariance matrix.
+- Figure style: more ready styles (two columns of a journal, minimal, graph paper, slides on a dark background) and your own ones: change font, sizes, colours, grid, frame and background, or take them from the active graph, and save. Your styles are files in `graph-styles` next to the program; they can be exported and imported.
+- Fit workbench: a Python function `def f(x, a, b=2)` as the model, for what a formula cannot say: differential equations, integrals, conditions. It runs only on "Apply the function" or "Fit"; a slow fit can be stopped.
+- Scripts: Layer has setAxesColor(), axisColor(), axisFont(), axisTitleFont(), axesLinewidth(), setAxesLinewidth(), frameWidth(), canvasColor(), backgroundColor().
+- Export: a graph window whose layers have the same background is exported without a white border.
 - Fixes: Error propagation lost unit prefixes: U [V] / I [mA] was labelled as ohms. The written unit is kept (V mA^-1); adding values with different prefixes, and functions of values in deg, % or mV/V, are refused.
 - Fixes: A script could crash the program when it created a table while no window was open in the work area.
 

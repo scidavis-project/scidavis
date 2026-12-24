@@ -826,7 +826,17 @@ void MultiLayer::exportPainter(QPainter &painter, bool keepAspect, QRect rect, Q
     painter.scale((double)size.width() / (double)rect.width(),
                   (double)size.height() / (double)rect.height());
 
-    painter.fillRect(rect, widget()->palette().brush(backgroundRole()));
+    // the page is white; layers that all have one background get it too, without a white border
+    QColor page;
+    for (int i = 0; i < (int)graphsList.count(); i++) {
+        const QColor c = ((Graph *)graphsList.at(i))->plotWidget()->paletteBackgroundColor();
+        if (c.alpha() < 255 || (i > 0 && c != page)) {
+            page = QColor();
+            break;
+        }
+        page = c;
+    }
+    painter.fillRect(rect, page.isValid() ? QBrush(page) : widget()->palette().brush(backgroundRole()));
 
     for (int i = 0; i < (int)graphsList.count(); i++) {
         Graph *gr = (Graph *)graphsList.at(i);

@@ -1110,6 +1110,40 @@ public:
   void setFrame(int width = 1, const QColor& color = QColor(Qt::black));
   void setBackgroundColor(const QColor& color);
   void setCanvasBackground(const QColor& color) /PyName=setCanvasColor/;
+  // the look of the plot, for figure styles
+  int frameWidth();
+%MethodCode
+	sipRes = sipCpp->plotWidget()->lineWidth();
+%End
+  void setAxesColor(const QColor& color); // axes, their numbers and titles, the title of the plot
+%MethodCode
+	QStringList l;
+	for (int i = 0; i < 4; i++)
+		l << COLORNAME(*a0);
+	sipCpp->setAxesColors(l);
+	sipCpp->setAxesNumColors(l);
+	sipCpp->setXAxisTitleColor(*a0);
+	sipCpp->setYAxisTitleColor(*a0);
+	sipCpp->setRightAxisTitleColor(*a0);
+	sipCpp->setTopAxisTitleColor(*a0);
+	sipCpp->setTitleColor(*a0);
+%End
+  QColor axisColor(int axis);
+  QFont axisFont(int axis);
+  QFont axisTitleFont(int axis);
+  void setAxesLinewidth(int width);
+  int axesLinewidth();
+%MethodCode
+	sipRes = sipCpp->plotWidget()->axesLinewidth();
+%End
+  QColor canvasColor();
+%MethodCode
+	sipRes = new QColor(sipCpp->plotWidget()->canvasBackground().color());
+%End
+  QColor backgroundColor();
+%MethodCode
+	sipRes = new QColor(sipCpp->plotWidget()->paletteBackgroundColor());
+%End
 
   void showGrid(int);
   void showGrid();
