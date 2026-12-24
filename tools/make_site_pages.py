@@ -106,6 +106,44 @@ l.setAxisTitle(0, r"$y(t)$")</pre>
 <p>Use a raw string (<code>r"..."</code>) so that backslashes are kept. The nonlinear fit example sets the title <code>Nonlinear fit: $y=A\\,e^{-t/\\tau}\\cos(\\omega t+\\varphi)+c$</code>; see the <a href="nonlinear-fit.html">fit guide</a>.</p>
 <p>When the figure is ready, <a href="export-figures.html">export it as PDF or SVG</a> with the width of your journal column.</p>
 <p><a class="btn dl" href="%(R)s/releases/latest">Download SciDAVis</a></p>"""),
+  dict(slug="plugins", nav="Plugins", title="SciDAVis plugins: fit workbench, peak fitting, error propagation, batch fit, symbolic regression",
+   desc="SciDAVis 3.6 has plugins: fit workbench, peak fitting, error propagation with units, batch fit of many files, figure style and panel labels, symbolic regression. Write your own in Python.",
+   h1="SciDAVis plugins", img=("img/console-en.png","SciDAVis 3 with a graph, the IPython console and the side panel"),
+   body="""
+<p>Since version 3.6 SciDAVis has <b>plugins</b>: a plugin is a folder with a <code>plugin.json</code> file and Python code. The program does not have to be rebuilt to add, change or remove one. Plugins add entries to the <b>Analysis</b> menu (or to <b>Scripting &rarr; Plugins</b>) and are ordinary Python with numpy, scipy and PyQt6, which are bundled with the program.</p>
+<h2>Plugins that come with SciDAVis</h2>
+<table>
+<tr><th>Plugin</th><th>What it does</th></tr>
+<tr><td><b>Fit workbench</b></td><td>Fit on one screen: several data sets with shared parameters, residuals, confidence and prediction bands, a table of the result in LaTeX. See also <a href="nonlinear-fit.html">nonlinear fitting</a>.</td></tr>
+<tr><td><b>Peak fitting</b></td><td>Finds peaks and fits them together with the baseline: Gauss, Lorentz, pseudo-Voigt. Peaks are added and removed with the mouse.</td></tr>
+<tr><td><b>Error propagation</b></td><td>Calculates a column from a formula together with its error (by derivatives or Monte Carlo) and checks the units, given as <code>[unit]</code> in the column comments.</td></tr>
+<tr><td><b>Batch fit of files</b></td><td>Fits the same function to many text files and collects the parameters in one table.</td></tr>
+<tr><td><b>Figure style and panel labels</b></td><td>Applies fonts and lines for print to the active graph, writes the units of the columns into the axis titles and labels the panels (a), (b), (c). See <a href="export-figures.html">exporting figures</a>.</td></tr>
+<tr><td><b>Symbolic regression</b></td><td>Physics-informed search for an analytical formula for the data, with dimensional analysis, covariance matrices and physical priors. A native C++/GSL accelerator is used when its DLL is present.</td></tr>
+</table>
+<h2>Managing plugins</h2>
+<p>Open <b>Scripting &rarr; Plugins &rarr; Manage plugins</b>. There you can switch plugins on and off, install one from a zip file and remove it. Updating the program keeps the plugins you installed. A plugin is code that runs with your rights, so install only plugins you trust.</p>
+<h2>Write your own</h2>
+<p>A plugin lives in <code>plugins/&lt;id&gt;/</code> next to the program. The program reads only <code>plugin.json</code> at start; the code is imported when a menu entry of the plugin is chosen.</p>
+<pre>{
+  "id": "hello",
+  "name": {"en": "Hello", "uk": "Привіт"},
+  "version": "1.0.0",
+  "scidavis": "3.5",
+  "module": "hello",
+  "description": {"en": "Shows the number of tables."},
+  "actions": [
+    {"id": "open", "menu": "analysis", "call": "show",
+     "text": {"en": "&amp;Hello..."}, "shortcut": "Ctrl+Alt+H"}
+  ]
+}</pre>
+<p>and <code>hello.py</code>:</p>
+<pre>import scidavisPlugins as sp
+
+def show():
+    sp.message(sp.tr({"en": "Tables: %%d"}, len(sp.tables())))</pre>
+<p>The helper module <code>scidavisPlugins</code> offers <code>tables()</code>, <code>table(name)</code>, <code>column_values()</code>, <code>add_column()</code>, <code>main_window()</code> (a parent for dialogs), <code>tr()</code> for translated texts and <code>message()</code>. The full description of the format and of building a plugin with a native DLL is in <a href="%(R)s/blob/main/plugins/README.md">plugins/README.md</a>; the sources of the bundled plugins are in <a href="%(R)s/tree/main/plugins">the plugins folder</a> and are good examples.</p>
+<p>Plugins use the same <a href="%(U)s#scripting">Python and IPython</a> that you can use in the console. <a class="btn dl" href="%(R)s/releases/latest">Download SciDAVis</a></p>"""),
  ],
 }
 
@@ -199,6 +237,7 @@ uk_body = f'''
 <li><a href="{U}nonlinear-fit.html">Нелінійна апроксимація: майстер і scipy</a></li>
 <li><a href="{U}export-figures.html">Експорт рисунків для статей</a></li>
 <li><a href="{U}latex-labels.html">Формули LaTeX у підписах графіків</a></li>
+<li><a href="{U}plugins.html">Плагіни SciDAVis: підгонка, піки, похибки, символьна регресія</a></li>
 </ul>
 <h2>Про проєкт</h2>
 <p>SciDAVis створено 2007 року як вільну альтернативу комерційним програмам аналізу даних; оригінальна команда розвивала його до версії 2.8 (2022). Далі проєкт веде Сергій М. Пономаренко (sergiokapone) за тією ж ліцензією (GNU GPL 2 або новіша). Формат файлів проєкту не змінився, тож старі проєкти відкриваються як раніше.</p>
