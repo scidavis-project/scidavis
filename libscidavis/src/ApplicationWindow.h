@@ -134,7 +134,10 @@ class AxesDialog;
 class ApplicationWindow : public SciDAVisObject<QMainWindow>, public scripted
 {
     Q_OBJECT
+    //! Path of the project file ("untitled" before the first save); read by the Python plugins.
+    Q_PROPERTY(QString projectFile READ projectFile)
 public:
+    QString projectFile() const { return projectname; }
     ApplicationWindow();
     ApplicationWindow(const QStringList &l);
     ~ApplicationWindow();

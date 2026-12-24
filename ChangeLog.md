@@ -3,6 +3,7 @@
 === Unreleased ===
 - Tables: every other row is shaded.
 - Symbolic regression: numbers chosen by the search count as fitted constants in AICc, BIC and MDL (the rank of the Jacobian); the bank of textbook forms can be switched off (seed_bank="none").
+- Symbolic regression: PySR as an optional search engine. It runs in its own Python, a virtual environment `.venv` next to the project file (or a chosen folder), and sees only the packages of that environment; its formulas are refitted and scored by SciDAVis. Only y = f(x) from a table, with errors or a covariance matrix.
 - Fixes: Error propagation lost unit prefixes: U [V] / I [mA] was labelled as ohms. The written unit is kept (V mA^-1); adding values with different prefixes, and functions of values in deg, % or mV/V, are refused.
 - Fixes: A script could crash the program when it created a table while no window was open in the work area.
 

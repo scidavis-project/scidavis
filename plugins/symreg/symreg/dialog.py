@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import __main__
 import math
+import os
 from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 from PyQt6 import QtCore, QtGui, QtWidgets
@@ -33,6 +34,7 @@ from .engine import (
     SearchStats,
     run_symbolic_regression,
 )
+from .external import ExternalError, find_environment, python_of, run_pysr, setup_commands
 from .native import (
     CONSTR_E0_EQ_1,
     CONSTR_MONO_DEC,
@@ -90,6 +92,39 @@ _STR = {
     "maxc": ("Max complexity", "Макс. сложность", "Макс. складність"),
     "crit": ("Criterion", "Критерий", "Критерій"),
     "backend": ("Backend", "Движок", "Рушій"),
+    "env": ("Python environment", "Окружение Python", "Середовище Python"),
+    "env_auto": (
+        "automatic: .venv next to the project",
+        "автоматически: .venv рядом с проектом",
+        "автоматично: .venv поруч із проєктом",
+    ),
+    "env_tip": (
+        "PySR runs in its own Python and sees only the packages of that environment, not the bundled ones.\n"
+        "Empty: the folder .venv (or venv) next to the project file.",
+        "PySR работает в своём Python и видит только пакеты этого окружения, а не встроенные.\n"
+        "Пусто: папка .venv (или venv) рядом с файлом проекта.",
+        "PySR працює у своєму Python і бачить лише пакети цього середовища, а не вбудовані.\n"
+        "Порожньо: тека .venv (або venv) поруч із файлом проєкту.",
+    ),
+    "env_missing": (
+        "No Python environment with PySR was found. Save the project, then run in a terminal:\n\n{0}\n\n"
+        "or choose the folder of another environment.",
+        "Не найдено окружение Python с PySR. Сохраните проект и выполните в терминале:\n\n{0}\n\n"
+        "или выберите папку другого окружения.",
+        "Не знайдено середовища Python із PySR. Збережіть проєкт і виконайте в терміналі:\n\n{0}\n\n"
+        "або виберіть теку іншого середовища.",
+    ),
+    "pysr_only": (
+        "PySR searches only for y = f(x) from a project table, without a template.",
+        "PySR ищет только y = f(x) по таблице проекта, без шаблона.",
+        "PySR шукає лише y = f(x) за таблицею проєкту, без шаблону.",
+    ),
+    "pysr_run": (
+        "PySR is running: {0:.0f} s (the first run also installs and compiles Julia packages)",
+        "PySR работает: {0:.0f} с (первый запуск ещё ставит и компилирует пакеты Julia)",
+        "PySR працює: {0:.0f} с (перший запуск ще встановлює та компілює пакети Julia)",
+    ),
+    "cancelled": ("Cancelled.", "Отменено.", "Скасовано."),
     "run": ("Discover Formulas", "Найти формулы", "Знайти формули"),
     "stop": ("Stop", "Стоп", "Стоп"),
     "load_cosmo": ("Import Probes to Project", "Импорт в таблицы проекта", "Імпорт у таблиці проєкту"),
@@ -125,6 +160,15 @@ def _main_window():
             return w
         best = best or w
     return best
+
+
+def _project_file() -> Optional[str]:
+    """Path of the open project, None if it was never saved."""
+    try:
+        p = str(__main__.app.property("projectFile") or "")
+    except Exception:
+        return None
+    return p if os.path.isfile(p) else None
 
 
 def _project_windows(cls_name: str):
@@ -533,13 +577,28 @@ class SymRegDialog(QtWidgets.QDialog):
         self.cb_backend = QtWidgets.QComboBox()
         has_cpp = native_available()
         self.cb_backend.addItems(
-            ["cpp_gsl (native DLL)" if has_cpp else "cpp_gsl (unavailable)", "python_scipy"]
+            ["cpp_gsl (native DLL)" if has_cpp else "cpp_gsl (unavailable)", "python_scipy", "PySR (.venv)"]
         )
+        self.ed_env = QtWidgets.QLineEdit()
+        self.ed_env.setPlaceholderText(_tr("env_auto"))
+        self.ed_env.setToolTip(_tr("env_tip"))
+        self.btn_env = QtWidgets.QPushButton("...")
+        self.btn_env.setFixedWidth(30)
+        self.btn_env.clicked.connect(self._choose_env)
+        self.env_row = QtWidgets.QWidget()
+        env_l = QtWidgets.QHBoxLayout(self.env_row)
+        env_l.setContentsMargins(0, 0, 0, 0)
+        env_l.addWidget(self.ed_env, 1)
+        env_l.addWidget(self.btn_env)
         sb_f.addRow(_tr("gens"), self.sp_gens)
         sb_f.addRow(_tr("pop"), self.sp_pop)
         sb_f.addRow(_tr("maxc"), self.sp_maxc)
         sb_f.addRow(_tr("crit"), self.cb_crit)
         sb_f.addRow(_tr("backend"), self.cb_backend)
+        self.lbl_env = QtWidgets.QLabel(_tr("env"))
+        sb_f.addRow(self.lbl_env, self.env_row)
+        self.cb_backend.currentIndexChanged.connect(self._on_backend_changed)
+        self._on_backend_changed()
         left.addWidget(sb_box)
 
         # Run / Stop & progress
@@ -633,6 +692,43 @@ class SymRegDialog(QtWidgets.QDialog):
     # ---- UI state helpers ----
     def _is_cosmo_mode(self) -> bool:
         return self.cb_mode.currentIndex() == 0
+
+    def _use_pysr(self) -> bool:
+        return self.cb_backend.currentIndex() == 2
+
+    def _on_backend_changed(self, _i: int = 0):
+        self.env_row.setVisible(self._use_pysr())
+        self.lbl_env.setVisible(self._use_pysr())
+        if self._use_pysr():
+            env = find_environment(_project_file())
+            self.ed_env.setPlaceholderText(str(env) if env else _tr("env_auto"))
+
+    def _choose_env(self):
+        start = self.ed_env.text().strip() or os.path.dirname(_project_file() or "")
+        d = QtWidgets.QFileDialog.getExistingDirectory(self, _tr("env"), start)
+        if d:
+            self.ed_env.setText(QtCore.QDir.toNativeSeparators(d))
+
+    def _run_pysr(self, probes: List[ProbeData], cfg: SearchConfig) -> Optional[SearchResult]:
+        """Search in the external Python; None after Stop."""
+        project = _project_file()
+        chosen = self.ed_env.text().strip()
+        env = chosen or find_environment(project)
+        python = python_of(env) if env else None
+        if python is None:
+            folder = os.path.dirname(project) if project else "<project folder>"
+            raise ExternalError(_tr("env_missing").format(setup_commands(folder)))
+        self.prog_bar.setRange(0, 0)  # busy: PySR does not report its progress
+
+        def tick(sec: float) -> bool:
+            self.lbl_status.setText(_tr("pysr_run").format(sec))
+            QtWidgets.QApplication.processEvents()
+            return not self._cancelled
+
+        try:
+            return run_pysr(probes, cfg, python, tick)
+        finally:
+            self.prog_bar.setRange(0, 100)
 
     def _on_mode_changed(self):
         cosmo = self._is_cosmo_mode()
@@ -746,7 +842,8 @@ class SymRegDialog(QtWidgets.QDialog):
         self.lbl_status.setText("Imported into project: " + ", ".join(created))
 
     def _build_probes_and_config(self) -> Tuple[List[ProbeData], SearchConfig]:
-        backend = "cpp_gsl" if self.cb_backend.currentIndex() == 0 else "python_scipy"
+        # PySR only proposes the formulas; they are refitted by the native code if it is there
+        backend = {0: "cpp_gsl", 1: "python_scipy"}.get(self.cb_backend.currentIndex(), "auto")
         repr_idx = self.cb_repr.currentIndex()
         model_mode = MODE_E2Z if repr_idx == 0 else (MODE_EZ if repr_idx == 1 else MODE_DIRECT)
 
@@ -841,6 +938,10 @@ class SymRegDialog(QtWidgets.QDialog):
             return
         try:
             probes, cfg = self._build_probes_and_config()
+            if self._use_pysr() and (
+                self._is_cosmo_mode() or cfg.model_mode != MODE_DIRECT or cfg.template != "[SLOT]"
+            ):
+                raise ValueError(_tr("pysr_only"))
         except Exception as e:
             QtWidgets.QMessageBox.warning(self, _tr("title"), str(e))
             return
@@ -871,7 +972,14 @@ class SymRegDialog(QtWidgets.QDialog):
                 QtWidgets.QApplication.processEvents()
                 return not self._cancelled
 
-            res = run_symbolic_regression(probes, cfg, progress_cb=cb)
+            if self._use_pysr():
+                res = self._run_pysr(probes, cfg)
+                if res is None:
+                    self.prog_bar.setValue(0)
+                    self.lbl_status.setText(_tr("cancelled"))
+                    return
+            else:
+                res = run_symbolic_regression(probes, cfg, progress_cb=cb)
             if "Flat LCDM" in baselines:
                 lcdm = baselines["Flat LCDM"]
                 res.baseline_chi2 = lcdm.chi2
