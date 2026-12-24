@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="https://scidavis-project.github.io/scidavis/img/logo.svg">
+<title>SciDAVis plugins: fit workbench, peak fitting, error propagation, batch fit, symbolic regression</title>
+<meta name="description" content="SciDAVis 3.6 has plugins: fit workbench, peak fitting, error propagation with units, batch fit of many files, figure style and panel labels, symbolic regression. Write your own in Python.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://scidavis-project.github.io/scidavis/plugins.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SciDAVis">
+<meta property="og:title" content="SciDAVis plugins: fit workbench, peak fitting, error propagation, batch fit, symbolic regression">
+<meta property="og:description" content="SciDAVis 3.6 has plugins: fit workbench, peak fitting, error propagation with units, batch fit of many files, figure style and panel labels, symbolic regression. Write your own in Python.">
+<meta property="og:url" content="https://scidavis-project.github.io/scidavis/plugins.html">
+<meta property="og:image" content="https://scidavis-project.github.io/scidavis/img/console-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SciDAVis plugins: fit workbench, peak fitting, error propagation, batch fit, symbolic regression", "description": "SciDAVis 3.6 has plugins: fit workbench, peak fitting, error propagation with units, batch fit of many files, figure style and panel labels, symbolic regression. Write your own in Python.", "inLanguage": "en", "mainEntityOfPage": "https://scidavis-project.github.io/scidavis/plugins.html", "dateModified": "2026-12-24", "image": "https://scidavis-project.github.io/scidavis/img/console-en.png", "author": {"@type": "Person", "name": "Sergiy M. Ponomarenko", "url": "https://github.com/sergiokapone"}, "about": {"@type": "SoftwareApplication", "name": "SciDAVis", "url": "https://scidavis-project.github.io/scidavis/"}}
+</script>
+<style>
+:root{--bg:#fff;--fg:#1d2430;--muted:#5b6678;--line:#e3e7ee;--accent:#0b6bcb;--accent2:#d55e00;--card:#f6f8fb}
+@media (prefers-color-scheme:dark){:root{--bg:#10141b;--fg:#e6eaf1;--muted:#9aa5b8;--line:#263041;--accent:#5aa9ff;--accent2:#ff9a4d;--card:#161c26}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:20px;height:56px}
+header.top b{font-size:18px}
+header.top nav{margin-left:auto;display:flex;gap:18px;font-size:15px;flex-wrap:wrap}
+header.top nav a{text-decoration:none;color:var(--muted)}
+header.top nav a:hover{color:var(--fg)}
+.hero{padding:56px 0 32px;text-align:center}
+.hero h1{font-size:44px;line-height:1.15;margin:0 0 12px}
+.hero p.lead{font-size:20px;color:var(--muted);max-width:720px;margin:0 auto 26px}
+.btn{display:inline-block;padding:12px 22px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;margin:4px}
+.btn.donate{background:#ffcc00;color:#000}
+.btn.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.small{font-size:14px;color:var(--muted)}
+.shot{margin:36px auto 0;max-width:960px}
+.shot img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.12);background:#fff}
+.shot figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+section{padding:44px 0;border-top:1px solid var(--line)}
+section h2{font-size:28px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font:14px/1.5 ui-monospace,Consolas,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:1fr}.hero h1{font-size:34px}header.top .wrap{height:auto;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}header.top nav{margin-left:0;flex-wrap:wrap;gap:6px 14px;font-size:14px}}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+code{font:14px ui-monospace,Consolas,monospace}
+.dd{position:relative}.dd>a{cursor:pointer}.dd .menu{display:none;position:absolute;right:0;top:100%;min-width:230px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:10;flex-direction:column}.dd:hover .menu,.dd:focus-within .menu{display:flex}.dd .menu a{padding:7px 10px;border-radius:6px;white-space:nowrap}.dd .menu a:hover{background:var(--card)}.crumbs{font-size:14px;color:var(--muted);margin:22px 0 0}.art{max-width:780px;margin:0 auto;padding:12px 20px 40px}.art h1{font-size:34px;line-height:1.2}.art h2{font-size:24px;margin-top:34px}.art img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px}.art table{border-collapse:collapse;width:100%;font-size:15px}.art th,.art td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.art th{background:var(--card)}.more ul{padding-left:20px}</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <img src="https://scidavis-project.github.io/scidavis/img/logo.svg" alt="SciDAVis logo" width="30" height="30"><b>SciDAVis 3</b>
+  <nav><a href="https://scidavis-project.github.io/scidavis/#tutorials">Tutorials</a><a href="https://scidavis-project.github.io/scidavis/#features">Features</a><a href="https://scidavis-project.github.io/scidavis/origin-alternative.html">Origin alternative</a><a href="https://scidavis-project.github.io/scidavis/nonlinear-fit.html">Fitting</a><a href="https://scidavis-project.github.io/scidavis/export-figures.html">Export</a><a href="https://scidavis-project.github.io/scidavis/latex-labels.html">LaTeX labels</a><a href="https://scidavis-project.github.io/scidavis/plugins.html">Plugins</a><a href="https://github.com/scidavis-project/scidavis">GitHub</a><a href="https://scidavis-project.github.io/scidavis/uk/" hreflang="uk" lang="uk">Українською</a></nav>
+</div></header>
+<main><div class="art">
+<p class="crumbs"><a href="https://scidavis-project.github.io/scidavis/">SciDAVis</a> &rsaquo; SciDAVis plugins</p>
+<h1>SciDAVis plugins</h1>
+<p><img src="https://scidavis-project.github.io/scidavis/img/console-en.png" alt="SciDAVis 3 with a graph, the IPython console and the side panel" width="960" height="540" loading="lazy"></p>
+
+<p>Since version 3.6 SciDAVis has <b>plugins</b>: a plugin is a folder with a <code>plugin.json</code> file and Python code. The program does not have to be rebuilt to add, change or remove one. Plugins add entries to the <b>Analysis</b> menu (or to <b>Scripting &rarr; Plugins</b>) and are ordinary Python with numpy, scipy and PyQt6, which are bundled with the program.</p>
+<h2>Plugins that come with SciDAVis</h2>
+<table>
+<tr><th>Plugin</th><th>What it does</th></tr>
+<tr><td><b>Fit workbench</b></td><td>Fit on one screen: several data sets with shared parameters, residuals, confidence and prediction bands, a table of the result in LaTeX. See also <a href="nonlinear-fit.html">nonlinear fitting</a>.</td></tr>
+<tr><td><b>Peak fitting</b></td><td>Finds peaks and fits them together with the baseline: Gauss, Lorentz, pseudo-Voigt. Peaks are added and removed with the mouse.</td></tr>
+<tr><td><b>Error propagation</b></td><td>Calculates a column from a formula together with its error (by derivatives or Monte Carlo) and checks the units, given as <code>[unit]</code> in the column comments.</td></tr>
+<tr><td><b>Batch fit of files</b></td><td>Fits the same function to many text files and collects the parameters in one table.</td></tr>
+<tr><td><b>Figure style and panel labels</b></td><td>Applies fonts and lines for print to the active graph, writes the units of the columns into the axis titles and labels the panels (a), (b), (c). See <a href="export-figures.html">exporting figures</a>.</td></tr>
+<tr><td><b>Symbolic regression</b></td><td>Physics-informed search for an analytical formula for the data, with dimensional analysis, covariance matrices and physical priors. A native C++/GSL accelerator is used when its DLL is present.</td></tr>
+</table>
+<h2>Managing plugins</h2>
+<p>Open <b>Scripting &rarr; Plugins &rarr; Manage plugins</b>. There you can switch plugins on and off, install one from a zip file and remove it. Updating the program keeps the plugins you installed. A plugin is code that runs with your rights, so install only plugins you trust.</p>
+<h2>Write your own</h2>
+<p>A plugin lives in <code>plugins/&lt;id&gt;/</code> next to the program. The program reads only <code>plugin.json</code> at start; the code is imported when a menu entry of the plugin is chosen.</p>
+<pre>{
+  "id": "hello",
+  "name": {"en": "Hello", "uk": "Привіт"},
+  "version": "1.0.0",
+  "scidavis": "3.5",
+  "module": "hello",
+  "description": {"en": "Shows the number of tables."},
+  "actions": [
+    {"id": "open", "menu": "analysis", "call": "show",
+     "text": {"en": "&amp;Hello..."}, "shortcut": "Ctrl+Alt+H"}
+  ]
+}</pre>
+<p>and <code>hello.py</code>:</p>
+<pre>import scidavisPlugins as sp
+
+def show():
+    sp.message(sp.tr({"en": "Tables: %d"}, len(sp.tables())))</pre>
+<p>The helper module <code>scidavisPlugins</code> offers <code>tables()</code>, <code>table(name)</code>, <code>column_values()</code>, <code>add_column()</code>, <code>main_window()</code> (a parent for dialogs), <code>tr()</code> for translated texts and <code>message()</code>. The full description of the format and of building a plugin with a native DLL is in <a href="https://github.com/scidavis-project/scidavis/blob/main/plugins/README.md">plugins/README.md</a>; the sources of the bundled plugins are in <a href="https://github.com/scidavis-project/scidavis/tree/main/plugins">the plugins folder</a> and are good examples.</p>
+<p>Plugins use the same <a href="https://scidavis-project.github.io/scidavis/#scripting">Python and IPython</a> that you can use in the console. <a class="btn dl" href="https://github.com/scidavis-project/scidavis/releases/latest">Download SciDAVis</a></p><div class="more"><h2>More guides</h2><ul><li><a href="origin-alternative.html">SciDAVis as a free alternative to Origin</a></li><li><a href="nonlinear-fit.html">Nonlinear curve fitting in SciDAVis</a></li><li><a href="export-figures.html">Exporting figures for papers from SciDAVis</a></li><li><a href="latex-labels.html">LaTeX formulas in graph titles and axis labels</a></li></ul></div>
+</div></main>
+<footer><div class="wrap">Continued by Sergiy M. Ponomarenko (aka sergiokapone). Free software under the GNU GPL. <a href="https://scidavis-project.github.io/scidavis/">Home</a></div></footer>
+</body>
+</html>
