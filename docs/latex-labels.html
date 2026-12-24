@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="https://scidavis-project.github.io/scidavis/img/logo.svg">
+<title>LaTeX formulas in graph titles and axis labels: SciDAVis</title>
+<meta name="description" content="Write LaTeX formulas in graph titles, axis labels and legends in SciDAVis 3. Rendered with MicroTeX, no TeX installation needed.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://scidavis-project.github.io/scidavis/latex-labels.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SciDAVis">
+<meta property="og:title" content="LaTeX formulas in graph titles and axis labels: SciDAVis">
+<meta property="og:description" content="Write LaTeX formulas in graph titles, axis labels and legends in SciDAVis 3. Rendered with MicroTeX, no TeX installation needed.">
+<meta property="og:url" content="https://scidavis-project.github.io/scidavis/latex-labels.html">
+<meta property="og:image" content="https://scidavis-project.github.io/scidavis/img/console-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LaTeX formulas in graph titles and axis labels: SciDAVis", "description": "Write LaTeX formulas in graph titles, axis labels and legends in SciDAVis 3. Rendered with MicroTeX, no TeX installation needed.", "inLanguage": "en", "mainEntityOfPage": "https://scidavis-project.github.io/scidavis/latex-labels.html", "dateModified": "2026-12-24", "image": "https://scidavis-project.github.io/scidavis/img/console-en.png", "author": {"@type": "Person", "name": "Sergiy M. Ponomarenko", "url": "https://github.com/sergiokapone"}, "about": {"@type": "SoftwareApplication", "name": "SciDAVis", "url": "https://scidavis-project.github.io/scidavis/"}}
+</script>
+<style>
+:root{--bg:#fff;--fg:#1d2430;--muted:#5b6678;--line:#e3e7ee;--accent:#0b6bcb;--accent2:#d55e00;--card:#f6f8fb}
+@media (prefers-color-scheme:dark){:root{--bg:#10141b;--fg:#e6eaf1;--muted:#9aa5b8;--line:#263041;--accent:#5aa9ff;--accent2:#ff9a4d;--card:#161c26}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:20px;height:56px}
+header.top b{font-size:18px}
+header.top nav{margin-left:auto;display:flex;gap:18px;font-size:15px}
+header.top nav a{text-decoration:none;color:var(--muted)}
+header.top nav a:hover{color:var(--fg)}
+.hero{padding:56px 0 32px;text-align:center}
+.hero h1{font-size:44px;line-height:1.15;margin:0 0 12px}
+.hero p.lead{font-size:20px;color:var(--muted);max-width:720px;margin:0 auto 26px}
+.btn{display:inline-block;padding:12px 22px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;margin:4px}
+.btn.donate{background:#ffcc00;color:#000}
+.btn.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.small{font-size:14px;color:var(--muted)}
+.shot{margin:36px auto 0;max-width:960px}
+.shot img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.12);background:#fff}
+.shot figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+section{padding:44px 0;border-top:1px solid var(--line)}
+section h2{font-size:28px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font:14px/1.5 ui-monospace,Consolas,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+@media(max-width:800px){.two{grid-template-columns:1fr}.hero h1{font-size:34px}header.top nav{display:none}}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+code{font:14px ui-monospace,Consolas,monospace}
+.crumbs{font-size:14px;color:var(--muted);margin:22px 0 0}.art{max-width:780px;margin:0 auto;padding:12px 20px 40px}.art h1{font-size:34px;line-height:1.2}.art h2{font-size:24px;margin-top:34px}.art img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px}.art table{border-collapse:collapse;width:100%;font-size:15px}.art th,.art td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.art th{background:var(--card)}.more ul{padding-left:20px}</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <img src="https://scidavis-project.github.io/scidavis/img/logo.svg" alt="SciDAVis logo" width="30" height="30"><b>SciDAVis 3</b>
+  <nav><a href="https://scidavis-project.github.io/scidavis/#tutorials">Tutorials</a><a href="https://scidavis-project.github.io/scidavis/#features">Features</a><a href="https://github.com/scidavis-project/scidavis">GitHub</a><a href="https://scidavis-project.github.io/scidavis/uk/">Українською</a></nav>
+</div></header>
+<main><div class="art">
+<p class="crumbs"><a href="https://scidavis-project.github.io/scidavis/">SciDAVis</a> &rsaquo; LaTeX formulas in graph titles and axis labels</p>
+<h1>LaTeX formulas in graph titles and axis labels</h1>
+<p><img src="https://scidavis-project.github.io/scidavis/img/graph-en.png" alt="A SciDAVis graph with a LaTeX formula in the title" width="960" height="540" loading="lazy"></p>
+
+<p>Since version 3 SciDAVis renders LaTeX in titles, axis labels and legends. The formulas are drawn by the built-in <b>MicroTeX</b> engine, so you do <b>not</b> need a TeX installation, and the text stays sharp in vector export.</p>
+<h2>In the interface</h2>
+<p>Edit a title or an axis label and put the formula between dollar signs, for example <code>$e^{-t/4}\cos 5t$</code>. Text outside the dollar signs stays ordinary text.</p>
+<h2>From a script</h2>
+<pre>l = g.activeLayer()
+l.setTitle(r"$e^{-t/4}\cos 5t$")
+l.setAxisTitle(2, r"$t$, s")
+l.setAxisTitle(0, r"$y(t)$")</pre>
+<p>Use a raw string (<code>r"..."</code>) so that backslashes are kept. The nonlinear fit example sets the title <code>Nonlinear fit: $y=A\,e^{-t/\tau}\cos(\omega t+\varphi)+c$</code>; see the <a href="nonlinear-fit.html">fit guide</a>.</p>
+<p>When the figure is ready, <a href="export-figures.html">export it as PDF or SVG</a> with the width of your journal column.</p>
+<p><a class="btn dl" href="https://github.com/scidavis-project/scidavis/releases/latest">Download SciDAVis</a></p><div class="more"><h2>More guides</h2><ul><li><a href="origin-alternative.html">SciDAVis as a free alternative to Origin</a></li><li><a href="nonlinear-fit.html">Nonlinear curve fitting in SciDAVis</a></li><li><a href="export-figures.html">Exporting figures for papers from SciDAVis</a></li></ul></div>
+</div></main>
+<footer><div class="wrap">Continued by Sergiy M. Ponomarenko (aka sergiokapone). Free software under the GNU GPL. <a href="https://scidavis-project.github.io/scidavis/">Home</a></div></footer>
+</body>
+</html>
