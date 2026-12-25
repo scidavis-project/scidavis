@@ -252,7 +252,9 @@ def create():
 	if not _is_alive(_window):
 		import sys
 		sys.excepthook = _excepthook
+		_end_remote()                       # the console of a project that was closed
 		_window = _create()
+		_window.destroyed.connect(_end_remote)
 		QtWidgets.QApplication.instance().aboutToQuit.connect(_quit)
 		try:
 			import scidavisPanel
@@ -317,6 +319,10 @@ def _create():
 	except Exception:
 		km.start_kernel(show_banner=False)
 	kernel = km.kernel
+	# IPython puts a module of its own in the place of __main__. The program has one: with two, a part of the
+	# code goes on working with the window of a project that was closed.
+	# At once: a module imported before this would keep the wrong one.
+	__import__("sys").modules["__main__"] = __main__
 	kernel.gui = "qt"
 	kc = km.client()
 	kc.start_channels()
@@ -331,9 +337,6 @@ def _create():
 	            "t = table('Table1'); t.col(2); newTable(...); plot(...)\n"
 	            "What you type is kept in ipython-history.py and in the note IPython_session "
 	            "(right click: save to the note).\n")
-	# IPython puts a module of its own in the place of __main__. The program has one: with two, a part of the
-	# code goes on working with the window of a project that was closed.
-	__import__("sys").modules["__main__"] = __main__
 	_given.clear()
 	_give_names(kernel.shell.user_ns)
 	kernel.shell.events.register("pre_run_cell", lambda *_: _give_names(kernel.shell.user_ns))
@@ -770,6 +773,8 @@ def use_python(path="", remember=True):
 	w.kernel_client = kc
 	if old is not None:
 		old.shutdown()
+	global _remote
+	_remote = kernel
 	return True
 
 
@@ -812,9 +817,18 @@ def _start_chosen():
 		_excepthook(*__import__("sys").exc_info())
 
 
+_remote = None     # the kernel in another Python, if it runs; it must not outlive its console
+
+
+def _end_remote(*_):
+	global _remote
+	old, _remote = _remote, None
+	if old is not None:
+		old.shutdown()
+
+
 def _quit():
-	if _window is not None and _window.remote is not None:
-		_window.remote.shutdown()
+	_end_remote()
 
 
 def choose_python():

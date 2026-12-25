@@ -443,6 +443,18 @@ class Client(KernelClient):
 
 
 # ---- the kernel ------------------------------------------------------------------------------------
+def _sweep():
+    """Folders of ended kernels: Windows may still hold the log at the end, so it is deleted at the next start."""
+    top = tempfile.gettempdir()
+    try:
+        for n in os.listdir(top):
+            d = os.path.join(top, n)
+            if n.startswith("scidavis-kernel-") and os.listdir(d) == ["log.txt"]:
+                shutil.rmtree(d, ignore_errors=True)
+    except OSError:
+        pass
+
+
 def kill_tree(proc):
     """The process with all its children: python.exe of a venv only starts the real one."""
     if proc is None:
@@ -477,6 +489,7 @@ class Kernel(QtCore.QObject):
         self.python, self.cwd, self.names = python, cwd, names
         self.proc = self.client_ = None
         self.is_ready = False
+        _sweep()
         self.dir = tempfile.mkdtemp(prefix="scidavis-kernel-")
         self.log = os.path.join(self.dir, "log.txt")
         self.deaths = []
