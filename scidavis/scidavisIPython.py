@@ -361,6 +361,8 @@ def save_to_note():
 
 
 def _after_run(result):
+	if not result.info.store_history:       # code of a note, see run_note()
+		return
 	try:
 		record(result.info.raw_cell, from_note=_keep_focus)
 	except Exception:
@@ -452,6 +454,11 @@ _T = {
 	"need": ("ipykernel is not installed there. In a terminal:", "Там не встановлено ipykernel. У терміналі:",
 	         "Там не установлен ipykernel. В терминале:"),
 	"back": ("The console uses the built-in Python.", "Консоль використовує вбудований Python.", "Консоль использует встроенный Python."),
+	"ended": ("The Python of the console was stopped or changed.", "Python консолі зупинено або змінено.",
+	          "Python консоли остановлен или заменён."),
+	"aborted": ("Not run: the code before it ended with an error.", "Не виконано: код перед цим завершився помилкою.",
+	            "Не выполнено: код перед этим завершился ошибкой."),
+	"picture": ("(the picture is in the IPython console)", "(малюнок у консолі IPython)", "(рисунок в консоли IPython)"),
 	"dropped": ("%d cell(s) of the note were not run after the error.", "Комірок нотатки не виконано після помилки: %d.",
 	            "Ячеек заметки не выполнено после ошибки: %d."),
 }
@@ -476,6 +483,9 @@ def _console_class(base):
 
 		def __init__(self, *a, **kw):
 			self._waiting = []
+			self._notes = {}         # id of the request -> run of a note, see run_note()
+			self._note_now = None    # the run that is being sent: the built-in kernel answers before the id is known
+			self._note_replied = {}  # run -> did it end well; it is over when its output has come too
 			super().__init__(*a, **kw)
 
 		def _handle_input_request(self, msg):
@@ -489,12 +499,33 @@ def _console_class(base):
 				if had and not self._control.hasFocus():
 					_focus_back(self)              # the call opened a window
 
+		def _dispatch(self, msg):
+			parent = msg["parent_header"].get("msg_id")
+			run = self._notes.get(parent)
+			if run is None and self._note_now is not None and parent not in self._request_info["execute"]:
+				run = self._note_now
+			if run is None or msg["msg_type"] == "input_request" and msg["content"]["prompt"].startswith(MARK):
+				return super()._dispatch(msg)
+			picture = _note_message(self, run, msg)
+			if picture:                                    # the note is text: pictures go to the console
+				super()._dispatch(msg)
+
+		def end_notes(self, text):
+			"""The kernel is gone: its runs will not answer."""
+			runs = set(self._notes.values())
+			self._notes.clear()
+			self._note_replied.clear()
+			for run in runs:
+				_note_call("noteRunOutput", run, text)
+				_note_call("noteRunFinished", run, False)
+
 		def reset(self, clear=False):
 			# a change or a restart of the kernel does not wipe the text of the console
 			super().reset(clear=clear and not self.keep_text)
 
 		def _handle_kernel_restarted(self, died=True):
 			self._waiting.clear()
+			self.end_notes(_t("ended"))
 			self.server = _new_server()
 			self.var_rows = None
 			self._prompt_requested = False
@@ -568,6 +599,107 @@ def refresh_variables():
 	w._silent_exec_callback("__import__('scidavis_kernel').variables()", got)
 
 
+# ---- notes that run in the kernel of the console --------------------------------------------------
+def run_note(run, data):
+	"""Run code of a note (base64 of UTF-8 text) in the kernel of the console. The console does not show it;
+	the output goes back to the note, to the run with this number. The console may be closed."""
+	import base64
+	from PyQt6 import QtCore
+	code = base64.b64decode(data).decode("utf-8")
+
+	def go():
+		try:
+			w = create()
+			w._note_now = run
+			w._note_replied.pop(run, None)
+			try:
+				mid = w.kernel_client.execute(code, silent=False, store_history=False, allow_stdin=True)
+			finally:
+				w._note_now = None
+			if w._note_replied.get(run) != "over":
+				w._notes[mid] = run
+			else:
+				del w._note_replied[run]
+		except Exception as e:
+			_note_call("noteRunOutput", run, "%s: %s" % (type(e).__name__, e))
+			_note_call("noteRunFinished", run, False)
+	QtCore.QTimer.singleShot(0, go)       # not from inside a script, see run_b64()
+
+
+def stop_notes():
+	if _is_alive(_window) and _window.remote is not None:
+		_window.interrupt_kernel()
+
+
+def _note_call(name, run, value):
+	from PyQt6 import QtCore
+	for a in QtWidgets.QApplication.topLevelWidgets():
+		if a.metaObject().className() == "ApplicationWindow":       # any of them, it finds the note by the number
+			QtCore.QMetaObject.invokeMethod(a, name, QtCore.Qt.ConnectionType.DirectConnection, QtCore.Q_ARG(int, run),
+			                                QtCore.Q_ARG(type(value), value))
+			return
+
+
+def _plain(text):
+	"""Without colours, and only the last state of a progress bar."""
+	import re
+	text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", text).replace("\r\n", "\n")
+	return re.sub(r"[^\n]*\r", "", text)
+
+
+def _note_message(w, run, msg):
+	"""An answer of the kernel to the run of a note. Returns True if the console should show it (a picture)."""
+	kind, c = msg["msg_type"], msg["content"]
+	out = lambda text: _note_call("noteRunOutput", run, _plain(text))
+	if kind == "stream":
+		out(c["text"])
+	elif kind == "execute_result":
+		out(c["data"].get("text/plain", "") + "\n")
+	elif kind == "display_data":
+		picture = any(k.startswith("image/") for k in c["data"])
+		out(c["data"].get("text/plain", "") + (" " + _t("picture") if picture else "") + "\n")
+		return picture
+	elif kind == "error":
+		out("\n".join(c["traceback"]) + "\n")
+	elif kind == "input_request":
+		mode = QtWidgets.QLineEdit.EchoMode.Password if c.get("password") else QtWidgets.QLineEdit.EchoMode.Normal
+		client = w.kernel_client
+		text, _ = QtWidgets.QInputDialog.getText(QtWidgets.QApplication.activeWindow(), "Python", c["prompt"], mode)
+		if client is w.kernel_client:
+			client.input(text)
+	elif kind == "execute_reply":
+		for p in c.get("payload") or ():
+			if p.get("source") == "page":                # help: t.col?
+				out(p["data"].get("text/plain", "") + "\n")
+		if c["status"] == "aborted":
+			out(_t("aborted") + "\n")
+		_note_part(w, run, msg, c["status"] == "ok")
+	elif kind == "status" and c["execution_state"] == "idle":
+		_note_part(w, run, msg, None)
+	return False
+
+
+def _note_part(w, run, msg, ok):
+	"""The reply and the end of the output come by two ways, in any order; the built-in kernel sends only the reply."""
+	seen = w._note_replied.get(run)
+	if ok is None and seen is None and w.remote is not None:
+		w._note_replied[run] = "output"
+		return
+	if ok is not None and seen != "output" and w.remote is not None:
+		w._note_replied[run] = ok
+		return
+	if ok is None:
+		if not isinstance(seen, bool):
+			return
+		ok = seen
+	w._note_replied[run] = "over"
+	for k in [k for k, r in w._notes.items() if r == run]:
+		del w._notes[k]
+		w._note_replied.pop(run, None)
+	_note_call("noteRunFinished", run, ok)
+	refresh_variables()
+
+
 def _project_dir():
 	import os
 	from PyQt6 import QtCore
@@ -610,6 +742,7 @@ def use_python(path="", remember=True):
 			return False
 	w.keep_text = True
 	w._waiting.clear()
+	w.end_notes(_t("ended"))
 	w.remote, w.server, w.var_rows = kernel, _new_server() if kernel else None, None
 	if kernel:
 		w.in_prompt = "[%s] " % html.escape(K.label(python)).replace("%", "%%") + _in_prompt()
@@ -651,8 +784,10 @@ def _kernel_failed(w, kernel, text):
 			why = info["why"] + "\n" + why
 	else:
 		why = text
+	text = _t("failed") + "\n" + kernel.python + "\n" + why + "\n" + _t("back")
+	w.end_notes(text)
 	use_python("", remember=False)
-	_say(w, _t("failed") + "\n" + kernel.python + "\n" + why + "\n" + _t("back"))
+	_say(w, text)
 
 
 def _start_chosen():

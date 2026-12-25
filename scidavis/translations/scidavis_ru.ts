@@ -107,6 +107,10 @@
 <context>
     <name>ApplicationWindow</name>
     <message>
+        <source>The IPython console is not available in this program.</source>
+        <translation>В этой программе нет консоли IPython.</translation>
+    </message>
+    <message>
         <source>New &amp;Python script (.py)</source>
         <translation>Новый &amp;скрипт Python (.py)</translation>
     </message>
@@ -10833,6 +10837,30 @@ p, li { white-space: pre-wrap; }
 </context>
 <context>
     <name>Note</name>
+    <message>
+        <source>Built-in Python</source>
+        <translation>Встроенный Python</translation>
+    </message>
+    <message>
+        <source>Python of the console</source>
+        <translation>Python консоли</translation>
+    </message>
+    <message>
+        <source>Choose the Python of the console...</source>
+        <translation>Выбрать Python консоли...</translation>
+    </message>
+    <message>
+        <source>Where the note runs: in the program, or in the kernel of the IPython console with its packages and variables. Saved with the project.</source>
+        <translation>Где выполняется заметка: в программе или в ядре консоли IPython с его пакетами и переменными. Сохраняется в проекте.</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Interrupt the Python of the console</source>
+        <translation>Прервать Python консоли</translation>
+    </message>
     <message>
         <location filename="../../libscidavis/src/Note.cpp" line="71"/>
         <source>Run</source>

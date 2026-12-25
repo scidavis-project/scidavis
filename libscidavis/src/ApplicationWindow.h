@@ -975,6 +975,11 @@ public slots:
     void openIPythonConsole(int mode);
     //! Run code (from a note) in the IPython console, opening the console if it is not shown.
     void runInIPython(const QString &code);
+    //! Run code of a note in the kernel of the console, without showing the console
+    void runNoteInConsole(int id, const QString &code);
+    // called by scidavisIPython.py
+    void noteRunOutput(int id, const QString &text);
+    void noteRunFinished(int id, bool ok);
     //! remove the tab that held the IPython console (the console itself lives on)
     void dropIPythonTab();
     //! Put the commands typed in the IPython console since the last time into the project note

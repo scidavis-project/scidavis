@@ -2961,7 +2961,20 @@ void ApplicationWindow::initNote(Note *m, const QString &caption)
 
     d_workspace.addSubWindow(m);
     if (CodeEdit *se = qobject_cast<CodeEdit *>(m->textWidget()))
+    {
         connect(se, &CodeEdit::ipythonRequested, this, &ApplicationWindow::runInIPython);
+        connect(se, &CodeEdit::consoleRunRequested, this, &ApplicationWindow::runNoteInConsole);
+    }
+#ifdef SCRIPTING_PYTHON
+    m->setConsoleAvailable(ipythonMenu);
+    connect(m, &Note::chooseConsolePython, this, [this]() {
+        if (ipythonPythonAction)
+            ipythonPythonAction->trigger();
+    });
+    connect(m, &Note::stopConsoleRuns, this, [this]() {
+        runPythonCode("import scidavisIPython\nscidavisIPython.stop_notes()\n", tr("IPython Console"));
+    });
+#endif
     m->setWindowTitle(name);
     m->setName(name);
     m->setNoteName(name);
@@ -4638,6 +4651,48 @@ bool ApplicationWindow::askKeepIPythonSession()
         return true;
     }
     return box.clickedButton() == drop;
+}
+
+void ApplicationWindow::noteRunOutput(int id, const QString &text)
+{
+    CodeEdit::consoleOutput(id, text);
+}
+
+void ApplicationWindow::noteRunFinished(int id, bool ok)
+{
+    CodeEdit::consoleFinished(id, ok);
+}
+
+void ApplicationWindow::runNoteInConsole(int id, const QString &code)
+{
+    auto fail = [id](const QString &why) {
+        CodeEdit::consoleOutput(id, why);
+        CodeEdit::consoleFinished(id, false);
+    };
+    if (!ipythonMenu) {
+        fail(tr("The IPython console is not available in this program."));
+        return;
+    }
+    if (scriptEnv->objectName() != "Python" && !setScriptingLang("Python")) {
+        fail(tr("Scripting language \"%1\" failed to initialize.").arg("Python"));
+        return;
+    }
+    QString dir = qApp->applicationDirPath();
+    dir.replace("'", "\\'");
+    const QString b64 = QString::fromLatin1(code.toUtf8().toBase64());
+    Script *s = scriptEnv->newScript(
+            QStringLiteral("import sys\nif '%1' not in sys.path: sys.path.insert(0, '%1')\n"
+                           "import scidavisIPython\nscidavisIPython.run_note(%2, '%3')")
+                    .arg(dir, QString::number(id), b64),
+            this, "<ipython>");
+    if (!s) {
+        fail(tr("Scripting language \"%1\" failed to initialize.").arg("Python"));
+        return;
+    }
+    s->setEmitErrors(true);
+    connect(s, &Script::error, this, [fail](const QString &msg, const QString &, int) { fail(msg); });
+    s->exec();
+    delete s;
 }
 
 void ApplicationWindow::runInIPython(const QString &code)

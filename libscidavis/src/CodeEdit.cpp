@@ -8,6 +8,8 @@
 #include "ScriptEdit.h" // keeps the font of both kinds of editors
 #include "Note.h"
 
+#include <QHash>
+#include <QPointer>
 #include <Qsci/qscilexerpython.h>
 #include <Qsci/qsciprinter.h>
 
@@ -109,6 +111,7 @@ CodeEdit::CodeEdit(ScriptingEnv *env, QWidget *parent, const QString &name)
 
     d_marker_ok = markerDefine(Background);
     d_marker_err = markerDefine(Background);
+    d_marker_run = markerDefine(Background);
 
     functionsMenu = new QMenu(this);
     connect(functionsMenu, SIGNAL(triggered(QAction *)), this, SLOT(insertFunction(QAction *)));
@@ -281,6 +284,7 @@ void CodeEdit::applyTheme()
     setUnmatchedBraceForegroundColor(fg);
     setMarkerBackgroundColor(QColor(80, 200, 100, dark ? 70 : 100), d_marker_ok);
     setMarkerBackgroundColor(QColor(230, 80, 70, dark ? 80 : 100), d_marker_err);
+    setMarkerBackgroundColor(QColor(230, 180, 60, dark ? 60 : 90), d_marker_run);
 }
 
 // ---- helpers on positions and lines ----------------------------------------------------------------
@@ -363,8 +367,14 @@ void CodeEdit::markLines(int first, int last, bool ok)
     }
 }
 
-void CodeEdit::onModified(int, int type, const char *, int, int, int line)
+void CodeEdit::onModified(int pos, int type, const char *, int len, int, int line)
 {
+    for (ConsoleRun &r : d_runs) {
+        if ((type & SC_MOD_INSERTTEXT) && pos <= r.pos)
+            r.pos += len;
+        else if ((type & SC_MOD_DELETETEXT) && pos < r.pos)
+            r.pos = qMax(pos, r.pos - len);
+    }
     if (d_changing)
         return;
     if (type & (SC_MOD_INSERTTEXT | SC_MOD_DELETETEXT)) { // edited code is no longer "run"
@@ -395,6 +405,10 @@ void CodeEdit::execute()
 
 void CodeEdit::runLines(int first, int last, bool cell)
 {
+    if (d_in_console) {
+        runInConsole(first, last);
+        return;
+    }
     d_cell_run = cell;
     d_line_start = true;
     myScript->setName(QString("<%1:%2>").arg(objectName()).arg(first + 1));
@@ -409,6 +423,96 @@ void CodeEdit::runLines(int first, int last, bool cell)
     d_cell_run = false;
     markLines(first, last, !d_error);
     d_error = false;
+}
+
+// ---- the kernel of the console ----------------------------------------------------------------------
+static QHash<int, QPointer<CodeEdit>> s_runs; // the notes that wait for the output of a run
+static const int maxOutputLines = 5000;
+
+void CodeEdit::runInConsole(int first, int last)
+{
+    while (last > first && text(last).trimmed().isEmpty())
+        --last;
+    const QString code = textOfLines(first, last);
+    if (code.trimmed().isEmpty())
+        return;
+    // the output of the previous run stands right below the code
+    int old = last;
+    while (old + 1 < lines() && text(old + 1).startsWith("#>"))
+        ++old;
+    d_changing = true;
+    if (old > last)
+        clearCellOutput(last + 1, old);
+    d_changing = false;
+
+    static int count = 0;
+    ConsoleRun r;
+    r.id = ++count;
+    r.pos = lineEnd(last);
+    for (int n = first; n <= last; ++n) {
+        markerDelete(n, d_marker_ok);
+        markerDelete(n, d_marker_err);
+        r.markers << markerAdd(n, d_marker_run);
+    }
+    d_runs << r;
+    s_runs[r.id] = this;
+    emit consoleRunsChanged(d_runs.size());
+    emit consoleRunRequested(r.id, code);
+}
+
+void CodeEdit::consoleOutput(int id, const QString &text)
+{
+    CodeEdit *e = s_runs.value(id);
+    if (!e)
+        return;
+    for (int i = 0; i < e->d_runs.size(); ++i) {
+        ConsoleRun &r = e->d_runs[i];
+        if (r.id != id)
+            continue;
+        QString s;
+        for (const QChar c : text) {
+            if (r.lines > maxOutputLines)
+                break;
+            if (r.lineStart) {
+                r.lineStart = false;
+                if (++r.lines > maxOutputLines) {
+                    s += "\n#> ...";
+                    break;
+                }
+                s += c == '\n' ? "\n#>" : "\n#> ";
+            }
+            if (c == '\n')
+                r.lineStart = true;
+            else if (!c.isNull())
+                s += c;
+        }
+        if (s.isEmpty())
+            return;
+        e->d_changing = true; // not an edit of the code; onModified() moves r.pos behind the text
+        e->SendScintilla(SCI_INSERTTEXT, r.pos, s.toUtf8().constData());
+        e->d_changing = false;
+        return;
+    }
+}
+
+void CodeEdit::consoleFinished(int id, bool ok)
+{
+    CodeEdit *e = s_runs.take(id);
+    if (!e)
+        return;
+    for (int i = 0; i < e->d_runs.size(); ++i) {
+        if (e->d_runs[i].id != id)
+            continue;
+        const ConsoleRun r = e->d_runs.takeAt(i);
+        for (int h : r.markers) {
+            const int n = e->markerLine(h);
+            e->markerDeleteHandle(h);
+            if (n >= 0)
+                e->markerAdd(n, ok ? e->d_marker_ok : e->d_marker_err);
+        }
+        emit e->consoleRunsChanged(e->d_runs.size());
+        return;
+    }
 }
 
 void CodeEdit::executeCell()
@@ -463,6 +567,13 @@ void CodeEdit::sendToIPython()
 
 bool CodeEdit::executeAll()
 {
+    if (d_in_console) {
+        int last = lines() - 1;
+        while (last > 0 && (text(last).trimmed().isEmpty() || text(last).startsWith("#>")))
+            --last;
+        runInConsole(0, last);
+        return true;
+    }
     d_cell_run = false;
     d_error = false;
     d_needs_newline = true;
@@ -482,6 +593,10 @@ void CodeEdit::evaluate()
 {
     int first, last;
     selectedLines(&first, &last);
+    if (d_in_console) { // the value of the last line is shown there anyway
+        runInConsole(first, last);
+        return;
+    }
     myScript->setName(QString("<%1:%2>").arg(objectName()).arg(first + 1));
     myScript->setCode(textOfLines(first, last));
     d_changing = true;

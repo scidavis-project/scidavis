@@ -42,6 +42,9 @@
 #include <QPaintDevice>
 #include <QVBoxLayout>
 #include <QToolBar>
+#include <QToolButton>
+#include <QActionGroup>
+#include <QMenu>
 #include <QKeyEvent>
 #include "SvgIcon.h"
 #include <QStyle>
@@ -77,6 +80,29 @@ void Note::init(ScriptingEnv *env)
     d_act_run = bar->addAction(themeIcon("run_play"), QString(), te, SLOT(execute()));
     d_act_run_all = bar->addAction(themeIcon("run_all"), QString(), te, SLOT(executeAll()));
     d_act_to_ipy = bar->addAction(themeIcon("run_ipython"), QString(), te, SLOT(sendToIPython()));
+    d_act_stop = bar->addAction(style()->standardIcon(QStyle::SP_BrowserStop), QString(), this,
+                                &Note::stopConsoleRuns);
+    d_act_stop->setVisible(false);
+    d_python_button = new QToolButton(bar);
+    d_python_button->setObjectName("pythonOfNote");
+    d_python_button->setPopupMode(QToolButton::InstantPopup);
+    d_python_button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    d_python_button->setStyleSheet("QToolButton { padding: 3px 18px 3px 6px; }"); // room for the arrow
+    QMenu *pm = new QMenu(d_python_button);
+    QActionGroup *pg = new QActionGroup(pm);
+    d_act_builtin = pm->addAction(QString(), this, [this]() { setConsolePython(false); });
+    d_act_console = pm->addAction(QString(), this, [this]() { setConsolePython(true); });
+    for (QAction *a : { d_act_builtin, d_act_console }) {
+        a->setCheckable(true);
+        pg->addAction(a);
+    }
+    d_act_builtin->setChecked(true);
+    pm->addSeparator();
+    d_act_choose = pm->addAction(QString(), this, &Note::chooseConsolePython);
+    d_python_button->setMenu(pm);
+    d_act_python_button = bar->addWidget(d_python_button);
+    d_act_python_button->setVisible(false); // see setConsoleAvailable()
+    connect(te, &CodeEdit::consoleRunsChanged, this, [this](int n) { d_act_stop->setVisible(n > 0); });
     retranslateBar();
     bar->setVisible(te->kind() != CodeEdit::Markdown);
     lay->addWidget(bar);
@@ -129,7 +155,8 @@ QString Note::saveToString(const QString &info)
     s += QString(name()) + "\t" + birthDate() + "\n";
     s += info;
     s += "WindowLabel\t" + windowLabel() + "\t" + QString::number(captionPolicy()) + "\n";
-    s += "AutoExec\t" + QString(autoExec ? "1" : "0") + "\n";
+    // older versions read only the first number of this line
+    s += "AutoExec\t" + QString(autoExec ? "1" : "0") + (consolePython() ? "\tconsole" : "") + "\n";
     s += "<content>\n" + te->toPlainText() + "\n</content>"; // as typed: blank lines at the end stay
     s += "\n</note>\n";
     return s;
@@ -157,6 +184,18 @@ void Note::retranslateBar()
         d_act_to_ipy->setText(tr("To IPython"));
         d_act_to_ipy->setToolTip(tr("Send the current cell to the IPython console (Ctrl+Alt+Enter)"));
     }
+    if (d_python_button) {
+        d_act_builtin->setText(tr("Built-in Python"));
+        d_act_console->setText(tr("Python of the console"));
+        d_act_choose->setText(tr("Choose the Python of the console..."));
+        (consolePython() ? d_act_console : d_act_builtin)->setChecked(true);
+        d_python_button->setText(consolePython() ? d_act_console->text() : d_act_builtin->text());
+        d_python_button->setToolTip(
+                tr("Where the note runs: in the program, or in the kernel of the IPython console "
+                   "with its packages and variables. Saved with the project."));
+        d_act_stop->setText(tr("Stop"));
+        d_act_stop->setToolTip(tr("Interrupt the Python of the console"));
+    }
 }
 
 void Note::changeEvent(QEvent *e)
@@ -175,6 +214,8 @@ void Note::restore(const QStringList &data)
     if (!fields.isEmpty() && fields[0] == "AutoExec") {
         autoExec = (fields.size() > 1 && fields[1] == "1");
         te->setAutoexecTint(autoExec);
+        te->setConsoleRun(fields.size() > 2 && fields[2] == "console");
+        retranslateBar();
         ++line;
     }
 
@@ -187,6 +228,20 @@ void Note::restore(const QStringList &data)
     const QSignalBlocker blocker(te);
     te->setText(text.join("\n"));
     te->SendScintilla(QsciScintillaBase::SCI_EMPTYUNDOBUFFER);
+}
+
+void Note::setConsoleAvailable(bool on)
+{
+    d_act_python_button->setVisible(on || consolePython());
+}
+
+void Note::setConsolePython(bool on)
+{
+    if (consolePython() == on)
+        return;
+    te->setConsoleRun(on);
+    retranslateBar();
+    modifiedNote();
 }
 
 void Note::setAutoexec(bool exec)

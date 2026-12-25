@@ -47,6 +47,14 @@ public:
     //! A tint of the background that tells an auto-executing note
     void setAutoexecTint(bool on);
 
+    // ---- running in the kernel of the IPython console ----
+    //! Run the code there instead of in the script of the note; its output arrives later
+    void setConsoleRun(bool on) { d_in_console = on; }
+    bool consoleRun() const { return d_in_console; }
+    //! Text printed by the run \a id, wherever its note is now (called by the application)
+    static void consoleOutput(int id, const QString &text);
+    static void consoleFinished(int id, bool ok);
+
     // ---- QTextEdit-like helpers used by Note ----
     QString toPlainText() const { return text(); }
     void insertPlainText(const QString &s);
@@ -80,6 +88,9 @@ public slots:
 signals:
     //! Code that should be run in the IPython console (the application connects this).
     void ipythonRequested(const QString &code);
+    //! Code that the kernel of the console should run for the note; answered with consoleOutput()
+    void consoleRunRequested(int id, const QString &code);
+    void consoleRunsChanged(int count);
     //! Show the find bar (the note has it), with the replace row or without.
     void findRequested(bool replace);
 
@@ -110,7 +121,19 @@ private:
     void runLines(int first, int last, bool cell = false);
     void markLines(int first, int last, bool ok);
     void insertAtPrint(const QString &s);
+    void runInConsole(int first, int last);
 
+    //! A run in the console that has not ended; the text can be edited meanwhile
+    struct ConsoleRun
+    {
+        int id;
+        int pos; //!< where its output goes (bytes), moved by the edits before it
+        QList<int> markers; //!< handles of the markers at its lines
+        bool lineStart = true;
+        int lines = 0;
+    };
+    QList<ConsoleRun> d_runs;
+    bool d_in_console = false;
     Kind d_kind = Plain;
     bool d_cell_run = false;
     bool d_line_start = true;
@@ -121,7 +144,7 @@ private:
     int d_print_pos = 0; //!< where output of a run is inserted (bytes)
     Script *myScript = nullptr;
     QMenu *functionsMenu = nullptr;
-    int d_marker_ok = 0, d_marker_err = 0;
+    int d_marker_ok = 0, d_marker_err = 0, d_marker_run = 0;
 };
 
 #endif

@@ -42,8 +42,8 @@ def tests():
         n = M.newNote("WithBar")
         bars = n.findChildren(QtWidgets.QToolBar)
         check("a tool bar sits over the text", len(bars) == 1, bars)
-        acts = [a.text() for a in bars[0].actions()] if bars else []
-        check("with three buttons", len(acts) == 3, acts)
+        acts = [a.text() for a in bars[0].actions() if a.isVisible()] if bars else []
+        check("with three buttons and the choice of the Python", len(acts) == 4, acts)
         n.setText("zz_ran = 1 + 1")
         bars[0].actions()[1].trigger()          # Run all
         from PyQt6 import QtTest
