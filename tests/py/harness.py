@@ -15,6 +15,15 @@ _res = []
 _out = os.environ.get("SCIDAVIS_TEST_OUT") or os.path.join(tempfile.gettempdir(), "scidavis-test.txt")
 
 
+def _own_dialogs():
+    """File dialogs of Qt and not of the system: a test cannot type into those (on a real screen, as in CI)."""
+    from PyQt6 import QtCore
+    QtCore.QCoreApplication.setAttribute(QtCore.Qt.ApplicationAttribute.AA_DontUseNativeDialogs)
+
+
+_own_dialogs()
+
+
 def check(name, ok, detail=""):
     _res.append((name, bool(ok), str(detail)))
 

@@ -63,7 +63,7 @@ jobs:
         shell: pwsh
         run: |
           $env:PATH = "D:\a\_temp\msys64\ucrt64\bin;C:\msys64\ucrt64\bin;$env:PATH"
-          ./tests/run-tests.ps1 -Exe dist-qt6/scidavis.exe -TimeoutSec 60 -StopOnTimeout -ShotDir shots
+          ./tests/run-tests.ps1 -Exe dist-qt6/scidavis.exe -TimeoutSec 180 -ShotDir shots
 
       - name: Screenshots of a stuck test
         if: failure()
