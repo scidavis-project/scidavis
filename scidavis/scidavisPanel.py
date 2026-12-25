@@ -9,99 +9,71 @@ Created by scidavisIPython.create(); shown and hidden from Scripts > IPython Con
 import os
 import __main__
 from PyQt6 import QtCore, QtWidgets
+import scidavisPlugins as sp
+
+T, N = sp.translator(), sp.mark
 
 _dock = None
 _console = None
 _initial = {}      # id() of every name the console had at the start: only new ones are shown
 
-_T = {
-	"en": {
-		"title": "Helper", "project": "Project", "vars": "Variables", "sheet": "Cheat sheet",
-		"name": "Name", "type": "Type", "value": "Value", "filter": "Filter...",
-		"hint": "Double click inserts the code into the console.",
-		"Table": "Table", "Matrix": "Matrix", "MultiLayer": "Graph", "Note": "Note",
-	},
-	"ru": {
-		"title": "Помощник", "project": "Проект", "vars": "Переменные", "sheet": "Шпаргалка",
-		"name": "Имя", "type": "Тип", "value": "Значение", "filter": "Фильтр...",
-		"hint": "Двойной щелчок вставляет код в консоль.",
-		"Table": "Таблица", "Matrix": "Матрица", "MultiLayer": "График", "Note": "Заметка",
-	},
-	"uk": {
-		"title": "Помічник", "project": "Проєкт", "vars": "Змінні", "sheet": "Шпаргалка",
-		"name": "Ім'я", "type": "Тип", "value": "Значення", "filter": "Фільтр...",
-		"hint": "Подвійний клік вставляє код у консоль.",
-		"Table": "Таблиця", "Matrix": "Матриця", "MultiLayer": "Графік", "Note": "Нотатка",
-	},
+TEXTS = {
+	"title": "Helper", "project": "Project", "vars": "Variables", "sheet": "Cheat sheet",
+	"name": "Name", "type": "Type", "value": "Value", "filter": "Filter...",
+	"hint": "Double click inserts the code into the console.",
+	"Table": "Table", "Matrix": "Matrix", "MultiLayer": "Graph", "Note": "Note",
 }
 
 # (topic, [(code, comment in en, ru, uk)])
 _SHEET = [
-	(("Tables", "Таблицы", "Таблиці"), [
-		('t = table("Table1")', "get a table of the project", "взять таблицу проекта", "взяти таблицю проєкту"),
-		('t = newTable("data", 3, 100)', "new table: name, columns, rows", "новая таблица: имя, столбцы, строки", "нова таблиця: ім'я, стовпці, рядки"),
-		('t.setNames(["x", "y", "err"])', "column names", "имена столбцов", "імена стовпців"),
-		('x = t.col(1)', "column as numpy array (number or name)", "столбец как массив numpy (номер или имя)", "стовпець як масив numpy (номер або ім'я)"),
-		('t.setCol(2, np.sin(x))', "write a column", "записать столбец", "записати стовпець"),
-		('a = t.array()', "whole table as 2-D array", "вся таблица как 2-D массив", "уся таблиця як 2-D масив"),
-		('t.setArray(a)', "fill the table from an array", "заполнить таблицу из массива", "заповнити таблицю з масиву"),
-		('t.setNumRows(500)', "number of rows", "число строк", "кількість рядків"),
-		('t.column(0).setPlotDesignation("X")', "column role X / Y / yErr", "роль столбца X / Y / yErr", "роль стовпця X / Y / yErr"),
-		('t.exportASCII("data.csv", ";")', "save as text / CSV", "сохранить как текст / CSV", "зберегти як текст / CSV"),
+	(N("Tables"), [
+		('t = table("Table1")', N("get a table of the project")),
+		('t = newTable("data", 3, 100)', N("new table: name, columns, rows")),
+		('t.setNames(["x", "y", "err"])', N("column names")),
+		('x = t.col(1)', N("column as numpy array (number or name)")),
+		('t.setCol(2, np.sin(x))', N("write a column")),
+		('a = t.array()', N("whole table as 2-D array")),
+		('t.setArray(a)', N("fill the table from an array")),
+		('t.setNumRows(500)', N("number of rows")),
+		('t.column(0).setPlotDesignation("X")', N("column role X / Y / yErr")),
+		('t.exportASCII("data.csv", ";")', N("save as text / CSV")),
 	]),
-	(("Graphs", "Графики", "Графіки"), [
-		('g = plot(t, "y", 0)', "plot column y (0 line, 1 symbols, 2 both)", "график столбца y (0 линия, 1 точки, 2 и то и другое)", "графік стовпця y (0 лінія, 1 точки, 2 і те й інше)"),
-		('quick(x, y)', "plot two arrays at once", "график по двум массивам сразу", "графік за двома масивами одразу"),
-		('g = graph("Graph1")', "get a graph of the project", "взять график проекта", "взяти графік проєкту"),
-		('l = g.activeLayer()', "the layer (axes) of a graph", "слой (оси) графика", "шар (осі) графіка"),
-		('l.setTitle("Title")', "title", "заголовок", "заголовок"),
-		('l.setXTitle("x, s")', "X axis title (also setYTitle/setTopTitle/setRightTitle)", "подпись оси X (также setYTitle/setTopTitle/setRightTitle)", "підпис осі X (також setYTitle/setTopTitle/setRightTitle)"),
-		('l.setScale(2, 0, 10)', "axis range: axis, from, to", "диапазон оси: ось, от, до", "діапазон осі: вісь, від, до"),
-		('l.setYTitle(r"$\\sin\\,x$")', "LaTeX in labels", "формулы LaTeX в подписях", "формули LaTeX у підписах"),
-		('l.replot()', "redraw", "перерисовать", "перемалювати"),
+	(N("Graphs"), [
+		('g = plot(t, "y", 0)', N("plot column y (0 line, 1 symbols, 2 both)")),
+		('quick(x, y)', N("plot two arrays at once")),
+		('g = graph("Graph1")', N("get a graph of the project")),
+		('l = g.activeLayer()', N("the layer (axes) of a graph")),
+		('l.setTitle("Title")', N("title")),
+		('l.setXTitle("x, s")', N("X axis title (also setYTitle/setTopTitle/setRightTitle)")),
+		('l.setScale(2, 0, 10)', N("axis range: axis, from, to")),
+		('l.setYTitle(r"$\\sin\\,x$")', N("LaTeX in labels")),
+		('l.replot()', N("redraw")),
 	]),
-	(("Fits", "Подгонка", "Апроксимація"), [
-		('f = scidavis.LinearFit(l, "t_y")', "linear fit of a curve", "линейная подгонка кривой", "лінійна апроксимація кривої"),
-		('f.fit()', "run the fit", "выполнить подгонку", "виконати апроксимацію"),
-		('import scipy.optimize as so', "or fit with scipy", "или подгонка через scipy", "або апроксимація через scipy"),
-		('p, cov = so.curve_fit(lambda x, a, b: a*np.exp(-b*x), x, y)', "scipy curve_fit", "scipy curve_fit", "scipy curve_fit"),
+	(N("Fits"), [
+		('f = scidavis.LinearFit(l, "t_y")', N("linear fit of a curve")),
+		('f.fit()', N("run the fit")),
+		('import scipy.optimize as so', N("or fit with scipy")),
+		('p, cov = so.curve_fit(lambda x, a, b: a*np.exp(-b*x), x, y)', N("scipy curve_fit")),
 	]),
-	(("Matrices", "Матрицы", "Матриці"), [
-		('m = newMatrix("m", 50, 50)', "new matrix", "новая матрица", "нова матриця"),
-		('m.setCoordinates(0, 10, 0, 10)', "x from/to, y from/to", "x от/до, y от/до", "x від/до, y від/до"),
-		('m.setFormula("sin(x)*cos(y)")', "formula", "формула", "формула"),
-		('m.recalculate()', "recompute", "пересчитать", "перерахувати"),
-		('g = plotColorMap(m)', "color map plot (also plotContour / plotGrayScale)", "цветовая карта (также plotContour / plotGrayScale)", "кольорова карта (також plotContour / plotGrayScale)"),
+	(N("Matrices"), [
+		('m = newMatrix("m", 50, 50)', N("new matrix")),
+		('m.setCoordinates(0, 10, 0, 10)', N("x from/to, y from/to")),
+		('m.setFormula("sin(x)*cos(y)")', N("formula")),
+		('m.recalculate()', N("recompute")),
+		('g = plotColorMap(m)', N("color map plot (also plotContour / plotGrayScale)")),
 	]),
-	(("Export", "Экспорт", "Експорт"), [
-		('g.exportImage("fig.png")', "save a graph as an image", "сохранить график картинкой", "зберегти графік картинкою"),
-		('g.exportVector("fig.pdf")', "PDF / SVG / EPS", "PDF / SVG / EPS", "PDF / SVG / EPS"),
-		('g.exportFigure("fig.pdf", 86)', "journal width in mm", "ширина для журнала, мм", "ширина для журналу, мм"),
-		('rootFolder().save("project.sciprj")', "save the project", "сохранить проект", "зберегти проєкт"),
+	(N("Export"), [
+		('g.exportImage("fig.png")', N("save a graph as an image")),
+		('g.exportVector("fig.pdf")', N("PDF / SVG / EPS")),
+		('g.exportFigure("fig.pdf", 86)', N("journal width in mm")),
+		('rootFolder().save("project.sciprj")', N("save the project")),
 	]),
-	(("Notes", "Заметки", "Нотатки"), [
-		('# %%', "cell separator in a note: Shift+Enter runs a cell", "разделитель ячеек в заметке: Shift+Enter запускает ячейку", "роздільник комірок у нотатці: Shift+Enter запускає комірку"),
-		('%matplotlib qt', "matplotlib figures in own windows", "рисунки matplotlib в отдельных окнах", "малюнки matplotlib в окремих вікнах"),
-		('?t.col', "help for any object: ? or ??", "справка по любому объекту: ? или ??", "довідка про будь-який об'єкт: ? або ??"),
+	(N("Notes"), [
+		('# %%', N("cell separator in a note: Shift+Enter runs a cell")),
+		('%matplotlib qt', N("matplotlib figures in own windows")),
+		('?t.col', N("help for any object: ? or ??")),
 	]),
 ]
-
-
-def _lang():
-	"""'ru', 'uk' or 'en' from scidavis.ini next to the program or QSettings."""
-	try:
-		ini = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scidavis.ini")
-		if os.path.exists(ini):
-			with open(ini, encoding="utf-8", errors="replace") as f:
-				for line in f:
-					if line.startswith("Language="):
-						v = line.split("=", 1)[1].strip().lower()
-						return v if v in ("ru", "uk") else "en"
-		v = str(QtCore.QSettings("SciDAVis", "SciDAVis").value("General/Language", "")).strip().lower()
-		return v if v in ("ru", "uk") else "en"
-	except Exception:
-		pass
-	return "en"
 
 
 def _is_alive(obj):
@@ -115,7 +87,7 @@ def _is_alive(obj):
 
 
 def _tr(key):
-	return _T[_lang()].get(key, _T["en"][key])
+	return T(TEXTS[key])
 
 
 def _main_window():
@@ -305,20 +277,19 @@ class _Panel(QtWidgets.QTabWidget):
 
 	# ---- Cheat sheet ----
 	def _fill_sheet(self):
-		li = {"en": 1, "ru": 2, "uk": 3}[_lang()]
-		ti = {"en": 0, "ru": 1, "uk": 2}[_lang()]
 		self.sheet.clear()
 		for topic, items in _SHEET:
-			top = QtWidgets.QTreeWidgetItem([topic[ti]])
+			top = QtWidgets.QTreeWidgetItem([T(topic)])
 			f = top.font(0)
 			f.setBold(True)
 			top.setFont(0, f)
 			self.sheet.addTopLevelItem(top)
 			for it in items:
 				ch = QtWidgets.QTreeWidgetItem([it[0]])
-				ch.setToolTip(0, it[li])
+				tip = T(it[1])
+				ch.setToolTip(0, tip)
 				ch.setData(0, QtCore.Qt.ItemDataRole.UserRole, it[0])
-				ch.setData(0, QtCore.Qt.ItemDataRole.UserRole + 1, it[li])
+				ch.setData(0, QtCore.Qt.ItemDataRole.UserRole + 1, tip)
 				top.addChild(ch)
 			top.setExpanded(True)
 

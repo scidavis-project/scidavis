@@ -6,13 +6,13 @@ import scidavisPluginMath as pm
 import scidavisPluginUi as ui
 import scidavisPlugins as sp
 
-T = lambda en, uk, ru: sp.tr({"en": en, "uk": uk, "ru": ru})
+T = sp.translator(__file__)
 
 
 class ErrorDialog(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle(T("Error propagation", "Поширення похибок", "Распространение погрешностей"))
+        self.setWindowTitle(T("Error propagation"))
         self.resize(720, 480)
         lay = QtWidgets.QVBoxLayout(self)
         form = QtWidgets.QFormLayout()
@@ -21,32 +21,29 @@ class ErrorDialog(QtWidgets.QDialog):
         self.formula = QtWidgets.QLineEdit()
         self.formula.setObjectName("formula")
         self.formula.setPlaceholderText("U/I")
-        form.addRow(T("Formula", "Формула", "Формула"), self.formula)
-        hint = QtWidgets.QLabel(T(
-            "Use any names for the variables: U/I, m*g*sin(alpha), 4*pi^2*L/T^2. ln and log are natural, log10 is decimal.",
-            "Назви змінних довільні: U/I, m*g*sin(alpha), 4*pi^2*L/T^2. ln і log натуральні, log10 десятковий.",
-            "Имена переменных любые: U/I, m*g*sin(alpha), 4*pi^2*L/T^2. ln и log натуральные, log10 десятичный."))
+        form.addRow(T("Formula"), self.formula)
+        hint = QtWidgets.QLabel(T("Use any names for the variables: U/I, m*g*sin(alpha), 4*pi^2*L/T^2. ln and log are natural, log10 is decimal."))
         hint.setWordWrap(True)
         lay.addWidget(hint)
         self.vars = QtWidgets.QTableWidget(0, 5)
         self.vars.setObjectName("variables")
         self.vars.setHorizontalHeaderLabels([
-            T("Variable", "Змінна", "Переменная"), T("Value: column", "Значення: стовпець", "Значение: столбец"),
-            T("or a number", "або число", "или число"), T("Error: column", "Похибка: стовпець", "Погрешность: столбец"),
-            T("or a number / %", "або число / %", "или число / %")])
+            T("Variable"), T("Value: column"),
+            T("or a number"), T("Error: column"),
+            T("or a number / %")])
         self.vars.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
         self.vars.verticalHeader().hide()
         lay.addWidget(self.vars, 1)
         row = QtWidgets.QHBoxLayout()
         self.method = QtWidgets.QComboBox()
         self.method.setObjectName("method")
-        self.method.addItem(T("Derivatives (small errors)", "Похідні (малі похибки)", "Производные (малые погрешности)"), "linear")
-        self.method.addItem(T("Monte Carlo (large errors)", "Монте-Карло (великі похибки)", "Монте-Карло (большие погрешности)"), "mc")
+        self.method.addItem(T("Derivatives (small errors)"), "linear")
+        self.method.addItem(T("Monte Carlo (large errors)"), "mc")
         self.name = QtWidgets.QLineEdit("f")
         self.name.setObjectName("result")
-        row.addWidget(QtWidgets.QLabel(T("Method", "Метод", "Метод")))
+        row.addWidget(QtWidgets.QLabel(T("Method")))
         row.addWidget(self.method)
-        row.addWidget(QtWidgets.QLabel(T("Name of the new column", "Назва нового стовпця", "Имя нового столбца")))
+        row.addWidget(QtWidgets.QLabel(T("Name of the new column")))
         row.addWidget(self.name)
         lay.addLayout(row)
         self.info = QtWidgets.QLabel()
@@ -54,7 +51,7 @@ class ErrorDialog(QtWidgets.QDialog):
         self.info.setTextInteractionFlags(QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
         lay.addWidget(self.info)
         box = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.StandardButton.Close)
-        self.go = box.addButton(T("Add columns", "Додати стовпці", "Добавить столбцы"),
+        self.go = box.addButton(T("Add columns"),
                                 QtWidgets.QDialogButtonBox.ButtonRole.ActionRole)
         self.go.setObjectName("apply")
         lay.addWidget(box)
@@ -107,7 +104,7 @@ class ErrorDialog(QtWidgets.QDialog):
     def compute(self, limit=None):
         t = self.pick.table()
         if t is None:
-            raise ValueError(T("There is no table.", "Немає таблиці.", "Нет таблицы."))
+            raise ValueError(T("There is no table."))
         ex = pm.Expression(self.formula.text())
         num = lambda s: float(s.strip().replace(",", "."))
         values, errors, units, any_col = {}, {}, {}, False
@@ -123,8 +120,7 @@ class ErrorDialog(QtWidgets.QDialog):
             elif val.strip():
                 values[n] = num(val)
             else:
-                raise ValueError(T("Choose a column or a number for %s.", "Оберіть стовпець або число для %s.",
-                                   "Выберите столбец или число для %s.") % n)
+                raise ValueError(T("Choose a column or a number for %s.") % n)
             if ecol:
                 errors[n] = sp.column_values(t, ecol)[:limit]
             elif eval_.strip():
@@ -147,8 +143,8 @@ class ErrorDialog(QtWidgets.QDialog):
             return
         ok = [i for i in range(len(f)) if np.isfinite(f[i])]
         txt = "; ".join(("%s ± %s" % pm.format_error(f[i], s[i])).replace(" ± ", " ± " if s[i] > 0 else "") for i in ok)
-        self.info.setText((T("First rows: ", "Перші рядки: ", "Первые строки: ") + txt if ok else
-                           T("No complete rows.", "Немає повних рядків.", "Нет полных строк.")) +
+        self.info.setText((T("First rows: ") + txt if ok else
+                           T("No complete rows.")) +
                           ("   [%s]" % unit if unit is not None else ""))
         self.go.setEnabled(True)
 
@@ -168,7 +164,7 @@ class ErrorDialog(QtWidgets.QDialog):
             return
         finally:
             QtWidgets.QApplication.restoreOverrideCursor()
-        self.info.setText(T("Columns %s and %s are added.", "Додано стовпці %s і %s.", "Добавлены столбцы %s и %s.") % (a, b))
+        self.info.setText(T("Columns %s and %s are added.") % (a, b))
 
 
 def show():

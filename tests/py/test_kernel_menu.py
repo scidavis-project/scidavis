@@ -10,7 +10,7 @@ def tests():
         for a in M.app.findChildren(QtWidgets.QMenu):
             for x in a.actions():
                 if part in x.text().replace("&",""): return x
-    x = find_act("Python консол") or find_act("Python of the console")
+    x = find_act("Python of the console")
     check("menu item", x is not None); x.trigger(); QtTest.QTest.qWait(1500)
     d=[w for w in QtWidgets.QApplication.topLevelWidgets() if type(w).__name__=="KernelDialog"]
     check("dialog", len(d)==1 and d[0].isVisible()); d=d[0]

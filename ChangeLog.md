@@ -3,6 +3,9 @@
 === Unreleased ===
 - IPython console: it can run in another Python with its packages (a venv, uv, conda or a system one): Scripting > IPython Console > Python of the console. table(), newTable(), plot() and the rest work with the open project as before. ipykernel is needed there; nothing is installed or downloaded by itself. The built-in Python stays the default.
 - Notes: a note can run in the Python of the IPython console, with its packages and variables (the button in the bar of the note; saved with the project). The output comes back as `#>` lines, the program does not wait, "Stop" interrupts. The built-in Python stays the default.
+- Python of the console: the open dialog notices a project saved or opened meanwhile and an environment made next to it.
+- With the IPython console created, opening another project left a part of the Python tools with the closed window ("no tables"). Fixed.
+- Translations of the Python parts (console, helper panel, data tools, plugins) are in files of their own: `translations/py/<language>.json` and `lang/<language>.json` of a plugin. A new language needs no change of the code.
 - Tables: every other row is shaded.
 - Symbolic regression: numbers chosen by the search count as fitted constants in AICc, BIC and MDL (the rank of the Jacobian); the bank of textbook forms can be switched off (seed_bank="none").
 - Symbolic regression: PySR as an optional search engine. It runs in its own Python, a virtual environment `.venv` next to the project file (or a chosen folder), and sees only the packages of that environment; its formulas are refitted and scored by SciDAVis. Only y = f(x) from a table, with errors or a covariance matrix.

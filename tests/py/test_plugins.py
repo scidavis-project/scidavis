@@ -25,12 +25,13 @@ def analysis_menus_have(name):
     return found
 
 
-def make_zip(path, uk_text):
+def make_zip(path):
     src = {
-        "plugin.json": ('{"id": "%s", "name": {"en": "Test plugin", "uk": "Тестовий плагін"}, "version": "0.1",'
+        "plugin.json": ('{"id": "%s", "name": {"en": "Test plugin", "de": "Testplugin"}, "version": "0.1",'
                         ' "scidavis": "3.5", "module": "zzmod", "actions": [{"id": "run", "menu": "analysis",'
-                        ' "call": "go", "text": {"en": "Run test plugin", "uk": "%s"}},'
-                        ' {"id": "other", "menu": "plugins", "call": "sub.go2", "text": "Second entry"}]}') % (TEST_ID, uk_text),
+                        ' "call": "go", "text": {"en": "Run test plugin", "de": "Test"}},'
+                        ' {"id": "other", "menu": "plugins", "call": "sub.go2", "text": "Second entry"}]}') % TEST_ID,
+        "lang/en.json": '{"Second entry": "Second entry from lang"}',
         "zzmod/__init__.py": "def go():\n    open(%r, 'w').write('ran')\n" % MARK,
         "zzmod/sub.py": "def go2():\n    open(%r, 'w').write('ran2')\n" % MARK,
     }
@@ -89,7 +90,7 @@ def tests():
     @case
     def install_from_zip_and_run():
         z = tmpfile("plugin.zip")
-        make_zip(z, "Запустити тестовий плагін")
+        make_zip(z)
         os.environ["SCIDAVIS_TEST_PLUGIN_ZIP"] = z
 
         def inst(d):
@@ -100,6 +101,7 @@ def tests():
         a = actions()
         check("installed plugin adds its entry at once", "plugin_%s_run" % TEST_ID in a, sorted(a))
         check("second entry (menu plugins) exists", "plugin_%s_other" % TEST_ID in a)
+        check("its text comes from lang/ of the plugin", a["plugin_%s_other" % TEST_ID].text() == "Second entry from lang", a["plugin_%s_other" % TEST_ID].text())
         if os.path.exists(MARK):
             os.remove(MARK)
         a["plugin_%s_run" % TEST_ID].trigger()
@@ -150,7 +152,7 @@ def tests():
                     if isinstance(w, QtWidgets.QMessageBox) and w.isVisible():
                         w.button(QtWidgets.QMessageBox.StandardButton.Yes).click()
             QtCore.QTimer.singleShot(300, yes)
-            [b for b in d.findChildren(QtWidgets.QPushButton) if b.text().replace("&", "") in ("Remove", "Видалити", "Удалить")][0].click()
+            [b for b in d.findChildren(QtWidgets.QPushButton) if b.text().replace("&", "") == "Remove"][0].click()
         err = with_dialog(rm)
         check("remove dialog ran", err is None, err)
         check("plugin folder deleted", not os.path.exists(os.path.join(PDIR, TEST_ID)))

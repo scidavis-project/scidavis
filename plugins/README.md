@@ -13,6 +13,7 @@ with your rights: install only plugins you trust.
 ```
 plugins/symreg/
     plugin.json
+    lang/              translations: uk.json, ru.json ...
     symreg/            Python package ("module" in plugin.json)
     native/            optional C/C++ sources of a DLL: not installed, only the built DLL is
 ```
@@ -22,20 +23,20 @@ plugins/symreg/
 ```json
 {
   "id": "hello",
-  "name": {"en": "Hello", "uk": "Привіт"},
+  "name": "Hello",
   "version": "1.0.0",
   "scidavis": "3.5",
   "module": "hello",
-  "description": {"en": "Shows the number of tables."},
+  "description": "Shows the number of tables.",
   "actions": [
     {"id": "open", "menu": "analysis", "call": "show",
-     "text": {"en": "&Hello...", "uk": "&Привіт..."}, "tooltip": {"en": "..."}, "shortcut": "Ctrl+Alt+H"}
+     "text": "&Hello...", "tooltip": "...", "shortcut": "Ctrl+Alt+H"}
   ]
 }
 ```
 
 - `id`: the folder name (Latin letters, digits, `_`, `-`); `scidavis`: the oldest program version it works with.
-- Texts are a string or an object with languages; `en` is used when the language of the program is missing.
+- Texts are in English; the translations are in `lang/`, see below. (An object with languages, `{"en": "Hello", "de": "Hallo"}`, works too.)
 - `menu`: `analysis` (Analysis menus of tables and graphs) or `plugins` (Scripting > Plugins).
 - `call`: a function of the module without arguments; `dialog.open_dialog` is `open_dialog` in the submodule `dialog`.
 - `shortcut` is optional.
@@ -47,11 +48,30 @@ plugins/symreg/
 ```python
 import scidavisPlugins as sp
 
+T = sp.translator(__file__)
+
 def show():
-    sp.message(sp.tr({"en": "Tables: %d", "uk": "Таблиць: %d"}, len(sp.tables())))
+    sp.message(T("Tables: %d", len(sp.tables())))
 ```
 
-`scidavisPlugins` has `lang()`, `tr()`, `main_window()` (parent for dialogs), `tables()`, `table(name)`,
+## Translations
+
+The code and `plugin.json` hold only English texts. `lang/<language>.json` of the plugin translates them, for
+example `lang/de.json`:
+
+```json
+{
+ "Hello": "Hallo",
+ "Tables: %d": "Tabellen: %d"
+}
+```
+
+A new language is a new file; a text that is not in it stays English. A text kept in a list or a dictionary and
+translated later with `T(variable)` is marked with `N = sp.mark`: `MODELS = [N("Line"), N("Parabola")]`. The
+texts of the program's own Python parts are translated in the same way in `scidavis/translations/py/`.
+`tests/py/test_translations.py` finds texts without a translation and translations that nobody uses.
+
+`scidavisPlugins` has `lang()`, `translator()`, `main_window()` (parent for dialogs), `tables()`, `table(name)`,
 `column_values(t, col)`, `add_column(t, name, values)` and `message()`. PyQt6, numpy and scipy are bundled.
 Keep a reference to a dialog that is not modal, or Python deletes it at once.
 

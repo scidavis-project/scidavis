@@ -38,11 +38,28 @@
 
 namespace {
 
-//! a text of plugin.json: a plain string or {"en": "...", "uk": "..."}
-QString localized(const QJsonValue &v, const QString &lang)
+//! lang/uk.json of a plugin: {"English text": "translation"}; for "pt-br" also pt.json
+QJsonObject translations(const QString &dir, const QString &lang)
 {
-    if (v.isString())
-        return v.toString();
+    QJsonObject all;
+    for (const QString &l : { lang.section('-', 0, 0), lang }) {
+        QFile f(dir + "/lang/" + l + ".json");
+        if (!f.open(QIODevice::ReadOnly))
+            continue;
+        const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
+        for (auto it = o.begin(); it != o.end(); ++it)
+            all.insert(it.key(), it.value());
+    }
+    return all;
+}
+
+//! a text of plugin.json: a plain English string, translated in lang/, or {"en": "...", "uk": "..."}
+QString localized(const QJsonValue &v, const QString &lang, const QJsonObject &texts)
+{
+    if (v.isString()) {
+        const QString t = texts.value(v.toString()).toString();
+        return t.isEmpty() ? v.toString() : t;
+    }
     if (!v.isObject())
         return QString();
     const QJsonObject o = v.toObject();
@@ -179,11 +196,12 @@ PluginInfo PluginManager::read(const QString &dir, const QString &lang)
         return p;
     }
     const QJsonObject o = doc.object();
-    const QString name = localized(o.value("name"), lang);
+    const QJsonObject texts = translations(dir, lang);
+    const QString name = localized(o.value("name"), lang, texts);
     if (!name.isEmpty())
         p.name = name;
     p.version = o.value("version").toString();
-    p.description = localized(o.value("description"), lang);
+    p.description = localized(o.value("description"), lang, texts);
     p.author = o.value("author").toString();
     p.license = o.value("license").toString();
     p.module = o.value("module").toString(p.id);
@@ -200,8 +218,8 @@ PluginInfo PluginManager::read(const QString &dir, const QString &lang)
         ai.id = a.value("id").toString();
         ai.menu = a.value("menu").toString("plugins");
         ai.call = a.value("call").toString();
-        ai.text = localized(a.value("text"), lang);
-        ai.toolTip = localized(a.value("tooltip"), lang);
+        ai.text = localized(a.value("text"), lang, texts);
+        ai.toolTip = localized(a.value("tooltip"), lang, texts);
         ai.shortcut = a.value("shortcut").toString();
         if (!ai.call.isEmpty() && !ai.text.isEmpty())
             p.actions << ai;

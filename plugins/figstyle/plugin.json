@@ -1,35 +1,19 @@
 {
   "id": "figstyle",
-  "name": {
-    "en": "Figure style and panel labels",
-    "uk": "Стиль рисунка й мітки панелей",
-    "ru": "Стиль рисунка и метки панелей"
-  },
+  "name": "Figure style and panel labels",
   "version": "1.1.0",
   "scidavis": "3.5",
   "author": "SciDAVis project",
   "license": "GPL-2.0-or-later",
   "module": "figstyle_plugin",
-  "description": {
-    "en": "Applies the look of a journal figure to the active graph and labels its panels (a), (b), (c)",
-    "uk": "Застосовує до активного графіка вигляд журнального рисунка й підписує панелі (a), (b), (c)",
-    "ru": "Применяет к активному графику вид журнального рисунка и подписывает панели (a), (b), (c)"
-  },
+  "description": "Applies the look of a journal figure to the active graph and labels its panels (a), (b), (c)",
   "actions": [
     {
       "id": "open",
       "menu": "analysis",
       "call": "show",
-      "text": {
-        "en": "Figure style and panel labels...",
-        "uk": "Стиль рисунка й мітки панелей...",
-        "ru": "Стиль рисунка и метки панелей..."
-      },
-      "tooltip": {
-        "en": "Applies the look of a journal figure to the active graph and labels its panels (a), (b), (c)",
-        "uk": "Застосовує до активного графіка вигляд журнального рисунка й підписує панелі (a), (b), (c)",
-        "ru": "Применяет к активному графику вид журнального рисунка и подписывает панели (a), (b), (c)"
-      }
+      "text": "Figure style and panel labels...",
+      "tooltip": "Applies the look of a journal figure to the active graph and labels its panels (a), (b), (c)"
     }
   ]
 }

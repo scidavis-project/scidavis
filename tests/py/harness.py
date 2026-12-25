@@ -8,6 +8,9 @@ projects); Python is only the way to call them.
 import __main__ as M
 import math, os, sys, tempfile, traceback
 
+# the Python chosen for the console by the user of this copy must not matter
+os.environ.setdefault("SCIDAVIS_KERNEL_SETTINGS", os.path.join(tempfile.gettempdir(), "scidavis-test-kernel-%d.json" % os.getpid()))
+
 _res = []
 _out = os.environ.get("SCIDAVIS_TEST_OUT") or os.path.join(tempfile.gettempdir(), "scidavis-test.txt")
 

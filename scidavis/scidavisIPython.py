@@ -206,6 +206,18 @@ def _namespace():
 	return ns
 
 
+_given = {}        # what the console got from the program
+
+
+def _give_names(ns):
+	"""table(), app ... of the open project. Another project is another window with new ones; what the user
+	has assigned to such a name stays."""
+	for name, val in _namespace().items():
+		if name not in ns or ns[name] is _given.get(name, ns):
+			ns[name] = val
+		_given[name] = val
+
+
 def _excepthook(tp, val, tb):
 	# PyQt6 aborts the whole program on an unhandled exception inside a Qt callback; log instead
 	import traceback
@@ -319,7 +331,12 @@ def _create():
 	            "t = table('Table1'); t.col(2); newTable(...); plot(...)\n"
 	            "What you type is kept in ipython-history.py and in the note IPython_session "
 	            "(right click: save to the note).\n")
-	kernel.shell.push(_namespace())
+	# IPython puts a module of its own in the place of __main__. The program has one: with two, a part of the
+	# code goes on working with the window of a project that was closed.
+	__import__("sys").modules["__main__"] = __main__
+	_given.clear()
+	_give_names(kernel.shell.user_ns)
+	kernel.shell.events.register("pre_run_cell", lambda *_: _give_names(kernel.shell.user_ns))
 	w.executed.connect(lambda msg: _executed(w, msg))
 	w.executing.connect(lambda code: _executing(w, code))
 	kernel.shell.events.register("post_run_cell", _after_run)
@@ -346,7 +363,7 @@ def _look(w):
 	def menu(pos):
 		m = orig(pos)
 		m.addSeparator()
-		a = m.addAction("Save the commands to the note " + SESSION_NOTE)
+		a = m.addAction(_t("save_note", SESSION_NOTE))
 		a.triggered.connect(save_to_note)
 		_python_menu(m)
 		return m
@@ -439,35 +456,29 @@ def _refocus(w):
 
 
 # ---- a kernel in another Python ------------------------------------------------------------------
-_T = {
-	"builtin": ("Built-in Python", "Вбудований Python", "Встроенный Python"),
-	"python": ("Python of the console", "Python консолі", "Python консоли"),
-	"choose": ("Choose...", "Вибрати...", "Выбрать..."),
-	"restart": ("Restart the kernel", "Перезапустити ядро", "Перезапустить ядро"),
-	"interrupt": ("Interrupt", "Перервати", "Прервать"),
-	"now": ("Python of the console: %s", "Python консолі: %s", "Python консоли: %s"),
-	"names": ("table(), newTable(), plot() ... work with the open project.", "table(), newTable(), plot() ... працюють із відкритим проєктом.",
-	          "table(), newTable(), plot() ... работают с открытым проектом."),
-	"failed": ("This Python does not work as the kernel of the console:", "Цей Python не працює як ядро консолі:",
-	           "Этот Python не работает как ядро консоли:"),
-	"missing": ("There is no Python there any more: %s", "Там більше немає Python: %s", "Там больше нет Python: %s"),
-	"need": ("ipykernel is not installed there. In a terminal:", "Там не встановлено ipykernel. У терміналі:",
-	         "Там не установлен ipykernel. В терминале:"),
-	"back": ("The console uses the built-in Python.", "Консоль використовує вбудований Python.", "Консоль использует встроенный Python."),
-	"ended": ("The Python of the console was stopped or changed.", "Python консолі зупинено або змінено.",
-	          "Python консоли остановлен или заменён."),
-	"aborted": ("Not run: the code before it ended with an error.", "Не виконано: код перед цим завершився помилкою.",
-	            "Не выполнено: код перед этим завершился ошибкой."),
-	"picture": ("(the picture is in the IPython console)", "(малюнок у консолі IPython)", "(рисунок в консоли IPython)"),
-	"dropped": ("%d cell(s) of the note were not run after the error.", "Комірок нотатки не виконано після помилки: %d.",
-	            "Ячеек заметки не выполнено после ошибки: %d."),
+TEXTS = {
+	"save_note": "Save the commands to the note %s",
+	"builtin": "Built-in Python",
+	"python": "Python of the console",
+	"choose": "Choose...",
+	"restart": "Restart the kernel",
+	"interrupt": "Interrupt",
+	"now": "Python of the console: %s",
+	"names": "table(), newTable(), plot() ... work with the open project.",
+	"failed": "This Python does not work as the kernel of the console:",
+	"missing": "There is no Python there any more: %s",
+	"need": "ipykernel is not installed there. In a terminal:",
+	"back": "The console uses the built-in Python.",
+	"ended": "The Python of the console was stopped or changed.",
+	"aborted": "Not run: the code before it ended with an error.",
+	"picture": "(the picture is in the IPython console)",
+	"dropped": "%d cell(s) of the note were not run after the error.",
 }
 
 
 def _t(key, *args):
 	import scidavisPlugins
-	en, uk, ru = _T[key]
-	return scidavisPlugins.tr({"en": en, "uk": uk, "ru": ru}, *args)
+	return scidavisPlugins.translator()(TEXTS[key], *args)
 
 
 def _console_class(base):

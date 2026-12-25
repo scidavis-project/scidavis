@@ -6,7 +6,7 @@ import scidavisPluginMath as pm
 import scidavisPluginUi as ui
 import scidavisPlugins as sp
 
-T = lambda en, uk, ru: sp.tr({"en": en, "uk": uk, "ru": ru})
+T = sp.translator(__file__)
 _labels = {}      # graph name -> its panel labels, so that a second run replaces them
 
 
@@ -84,7 +84,7 @@ class ColorButton(QtWidgets.QPushButton):
 
     def set(self, color):
         self.color = color
-        self.setText("" if color else T("as is", "як є", "как есть"))
+        self.setText("" if color else T("as is"))
         icon = QtGui.QPixmap(18, 18)
         icon.fill(QtGui.QColor(color) if color else QtCore.Qt.GlobalColor.transparent)
         self.setIcon(QtGui.QIcon(icon))
@@ -150,12 +150,12 @@ class Palette(QtWidgets.QWidget):
 class StyleDialog(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle(T("Figure style and panel labels", "Стиль рисунка й мітки панелей", "Стиль рисунка и метки панелей"))
+        self.setWindowTitle(T("Figure style and panel labels"))
         self.filling = False
         lay = QtWidgets.QVBoxLayout(self)
         self.target = QtWidgets.QLabel()
         lay.addWidget(self.target)
-        box = QtWidgets.QGroupBox(T("Style", "Стиль", "Стиль"))
+        box = QtWidgets.QGroupBox(T("Style"))
         lay.addWidget(box)
         v = QtWidgets.QVBoxLayout(box)
         self.style_box = QtWidgets.QComboBox()
@@ -165,15 +165,13 @@ class StyleDialog(QtWidgets.QDialog):
         row = QtWidgets.QHBoxLayout()
         v.addLayout(row)
         for name, text, tip, fn in (
-                ("saveStyle", T("&Save as...", "&Зберегти як...", "&Сохранить как..."),
-                 T("Save the values below as your own style", "Зберегти значення нижче як власний стиль",
-                   "Сохранить значения ниже как свой стиль"), self.save_as),
-                ("fromGraph", T("&From the graph", "З &графіка", "С &графика"),
-                 T("Take the values from the active graph", "Узяти значення з активного графіка",
-                   "Взять значения с активного графика"), lambda: self.do(self.from_graph)),
-                ("deleteStyle", T("&Delete", "&Вилучити", "&Удалить"), "", self.delete),
-                ("importStyle", T("&Import...", "&Імпорт...", "&Импорт..."), "", self.import_file),
-                ("exportStyle", T("&Export...", "&Експорт...", "&Экспорт..."), "", self.export_file)):
+                ("saveStyle", T("&Save as..."),
+                 T("Save the values below as your own style"), self.save_as),
+                ("fromGraph", T("&From the graph"),
+                 T("Take the values from the active graph"), lambda: self.do(self.from_graph)),
+                ("deleteStyle", T("&Delete"), "", self.delete),
+                ("importStyle", T("&Import..."), "", self.import_file),
+                ("exportStyle", T("&Export..."), "", self.export_file)):
             b = QtWidgets.QPushButton(text)
             b.setObjectName(name)
             b.setToolTip(tip)
@@ -188,7 +186,7 @@ class StyleDialog(QtWidgets.QDialog):
         self.e = {}
         self.e["font"] = QtWidgets.QFontComboBox()
         self.e["font"].currentFontChanged.connect(self.edited)
-        keep = T("as is", "як є", "как есть")
+        keep = T("as is")
         for k in ("title_size", "number_size", "line", "symbol", "axis_width", "frame"):
             default, lo, hi = fs.FIELDS[k]
             whole = k in ("symbol", "axis_width", "frame")
@@ -202,77 +200,73 @@ class StyleDialog(QtWidgets.QDialog):
             w.valueChanged.connect(self.edited)
             self.e[k] = w
         self.e["grid"] = QtWidgets.QComboBox()
-        for text, val in ((keep, None), (T("none", "немає", "нет"), "none"), (T("major", "основна", "основная"), "major"),
-                          (T("major and minor", "основна й дрібна", "основная и мелкая"), "both")):
+        for text, val in ((keep, None), (T("none"), "none"), (T("major"), "major"),
+                          (T("major and minor"), "both")):
             self.e["grid"].addItem(text, val)
         self.e["grid"].currentIndexChanged.connect(self.edited)
         self.e["lines"] = QtWidgets.QComboBox()
-        for text, val in ((T("solid", "суцільні", "сплошные"), ["solid"]),
-                          (T("different", "різні", "разные"), list(fs.LINES)), (keep, [])):
+        for text, val in ((T("solid"), ["solid"]),
+                          (T("different"), list(fs.LINES)), (keep, [])):
             self.e["lines"].addItem(text, val)
         self.e["lines"].currentIndexChanged.connect(self.edited)
         for k in ("text", "canvas", "background", "grid_color"):
             self.e[k] = ColorButton()
-            self.e[k].setToolTip(T("Right click: leave as it is in the graph", "Правий клік: лишити як на графіку",
-                                   "Правый клик: оставить как на графике"))
+            self.e[k].setToolTip(T("Right click: leave as it is in the graph"))
             self.e[k].changed.connect(self.edited)
         self.e["colors"] = Palette()
         self.e["colors"].changed.connect(self.edited)
-        labels = (("font", T("Font", "Шрифт", "Шрифт")), ("title_size", T("Titles, pt", "Підписи, pt", "Подписи, pt")),
-                  ("number_size", T("Numbers, pt", "Числа, pt", "Числа, pt")),
-                  ("line", T("Curve width", "Товщина кривих", "Толщина кривых")),
-                  ("symbol", T("Symbol size", "Розмір символів", "Размер символов")),
-                  ("lines", T("Curve lines", "Лінії кривих", "Линии кривых")),
-                  ("axis_width", T("Axis width", "Товщина осей", "Толщина осей")), ("frame", T("Frame", "Рамка", "Рамка")),
-                  ("grid", T("Grid", "Сітка", "Сетка")), ("grid_color", T("Grid colour", "Колір сітки", "Цвет сетки")),
-                  ("text", T("Axes and text", "Осі й текст", "Оси и текст")),
-                  ("canvas", T("Inside the axes", "Поле графіка", "Поле графика")),
-                  ("background", T("Background", "Тло", "Фон")))
+        labels = (("font", T("Font")), ("title_size", T("Titles, pt")),
+                  ("number_size", T("Numbers, pt")),
+                  ("line", T("Curve width")),
+                  ("symbol", T("Symbol size")),
+                  ("lines", T("Curve lines")),
+                  ("axis_width", T("Axis width")), ("frame", T("Frame")),
+                  ("grid", T("Grid")), ("grid_color", T("Grid colour")),
+                  ("text", T("Axes and text")),
+                  ("canvas", T("Inside the axes")),
+                  ("background", T("Background")))
         for i, (k, text) in enumerate(labels):
             r, c = divmod(i, 2)
             grid.addWidget(QtWidgets.QLabel(text), r, 2 * c)
             grid.addWidget(self.e[k], r, 2 * c + 1)
             self.e[k].setObjectName("style_" + k)
         r = (len(labels) + 1) // 2
-        grid.addWidget(QtWidgets.QLabel(T("Curve colours", "Кольори кривих", "Цвета кривых")), r, 0)
+        grid.addWidget(QtWidgets.QLabel(T("Curve colours")), r, 0)
         grid.addWidget(self.e["colors"], r, 1, 1, 3)
 
-        self.colors = QtWidgets.QCheckBox(T("Also change the colours and lines of the curves", "Змінити також кольори й лінії кривих",
-                                            "Изменить также цвета и линии кривых"))
+        self.colors = QtWidgets.QCheckBox(T("Also change the colours and lines of the curves"))
         self.colors.setChecked(True)
         v.addWidget(self.colors)
-        b = QtWidgets.QPushButton(T("&Apply the style", "За&стосувати стиль", "&Применить стиль"))
+        b = QtWidgets.QPushButton(T("&Apply the style"))
         b.setObjectName("applyStyle")
         b.clicked.connect(lambda: self.do(lambda g: fs.apply_style(g, self.style(), self.colors.isChecked())))
         v.addWidget(b)
-        b = QtWidgets.QPushButton(T("Axis &titles with units", "Підписи &осей з одиницями", "Подписи &осей с единицами"))
+        b = QtWidgets.QPushButton(T("Axis &titles with units"))
         b.setObjectName("axisTitles")
-        b.setToolTip(T("Name of the column and its unit, written in brackets in the column comment: voltage [mV]",
-                       "Назва стовпця та його одиниця, записана в дужках у коментарі стовпця: напруга [мВ]",
-                       "Имя столбца и его единица, записанная в скобках в комментарии столбца: напряжение [мВ]"))
+        b.setToolTip(T("Name of the column and its unit, written in brackets in the column comment: voltage [mV]"))
         b.clicked.connect(lambda: self.do(axis_titles))
         v.addWidget(b)
         self.msg = QtWidgets.QLabel()
         self.msg.setObjectName("message")
         self.msg.setWordWrap(True)
         v.addWidget(self.msg)
-        box = QtWidgets.QGroupBox(T("Panels", "Панелі", "Панели"))
+        box = QtWidgets.QGroupBox(T("Panels"))
         lay.addWidget(box)
         f = QtWidgets.QFormLayout(box)
         self.label = QtWidgets.QComboBox()
         for text, val in (("(a), (b), (c)", ("(%s)", False)), ("a), b), c)", ("%s)", False)), ("a, b, c", ("%s", False)), ("A, B, C", ("%s", True))):
             self.label.addItem(text, val)
-        f.addRow(T("Labels", "Мітки", "Метки"), self.label)
+        f.addRow(T("Labels"), self.label)
         self.ncols = QtWidgets.QSpinBox()
         self.ncols.setRange(1, 8)
         self.ncols.setValue(2)
-        f.addRow(T("Panels in a row", "Панелей у рядку", "Панелей в ряду"), self.ncols)
+        f.addRow(T("Panels in a row"), self.ncols)
         row = QtWidgets.QHBoxLayout()
-        b = QtWidgets.QPushButton(T("A&rrange", "Роз&ставити", "Рас&ставить"))
+        b = QtWidgets.QPushButton(T("A&rrange"))
         b.setObjectName("arrange")
         b.clicked.connect(lambda: self.do(self.arrange))
         row.addWidget(b)
-        b = QtWidgets.QPushButton(T("Add &labels", "Додати &мітки", "Добавить &метки"))
+        b = QtWidgets.QPushButton(T("Add &labels"))
         b.setObjectName("labels")
         b.clicked.connect(lambda: self.do(self.add_labels))
         row.addWidget(b)
@@ -288,9 +282,8 @@ class StyleDialog(QtWidgets.QDialog):
 
     def refresh(self):
         g = active_graph()
-        self.target.setText(T("Graph: %s", "Графік: %s", "График: %s") % g.name() if g is not None else
-                            T("Open the graph that you want to change.", "Відкрийте графік, який треба змінити.",
-                              "Откройте график, который нужно изменить."))
+        self.target.setText(T("Graph: %s") % g.name() if g is not None else
+                            T("Open the graph that you want to change."))
         return g
 
     def do(self, fn):
@@ -305,7 +298,7 @@ class StyleDialog(QtWidgets.QDialog):
         self.style_box.blockSignals(True)
         self.style_box.clear()
         for k, (names, _) in fs.READY.items():
-            self.style_box.addItem(T(*names), k)
+            self.style_box.addItem(T(names), k)
         if self.own:
             self.style_box.insertSeparator(self.style_box.count())
         for name in sorted(self.own, key=str.lower):
@@ -315,7 +308,7 @@ class StyleDialog(QtWidgets.QDialog):
         self.style_box.blockSignals(False)
         self.show_style()
         if bad:
-            self.msg.setText(T("Not read: ", "Не прочитано: ", "Не прочитано: ") + "; ".join(bad))
+            self.msg.setText(T("Not read: ") + "; ".join(bad))
 
     def own_name(self):
         d = self.style_box.currentData()
@@ -368,13 +361,11 @@ class StyleDialog(QtWidgets.QDialog):
 
     def edited(self, *_):
         if not self.filling:
-            self.msg.setText(T("Changed. \"Save as\" keeps it as your own style.", "Змінено. «Зберегти як» збереже це як власний стиль.",
-                               "Изменено. «Сохранить как» сохранит это как свой стиль."))
+            self.msg.setText(T("Changed. \"Save as\" keeps it as your own style."))
 
     def from_graph(self, g):
         if not hasattr(g.layers()[0] if g.numLayers() else None, "axisFont"):
-            self.msg.setText(T("This needs a graph with a layer and a newer SciDAVis.", "Потрібен графік із шаром і новіша версія SciDAVis.",
-                               "Нужен график со слоем и более новая версия SciDAVis."))
+            self.msg.setText(T("This needs a graph with a layer and a newer SciDAVis."))
             return
         self.set_fields(fs.style_of(g))
         self.edited()
@@ -385,31 +376,29 @@ class StyleDialog(QtWidgets.QDialog):
             fn(*args)
             return True
         except (OSError, ValueError) as e:
-            self.msg.setText(T("Failed: ", "Не вдалося: ", "Не удалось: ") + str(e))
+            self.msg.setText(T("Failed: ") + str(e))
             return False
 
     def store(self, name, style):
         name = " ".join(name.split())
         if self.guard(fs.save_own, name, style):
             self.fill_styles(("own", name))
-            self.msg.setText(T("The style \"%s\" is saved.", "Стиль «%s» збережено.", "Стиль «%s» сохранён.") % name)
+            self.msg.setText(T("The style \"%s\" is saved.") % name)
 
     def may_replace(self, name):
         if " ".join(name.split()) not in self.own:
             return True
-        return QtWidgets.QMessageBox.question(self, self.windowTitle(), T(
-            "Replace your style \"%s\"?", "Замінити ваш стиль «%s»?", "Заменить ваш стиль «%s»?") % name) == QtWidgets.QMessageBox.StandardButton.Yes
+        return QtWidgets.QMessageBox.question(self, self.windowTitle(), T("Replace your style \"%s\"?") % name) == QtWidgets.QMessageBox.StandardButton.Yes
 
     def save_as(self):
-        name, ok = QtWidgets.QInputDialog.getText(self, self.windowTitle(), T("Name of the style", "Назва стилю", "Название стиля"),
+        name, ok = QtWidgets.QInputDialog.getText(self, self.windowTitle(), T("Name of the style"),
                                                   text=self.own_name() or "")
         if ok and name.strip() and self.may_replace(name):
             self.store(name, self.style())
 
     def delete(self):
         name = self.own_name()
-        if name is None or QtWidgets.QMessageBox.question(self, self.windowTitle(), T(
-                "Delete your style \"%s\"?", "Вилучити ваш стиль «%s»?", "Удалить ваш стиль «%s»?") % name) != QtWidgets.QMessageBox.StandardButton.Yes:
+        if name is None or QtWidgets.QMessageBox.question(self, self.windowTitle(), T("Delete your style \"%s\"?") % name) != QtWidgets.QMessageBox.StandardButton.Yes:
             return
         if self.guard(fs.delete_own, name):
             self.fill_styles()

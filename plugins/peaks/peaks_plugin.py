@@ -6,13 +6,13 @@ import scidavisPluginMath as pm
 import scidavisPluginUi as ui
 import scidavisPlugins as sp
 
-T = lambda en, uk, ru: sp.tr({"en": en, "uk": uk, "ru": ru})
+T = sp.translator(__file__)
 
 
 class PeakDialog(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle(T("Peak fitting", "Підгонка піків", "Подгонка пиков"))
+        self.setWindowTitle(T("Peak fitting"))
         self.resize(960, 600)
         self.peaks, self.result = [], None
         lay = QtWidgets.QHBoxLayout(self)
@@ -20,42 +20,40 @@ class PeakDialog(QtWidgets.QDialog):
         lay.addLayout(left)
         form = QtWidgets.QFormLayout()
         left.addLayout(form)
-        self.pick = ui.ColumnPicker(form, [("x", "X", 0), ("y", "Y", 1), ("err", T("Errors of Y", "Похибки Y", "Погрешности Y"), None)], self)
+        self.pick = ui.ColumnPicker(form, [("x", "X", 0), ("y", "Y", 1), ("err", T("Errors of Y"), None)], self)
         self.kind = QtWidgets.QComboBox()
         self.kind.setObjectName("kind")
-        for k, n in (("gauss", T("Gauss", "Гаусс", "Гаусс")), ("lorentz", T("Lorentz", "Лоренц", "Лоренц")),
-                     ("voigt", T("Pseudo-Voigt", "Псевдо-Фойгт", "Псевдо-Фойгт"))):
+        for k, n in (("gauss", T("Gauss")), ("lorentz", T("Lorentz")),
+                     ("voigt", T("Pseudo-Voigt"))):
             self.kind.addItem(n, k)
-        form.addRow(T("Shape", "Форма", "Форма"), self.kind)
+        form.addRow(T("Shape"), self.kind)
         self.base = QtWidgets.QComboBox()
         self.base.setObjectName("baseline")
-        for v, n in ((-1, T("none", "немає", "нет")), (0, T("constant", "стала", "постоянная")),
-                     (1, T("line", "пряма", "прямая")), (2, T("parabola", "парабола", "парабола"))):
+        for v, n in ((-1, T("none")), (0, T("constant")),
+                     (1, T("line")), (2, T("parabola"))):
             self.base.addItem(n, v)
         self.base.setCurrentIndex(2)
-        form.addRow(T("Baseline", "Базова лінія", "Базовая линия"), self.base)
+        form.addRow(T("Baseline"), self.base)
         self.sens = QtWidgets.QSlider(QtCore.Qt.Orientation.Horizontal)
         self.sens.setRange(1, 60)
         self.sens.setValue(10)
-        form.addRow(T("Smallest peak, % of range", "Найменший пік, % розмаху", "Наименьший пик, % размаха"), self.sens)
-        hint = QtWidgets.QLabel(T("Click on the plot to add a peak, right click to remove one.",
-                                  "Клацніть на графіку, щоб додати пік; правою кнопкою — прибрати.",
-                                  "Щёлкните по графику, чтобы добавить пик; правой кнопкой — убрать."))
+        form.addRow(T("Smallest peak, % of range"), self.sens)
+        hint = QtWidgets.QLabel(T("Click on the plot to add a peak, right click to remove one."))
         hint.setWordWrap(True)
         left.addWidget(hint)
         row = QtWidgets.QHBoxLayout()
         left.addLayout(row)
-        self.b_find = QtWidgets.QPushButton(T("&Find peaks", "&Знайти піки", "&Найти пики"))
+        self.b_find = QtWidgets.QPushButton(T("&Find peaks"))
         self.b_find.setObjectName("find")
-        self.b_fit = QtWidgets.QPushButton(T("Fi&t", "Пі&дігнати", "По&догнать"))
+        self.b_fit = QtWidgets.QPushButton(T("Fi&t"))
         self.b_fit.setObjectName("fit")
         row.addWidget(self.b_find)
         row.addWidget(self.b_fit)
         self.table = QtWidgets.QTableWidget(0, 4)
         self.table.setObjectName("peaks")
         self.table.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.table.setHorizontalHeaderLabels([T("Center", "Центр", "Центр"), T("Height", "Висота", "Высота"),
-                                              "FWHM", T("Area", "Площа", "Площадь")])
+        self.table.setHorizontalHeaderLabels([T("Center"), T("Height"),
+                                              "FWHM", T("Area")])
         self.table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
         left.addWidget(self.table, 1)
         self.msg = QtWidgets.QLabel()
@@ -63,10 +61,9 @@ class PeakDialog(QtWidgets.QDialog):
         left.addWidget(self.msg)
         row = QtWidgets.QHBoxLayout()
         left.addLayout(row)
-        self.b_out = QtWidgets.QPushButton(T("Results to tables and graph", "Результати в таблиці й графік",
-                                             "Результаты в таблицы и график"))
+        self.b_out = QtWidgets.QPushButton(T("Results to tables and graph"))
         self.b_out.setObjectName("output")
-        b_close = QtWidgets.QPushButton(T("Close", "Закрити", "Закрыть"))
+        b_close = QtWidgets.QPushButton(T("Close"))
         row.addWidget(self.b_out)
         row.addWidget(b_close)
         self.view = ui.PlotView()
@@ -107,7 +104,7 @@ class PeakDialog(QtWidgets.QDialog):
         if d is None:
             return
         self.peaks = pm.find_peaks(d[0], d[1], self.sens.value() / 100)
-        self.msg.setText(T("Peaks found: %d", "Знайдено піків: %d", "Найдено пиков: %d") % len(self.peaks))
+        self.msg.setText(T("Peaks found: %d") % len(self.peaks))
         self.stale()
 
     def clicked(self, x, y, button):
@@ -135,9 +132,7 @@ class PeakDialog(QtWidgets.QDialog):
         self.result = r
         self.peaks = [tuple(r.values[i * r.step:i * r.step + 3]) for i in range(r.n_peaks)]
         self.msg.setText("χ²/dof = %.4g   R² = %.5f" % (r.chi2 / r.dof if r.dof else float("nan"), r.r2) + (
-            "" if r.converged and not r.singular else T(
-                "\nThe fit is not reliable: remove needless peaks.", "\nПідгонка ненадійна: приберіть зайві піки.",
-                "\nПодгонка ненадёжна: уберите лишние пики.")))
+            "" if r.converged and not r.singular else T("\nThe fit is not reliable: remove needless peaks.")))
         self.draw()
 
     def draw(self):
@@ -147,8 +142,7 @@ class PeakDialog(QtWidgets.QDialog):
         self.b_fit.setEnabled(d is not None)
         self.b_find.setEnabled(d is not None)
         if d is None:
-            self.view.set_panels([], T("Choose columns with at least 5 points.", "Оберіть стовпці щонайменше з 5 точками.",
-                                       "Выберите столбцы хотя бы с 5 точками."))
+            self.view.set_panels([], T("Choose columns with at least 5 points."))
             self.table.setRowCount(0)
             return
         x, y, e = d
@@ -162,9 +156,9 @@ class PeakDialog(QtWidgets.QDialog):
             b = r.baseline(xx)
             for i in range(r.n_peaks):
                 s.append({"x": xx, "y": r.component(i, xx) + b, "kind": "-"})
-            s.append({"x": xx, "y": r.predict(0, xx), "kind": "-", "color": "#d62728", "label": T("sum", "сума", "сумма")})
+            s.append({"x": xx, "y": r.predict(0, xx), "kind": "-", "color": "#d62728", "label": T("sum")})
             panels.append({"series": [{"x": x, "y": r.residuals[0], "kind": "o", "err": e}], "weight": 1,
-                           "label": T("residuals", "залишки", "остатки")})
+                           "label": T("residuals")})
         self.view.set_panels(panels)
         self.table.setRowCount(len(self.peaks))
         for i, (h, c, w) in enumerate(self.peaks):
@@ -198,8 +192,7 @@ class PeakDialog(QtWidgets.QDialog):
         layer.insertCurve(c, c.names()[1], 2)
         layer.setXTitle(self.pick.name("x"))
         layer.setYTitle(self.pick.name("y"))
-        self.msg.setText(T("Tables %s and %s and a graph are created.", "Створено таблиці %s, %s і графік.",
-                           "Созданы таблицы %s, %s и график.") % (t.name(), c.name()))
+        self.msg.setText(T("Tables %s and %s and a graph are created.") % (t.name(), c.name()))
 
 
 def show():

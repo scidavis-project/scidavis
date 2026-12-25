@@ -17,7 +17,7 @@ def call(n, name, *args):
 
 
 def stop_button(n):
-    return [a for b in n.findChildren(QtWidgets.QToolBar) for a in b.actions() if a.text() in ("Stop", "Стоп")][0]
+    return [a for b in n.findChildren(QtWidgets.QToolBar) for a in b.actions() if a.text() == "Stop"][0]
 
 
 def home(n):

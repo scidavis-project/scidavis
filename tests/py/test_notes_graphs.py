@@ -58,8 +58,7 @@ def tests():
             t.setCell(1, i + 1, i); t.setCell(2, i + 1, i * i)
         select_columns(t, [2])
         M.app.setActiveWindow(t) if hasattr(M.app, "setActiveWindow") else None
-        names = ("Line", "Линия", "Лінія")
-        acts = [a for a in M.app.findChildren(QtGui.QAction) if a.text().replace("&", "") in names]
+        acts = [a for a in M.app.findChildren(QtGui.QAction) if a.text().replace("&", "") == "Line"]
         check("the Line action exists", len(acts) >= 1, len(acts))
         count = lambda: len(M.app.findChildren(QtWidgets.QMdiSubWindow))
         before = count()

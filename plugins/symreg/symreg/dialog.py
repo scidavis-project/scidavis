@@ -18,6 +18,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 from PyQt6 import QtCore, QtGui, QtWidgets
 
+import scidavisPlugins as sp
+
 from .cosmology import (
     COSMO_TEMPLATES,
     CosmologyBaseline,
@@ -60,120 +62,81 @@ from .native import (
 
 
 # ---------------------------------------------------------------------------
-# Localization (follows Language= in scidavis.ini: en / ru / uk)
+# Texts; the translations are in lang/*.json of the plugin
 # ---------------------------------------------------------------------------
-_STR = {
-    "title": (
-        "Physics-Informed Symbolic Regression",
-        "Физически-информированная символьная регрессия",
-        "Фізично-інформована символьна регресія",
-    ),
-    "mode": ("Data source", "Источник данных", "Джерело даних"),
-    "mode_table": ("Project Table + Covariance Matrix", "Таблица проекта + матрица ковариаций", "Таблиця проєкту + матриця коваріацій"),
-    "mode_cosmo": ("Cosmology Multi-Probe (DESI / CC / Pantheon+)", "Космология (DESI / CC / Pantheon+)", "Космологія (DESI / CC / Pantheon+)"),
-    "table": ("Table", "Таблица", "Таблиця"),
-    "xcol": ("X column", "Столбец X", "Стовпець X"),
-    "ycol": ("Y column", "Столбец Y", "Стовпець Y"),
-    "ecol": ("Error column", "Столбец ошибок", "Стовпець похибок"),
-    "covmat": ("Covariance Matrix", "Матрица ковариаций", "Матриця коваріацій"),
-    "none": ("(none)", "(нет)", "(немає)"),
-    "xunit": ("X units", "Единицы X", "Одиниці X"),
-    "yunit": ("Y units", "Единицы Y", "Одиниці Y"),
-    "priors": ("Physics && Symbolic Priors", "Физические и символьные ограничения", "Фізичні та символьні обмеження"),
-    "repr": ("Model form", "Форма модели", "Форма моделі"),
-    "template": ("Template lock", "Шаблон (фиксация)", "Шаблон (фіксація)"),
-    "dim_chk": ("Dimensional analysis pruning", "Отсечение по размерностям", "Відсікання за розмірностями"),
-    "e0_chk": ("Normalize E(0) = 1", "Нормировать E(0) = 1", "Нормувати E(0) = 1"),
-    "pos_chk": ("Positive f(x) > 0", "Положительность f(x) > 0", "Додатність f(x) > 0"),
-    "mono_chk": ("Monotonic increasing", "Монотонно возрастает", "Монотонно зростає"),
-    "orig_chk": ("Pass through (0, 0)", "Проходит через (0, 0)", "Проходить через (0, 0)"),
-    "gens": ("Generations", "Поколения", "Покоління"),
-    "pop": ("Population", "Популяция", "Популяція"),
-    "maxc": ("Max complexity", "Макс. сложность", "Макс. складність"),
-    "crit": ("Criterion", "Критерий", "Критерій"),
-    "backend": ("Backend", "Движок", "Рушій"),
-    "env": ("Python environment", "Окружение Python", "Середовище Python"),
-    "env_auto": (
-        "automatic: .venv next to the project",
-        "автоматически: .venv рядом с проектом",
-        "автоматично: .venv поруч із проєктом",
-    ),
-    "env_tip": (
-        "PySR runs in its own Python and sees only the packages of that environment, not the bundled ones.\n"
+T = sp.translator(__file__)
+TEXTS = {
+    "title": "Physics-Informed Symbolic Regression",
+    "mode": "Data source",
+    "mode_table": "Project Table + Covariance Matrix",
+    "mode_cosmo": "Cosmology Multi-Probe (DESI / CC / Pantheon+)",
+    "table": "Table",
+    "xcol": "X column",
+    "ycol": "Y column",
+    "ecol": "Error column",
+    "covmat": "Covariance Matrix",
+    "none": "(none)",
+    "xunit": "X units",
+    "yunit": "Y units",
+    "priors": "Physics && Symbolic Priors",
+    "repr": "Model form",
+    "template": "Template lock",
+    "dim_chk": "Dimensional analysis pruning",
+    "e0_chk": "Normalize E(0) = 1",
+    "pos_chk": "Positive f(x) > 0",
+    "mono_chk": "Monotonic increasing",
+    "orig_chk": "Pass through (0, 0)",
+    "gens": "Generations",
+    "pop": "Population",
+    "maxc": "Max complexity",
+    "crit": "Criterion",
+    "backend": "Backend",
+    "env": "Python environment",
+    "env_auto": "automatic: .venv next to the project",
+    "env_tip": "PySR runs in its own Python and sees only the packages of that environment, not the bundled ones.\n"
         "Empty: the folder .venv (or venv) next to the project file.",
-        "PySR работает в своём Python и видит только пакеты этого окружения, а не встроенные.\n"
-        "Пусто: папка .venv (или venv) рядом с файлом проекта.",
-        "PySR працює у своєму Python і бачить лише пакети цього середовища, а не вбудовані.\n"
-        "Порожньо: тека .venv (або venv) поруч із файлом проєкту.",
-    ),
-    "env_missing": (
-        "No Python environment with PySR was found. Save the project, then run in a terminal:\n\n{0}\n\n"
+    "env_missing": "No Python environment with PySR was found. Save the project, then run in a terminal:\n\n{0}\n\n"
         "or choose the folder of another environment.",
-        "Не найдено окружение Python с PySR. Сохраните проект и выполните в терминале:\n\n{0}\n\n"
-        "или выберите папку другого окружения.",
-        "Не знайдено середовища Python із PySR. Збережіть проєкт і виконайте в терміналі:\n\n{0}\n\n"
-        "або виберіть теку іншого середовища.",
-    ),
-    "pysr_only": (
-        "PySR searches only for y = f(x) from a project table, without a template.",
-        "PySR ищет только y = f(x) по таблице проекта, без шаблона.",
-        "PySR шукає лише y = f(x) за таблицею проєкту, без шаблону.",
-    ),
-    "pysr_run": (
-        "PySR is running: {0:.0f} s (the first run also installs and compiles Julia packages)",
-        "PySR работает: {0:.0f} с (первый запуск ещё ставит и компилирует пакеты Julia)",
-        "PySR працює: {0:.0f} с (перший запуск ще встановлює та компілює пакети Julia)",
-    ),
-    "cancelled": ("Cancelled.", "Отменено.", "Скасовано."),
-    "run": ("Discover Formulas", "Найти формулы", "Знайти формули"),
-    "stop": ("Stop", "Стоп", "Стоп"),
-    "load_cosmo": ("Import Probes to Project", "Импорт в таблицы проекта", "Імпорт у таблиці проєкту"),
-    "dl_pan": ("Download Pantheon+ (~33 MB)", "Скачать Pantheon+ (~33 МБ)", "Завантажити Pantheon+ (~33 МБ)"),
-    "plot_btn": ("Plot in SciDAVis", "Построить в SciDAVis", "Побудувати в SciDAVis"),
-    "lock_btn": ("Lock as Template (+ [SLOT])", "Зафиксировать как шаблон", "Зафіксувати як шаблон"),
-    "note_btn": ("Export # %% Note", "Экспорт в # %% заметку", "Експорт у # %% нотатку"),
-    "latex_btn": ("Copy LaTeX Table", "Копировать LaTeX-таблицу", "Копіювати LaTeX-таблицю"),
-    "preset": ("Preset", "Заготовка", "Заготовка"),
-    "evo": ("Evolution && Optimizer", "Эволюция и оптимизатор", "Еволюція та оптимізатор"),
-    "preview": ("Preview:", "Просмотр:", "Перегляд:"),
-    "direct": ("Direct y(x) = f(x)", "Прямо y(x) = f(x)", "Прямо y(x) = f(x)"),
-    "native": ("cpp_gsl (native DLL)", "cpp_gsl (своя DLL)", "cpp_gsl (власна DLL)"),
-    "no_native": ("cpp_gsl (unavailable)", "cpp_gsl (недоступен)", "cpp_gsl (недоступний)"),
-    "pv_fit": ("Data & Fit (Probe 1)", "Данные и кривая (набор 1)", "Дані й крива (набір 1)"),
-    "pv_res": ("Whitened Residuals", "Нормированные остатки", "Нормовані залишки"),
-    "pv_qw": ("Cosmology: q(z) & w_eff(z)", "Космология: q(z) и w_eff(z)", "Космологія: q(z) і w_eff(z)"),
-    "pv_om": ("Cosmology: Om(z) diagnostic", "Космология: диагностика Om(z)", "Космологія: діагностика Om(z)"),
-    "pareto": ("Pareto Front (Complexity vs {0})", "Фронт Парето (сложность и {0})", "Фронт Парето (складність і {0})"),
-    "no_cand": ("No Pareto candidates yet", "Кандидатов пока нет", "Кандидатів ще немає"),
-    "pv_title": ("Model Preview", "Просмотр модели", "Перегляд моделі"),
-    "pv_empty": ("Select a model to preview", "Выберите модель для просмотра", "Виберіть модель для перегляду"),
-    "fit_of": ("Fit: {0}", "Аппроксимация: {0}", "Апроксимація: {0}"),
-    "sym_fit": ("Symbolic fit", "Найденная формула", "Знайдена формула"),
-    "h_formula": ("Formula", "Формула", "Формула"),
-    "d_symb": ("Symbolic", "Формула", "Формула"),
-    "d_fit": ("Fitted", "С числами", "З числами"),
-    "d_metr": ("Metrics", "Критерии", "Критерії"),
-    "d_par": ("Params", "Параметры", "Параметри"),
-    "d_nuis": ("Nuisance", "Мешающие", "Заважальні"),
-    "d_base": ("Baselines", "Эталоны", "Еталони"),
-    "ready": ("Ready. Choose data and click Discover Formulas.", "Готово. Выберите данные и нажмите «Найти формулы».", "Готово. Оберіть дані та натисніть «Знайти формули»."),
+    "pysr_only": "PySR searches only for y = f(x) from a project table, without a template.",
+    "pysr_run": "PySR is running: {0:.0f} s (the first run also installs and compiles Julia packages)",
+    "cancelled": "Cancelled.",
+    "run": "Discover Formulas",
+    "stop": "Stop",
+    "load_cosmo": "Import Probes to Project",
+    "dl_pan": "Download Pantheon+ (~33 MB)",
+    "plot_btn": "Plot in SciDAVis",
+    "lock_btn": "Lock as Template (+ [SLOT])",
+    "note_btn": "Export # %% Note",
+    "latex_btn": "Copy LaTeX Table",
+    "preset": "Preset",
+    "evo": "Evolution && Optimizer",
+    "preview": "Preview:",
+    "direct": "Direct y(x) = f(x)",
+    "native": "cpp_gsl (native DLL)",
+    "no_native": "cpp_gsl (unavailable)",
+    "pv_fit": "Data & Fit (Probe 1)",
+    "pv_res": "Whitened Residuals",
+    "pv_qw": "Cosmology: q(z) & w_eff(z)",
+    "pv_om": "Cosmology: Om(z) diagnostic",
+    "pareto": "Pareto Front (Complexity vs {0})",
+    "no_cand": "No Pareto candidates yet",
+    "pv_title": "Model Preview",
+    "pv_empty": "Select a model to preview",
+    "fit_of": "Fit: {0}",
+    "sym_fit": "Symbolic fit",
+    "h_formula": "Formula",
+    "d_symb": "Symbolic",
+    "d_fit": "Fitted",
+    "d_metr": "Metrics",
+    "d_par": "Params",
+    "d_nuis": "Nuisance",
+    "d_base": "Baselines",
+    "ready": "Ready. Choose data and click Discover Formulas.",
 }
 
 
-def _lang_idx() -> int:
-    try:
-        import scidavisTools as st
-        return st._lang()
-    except Exception:
-        return 0
-
-
 def _tr(key: str) -> str:
-    tup = _STR.get(key)
-    if not tup:
-        return key
-    idx = _lang_idx()
-    return tup[idx] if idx < len(tup) else tup[0]
+    return T(TEXTS.get(key, key))
 
 
 def _main_window():

@@ -82,7 +82,7 @@ def lang():
 
 
 def tr(texts, *args):
-    """tr({"en": "Table %s", "uk": "Таблиця %s"}, name) - text in the language of the program."""
+    """tr({"en": "Table %s", "de": "Tabelle %s"}, name) - text in the language of the program; see also translator()."""
     if isinstance(texts, str):
         s = texts
     else:
@@ -90,6 +90,48 @@ def tr(texts, *args):
     return s % args if args else s
 
 
+_texts = {}        # (folder, language) -> {English: translation}
+
+
+def _read_texts(folder, code):
+    """<folder>/<code>.json; for "pt-br" also pt.json. Without the file the texts stay English."""
+    import json
+    if (folder, code) not in _texts:
+        d = {}
+        for c in (code.split("-")[0], code):
+            try:
+                with open(os.path.join(folder, c + ".json"), encoding="utf-8-sig") as f:
+                    d.update(json.load(f))
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError, TypeError) as e:
+                print("%s/%s.json: %s" % (folder, c, e))
+        _texts[folder, code] = d
+    return _texts[folder, code]
+
+
+def translator(where=None):
+    """T = translator(__file__); T("Table %s", name) - English text of the code in the language of the program.
+    The translations are in lang/uk.json, lang/ru.json ... of the plugin: {"Table %s": "..."}.
+    Without an argument: texts of the program itself, translations/py/*.json."""
+    if where is None:
+        folder = os.path.join(app_dir(), "translations", "py")
+    else:
+        d = os.path.dirname(os.path.abspath(where))
+        folder = os.path.join(d if os.path.isdir(os.path.join(d, "lang")) else os.path.dirname(d), "lang")
+
+    def translate(text, *args):
+        s = _read_texts(folder, lang()).get(text) or text
+        return s % args if args else s
+    return translate
+
+
+def mark(text):
+    """N = mark; N("Line") marks a text that is translated later, with T(variable)."""
+    return text
+
+
+T = translator()
 _error_box = None
 
 
@@ -110,10 +152,7 @@ def _show_error(tp, val, tb):
             return
         if _error_box is not None and not sip.isdeleted(_error_box) and _error_box.isVisible():
             return      # a timer can fail many times in a second: one box is enough
-        box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Icon.Critical, "Python", tr({
-            "en": "An error in a script or a plugin. The program goes on and the project stays open.",
-            "uk": "Помилка у скрипті або плагіні. Програма працює далі, проєкт відкритий.",
-            "ru": "Ошибка в скрипте или плагине. Программа работает дальше, проект открыт."})
+        box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Icon.Critical, "Python", T("An error in a script or a plugin. The program goes on and the project stays open.")
             + "\n\n" + "".join(traceback.format_exception_only(tp, val)).strip(),
             QtWidgets.QMessageBox.StandardButton.Ok, QtWidgets.QApplication.activeModalWidget() or main_window())
         box.setObjectName("scriptError")
