@@ -54,6 +54,7 @@
 #define NOMINMAX
 #endif
 #include "Folder.h"
+#include "PluginManager.h"
 #include "Table.h"
 #include "ScriptingEnv.h"
 #include "Script.h"
@@ -971,26 +972,15 @@ public slots:
     void scriptPrint(const QString &text);
     //! run the line typed in the console prompt in the current scripting language
     void runConsoleLine();
-    //! open the IPython console window (needs the bundled Python with IPython and qtconsole)
-    void openIPythonConsole(int mode);
-    //! Run code (from a note) in the IPython console, opening the console if it is not shown.
-    void runInIPython(const QString &code);
+    //! Run code of a note in the console of a plugin, as if typed there
+    void sendCodeToConsole(const QString &code);
     //! Run code of a note in the kernel of the console, without showing the console
     void runNoteInConsole(int id, const QString &code);
-    // called by scidavisIPython.py
+    // called by the plugin that runs it
     void noteRunOutput(int id, const QString &text);
     void noteRunFinished(int id, bool ok);
-    //! remove the tab that held the IPython console (the console itself lives on)
-    void dropIPythonTab();
-    //! Put the commands typed in the IPython console since the last time into the project note
-    //! "IPython_session". Returns how many were added.
-    int syncIPythonNote();
-    //! the same, with a message when there is nothing to save (menu and console context menu)
-    void saveIPythonSessionToNote();
-    //! How many commands of the IPython console are not in a project note yet.
-    int ipythonPendingCount();
-    //! Before the project goes away: offer to keep the console commands in a note. False = cancelled.
-    bool askKeepIPythonSession();
+    //! Lines of the sub-windows of plugins in the explorer
+    void syncPluginItems();
 
 protected:
     bool eventFilter(QObject *obj, QEvent *e) override;
@@ -1277,19 +1267,25 @@ private:
     QAction *actionShowPlotDialog, *actionShowScaleDialog, *actionOpenTemplate, *actionSaveTemplate;
     QAction *actionNextWindow;
     QAction *actionPrevWindow;
-    QMenu *ipythonMenu = nullptr;
-    QAction *ipythonModeActions[3] = { nullptr, nullptr, nullptr };
-    QPointer<Note> ipythonNote; //!< the session note, found again even if the user renamed it
-    QAction *ipythonSaveAction = nullptr; //!< console commands -> note
-    QAction *ipythonPythonAction = nullptr; //!< chooses the Python of the console
-    QAction *ipythonShowAction = nullptr; //!< shows or closes the console (View menu, toolbar)
     //! Entries of the plugins in the Analysis menus
     //! runs Python code with the program folder on sys.path; errors go to a message box titled title
-    void runPythonCode(const QString &code, const QString &title);
+    //! (or into error)
+    void runPythonCode(const QString &code, const QString &title, QString *error = nullptr);
     void addPluginActions(QMenu *menu);
     //! Plugins: <app>/plugins/<id>/plugin.json (PluginManager.h); their actions go to the
     //! Analysis menus ("analysis") or to Scripting > Plugins ("plugins")
     QList<QAction *> d_pluginActions;
+    QList<PluginInfo> d_plugins; //!< switched on
+    QHash<QString, QMenu *> d_pluginMenus; //!< submenus of plugins in Scripting
+    QList<QPointer<QWidget>> d_pluginPlaces; //!< View menu and toolbar
+    QHash<QTreeWidgetItem *, QPointer<QMdiSubWindow>> d_pluginItems; //!< plugin windows in the explorer
+    void addPluginPlace(QWidget *place, const QString &kind);
+    void placePluginActions();
+    bool hasPluginHook(const QString &hook) const;
+    QString callPluginHook(const PluginInfo &p, const QString &hook);
+    bool pluginEvent(const QString &hook);
+    void runPluginHook(const QString &hook, const QStringList &args = {}, QString *error = nullptr);
+    void runPluginCode(const QString &id, const QString &call, const QStringList &args = {}, QString *error = nullptr);
     struct PluginAnchor
     {
         QPointer<QMenu> menu;
@@ -1336,17 +1332,6 @@ private:
                                     bool simplify, bool numeric, const QLocale &locale);
     QSet<MyWidget *> d_changedWindows; //!< windows changed since the project was saved
     void markWindowChanged(MyWidget *w);
-    void toggleIPythonConsole();
-    void syncIPythonAction();
-    QDockWidget *ipythonDock = nullptr; //!< holds the console as a floating window or a bottom panel
-    QPointer<QMdiSubWindow> ipythonTab; //!< holds it when it is shown as a tab
-    QTreeWidgetItem *ipythonItem = nullptr; //!< its line in the explorer (while it is a tab)
-    void syncIPythonItem();
-    QPointer<QWidget> ipythonWidget; //!< the qtconsole widget, created by scidavisIPython.py
-    QString d_consoleDir; //!< folder of the plugin "console", empty without it
-    void setConsolePlugin(const QString &dir);
-    QString consoleImport() const;
-    int ipythonMode = 0; //!< 0 separate window, 1 tab, 2 docked panel
     QAction *actionScriptingLang, *actionRestartScripting, *actionClearTable, *actionGoToCell;
     QAction *actionNoteExecute, *actionNoteExecuteAll, *actionNoteEvaluate, *actionSaveNote;
     QAction *actionAnimate, *actionPerspective, *actionFitFrame, *actionResetRotation;

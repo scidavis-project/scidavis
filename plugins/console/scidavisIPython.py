@@ -6,10 +6,11 @@ that work with the project over scidavisRemote.py. The window of the console sta
 
 The kernel runs inside SciDAVis, so the console sees the live objects of the
 project: table("Table1"), newTable(...), plot(...), graph(...), np, scidavis.app ...
-SciDAVis itself puts the widget into a window, a tab or a dock (see create()/address()).
+scidavisConsole.py puts the widget into a window, a tab or a dock.
 """
 import __main__
 from PyQt6 import QtWidgets
+import scidavisConsole          # its place in the window of the program, the session note
 
 _window = None
 _box = None        # what the program places: the console with the helper panel
@@ -18,7 +19,7 @@ _box = None        # what the program places: the console with the helper panel
 # ---- keeping what was typed -------------------------------------------------------------------
 # Every command of the console goes (1) to a history file next to the program, so that it survives
 # a restart and fills the Up/Down arrows, and (2) to a list of commands that are not yet in the
-# project; the program puts them into the note SESSION_NOTE (take_addition()), which is saved with
+# project; scidavisConsole.py puts them into the note SESSION_NOTE (take_addition()), which is saved with
 # the project and shows up in the explorer. Both formats are plain "# %%" cells: the note can be run
 # as it is. Each pending command knows the project window it was typed for (its "owner"), so with
 # two projects open the commands end up in the right one.
@@ -66,7 +67,7 @@ def _owner():
 	"""The project window the commands are for: the one the console works with (as a string)."""
 	try:
 		import __main__ as M
-		return str(M.app.property("ipythonOwner"))
+		return str(M.app.property("windowId"))
 	except Exception:
 		return ""
 
@@ -183,17 +184,7 @@ def sync_note():
 	"""For scripts: the same as the program does on saving, for the project the console works with.
 	Returns how many commands were added."""
 	import __main__ as M
-	o = _owner()
-	n = M.note(SESSION_NOTE)
-	count = pending_count(o)
-	if not count:
-		return 0
-	fresh = n is None or not n.text().strip()
-	add = take_addition(o, fresh)
-	if n is None:
-		n = M.newNote(SESSION_NOTE)
-	n.setText(add if fresh else n.text().rstrip() + "\n\n" + add)
-	return count
+	return scidavisConsole.of(M.app).sync_note()
 
 
 def _is_dark():
@@ -273,14 +264,6 @@ def create():
 			_excepthook(*__import__("sys").exc_info())
 		_start_chosen()
 	return _window
-
-
-def address():
-	"""Address of the C++ widget, for SciDAVis to place it (a string: it is 64-bit)."""
-	from PyQt6 import sip
-	if not _is_alive(_window):
-		create()
-	return str(int(sip.unwrapinstance(_box)))
 
 
 def apply_theme():
@@ -463,7 +446,7 @@ def save_to_note():
 	"""Ask the program to put the commands typed so far into the project note (done from its event loop)."""
 	import __main__ as M
 	from PyQt6 import QtCore
-	QtCore.QMetaObject.invokeMethod(M.app, "saveIPythonSessionToNote", QtCore.Qt.ConnectionType.QueuedConnection)
+	QtCore.QTimer.singleShot(0, scidavisConsole.of(M.app).save_note)
 
 
 def _after_run(result):

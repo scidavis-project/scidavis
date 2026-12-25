@@ -161,7 +161,7 @@ QIcon themeIcon(const QString &name, const QString &fallback)
     static QHash<QString, QByteArray> cache;
     auto it = cache.find(name);
     if (it == cache.end()) {
-        QFile f(":/svg/" + name + ".svg");
+        QFile f(name.endsWith(".svg") ? name : ":/svg/" + name + ".svg"); // a file: icon of a plugin
         it = cache.insert(name, f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray());
     }
     if (it.value().isEmpty())

@@ -41,10 +41,17 @@ def switch(on):
 def seen():
     """What of the console can be seen: its menu, the panel action, the button of a note."""
     menu = [m.menuAction().isVisible() for m in window().findChildren(QtWidgets.QMenu) if m.title().replace("&", "") == "IPython Console"]
-    return menu + [a.isVisible() for a in [window().findChild(QtGui.QAction, "showIPythonConsole")] + action("To IPython")]
+    return menu + [a.isVisible() for a in window().findChildren(QtGui.QAction, "plugin_console_show") + action("To IPython")]
+
+
+def explorer():
+    """Lines of the console in the list of windows."""
+    return [t.topLevelItem(i) for t in window().findChildren(QtWidgets.QTreeWidget) for i in range(t.topLevelItemCount()) if t.topLevelItem(i).text(0) == "IPython"]
 
 
 def tests():
+    loaded = [m for m in sys.modules if m in ("scidavisConsole", "scidavisIPython", "IPython", "qtconsole")]
+    check("a console nobody has opened is not loaded", not loaded, loaded)
     n = M.newNote("code.py")
     check("with the plugin: the menu, the panel, the button", len(seen()) >= 3 and all(seen()), seen())
     action("In a panel at the bottom")[0].trigger()
@@ -55,18 +62,42 @@ def tests():
     dock = window().findChild(QtWidgets.QDockWidget, "ipythonDock")
     check("the console is open", dock.isVisible() and S._is_alive(S._window))
 
+    # as a tab it has a line in the explorer; another folder makes that list anew
+    action("In a tab")[0].trigger()
+    wait()
+    check("a tab: a line in the explorer", len(explorer()) == 1 and explorer()[0].text(1) == "Console")
+    folders = [t for t in window().findChildren(QtWidgets.QTreeWidget) if t.topLevelItemCount() == 1 and t.topLevelItem(0).text(0) == M.rootFolder().name()][0]
+    QtCore.QMetaObject.invokeMethod(window(), "addFolder", Qt.ConnectionType.DirectConnection)
+    folders.setCurrentItem(folders.topLevelItem(0).child(0))
+    wait()
+    check("another folder: the line is there", len(explorer()) == 1)
+    folders.setCurrentItem(folders.topLevelItem(0))
+    wait()
+    window().findChild(QtGui.QAction, "plugin_console_show").trigger()
+    wait()
+    check("the tab is closed, the line is gone", not explorer() and S._is_alive(S._window) and not S._window.isVisible())
+    folders.setCurrentItem(folders.topLevelItem(0).child(0))
+    folders.setCurrentItem(folders.topLevelItem(0))
+    wait()
+    check("no line comes back", not explorer())
+    action("In a panel at the bottom")[0].trigger()
+    wait()
+    bar = [b for b in window().findChildren(QtWidgets.QToolBar) if window().findChild(QtGui.QAction, "plugin_console_show") in b.actions()]
+    marks = [a.isChecked() for a in action("In a ")]
+    M.app.switchToLanguage("uk")
+    M.app.switchToLanguage("en")
+    check("the menu is made anew: the marks and the button stay", marks == [a.isChecked() for a in action("In a ")] == [False, False, True] and len(bar) == 1
+          and window().findChild(QtGui.QAction, "plugin_console_show") in bar[0].actions(), marks)
+
     check("it is in the list of plugins", switch(False))
     check("switched off: nothing is left to see", not any(seen()), seen())
     check("its window is gone", not dock.isVisible() and not S._is_alive(S._window))
-    action("In a panel at the bottom")[0].trigger()
-    wait()
-    check("and does not open", not dock.isVisible() and not S._is_alive(S._window))
+    check("nothing opens it", not action("In a panel at the bottom") and not dock.isVisible() and not S._is_alive(S._window))
     M.newNote("second.py")
     check("a new note has no button of it either", not any(seen()), seen())
     t = M.newTable("T", 2, 3)
     set_formula(t, 2, "i * 2")
     check("scripts and formulas work without it", column(t, 2) == [2, 4, 6], column(t, 2))
-    QtCore.QMetaObject.invokeMethod(window(), "syncIPythonNote", Qt.ConnectionType.DirectConnection)
 
     switch(True)
     check("switched on again", all(seen()), seen())

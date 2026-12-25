@@ -1193,38 +1193,6 @@ in file %2.</source>
         <translation>Ошибка импорта текста</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4461"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4469"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4501"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4568"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4599"/>
-        <source>IPython Console</source>
-        <translation>Консоль IPython</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4475"/>
-        <source>Keep in the note</source>
-        <translation>Сохранить в заметке</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4476"/>
-        <source>Do not keep</source>
-        <translation>Не сохранять</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4600"/>
-        <source>Could not start the IPython console (is the python folder with IPython and qtconsole present?):
-%1</source>
-        <translation>Не удалось запустить консоль IPython (есть ли рядом с программой папка python с IPython и qtconsole?):
-%1</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4632"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4643"/>
-        <source>IPython</source>
-        <translation>IPython</translation>
-    </message>
-    <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="5498"/>
         <source>Export to pgfplots</source>
         <translation>Экспорт в pgfplots</translation>
@@ -2768,20 +2736,6 @@ Are you sure you want to continue?</source>
         <source>&amp;Rename Window</source>
         <translation>&amp;Переименовать окно</translation>
     </message>
-    <message numerus="yes">
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4470"/>
-        <source>The IPython console has %n command(s) that are not in the project.</source>
-        <translation>
-            <numerusform>В консоли IPython есть %n команда, которой нет в проекте.</numerusform>
-            <numerusform>В консоли IPython есть %n команды, которых нет в проекте.</numerusform>
-            <numerusform>В консоли IPython есть %n команд, которых нет в проекте.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4471"/>
-        <source>Keep them in the note &quot;%1&quot;? (They stay in the console history file in any case.)</source>
-        <translation>Сохранить их в заметке «%1»? (В файле истории консоли они остаются в любом случае.)</translation>
-    </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11867"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12411"/>
@@ -3035,36 +2989,6 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12465"/>
         <source>&amp;Restart Scripting</source>
         <translation>Пе&amp;резапустить скрипт</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12021"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12468"/>
-        <source>&amp;IPython Console</source>
-        <translation>Консоль &amp;IPython</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12055"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12473"/>
-        <source>&amp;Save the console commands to a note</source>
-        <translation>&amp;Сохранить команды консоли в заметку</translation>
-    </message>
-    <message>
-        <source>Python of the &amp;console...</source>
-        <translation>Python &amp;консоли...</translation>
-    </message>
-    <message>
-        <source>Run the console in another Python (a venv, uv, conda or a system one) with its packages</source>
-        <translation>Запустить консоль на другом Python (venv, uv, conda или системном) с его пакетами</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12057"/>
-        <source>Put the commands typed in the console into the note &quot;IPython_session&quot; of the project</source>
-        <translation>Поместить команды, введённые в консоли, в заметку «IPython_session» проекта</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4461"/>
-        <source>There are no new commands to save.</source>
-        <translation>Новых команд для сохранения нет.</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12077"/>
@@ -3830,29 +3754,6 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12927"/>
         <source>&amp;Clear list</source>
         <translation>&amp;Очистить список</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12024"/>
-        <source>An IPython console that works with the project&apos;s tables and graphs</source>
-        <translation>Консоль IPython, работающая с таблицами и графиками проекта</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12036"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12469"/>
-        <source>In a separate &amp;window</source>
-        <translation>В отдельном &amp;окне</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12036"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12470"/>
-        <source>In a &amp;tab</source>
-        <translation>Во &amp;вкладке</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12037"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12471"/>
-        <source>In a &amp;panel at the bottom</source>
-        <translation>В &amp;панели снизу</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12221"/>

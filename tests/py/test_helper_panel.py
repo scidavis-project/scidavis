@@ -23,7 +23,7 @@ def action(w, text):
 
 def console(w):
     """View > IPython Console, the same as the button of the toolbar."""
-    return w.findChild(QtGui.QAction, "showIPythonConsole")
+    return w.findChild(QtGui.QAction, "plugin_console_show")
 
 
 def click(side):
@@ -125,8 +125,7 @@ def tests():
     wait(2000)
     check("the console went over to the new window by itself", S._is_alive(S._window) and S._window.window() is second, S._window.window())
     check("the old window has no empty frame", not dock.isVisible())
-    for name in ("syncIPythonNote", "savedProject"):
-        QtCore.QMetaObject.invokeMethod(first, name, D)
+    settle(first)
     first.close()
     wait(600)
     check("it lives after the old window is closed", S._is_alive(S._window) and P.visible())
@@ -144,8 +143,7 @@ def tests():
     import psutil
     kernel, threads = S._window.builtin[0].kernel, psutil.Process().num_threads()
     for i in range(3):
-        for name in ("syncIPythonNote", "savedProject", "newProject"):
-            QtCore.QMetaObject.invokeMethod(windows()[-1], name, D)
+        settle(windows()[-1], "newProject")
         wait()
         action(windows()[-1], "In a panel at the bottom").trigger()
         wait()

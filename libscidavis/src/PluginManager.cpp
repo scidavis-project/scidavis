@@ -207,6 +207,13 @@ PluginInfo PluginManager::read(const QString &dir, const QString &lang)
     p.module = o.value("module").toString(p.id);
     p.minVersion = o.value("scidavis").toString();
     p.order = o.value("order").toInt();
+    const QJsonObject sub = o.value("submenu").toObject();
+    p.submenu = localized(sub.value("text"), lang, texts);
+    p.submenuTip = localized(sub.value("tooltip"), lang, texts);
+    const QJsonObject hooks = o.value("hooks").toObject();
+    for (auto it = hooks.begin(); it != hooks.end(); ++it)
+        p.hooks.insert(it.key(), it.value().toString());
+    p.startIf = o.value("start_if").toString();
     if (!p.minVersion.isEmpty()
         && QVersionNumber(SciDAVis::version() >> 16, (SciDAVis::version() >> 8) & 0xff, SciDAVis::version() & 0xff)
                 < QVersionNumber::fromString(p.minVersion)) {
@@ -222,6 +229,10 @@ PluginInfo PluginManager::read(const QString &dir, const QString &lang)
         ai.text = localized(a.value("text"), lang, texts);
         ai.toolTip = localized(a.value("tooltip"), lang, texts);
         ai.shortcut = a.value("shortcut").toString();
+        ai.icon = a.value("icon").toString();
+        ai.checkable = a.value("checkable").toBool();
+        ai.toolBar = a.value("toolbar").toBool();
+        ai.separator = a.value("separator").toBool();
         if (!ai.call.isEmpty() && !ai.text.isEmpty())
             p.actions << ai;
     }

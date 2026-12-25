@@ -29,8 +29,8 @@ def kernel_dirs():
 
 def panel(w):
     """The console with the helper panel."""
-    if not w.findChild(QtGui.QAction, "showIPythonConsole").isChecked():
-        w.findChild(QtGui.QAction, "showIPythonConsole").trigger()
+    if not w.findChild(QtGui.QAction, "plugin_console_show").isChecked():
+        w.findChild(QtGui.QAction, "plugin_console_show").trigger()
     import scidavisPanel
     scidavisPanel._side.fold(False)
 
@@ -60,8 +60,7 @@ def tests():
         check("a kernel in another Python", old is not None and old.is_alive())
     full = set(sys.modules["scidavisRemote"].namespace()[0]) if "scidavisRemote" in sys.modules else set()
 
-    for name in ("syncIPythonNote", "savedProject"):       # no questions at closing
-        QtCore.QMetaObject.invokeMethod(first, name, D)
+    settle(first)       # no questions at closing
     drop(first, project)
     first.close()
     QtTest.QTest.qWait(500)
@@ -92,8 +91,7 @@ def tests():
     second.setWindowTitle("saved")
     check("remembered when the project is saved", X.K.same(X.K.python_for(project), py))
     r = X.S._window.remote
-    for name in ("syncIPythonNote", "savedProject"):
-        QtCore.QMetaObject.invokeMethod(second, name, D)
+    settle(second)       # no questions at closing
     other = os.path.join(TMP, "other.sciprj")
     M.rootFolder().save(other)
     check("the creation time of a table survives opening and saving", '<table creation_time=' + '""' not in open(other, encoding="utf-8").read())     # the note in it has this script

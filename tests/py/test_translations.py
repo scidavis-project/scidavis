@@ -25,7 +25,7 @@ def texts(path):
 
 def manifest(path):
     o = json.load(open(path, encoding="utf-8"))
-    return {o["name"], o["description"]} | {a[k] for a in o["actions"] for k in ("text", "tooltip") if a.get(k)}
+    return {o["name"], o["description"]} | {a[k] for a in o["actions"] + [o.get("submenu", {})] for k in ("text", "tooltip") if a.get(k)}
 
 
 def places(s):

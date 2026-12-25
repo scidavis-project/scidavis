@@ -19,7 +19,7 @@ import json
 import os
 import sys
 
-__all__ = ["plugins_dir", "plugin_dir", "info", "run", "lang", "tr", "main_window", "tables", "table",
+__all__ = ["window", "plugins_dir", "plugin_dir", "info", "run", "lang", "tr", "main_window", "tables", "table",
            "column_values", "add_column", "message"]
 
 
@@ -43,14 +43,25 @@ def share_modules():
     for pid in sorted(os.listdir(d)) if os.path.isdir(d) else ():
         if os.path.isfile(os.path.join(d, pid, "plugin.json")) and os.path.join(d, pid) not in sys.path:
             sys.path.append(os.path.join(d, pid))
+            try:
+                _module(pid)
+            except (OSError, ValueError, AttributeError):
+                pass                 # the list of plugins shows what is wrong with it
 
-
-share_modules()
 
 
 def info(pid):
     with open(os.path.join(plugin_dir(pid), "plugin.json"), encoding="utf-8") as f:
         return json.load(f)
+
+
+_modules = {}        # plugin -> its module; the hook "unload" comes when the files may be gone
+
+
+def _module(pid):
+    if pid not in _modules:
+        _modules[pid] = info(pid).get("module") or pid
+    return _modules[pid]
 
 
 def _resolve(module, call):
@@ -66,15 +77,53 @@ def _resolve(module, call):
     return obj
 
 
-def run(pid, call):
+_callers = []        # windows of the program that call a plugin now
+
+
+def window():
+    """The window of the program where the menu entry was chosen or the event happened (there may be several)."""
+    from PyQt6 import sip
+    return _callers[-1] if _callers and not sip.isdeleted(_callers[-1]) else main_window()
+
+
+def _window_with(owner):
+    from PyQt6 import QtWidgets
+    for w in QtWidgets.QApplication.topLevelWidgets():
+        if w.property("windowId") == owner:
+            return w
+
+
+def hook(pid, call, *args, owner=""):
+    """An event of the program ("hooks" in plugin.json) for a plugin that is in use: it is not loaded for this."""
+    if _module(pid) not in sys.modules:
+        return None
+    try:
+        return _call(_module(pid), call, args, owner)
+    except Exception:
+        _show_error(*sys.exc_info())
+
+
+def run(pid, call, *args, owner=""):
     d = plugin_dir(pid)
     if not os.path.isfile(os.path.join(d, "plugin.json")):
         raise RuntimeError("plugin '%s' is not installed (%s)" % (pid, d))
     if d not in sys.path:
         sys.path.insert(0, d)
-    module = info(pid).get("module") or pid
+    return _call(_module(pid), call, args, owner)
+
+
+def _call(module, call, args, owner):
     fn = _resolve(module, call)
-    return fn() if callable(fn) else fn
+    if not callable(fn):
+        return fn
+    w = _window_with(owner) if owner else None
+    if w is None:
+        return fn(*args)
+    _callers.append(w)
+    try:
+        return fn(*args)
+    finally:
+        _callers.pop()
 
 
 # ---- helpers for plugin code -----------------------------------------------------------------
@@ -317,3 +366,6 @@ def fit(graph, curve, formula, parameters, start, x_from, x_to):
     f.setInitialValues(*start)
     f.fit()
     return f.results(), f.errors()
+
+
+share_modules()

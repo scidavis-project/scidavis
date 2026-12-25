@@ -1,4 +1,20 @@
 {
+ "IPython Console": "Консоль IPython",
+ "Keep in the note": "Сохранить в заметке",
+ "Do not keep": "Не сохранять",
+ "&IPython Console": "Консоль &IPython",
+ "&Save the console commands to a note": "&Сохранить команды консоли в заметку",
+ "Python of the &console...": "Python &консоли...",
+ "Run the console in another Python (a venv, uv, conda or a system one) with its packages": "Запустить консоль на другом Python (venv, uv, conda или системном) с его пакетами",
+ "Put the commands typed in the console into the note \"IPython_session\" of the project": "Поместить команды, введённые в консоли, в заметку «IPython_session» проекта",
+ "There are no new commands to save.": "Новых команд для сохранения нет.",
+ "An IPython console that works with the project's tables and graphs": "Консоль IPython, работающая с таблицами и графиками проекта",
+ "In a separate &window": "В отдельном &окне",
+ "In a &tab": "Во &вкладке",
+ "In a &panel at the bottom": "В &панели снизу",
+ "Commands of the IPython console that are not in the project: %d": "Команды консоли IPython, которых нет в проекте: %d",
+ "Keep them in the note \"%s\"? (They stay in the console history file in any case.)": "Сохранить их в заметке «%s»? (В файле истории консоли они остаются в любом случае.)",
+ "Could not start the IPython console (is the python folder with IPython and qtconsole present?):": "Не удалось запустить консоль IPython (есть ли папка python с IPython и qtconsole?):",
  "IPython console": "Консоль IPython",
  "An IPython console that works with the tables and graphs of the project; it can run in another Python (a venv, uv, conda) with its packages": "Консоль IPython, которая работает с таблицами и графиками проекта; может работать в другом Python (venv, uv, conda) с его пакетами",
  "Save the commands to the note %s": "Сохранить команды в заметку %s",
@@ -100,5 +116,6 @@
  "cell separator in a note: Shift+Enter runs a cell": "разделитель ячеек в заметке: Shift+Enter запускает ячейку",
  "matplotlib figures in own windows": "рисунки matplotlib в отдельных окнах",
  "help for any object: ? or ??": "справка по любому объекту: ? или ??",
- "Show or hide the project, the variables and the cheat sheet": "Показать или скрыть проект, переменные и шпаргалку"
+ "Show or hide the project, the variables and the cheat sheet": "Показать или скрыть проект, переменные и шпаргалку",
+ "Console": "Консоль"
 }

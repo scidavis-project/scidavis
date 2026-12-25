@@ -1,4 +1,20 @@
 {
+ "IPython Console": "Консоль IPython",
+ "Keep in the note": "Зберегти в нотатці",
+ "Do not keep": "Не зберігати",
+ "&IPython Console": "Консоль &IPython",
+ "&Save the console commands to a note": "&Зберегти команди консолі в нотатку",
+ "Python of the &console...": "Python &консолі...",
+ "Run the console in another Python (a venv, uv, conda or a system one) with its packages": "Запустити консоль на іншому Python (venv, uv, conda або системному) з його пакетами",
+ "Put the commands typed in the console into the note \"IPython_session\" of the project": "Покласти команди, введені в консолі, у нотатку «IPython_session» проєкту",
+ "There are no new commands to save.": "Нових команд для збереження немає.",
+ "An IPython console that works with the project's tables and graphs": "Консоль IPython, що працює з таблицями й графіками проєкту",
+ "In a separate &window": "В окремому &вікні",
+ "In a &tab": "У &вкладці",
+ "In a &panel at the bottom": "У &панелі знизу",
+ "Commands of the IPython console that are not in the project: %d": "Команди консолі IPython, яких немає в проєкті: %d",
+ "Keep them in the note \"%s\"? (They stay in the console history file in any case.)": "Зберегти їх у нотатці «%s»? (У файлі історії консолі вони лишаються в будь-якому разі.)",
+ "Could not start the IPython console (is the python folder with IPython and qtconsole present?):": "Не вдалося запустити консоль IPython (чи є тека python з IPython і qtconsole?):",
  "IPython console": "Консоль IPython",
  "An IPython console that works with the tables and graphs of the project; it can run in another Python (a venv, uv, conda) with its packages": "Консоль IPython, що працює з таблицями й графіками проєкту; може працювати в іншому Python (venv, uv, conda) з його пакетами",
  "Save the commands to the note %s": "Зберегти команди в нотатку %s",
@@ -100,5 +116,6 @@
  "cell separator in a note: Shift+Enter runs a cell": "роздільник комірок у нотатці: Shift+Enter запускає комірку",
  "matplotlib figures in own windows": "малюнки matplotlib в окремих вікнах",
  "help for any object: ? or ??": "довідка про будь-який об'єкт: ? або ??",
- "Show or hide the project, the variables and the cheat sheet": "Показати або сховати проєкт, змінні й шпаргалку"
+ "Show or hide the project, the variables and the cheat sheet": "Показати або сховати проєкт, змінні й шпаргалку",
+ "Console": "Консоль"
 }

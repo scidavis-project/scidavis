@@ -37,7 +37,8 @@ plugins/symreg/
 
 - `id`: the folder name (Latin letters, digits, `_`, `-`); `scidavis`: the oldest program version it works with.
 - Texts are in English; the translations are in `lang/`, see below. (An object with languages, `{"en": "Hello", "de": "Hallo"}`, works too.)
-- `menu`: `analysis` (Analysis menus of tables and graphs) or `plugins` (Scripting > Plugins).
+- `menu`: `analysis` (Analysis menus of tables and graphs), `plugins` (Scripting > Plugins), `view` (View menu) or `submenu` (a submenu of the plugin in Scripting: `"submenu": {"text": "...", "tooltip": "..."}`; `"separator": true` draws a line above the entry).
+- `checkable`, `toolbar` (`true`: a button in the Edit toolbar too), `icon` (an `.svg` of the plugin; `currentColor` follows the theme) are optional. The action is `findChild(QAction, "plugin_<id>_<action id>")` of the window.
 - `call`: a function of the module without arguments; `dialog.open_dialog` is `open_dialog` in the submodule `dialog`.
 - `shortcut` is optional.
 - `order` (a number, 0 by default) is the place in the menu; plugins with the same one are sorted by the name.
@@ -54,6 +55,24 @@ T = sp.translator(__file__)
 def show():
     sp.message(T("Tables: %d", len(sp.tables())))
 ```
+
+## Events of the program
+
+`"hooks": {"before_save": "module_function"}` tells the plugin about events. A plugin that was not used since the start
+is not loaded for them, so it costs nothing. `scidavisPlugins.window()` is the window of the program where it happens
+(with several projects there are several windows, for a menu entry too).
+
+| Hook | When |
+|---|---|
+| `start` | after the start, if the setting named in `"start_if"` is `true`; loads the plugin |
+| `before_save` | the project is going to be saved |
+| `before_close` | a window is being closed; return `"cancel"` to stop it |
+| `theme` | light/dark theme or font was changed |
+| `unload` | the plugin was switched off or removed: close its windows |
+| `run_code(run, data)`, `stop_code()`, `send_code(data)`, `choose()` | a plugin that runs the code of notes (`data` is base64 of UTF-8); answers go to the slots `noteRunOutput(int, QString)` and `noteRunFinished(int, bool)` of the window |
+
+A sub-window of the plugin gets a line in the explorer if it has the property `explorerType` (the text of the column
+"Type"); call the slot `syncPluginItems()` of the window after adding or removing it. `plugins/console` uses all of this.
 
 ## Translations
 
