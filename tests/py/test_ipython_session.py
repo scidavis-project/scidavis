@@ -22,6 +22,24 @@ def tests():
         check("text before the first marker is ignored", S.parse_cells("x = 1\ny = 2\n") == [])
 
     @case
+    def files_of_the_console_are_in_one_folder():
+        import scidavisPlugins as sp
+        old, new = [os.path.join(sp.app_dir(), *p) for p in (("ipython-test-only.txt",), ("ipython", "test-only.txt"))]
+        with open(old, "w") as f:
+            f.write("mine")
+        try:
+            check("in the folder ipython", os.path.normcase(S.data_path("test-only.txt")) == os.path.normcase(new), S.data_path("test-only.txt"))
+            check("the file of an older version is moved", open(new).read() == "mine" and not os.path.exists(old))
+            with open(old, "w") as f:
+                f.write("stale")
+            S.data_path("test-only.txt")
+            check("a newer file is not overwritten", open(new).read() == "mine")
+        finally:
+            for p in (old, new):
+                if os.path.exists(p):
+                    os.remove(p)
+
+    @case
     def record_writes_history_file():
         check("blank is not recorded", not S.record("  \n ") and not S.record(""))
         check("a command is recorded", S.record("x = 40 + 2"))

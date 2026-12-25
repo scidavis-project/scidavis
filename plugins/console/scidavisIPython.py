@@ -30,26 +30,31 @@ _pending = []          # (owner, command): typed in this session, not in a note 
 _session_started = False
 
 
-def _writable_data_path(filename):
-	"""Prefer next to the program (portable), falling back to AppDataLocation if read-only."""
+def data_path(name):
+	"""<program>/ipython/<name>, or the same in AppDataLocation if the program's folder is read-only.
+	Up to 3.6 the files lay next to the program as ipython-<name>: such a file is moved."""
 	import os
 	from PyQt6 import QtCore
 	import scidavisPlugins
-	here = scidavisPlugins.app_dir()
-	if os.access(here, os.W_OK):
-		return os.path.join(here, filename)
-	base = QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.StandardLocation.AppDataLocation)
-	if base:
-		os.makedirs(base, exist_ok=True)
-		return os.path.join(base, filename)
-	return os.path.join(here, filename)
+	base = scidavisPlugins.app_dir()
+	if not os.access(base, os.W_OK):
+		base = QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.StandardLocation.AppDataLocation) or base
+	path, old = os.path.join(base, "ipython", name), os.path.join(base, "ipython-" + name)
+	try:
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		if os.path.exists(old) and not os.path.exists(path):
+			os.replace(old, path)
+	except OSError:          # in use or read-only: the old file is as good
+		if os.path.exists(old) and not os.path.exists(path):
+			return old
+	return path
 
 
 def history_file():
 	"""Path of the history file (SCIDAVIS_IPYTHON_HISTORY overrides it; used by the tests)."""
 	import os
 	p = os.environ.get("SCIDAVIS_IPYTHON_HISTORY")
-	return p or _writable_data_path("ipython-history.py")
+	return p or data_path("history.py")
 
 
 def _stamp():
@@ -224,7 +229,7 @@ def _excepthook(tp, val, tb):
 	# PyQt6 aborts the whole program on an unhandled exception inside a Qt callback; log instead
 	import traceback
 	try:
-		with open(_writable_data_path("ipython-errors.log"), "a", encoding="utf-8") as f:
+		with open(data_path("errors.log"), "a", encoding="utf-8") as f:
 			traceback.print_exception(tp, val, tb, file=f)
 	except Exception:
 		pass
@@ -362,7 +367,7 @@ def _create():
 	_look(w)
 	w.banner = ("IPython console of SciDAVis. The project is live: "
 	            "t = table('Table1'); t.col(2); newTable(...); plot(...)\n"
-	            "What you type is kept in ipython-history.py and in the note IPython_session "
+	            "What you type is kept in ipython/history.py and in the note IPython_session "
 	            "(right click: save to the note).\n")
 	_give_names(kernel.shell.user_ns)      # those of the closed window are replaced: _given knows them
 	w.executed.connect(lambda msg: _executed(w, msg))

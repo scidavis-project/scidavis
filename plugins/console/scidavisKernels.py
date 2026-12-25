@@ -2,7 +2,7 @@
 
 A Python is given by its interpreter; a folder of an environment (venv, uv, conda) is accepted too.
 Nothing is installed or downloaded here, and a found interpreter is started only after the user chose it.
-Settings: ipython-kernel.json next to the program.
+Settings: ipython/kernel.json in the folder of the program.
 """
 import json
 import os
@@ -273,8 +273,8 @@ def settings_file():
     p = os.environ.get("SCIDAVIS_KERNEL_SETTINGS")       # the tests
     if p:
         return p
-    from scidavisIPython import _writable_data_path
-    return _writable_data_path("ipython-kernel.json")
+    from scidavisIPython import data_path
+    return data_path("kernel.json")
 
 
 def load():
