@@ -167,6 +167,7 @@ bool PythonScript::compile(bool for_eval)
         // Simplest case: Code is a single expression
         PyCode = Py_CompileString(Code.toUtf8().constData(), Name.toUtf8().constData(),
                                   Py_eval_input);
+        isExpression = PyCode != nullptr;
 
         if (PyCode) {
             success = true;
@@ -229,13 +230,11 @@ bool PythonScript::compile(bool for_eval)
 QVariant PythonScript::eval()
 {
     RunGuard running(this);
-    if (!isFunction && compiled == isCompiled) {
-        // An expression compiled with Py_eval_input works for both eval() and exec();
-        // a statement block compiled with Py_file_input must be recompiled for eval().
-        ScriptGil gil;
-        if (!PyCode || !PyCallable_Check(PyCode))
-            compiled = notCompiled;
-    }
+    // An expression compiled with Py_eval_input works for both eval() and exec() (a formula is
+    // evaluated for each row: it must not be compiled for each row);
+    // a statement block compiled with Py_file_input must be recompiled for eval().
+    if (!isFunction && !isExpression && compiled == isCompiled)
+        compiled = notCompiled;
     if (compiled != isCompiled && !compile(true))
         return QVariant();
 

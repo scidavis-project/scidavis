@@ -67,7 +67,7 @@ private:
 
     PyObject *PyCode = nullptr, *modLocalDict = nullptr, *modGlobalDict = nullptr,
              *stdoutSave = nullptr, *stderrSave = nullptr;
-    bool isFunction = false, hasOldGlobals = false;
+    bool isFunction = false, isExpression = false, hasOldGlobals = false;
 };
 
 #endif
