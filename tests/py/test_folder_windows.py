@@ -137,6 +137,65 @@ def tests():
     wait(600)
     works("a folder opened in the list", w, root.folder("Two").graph(names["Two"]))
 
+    # a double click on a window in the list shows it, without a dialog
+    tree.setCurrentItem(tree.topLevelItem(0).child(0))
+    wait(600)
+    seen = double_click(lv.viewport(), row(lv, lv.findItems("TOne", Qt.MatchFlag.MatchExactly)[0]))
+    check("a double click on a window in the list opens no dialog", seen == [], seen)
+
+    # the menu of a folder in the list does not open it, and a click opens it afterwards
+    for what, key in (("nothing", None), ("properties", "P"), ("rename, Esc", "F2"), ("rename", "F2")):
+        tree.setCurrentItem(tree.topLevelItem(0))
+        wait(600)
+        point = row(lv, lv.findItems("Two", Qt.MatchFlag.MatchExactly)[0])
+        menus, dialogs = [], []
+
+        def choose():
+            m = QtWidgets.QApplication.activePopupWidget()
+            if not m:
+                return
+            menus.append(m)
+            acts = m.actions()
+            act = acts[-1] if key == "P" else [x for x in acts if x.shortcut().toString() == key][0] if key else None
+            if act:
+                m.setActiveAction(act)
+                QtTest.QTest.keyClick(m, Qt.Key.Key_Return)
+            else:
+                m.close()
+        QtCore.QTimer.singleShot(200, choose)
+        lv.customContextMenuRequested.emit(point)
+        wait()
+        for d in w.findChildren(QtWidgets.QMessageBox):
+            if d.isVisible():
+                dialogs.append(d.text())
+                d.close()
+        check("menu of a folder, %s: it is not opened" % what, len(menus) == 1 and M.app.activeFolder().name() == root.name(), (len(menus), M.app.activeFolder().name()))
+        if key == "P":
+            check("the properties are of this folder", len(dialogs) == 1 and dialogs[0].startswith("Two"), dialogs)
+        if key == "F2":
+            edit = tree.findChild(QtWidgets.QLineEdit)
+            check("the name is edited", edit is not None and edit.text() == "Two", edit and edit.text())
+            if what == "rename":
+                edit.setText("Three")
+                QtTest.QTest.keyClick(edit, Qt.Key.Key_Return)
+            else:
+                QtTest.QTest.keyClick(edit, Qt.Key.Key_Escape)
+            wait()
+        name = "Three" if what == "rename" else "Two"
+        found = lv.findItems(name, Qt.MatchFlag.MatchExactly)
+        check("menu of a folder, %s: its name in the list" % what, len(found) == 1 and root.folder(name) is not None)
+        click(lv.viewport(), row(lv, found[0]))
+        wait(600)
+        check("menu of a folder, %s: a click opens it" % what, M.app.activeFolder().name() == name and tree.currentItem().text(0) == name, M.app.activeFolder().name())
+    tree.setCurrentItem(tree.topLevelItem(0))
+    wait()
+    QtTest.QTest.mouseClick(tree.viewport(), LEFT, NONE, tree.visualItemRect(tree.topLevelItem(0).child(0)).center())
+    wait()
+    check("the tree works after a rename", M.app.activeFolder().name() == "One", M.app.activeFolder().name())
+    click(lv.viewport(), row(lv, lv.findItems(names["One"], Qt.MatchFlag.MatchExactly)[0]))
+    wait()
+    works("after the menus", w, root.folder("One").graph(names["One"]))
+
     # the file that is open is not opened once more; a new project takes the place of the window
     open_project(PROJ)
     check("the same file: no second window", windows() == [w], len(windows()))
@@ -144,6 +203,26 @@ def tests():
     wait(600)
     left = windows()
     check("a new project: one window, and it is seen", len(left) == 1 and left[0] is not w and left[0].windowOpacity() == 1, [x.windowTitle() for x in left])
+
+    # from the start page: the old window goes when the new one is seen
+    w = left[0]
+    settle(w, "showStartPage")
+    page = [d for d in w.findChildren(QtWidgets.QDialog) if d.metaObject().className() == "WelcomePage"][0]
+    gaps = []
+
+    class Watch(QtCore.QObject):
+        def eventFilter(self, o, e):
+            if e.type() == QtCore.QEvent.Type.Hide:
+                gaps.append(not any(x is not o and x.windowOpacity() == 1 for x in windows()))
+            return False
+    watch = Watch()
+    w.installEventFilter(watch)
+    lst = [l for l in page.findChildren(QtWidgets.QListWidget) if l.count() and "folders" in l.item(0).text()][0]
+    lst.itemActivated.emit(lst.item(0))
+    wait(1500)
+    left = windows()
+    check("from the start page: one window", len(left) == 1 and str(left[0].property("projectFile")).endswith("folders.sciprj"), len(left))
+    check("from the start page: there is always a window on the screen", gaps == [False], gaps)
     settle(left[0])
 
 

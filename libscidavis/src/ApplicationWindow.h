@@ -166,7 +166,7 @@ public:
     //! Show the window of a project when it is painted: no white frame
     void showPainted(bool maximized);
     //! Close this window when the one that takes its place is on the screen
-    void closeAfterNext();
+    void closeAfter(ApplicationWindow *next);
     bool isCurrentFile(const QString &fn) const;
     //! The second click of a double click on a folder is not meant for the list of its windows
     bool folderJustOpened() const;
@@ -874,6 +874,8 @@ public slots:
     void addFolder();
     //! Deletes the current folder
     void deleteFolder();
+    //! Ask, delete the folder and open its parent
+    void deleteFolderOfMenu(Folder *f);
 
     //! Ask confirmation from user, deletes the folder f if user confirms and returns true, otherwise returns false;
     bool deleteFolder(Folder *f);
@@ -905,7 +907,7 @@ public slots:
     void showFolderPopupMenu(const QPoint &p, bool fromFolders = true);
 
     //!  starts renaming the selected folder by creating a built-in text editor
-    void startRenameFolder();
+    void startRenameFolder(Folder *f);
 
     //  //!  starts renaming the selected folder by creating a built-in text editor
     void startRenameFolder(QTreeWidgetItem *item, int);
@@ -923,7 +925,7 @@ public slots:
     void hideFolderWindows(Folder *f);
 
     //!  pops up folder information
-    void folderProperties();
+    void folderProperties(Folder *f);
 
     //!  pops up information about the selected window item
     void windowProperties();

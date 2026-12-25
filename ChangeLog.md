@@ -9,7 +9,8 @@
 - Fixes: After another folder was chosen in the explorer the program took another window for the active one: double clicks and menus of the graph on the screen did nothing, and the wrong tab was marked.
 - Fixes: Windows lost their tabs when the folder was changed.
 - Fixes: Error bars were lost in the project file when their column was given without the name of its table (Graph > Add Error Bars with percent or standard deviation, scripts); the curves after them lost their colours.
-- One click on a folder in the list of the explorer opens it.
+- One click on a folder in the list of the explorer opens it. A double click on a window there shows the window and no longer its properties: they are in the menu of the right button.
+- Fixes: After the menu of a folder in the list of the explorer (Properties and others) a click on this folder did not open it; after a rename was cancelled with Esc no folder could be opened. A renamed or deleted folder counts as a change of the project.
 - Fixes: The screen blinked when a project was opened or a new one was started; the project that is open could be opened once more.
 - PDF and SVG have only the points that are seen: a zoomed graph of a large table makes a small file.
 - The data tools (statistical tests, LOWESS, baseline, digitizer) are a plugin too, `plugins/datatools`, in the same place of the menu; `import scidavisTools` works in scripts as before.

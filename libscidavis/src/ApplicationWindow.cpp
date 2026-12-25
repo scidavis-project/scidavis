@@ -3921,7 +3921,7 @@ void ApplicationWindow::open()
                     || fn.endsWith(".opj", Qt::CaseInsensitive)
                     || fn.endsWith(".ogg", Qt::CaseInsensitive)
                     || fn.endsWith(".org", Qt::CaseInsensitive))
-                    closeAfterNext();
+                    closeAfter(a);
             }
         } else {
             QMessageBox::critical(this, tr("File opening error"),
@@ -4026,7 +4026,7 @@ void ApplicationWindow::openRecentProject()
                 || fn.endsWith(".opj", Qt::CaseInsensitive)
                 || fn.endsWith(".ogg", Qt::CaseInsensitive)
                 || fn.endsWith(".org", Qt::CaseInsensitive)))
-            closeAfterNext();
+            closeAfter(a);
     }
 }
 
@@ -4917,7 +4917,7 @@ void ApplicationWindow::showStartPage()
             saveSettings(); // the recent projects must be saved
             ApplicationWindow *a = open(file);
             if (a && a != this)
-                close();
+                closeAfter(a);
         }
     });
     connect(page, &WelcomePage::command, this, [this](const QString &id) {
@@ -8864,7 +8864,7 @@ void ApplicationWindow::newProject()
 
     ed->savedProject();
 
-    closeAfterNext();
+    closeAfter(ed);
 }
 
 void ApplicationWindow::savedProject()
@@ -8936,7 +8936,7 @@ void ApplicationWindow::dropEvent(QDropEvent *e)
                 ApplicationWindow *a = open(fileName);
                 // an unused window would stay under the new one; not at once: the drop is not finished
                 if (a && a != this && unused)
-                    closeAfterNext();
+                    closeAfter(a);
             } else if (fileName.endsWith(".ipynb", Qt::CaseInsensitive)) {
                 openNotebook(fileName);
             } else if (ext == "csv" || ext == "dat" || ext == "txt" || ext == "tsv") {
@@ -9116,7 +9116,8 @@ QMenu *ApplicationWindow::showWindowPopupMenuImpl(QTreeWidgetItem *it)
     }
 
     if (auto fl = dynamic_cast<FolderListItem *>(it)) {
-        current_folder = fl->folder();
+        // the folder is not opened: the commands of the menu get it, current_folder stays the one on
+        // the screen (it was changed here, and then a click on this folder opened nothing)
         return showFolderPopupMenuImpl(fl, false);
     }
 
@@ -11777,12 +11778,20 @@ void ApplicationWindow::showPainted(bool maximized)
         showMaximized();
     else
         show();
-    QTimer::singleShot(50, this, [this]() { setWindowOpacity(1); });
+    QTimer::singleShot(50, this, [this]() {
+        repaint(); // graphs with many points take a while
+        setWindowOpacity(1);
+    });
 }
 
-void ApplicationWindow::closeAfterNext()
+void ApplicationWindow::closeAfter(ApplicationWindow *next)
 {
-    QTimer::singleShot(200, this, [this]() { close(); });
+    QTimer::singleShot(200, this, [this, w = QPointer<ApplicationWindow>(next)]() {
+        if (w && w->isVisible() && w->windowOpacity() < 1)
+            closeAfter(w); // not painted yet
+        else
+            close();
+    });
 }
 
 bool ApplicationWindow::isCurrentFile(const QString &fn) const
@@ -14273,12 +14282,19 @@ QMenu *ApplicationWindow::showFolderPopupMenuImpl(QTreeWidgetItem *it, bool from
     if (!it || folders.isRenaming())
         return nullptr;
 
+    Folder *f = ((FolderListItem *)it)->folder();
+    // new things go into the folder of the menu: it is opened first
+    auto openFirst = [this, f]() { folders.setCurrentItem(f->folderListItem()); };
+
     QMenu *cm = new QMenu(this);
     cm->addAction(tr("&Find..."), this, SLOT(showFindDialogue()));
     cm->addSeparator();
-    cm->addAction(tr("App&end Project..."), this, SLOT(appendProject()));
-    if (((FolderListItem *)it)->folder()->parent())
-        cm->addAction(tr("Save &As Project..."), this, SLOT(saveAsProject()));
+    cm->addAction(tr("App&end Project..."), this, [this, openFirst]() {
+        openFirst();
+        appendProject();
+    });
+    if (f->parent())
+        cm->addAction(tr("Save &As Project..."), this, [this, f]() { saveFolderAsProject(f); });
     else
         cm->addAction(tr("Save Project &As..."), this, SLOT(saveProjectAs()));
     cm->addSeparator();
@@ -14289,10 +14305,10 @@ QMenu *ApplicationWindow::showFolderPopupMenuImpl(QTreeWidgetItem *it, bool from
         cm->addSeparator();
     }
 
-    if (((FolderListItem *)it)->folder()->parent()) {
-        cm->addAction(themeIcon("close", ":/close.xpm"), tr("&Delete Folder"), this, SLOT(deleteFolder()),
-                      Qt::Key_F8);
-        cm->addAction(tr("&Rename"), this, SLOT(startRenameFolder()), Qt::Key_F2);
+    if (f->parent()) {
+        cm->addAction(themeIcon("close", ":/close.xpm"), tr("&Delete Folder"), Qt::Key_F8, this,
+                      [this, f]() { deleteFolderOfMenu(f); });
+        cm->addAction(tr("&Rename"), Qt::Key_F2, this, [this, f]() { startRenameFolder(f); });
         cm->addSeparator();
     } else {
         cm->addAction(tr("&Rename Project..."), this, SLOT(saveProjectAs()), Qt::Key_F2);
@@ -14309,8 +14325,11 @@ QMenu *ApplicationWindow::showFolderPopupMenuImpl(QTreeWidgetItem *it, bool from
         window->addAction(actionNewSurfacePlot);
     }
 
-    cm->addAction(themeIcon("newfolder", ":/newfolder.xpm"), tr("New F&older"), this, SLOT(addFolder()),
-                  Qt::Key_F7);
+    cm->addAction(themeIcon("newfolder", ":/newfolder.xpm"), tr("New F&older"), Qt::Key_F7, this,
+                  [this, openFirst]() {
+                      openFirst();
+                      addFolder();
+                  });
     cm->addSeparator();
 
     QMenu *viewWindowsMenu = cm->addMenu(tr("&View Windows"));
@@ -14324,7 +14343,7 @@ QMenu *ApplicationWindow::showFolderPopupMenuImpl(QTreeWidgetItem *it, bool from
         actId->setChecked(show_windows_policy == i);
     }
     cm->addSeparator();
-    cm->addAction(tr("&Properties..."), this, SLOT(folderProperties()));
+    cm->addAction(tr("&Properties..."), this, [this, f]() { folderProperties(f); });
     return cm;
 }
 
@@ -14361,24 +14380,23 @@ void ApplicationWindow::showFindDialogue()
     fd->exec();
 }
 
-void ApplicationWindow::startRenameFolder()
+void ApplicationWindow::startRenameFolder(Folder *f)
 {
-    if (current_folder == projectFolder()) { // the project is named by its file: rename = save under a new name
+    if (f == projectFolder()) { // the project is named by its file: rename = save under a new name
         saveProjectAs();
         return;
     }
-    FolderListItem *fi = current_folder->folderListItem();
+    FolderListItem *fi = f->folderListItem();
     if (!fi)
         return;
-
-    disconnect(&folders, SIGNAL(currentItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)), this,
-               SLOT(folderItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)));
     fi->setFlags(fi->flags() | Qt::ItemIsEditable);
-    fi->treeWidget()->editItem(fi, 0);
+    folders.scrollToItem(fi);
+    folders.editItem(fi, 0);
 }
 
 void ApplicationWindow::startRenameFolder(QTreeWidgetItem *item, int column)
 {
+    Q_UNUSED(column)
     if (!item || d_pluginItems.contains(item))
         return;
     if (item == folders.topLevelItem(0)) { // the project root
@@ -14387,13 +14405,7 @@ void ApplicationWindow::startRenameFolder(QTreeWidgetItem *item, int column)
     }
 
     if (item->treeWidget() == &lv && item->type() == FolderListItem::FolderType) {
-        disconnect(&folders, SIGNAL(currentItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)), this,
-                   SLOT(folderItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)));
-        current_folder = ((FolderListItem *)item)->folder();
-        FolderListItem *it = current_folder->folderListItem();
-        it->treeWidget()->setCurrentItem(it, 0);
-        it->setFlags(it->flags() | Qt::ItemIsEditable);
-        it->treeWidget()->editItem(it, column);
+        startRenameFolder(((FolderListItem *)item)->folder());
     } else {
         item->setFlags(item->flags() | Qt::ItemIsEditable);
         item->treeWidget()->editItem(item, 0);
@@ -14405,54 +14417,48 @@ void ApplicationWindow::renameFolder(QTreeWidgetItem *it, int col, const QString
 {
     Q_UNUSED(col)
 
-    auto reconnectFolders = [this]() {
-        connect(&folders, SIGNAL(currentItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)), this,
-                SLOT(folderItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)),
-                Qt::UniqueConnection);
-    };
-
-    if (!it) {
-        reconnectFolders();
+    if (!it)
         return;
-    }
 
+    Folder *f = ((FolderListItem *)it)->folder(); // not always the folder on the screen
     if (it->text(0) == text) {
         it->setFlags(it->flags() & ~Qt::ItemIsEditable);
-        reconnectFolders();
         return;
     }
 
-    Folder *parent = (Folder *)current_folder->parent();
+    Folder *parent = (Folder *)f->parent();
     if (!parent) // the parent folder is the project folder (it always exists)
         parent = projectFolder();
 
     if (text.isEmpty()) {
         QMessageBox::critical(this, tr("Error"), tr("Please enter a valid name!"));
         it->setFlags(it->flags() & ~Qt::ItemIsEditable);
-        it->setText(0, current_folder->name());
-        reconnectFolders();
+        it->setText(0, f->name());
         return;
     }
 
     QStringList lst = parent->subfolders();
-    lst.removeAll(current_folder->name());
+    lst.removeAll(f->name());
     if (lst.contains(text)) {
         QMessageBox::critical(this, tr("Error"),
                               tr("Name already exists!") + "\n"
                                       + tr("Please choose another name!"));
 
         it->setFlags(it->flags() | Qt::ItemIsEditable);
-        it->setText(0, current_folder->name());
+        it->setText(0, f->name());
         it->treeWidget()->editItem(it, 0);
         return;
     }
 
-    current_folder->setName(text);
+    f->setName(text);
     it->setText(0, text);
     it->setFlags(it->flags() & ~Qt::ItemIsEditable);
-    reconnectFolders();
-    folders.scrollToItem(parent->folderListItem(), QAbstractItemView::EnsureVisible);
-    folders.setCurrentItem(parent->folderListItem()); // update the list views
+    for (int i = 0; i < lv.topLevelItemCount(); ++i) { // the same folder in the list
+        auto *item = dynamic_cast<FolderListItem *>(lv.topLevelItem(i));
+        if (item && item->folder() == f)
+            item->setText(0, text);
+    }
+    emit modified();
 }
 
 void ApplicationWindow::showAllFolderWindows()
@@ -14576,24 +14582,24 @@ void ApplicationWindow::projectProperties()
     mbox->show();
 }
 
-void ApplicationWindow::folderProperties()
+void ApplicationWindow::folderProperties(Folder *f)
 {
-    if (!current_folder->parent()) {
+    if (!f->parent()) {
         projectProperties();
         return;
     }
 
-    QString s = current_folder->name() + "\n\n";
+    QString s = f->name() + "\n\n";
     s += "\n\n\n";
     s += tr("Type") + ": " + tr("Folder") + "\n\n";
-    s += tr("Path") + ": " + current_folder->path() + "\n\n";
-    s += tr("Contents") + ": " + QString::number(current_folder->windowsList().count()) + " "
+    s += tr("Path") + ": " + f->path() + "\n\n";
+    s += tr("Contents") + ": " + QString::number(f->windowsList().count()) + " "
             + tr("windows");
-    s += ", " + QString::number(current_folder->subfolders().count()) + " " + tr("folders")
+    s += ", " + QString::number(f->subfolders().count()) + " " + tr("folders")
             + "\n\n";
     // s += "\n\n\n";
-    s += tr("Created") + ": " + current_folder->birthDate() + "\n\n";
-    // s += tr("Modified") + ": " + current_folder->modificationDate() + "\n\n";
+    s += tr("Created") + ": " + f->birthDate() + "\n\n";
+    // s += tr("Modified") + ": " + f->modificationDate() + "\n\n";
 
     QMessageBox *mbox = new QMessageBox(tr("Properties"), s, QMessageBox::NoIcon, QMessageBox::Ok,
                                         QMessageBox::NoButton, QMessageBox::NoButton, this);
@@ -14664,16 +14670,22 @@ bool ApplicationWindow::deleteFolder(Folder *f)
 
 void ApplicationWindow::deleteFolder()
 {
-    Folder *parent = (Folder *)current_folder->parent();
+    deleteFolderOfMenu(current_folder);
+}
+
+void ApplicationWindow::deleteFolderOfMenu(Folder *f)
+{
+    Folder *parent = (Folder *)f->parent();
     if (!parent)
         parent = projectFolder();
 
     folders.blockSignals(true);
 
-    if (deleteFolder(current_folder)) {
+    if (deleteFolder(f)) {
         current_folder = parent;
         folders.setCurrentItem(parent->folderListItem());
         changeFolder(parent, true);
+        emit modified();
     }
 
     folders.blockSignals(false);
@@ -14700,10 +14712,9 @@ void ApplicationWindow::folderItemDoubleClicked(QTreeWidgetItem *it, int column)
             return;
         if (currentWindow() != w)
             activateSubWindow(w);
-        if (tabbedWindows) { // a tab always fills the work area: the double click opens Properties
-            lv.setCurrentItem(it);
-            windowProperties();
-        } else if (!w->isMaximized())
+        if (tabbedWindows) // a tab always fills the work area
+            return;
+        if (!w->isMaximized())
             w->setMaximized();
         else
             w->setNormal();
