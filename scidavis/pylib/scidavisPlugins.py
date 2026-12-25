@@ -19,7 +19,7 @@ import json
 import os
 import sys
 
-__all__ = ["window", "plugins_dir", "plugin_dir", "info", "run", "lang", "tr", "main_window", "tables", "table",
+__all__ = ["window", "data_dir", "plugins_dir", "plugin_dir", "info", "run", "lang", "tr", "main_window", "tables", "table",
            "column_values", "add_column", "message"]
 
 
@@ -34,6 +34,18 @@ def plugins_dir():
 
 def plugin_dir(pid):
     return os.path.join(plugins_dir(), pid)
+
+
+def data_dir(pid):
+    """Folder for what a plugin writes: <program>/userdata/<id>, in AppDataLocation if the program's folder is
+    read-only. Not in the folder of the plugin: that one is deleted when the plugin is updated or removed."""
+    base = app_dir()
+    if not os.access(base, os.W_OK):
+        from PyQt6 import QtCore
+        base = QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.StandardLocation.AppDataLocation) or base
+    d = os.path.join(base, "userdata", pid)
+    os.makedirs(d, exist_ok=True)
+    return d
 
 
 def share_modules():

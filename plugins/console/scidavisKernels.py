@@ -2,7 +2,7 @@
 
 A Python is given by its interpreter; a folder of an environment (venv, uv, conda) is accepted too.
 Nothing is installed or downloaded here, and a found interpreter is started only after the user chose it.
-Settings: ipython/kernel.json in the folder of the program.
+Settings: userdata/console/kernel.json in the folder of the program.
 """
 import json
 import os
@@ -526,7 +526,8 @@ class Kernel(QtCore.QObject):
     def start(self):
         env = clean_environ(self.python)
         if "IPYTHONDIR" not in env:       # history and profile of IPython: with the program, not in the user's folder
-            env["IPYTHONDIR"] = os.path.join(APP, "ipython") if os.access(APP, os.W_OK) else self.dir
+            from scidavisIPython import data_path
+            env["IPYTHONDIR"] = data_path()
         cwd = self.cwd if self.cwd and os.path.isdir(self.cwd) else self.dir
         with open(self.log, "ab") as log:
             self.proc = launch_kernel([self.python, SCRIPT, self.connection, os.path.join(self.dir, "names.json")],

@@ -18,6 +18,8 @@ if (Test-Path $ini) { [IO.File]::WriteAllText($ini, ([IO.File]::ReadAllText($ini
 # the tests look for English texts
 $t = if (Test-Path $ini) { [IO.File]::ReadAllText($ini) } else { '' }
 $t = $t -replace '(?m)^Language=.*\r?\n?', ''
+# and all plugins, also those that are switched off in this copy
+$t = $t -replace '(?m)^Disabled=.*\r?\n?', ''
 [IO.File]::WriteAllText($ini, $(if ($t -match '(?m)^\[%General\]') { $t -replace '(?m)^\[%General\]\r?\n?', "[%General]`nLanguage=en`n" } else { "[%General]`nLanguage=en`n" + $t }))
 $clean = [IO.File]::ReadAllText($ini)
 # a crash in a test is reported here, not in a system box on the screen of the user (inherited by the program)

@@ -12,6 +12,7 @@ Folders
              program works without Python scripting.
   pylib\     the Python files of the program itself
   plugins\   plugins: Scripting > Plugins > Manage plugins
+  userdata\  what the plugins keep: history and settings of the IPython console
   manual\    the handbook (Help > Manual opens manual\index.html)
   res\       fonts for LaTeX formulas in plots
   translations\  languages (Preferences > Language)

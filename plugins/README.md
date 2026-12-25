@@ -74,6 +74,11 @@ is not loaded for them, so it costs nothing. `scidavisPlugins.window()` is the w
 A sub-window of the plugin gets a line in the explorer if it has the property `explorerType` (the text of the column
 "Type"); call the slot `syncPluginItems()` of the window after adding or removing it. `plugins/console` uses all of this.
 
+## Files of the user
+
+What a plugin writes belongs to `scidavisPlugins.data_dir("<id>")` (`<program>/userdata/<id>/`), never to the folder of
+the plugin: that one is deleted when the plugin is updated or removed.
+
 ## Translations
 
 The code and `plugin.json` hold only English texts. `lang/<language>.json` of the plugin translates them, for

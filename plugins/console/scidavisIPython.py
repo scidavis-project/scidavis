@@ -31,24 +31,27 @@ _pending = []          # (owner, command): typed in this session, not in a note 
 _session_started = False
 
 
-def data_path(name):
-	"""<program>/ipython/<name>, or the same in AppDataLocation if the program's folder is read-only.
-	Up to 3.6 the files lay next to the program as ipython-<name>: such a file is moved."""
+def data_path(name=""):
+	"""<program>/userdata/console/<name>. Files of older versions are moved there: ipython-<name> next to the
+	program (up to 3.6) and the folder ipython."""
 	import os
-	from PyQt6 import QtCore
 	import scidavisPlugins
-	base = scidavisPlugins.app_dir()
-	if not os.access(base, os.W_OK):
-		base = QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.StandardLocation.AppDataLocation) or base
-	path, old = os.path.join(base, "ipython", name), os.path.join(base, "ipython-" + name)
+	new = scidavisPlugins.data_dir("console")
+	base = os.path.dirname(os.path.dirname(new))
+	folder = os.path.join(base, "ipython")
+	old = [(os.path.join(folder, f), f) for f in (os.listdir(folder) if os.path.isdir(folder) else ())]
+	old += [(os.path.join(base, "ipython-" + f), f) for f in ("history.py", "kernel.json", "errors.log")]
+	for path, f in old:
+		if os.path.exists(path) and not os.path.exists(os.path.join(new, f)):
+			try:
+				os.replace(path, os.path.join(new, f))
+			except OSError:          # in use: the next time
+				pass
 	try:
-		os.makedirs(os.path.dirname(path), exist_ok=True)
-		if os.path.exists(old) and not os.path.exists(path):
-			os.replace(old, path)
-	except OSError:          # in use or read-only: the old file is as good
-		if os.path.exists(old) and not os.path.exists(path):
-			return old
-	return path
+		os.rmdir(folder)             # only if nothing is left in it
+	except OSError:
+		pass
+	return os.path.join(new, name) if name else new
 
 
 def history_file():
@@ -350,7 +353,7 @@ def _create():
 	_look(w)
 	w.banner = ("IPython console of SciDAVis. The project is live: "
 	            "t = table('Table1'); t.col(2); newTable(...); plot(...)\n"
-	            "What you type is kept in ipython/history.py and in the note IPython_session "
+	            "What you type is kept in userdata/console/history.py and in the note IPython_session "
 	            "(right click: save to the note).\n")
 	_give_names(kernel.shell.user_ns)      # those of the closed window are replaced: _given knows them
 	w.executed.connect(lambda msg: _executed(w, msg))
