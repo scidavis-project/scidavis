@@ -211,8 +211,55 @@ using namespace std;
 
 using namespace Qwt3D;
 
-extern "C" {
-void file_compress(const char *file, const char *mode);
+//! gzopen() for any file name (on Windows the narrow one knows only the letters of the system code page)
+static gzFile openGz(const QString &fn, const char *mode)
+{
+#ifdef Q_OS_WIN
+    return gzopen_w(reinterpret_cast<const wchar_t *>(QDir::toNativeSeparators(fn).utf16()), mode);
+#else
+    return gzopen(QFile::encodeName(fn).constData(), mode);
+#endif
+}
+
+//! Puts the finished file fn.new in the place of fn; the old one becomes fn~. If that fails, fn is as before.
+static bool replaceWithNew(const QString &fn)
+{
+    const QString fresh = fn + ".new", backup = fn + "~";
+#ifdef Q_OS_WIN
+    // Windows has no atomic rename over a file: between the two renames only fn~ exists
+    const bool had = QFile::exists(fn);
+    if (had && ((QFile::exists(backup) && !QFile::remove(backup)) || !QFile::rename(fn, backup)))
+        return false;
+    if (QFile::rename(fresh, fn))
+        return true;
+    if (had)
+        QFile::rename(backup, fn);
+    return false;
+#else
+    // we want to atomically replace existing files, so we can't use QFile::rename()
+    return (!QFile::exists(fn) || rename(QFile::encodeName(fn), QFile::encodeName(backup)) == 0)
+            && rename(QFile::encodeName(fresh), QFile::encodeName(fn)) == 0;
+#endif
+}
+
+static bool compressFile(const QString &from, const QString &to)
+{
+    QFile in(from);
+    if (!in.open(QIODevice::ReadOnly))
+        return false;
+    gzFile out = openGz(to + ".new", "wb9");
+    if (!out)
+        return false;
+    bool ok = true;
+    while (ok && !in.atEnd()) {
+        const QByteArray part = in.read(1 << 20);
+        ok = !part.isEmpty() && gzwrite(out, part.constData(), unsigned(part.size())) == int(part.size());
+    }
+    ok = gzclose(out) == Z_OK && ok; // the last part is written here
+    if (ok && replaceWithNew(to))
+        return true;
+    QFile::remove(to + ".new");
+    return false;
 }
 
 ApplicationWindow::ApplicationWindow()
@@ -3997,7 +4044,7 @@ QFile *ApplicationWindow::openCompressedFile(const QString &fn)
     char buf[16384];
     int len, err;
 
-    gzFile in = gzopen(QFile::encodeName(fn).constData(), "rb");
+    gzFile in = openGz(fn, "rb");
     if (!in) {
         QMessageBox::critical(this, tr("File opening error"), tr("zlib can't open %1.").arg(fn));
         return 0;
@@ -6440,23 +6487,13 @@ bool ApplicationWindow::saveProject()
         || projectname.endsWith(".ogw", Qt::CaseInsensitive)
         || projectname.endsWith(".ogg", Qt::CaseInsensitive)
         || projectname.endsWith(".org", Qt::CaseInsensitive)) {
-        saveProjectAs();
-        return false;
-    }
-
-    bool compress = false;
-    QString fn = projectname;
-    if (fn.endsWith(".gz")) {
-        fn = fn.left(fn.length() - 3);
-        compress = true;
+        return saveProjectAs();
     }
 
     syncIPythonNote(); // what was typed in the IPython console goes into the project
 
-    saveFolder(projectFolder(), fn);
-
-    if (compress)
-        file_compress(QFile::encodeName(fn).constData(), "wb9");
+    if (!saveFolder(projectFolder(), projectname))
+        return false; // the project stays "not saved": closing the window asks again
 
     updateMainTitle();
     savedProject();
@@ -6474,7 +6511,7 @@ bool ApplicationWindow::saveProject()
     return true;
 }
 
-void ApplicationWindow::saveProjectAs()
+bool ApplicationWindow::saveProjectAs()
 {
     QString filter = tr("SciDAVis project") + " (*.sciprj);;";
     filter += tr("Compressed SciDAVis project") + " (*.sciprj.gz)";
@@ -6482,29 +6519,33 @@ void ApplicationWindow::saveProjectAs()
     QString selectedFilter;
     QString fn = QFileDialog::getSaveFileName(this, tr("Save Project As"), workingDir, filter,
                                               &selectedFilter);
-    if (!fn.isEmpty()) {
-        QFileInfo fi(fn);
-        workingDir = fi.absolutePath();
-        QString baseName = fi.fileName();
-        if (!baseName.endsWith(".sciprj") && !baseName.endsWith(".sciprj.gz")) {
-            fn.append(".sciprj");
-            if (selectedFilter.contains(".gz"))
-                fn.append(".gz");
-        }
-        projectname = fn;
-
-        if (saveProject()) {
-            recentProjects.removeAll(fn);
-            recentProjects.push_front(fn);
-            updateRecentProjectsList();
-
-            QFileInfo fi(fn);
-            QString baseName = fi.baseName();
-            FolderListItem *item = (FolderListItem *)folders.topLevelItem(0);
-            item->setText(0, baseName);
-            item->folder()->setName(baseName);
-        }
+    if (fn.isEmpty())
+        return false;
+    QFileInfo fi(fn);
+    workingDir = fi.absolutePath();
+    QString baseName = fi.fileName();
+    if (!baseName.endsWith(".sciprj") && !baseName.endsWith(".sciprj.gz")) {
+        fn.append(".sciprj");
+        if (selectedFilter.contains(".gz"))
+            fn.append(".gz");
     }
+    const QString before = projectname;
+    projectname = fn;
+
+    if (!saveProject()) {
+        projectname = before;
+        return false;
+    }
+    recentProjects.removeAll(fn);
+    recentProjects.push_front(fn);
+    updateRecentProjectsList();
+
+    fi = QFileInfo(fn);
+    baseName = fi.baseName();
+    FolderListItem *item = (FolderListItem *)folders.topLevelItem(0);
+    item->setText(0, baseName);
+    item->folder()->setName(baseName);
+    return true;
 }
 
 void ApplicationWindow::saveNoteAs()
@@ -9148,10 +9189,7 @@ void ApplicationWindow::closeEvent(QCloseEvent *ce)
         switch (QMessageBox::information(this, tr("SciDAVis"), s, tr("Yes"), tr("No"), tr("Cancel"),
                                          0, 2)) {
         case 0:
-            // a project without a file goes through "Save as", and saveProject() returns false then
-            // even if it was saved: the window stayed open
-            saveProject();
-            if (!saved) {
+            if (!saveProject()) { // cancelled or not written
                 ce->ignore();
                 break;
             }
@@ -14334,8 +14372,21 @@ void ApplicationWindow::rawSaveFolder(Folder *folder, QIODevice *device)
     stream.flush();
 }
 
-void ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
+//! Writes the folder as a project; false if it was not saved (the user has seen why).
+bool ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
 {
+    if (fn.endsWith(".gz")) {
+        const QString plain = fn + ".tmp";
+        if (!saveFolder(folder, plain))
+            return false;
+        const bool ok = compressFile(plain, fn);
+        QFile::remove(plain);
+        if (!ok)
+            QMessageBox::critical(this, tr("File save error"),
+                                  tr("The project was not saved: the file <b>%1</b> cannot be written.").arg(fn));
+        return ok;
+    }
+
     // file saving procedure follows
     // https://bugs.launchpad.net/ubuntu/+source/linux/+bug/317781/comments/54
     QFile f(fn + ".new");
@@ -14351,7 +14402,7 @@ void ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
                 QMessageBox::Retry | QMessageBox::Default,
                 QMessageBox::Abort | QMessageBox::Escape)) {
         case QMessageBox::Abort:
-            return;
+            return false;
         }
     }
 
@@ -14372,9 +14423,9 @@ void ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
     // this one was taken from
     // http://support.microsoft.com/kb/148505/en-us
     // http://msdn.microsoft.com/en-us/library/17618685(VS.80).aspx
-    if (!f.flush() || _commit(f.handle()) != 0) {
+    if (t.status() != QTextStream::Ok || f.error() != QFileDevice::NoError || !f.flush() || _commit(f.handle()) != 0) {
 #else
-    if (!f.flush() || fsync(f.handle()) != 0) {
+    if (t.status() != QTextStream::Ok || f.error() != QFileDevice::NoError || !f.flush() || fsync(f.handle()) != 0) {
 #endif
         QApplication::restoreOverrideCursor();
         QMessageBox::critical(
@@ -14385,20 +14436,10 @@ void ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
                         .arg(fn + ".new")
                         .arg(f.handle()));
         f.close();
-        return;
+        return false;
     }
     f.close();
-#ifdef Q_OS_WIN
-    // unfortunately, Windows doesn't support atomic renames; so Windows users will have to live
-    // with the risk of losing the file in case of a crash between remove and rename
-    if ((QFile::exists(fn)
-         && ((QFile::exists(fn + "~") && !QFile::remove(fn + "~")) || !QFile::rename(fn, fn + "~")))
-        || !QFile::rename(fn + ".new", fn)) {
-#else
-    // we want to atomically replace existing files, so we can't use QFile::rename()
-    if ((QFile::exists(fn) && rename(QFile::encodeName(fn), QFile::encodeName(fn + "~")) != 0)
-        || rename(QFile::encodeName(fn + ".new"), QFile::encodeName(fn)) != 0) {
-#endif
+    if (!replaceWithNew(fn)) {
         QApplication::restoreOverrideCursor();
         QMessageBox::critical(
                 this, tr("Error renaming backup files"),
@@ -14411,10 +14452,11 @@ void ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
                         .arg(fn + ".new")
                         .arg(fn + "~")
                         .arg(fn));
-        return;
+        return false;
     }
 
     QApplication::restoreOverrideCursor();
+    return true;
 }
 
 void ApplicationWindow::saveAsProject()
@@ -14437,15 +14479,9 @@ void ApplicationWindow::saveFolderAsProject(Folder *f)
         if (!baseName.endsWith(".sciprj") && !baseName.endsWith(".sciprj.gz")) {
             fn.append(".sciprj");
         }
-        bool compress = false;
-        if (fn.endsWith(".gz")) {
-            fn = fn.left(fn.length() - 3);
-            compress = true;
-        }
-
+        if (selectedFilter.contains(".gz") && !fn.endsWith(".gz"))
+            fn.append(".gz");
         saveFolder(f, fn);
-        if (selectedFilter.contains(".gz") || compress)
-            file_compress(QFile::encodeName(fn).constData(), "wb9");
     }
 }
 

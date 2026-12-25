@@ -43,6 +43,72 @@ def closing(w, name, cancel=False):
     return r, seen
 
 
+def answers(*names):
+    """Press these buttons of the message boxes that come; the list of what was shown."""
+    seen, left = [], list(names)
+    def answer():
+        b = QtWidgets.QApplication.activeModalWidget()
+        if isinstance(b, QtWidgets.QMessageBox) and left:
+            seen.append(b.text())
+            name = left.pop(0)
+            [x for x in b.buttons() if x.text().replace("&", "") == name][0].click()
+    t = QtCore.QTimer(M.app)
+    t.timeout.connect(answer)
+    t.start(120)
+    return t, seen
+
+
+def not_written(w):
+    """A folder with the name of the temporary file: the project cannot be written."""
+    call = lambda name: QtCore.QMetaObject.invokeMethod(w, name, QtCore.Qt.ConnectionType.DirectConnection)
+    for ext in (".sciprj", ".sciprj.gz"):
+        path = os.path.join(TMP, "Їжак ß 数据" + ext).replace("\\", "/")
+        r, seen = saving_as(w, path)
+        check(ext + ": saved in a file with any letters", os.path.isfile(path) and w.property("projectFile") == path, (os.listdir(TMP), seen))
+        good = open(path, "rb").read()
+        check(ext + ": the right format", good[:2] == b"\x1f\x8b" if ext.endswith("gz") else good[:8] == b"SciDAVis", good[:20])
+        for blocked in [path + ".new"] + ([path + ".tmp.new"] if ext.endswith("gz") else []):
+            os.mkdir(blocked)
+            call("modifiedProject")
+            t, seen = answers("Yes", "OK" if blocked == path + ".new" and ext.endswith("gz") else "Abort")
+            closed = w.close()
+            t.stop()
+            check(ext + ": not written, the window stays: " + blocked[len(path):], not closed and w.isVisible() and len(seen) == 2, (closed, seen))
+            t, seen = answers("Cancel")
+            closed = w.close()
+            t.stop()
+            check(ext + ": it still counts as not saved", not closed and len(seen) == 1, (closed, seen))
+            check(ext + ": the file on the disk is the old one", open(path, "rb").read() == good)
+            os.rmdir(blocked)
+        call("saveProject")
+        check(ext + ": saved again, no leftovers", os.path.isfile(path) and not [f for f in os.listdir(TMP) if f.endswith((".new", ".tmp"))], os.listdir(TMP))
+        other = os.path.join(TMP, "other" + ext).replace("\\", "/")
+        os.mkdir(other + ".new")
+        saving_as(w, other)
+        check(ext + ": \"Save as\" failed: the name stays", w.property("projectFile") == path, w.property("projectFile"))
+        os.rmdir(other + ".new")
+
+
+def saving_as(w, path):
+    """Save Project As with this name; an error is answered with Abort or OK."""
+    seen = []
+    def answer():
+        b = QtWidgets.QApplication.activeModalWidget()
+        if isinstance(b, QtWidgets.QFileDialog):
+            b.selectNameFilter([f for f in b.nameFilters() if (".gz" in f) == path.endswith(".gz")][0])
+            b.findChild(QtWidgets.QLineEdit).setText(path)
+            b.accept()
+        elif isinstance(b, QtWidgets.QMessageBox):
+            seen.append(b.text())
+            [x for x in b.buttons() if x.text().replace("&", "") in ("Abort", "OK")][0].click()
+    t = QtCore.QTimer(M.app)
+    t.timeout.connect(answer)
+    t.start(120)
+    QtCore.QMetaObject.invokeMethod(w, "saveProjectAs", QtCore.Qt.ConnectionType.DirectConnection)
+    t.stop()
+    return None, seen
+
+
 def tests():
     M.newTable("Data", 2, 5)
     first = windows()[0]
@@ -80,6 +146,8 @@ def tests():
         check(way + ": one window, the project", len(windows()) == 1 and windows()[0].property("projectFile").endswith("p.sciprj"),
               [w.windowTitle() for w in windows()])
         old = windows()[0]
+
+    not_written(old)
 
     import scidavisIPython as S
     w = S.create()

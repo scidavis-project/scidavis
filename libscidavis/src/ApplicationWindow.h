@@ -236,7 +236,7 @@ public slots:
     */
     void cascade();
 
-    void saveProjectAs();
+    bool saveProjectAs();
     bool saveProject();
 
     //! Set the project status to modifed
@@ -924,7 +924,7 @@ public slots:
     void appendProject(const QString &file_name);
     void saveAsProject();
     void saveFolderAsProject(Folder *f);
-    void saveFolder(Folder *folder, const QString &fn);
+    bool saveFolder(Folder *folder, const QString &fn);
     void rawSaveFolder(Folder *folder, QIODevice *device);
 
     //!  adds a folder list item to the list view "lv"

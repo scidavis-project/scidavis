@@ -4014,6 +4014,10 @@ Are you sure you want to continue?</source>
         <translation>&lt;html&gt;%1&lt;br&gt;&lt;br&gt;Ваши данные могли оказаться или не оказаться в &lt;em&gt;%2&lt;/em&gt; (%3). Если на диске уже была версия этого проекта, она осталась неизменной.&lt;/html&gt;</translation>
     </message>
     <message>
+        <source>The project was not saved: the file &lt;b&gt;%1&lt;/b&gt; cannot be written.</source>
+        <translation>Проект не сохранён: не удалось записать файл &lt;b&gt;%1&lt;/b&gt;.</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="13684"/>
         <source>Error renaming backup files</source>
         <translation>Ошибка переименования файлов резервных копий</translation>
