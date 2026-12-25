@@ -4912,8 +4912,14 @@ void ApplicationWindow::showStartPage()
         if (file.endsWith(".py", Qt::CaseInsensitive)) {
             if (Note *n = newNote(QFileInfo(file).completeBaseName()))
                 n->importASCII(file);
-        } else
-            open(file);
+        } else {
+            // as File > Open: the project gets a window of its own and this one goes, or it would stay
+            // under the new one
+            saveSettings(); // the recent projects must be saved
+            ApplicationWindow *a = open(file);
+            if (a && a != this)
+                close();
+        }
     });
     connect(page, &WelcomePage::command, this, [this](const QString &id) {
         if (id == "open")
@@ -4935,7 +4941,8 @@ void ApplicationWindow::showPropertyPanel(bool on)
         propertyDock->setObjectName("propertyDock"); // needed for QMainWindow::restoreState()
         propertyPanel = new PlotPropertyPanel(propertyDock);
         propertyDock->setWidget(propertyPanel);
-        addDockWidget(Qt::RightDockWidgetArea, propertyDock);
+        if (!restoreDockWidget(propertyDock)) // the layout was restored before this dock existed
+            addDockWidget(Qt::RightDockWidgetArea, propertyDock);
         connect(propertyPanel, &PlotPropertyPanel::allPropertiesRequested, actionShowPlotDialog, &QAction::trigger);
         connect(propertyDock->toggleViewAction(), &QAction::toggled, actionPropertyPanel, &QAction::setChecked);
         propertyPanel->setPlot(qobject_cast<MultiLayer *>(currentWindow()));
@@ -9048,7 +9055,11 @@ void ApplicationWindow::dropEvent(QDropEvent *e)
             if (ext == "sciprj" || ext == "sciprj~" || ext == "sciprj.gz" || ext == "sciprj.gz~"
                 || ext == "opj" || ext == "qti" || ext == "qti.gz" || ext == "ogm" || ext == "ogw"
                 || ext == "ogg" || ext == "org") {
-                open(fileName);
+                const bool unused = projectname == "untitled" && saved;
+                ApplicationWindow *a = open(fileName);
+                // an unused window would stay under the new one; not at once: the drop is not finished
+                if (a && a != this && unused)
+                    QTimer::singleShot(0, this, [this]() { close(); });
             } else if (fileName.endsWith(".ipynb", Qt::CaseInsensitive)) {
                 openNotebook(fileName);
             } else if (ext == "csv" || ext == "dat" || ext == "txt" || ext == "tsv") {
@@ -9104,7 +9115,10 @@ void ApplicationWindow::closeEvent(QCloseEvent *ce)
         switch (QMessageBox::information(this, tr("SciDAVis"), s, tr("Yes"), tr("No"), tr("Cancel"),
                                          0, 2)) {
         case 0:
-            if (!saveProject()) {
+            // a project without a file goes through "Save as", and saveProject() returns false then
+            // even if it was saved: the window stayed open
+            saveProject();
+            if (!saved) {
                 ce->ignore();
                 break;
             }
