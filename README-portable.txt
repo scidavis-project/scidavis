@@ -10,6 +10,8 @@ first start). To move to a new computer copy the whole folder.
 Folders
   python\    the bundled Python 3.14 with numpy, scipy, IPython and matplotlib. Delete it and the
              program works without Python scripting.
+  pylib\     the Python files of the program itself
+  plugins\   plugins: Scripting > Plugins > Manage plugins
   manual\    the handbook (Help > Manual opens manual\index.html)
   res\       fonts for LaTeX formulas in plots
   translations\  languages (Preferences > Language)

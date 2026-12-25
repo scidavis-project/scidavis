@@ -206,6 +206,7 @@ PluginInfo PluginManager::read(const QString &dir, const QString &lang)
     p.license = o.value("license").toString();
     p.module = o.value("module").toString(p.id);
     p.minVersion = o.value("scidavis").toString();
+    p.order = o.value("order").toInt();
     if (!p.minVersion.isEmpty()
         && QVersionNumber(SciDAVis::version() >> 16, (SciDAVis::version() >> 8) & 0xff, SciDAVis::version() & 0xff)
                 < QVersionNumber::fromString(p.minVersion)) {

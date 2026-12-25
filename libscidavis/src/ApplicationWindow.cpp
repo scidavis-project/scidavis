@@ -1092,7 +1092,7 @@ void ApplicationWindow::initMainMenu()
     calcul->addAction(actionInterpolate);
     calcul->addAction(actionFFT);
     calcul->addSeparator();
-    addDataTools(calcul);
+    addPluginActions(calcul);
 
     d_quick_fit_menu = new QMenu(this);
     d_quick_fit_menu->setTitle(tr("&Quick Fit"));
@@ -1246,7 +1246,7 @@ void ApplicationWindow::initTableAnalysisMenu()
     dataMenu->addSeparator();
     dataMenu->addAction(actionFFT);
     dataMenu->addSeparator();
-    addDataTools(dataMenu);
+    addPluginActions(dataMenu);
     dataMenu->addAction(actionCorrelate);
     dataMenu->addAction(actionAutoCorrelate);
     dataMenu->addSeparator();
@@ -4720,30 +4720,10 @@ void ApplicationWindow::runInIPython(const QString &code)
     delete s;
 }
 
-void ApplicationWindow::translateDataTools()
+void ApplicationWindow::addPluginActions(QMenu *menu)
 {
-    if (!actionToolStats)
+    if (!actionManagePlugins)
         return;
-    actionToolStats->setText(tr("Statistical &tests..."));
-    actionToolLowess->setText(tr("&LOWESS smoothing..."));
-    actionToolBaseline->setText(tr("&Baseline correction..."));
-    actionToolDigitizer->setText(tr("Digitize &image..."));
-    actionToolDigitizer->setToolTip(tr("Read the data points of a graph from a picture"));
-}
-
-void ApplicationWindow::addDataTools(QMenu *menu)
-{
-    if (actionToolStats) {
-        menu->addAction(actionToolStats);
-        menu->addAction(actionToolLowess);
-        menu->addAction(actionToolBaseline);
-        menu->addAction(actionToolDigitizer);
-    }
-    if (!actionManagePlugins) {
-        if (actionToolStats)
-            menu->addSeparator();
-        return;
-    }
     // plugin entries go before this separator; loadPlugins() replaces them when plugins change
     QAction *sep = menu->addSeparator();
     d_pluginAnchors.erase(std::remove_if(d_pluginAnchors.begin(), d_pluginAnchors.end(),
@@ -4772,7 +4752,10 @@ void ApplicationWindow::loadPlugins()
     const QStringList disabled = getSettings().value("/Plugins/Disabled").toStringList();
     QString consoleDir;
     const QString lang = appLanguage.isEmpty() ? QString("en") : appLanguage.section('_', 0, 0);
-    for (const PluginInfo &p : PluginManager::scan(lang, disabled)) {
+    QList<PluginInfo> plugins = PluginManager::scan(lang, disabled);
+    std::stable_sort(plugins.begin(), plugins.end(),
+                     [](const PluginInfo &a, const PluginInfo &b) { return a.order < b.order; });
+    for (const PluginInfo &p : std::as_const(plugins)) {
         if (!p.enabled || !p.compatible)
             continue;
         if (p.id == "console" && QFile::exists(p.dir + "/scidavisIPython.py"))
@@ -4831,10 +4814,9 @@ QString ApplicationWindow::consoleImport() const
 {
     auto quote = [](QString v) { return v.replace("\\", "/").replace("'", "\\'"); };
     return QStringLiteral("import sys\n"
-                          "if '%1' not in sys.path: sys.path.insert(0, '%1')\n"
-                          "if sys.path[0] != '%2': sys.path.insert(0, '%2')\n"
+                          "if sys.path[0] != '%1': sys.path.insert(0, '%1')\n"
                           "import scidavisIPython\n")
-            .arg(quote(qApp->applicationDirPath()), quote(d_consoleDir));
+            .arg(quote(d_consoleDir));
 }
 
 void ApplicationWindow::fillPluginsMenu()
@@ -4868,7 +4850,6 @@ void ApplicationWindow::runPlugin(const QString &id, const QString &call)
                   tr("Plugins"));
 }
 
-//! Runs a function of scidavisTools.py (statistics, LOWESS, baseline, digitizer)
 void ApplicationWindow::createExtras()
 {
     actionCommandPalette = new QAction(this);
@@ -5212,11 +5193,6 @@ void ApplicationWindow::appendToJournal(const QString &code)
             activateSubWindow(before);
     }
     journal->setText(journal->text() + code + "\n");
-}
-
-void ApplicationWindow::runPythonTool(const QString &function)
-{
-    runPythonCode(QStringLiteral("__import__('scidavisTools').%1()\n").arg(function), tr("Data tools"));
 }
 
 void ApplicationWindow::runPythonCode(const QString &body, const QString &title)
@@ -9431,7 +9407,7 @@ void ApplicationWindow::showGraphContextMenu()
             calcul->addAction(actionInterpolate);
             calcul->addAction(actionFFT);
             calcul->addSeparator();
-            addDataTools(calcul);
+            addPluginActions(calcul);
             calcul->addAction(actionFitLinear);
             calcul->addAction(actionShowFitPolynomDialog);
             calcul->addSeparator();
@@ -9547,7 +9523,7 @@ void ApplicationWindow::showLayerButtonContextMenu()
             calcul->addAction(actionInterpolate);
             calcul->addAction(actionFFT);
             calcul->addSeparator();
-            addDataTools(calcul);
+            addPluginActions(calcul);
             calcul->addAction(actionFitLinear);
             calcul->addAction(actionShowFitPolynomDialog);
             calcul->addSeparator();
@@ -12786,18 +12762,6 @@ void ApplicationWindow::createActions()
         });
         ipythonMode = qBound(0, getSettings().value("/General/IPythonMode", 0).toInt(), 2);
     }
-    if (PythonScripting::available() && QFile::exists(qApp->applicationDirPath() + "/scidavisTools.py")) {
-        auto tool = [this](const QString &call) {
-            QAction *a = new QAction(this);
-            connect(a, &QAction::triggered, this, [this, call]() { runPythonTool(call); });
-            return a;
-        };
-        actionToolStats = tool("stats");
-        actionToolLowess = tool("lowess");
-        actionToolBaseline = tool("baseline");
-        actionToolDigitizer = tool("digitizer");
-        translateDataTools();
-    }
     if (PythonScripting::available()) {
         actionManagePlugins = new QAction(this);
         connect(actionManagePlugins, &QAction::triggered, this, &ApplicationWindow::showPluginDialog);
@@ -13212,7 +13176,6 @@ void ApplicationWindow::translateActionsStrings()
     actionScriptingLang->setText(tr("Scripting &Language"));
 #endif
     actionRestartScripting->setText(tr("&Restart Scripting"));
-    translateDataTools();
     translateExtras();
     loadPlugins();
     if (ipythonMenu) {

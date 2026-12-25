@@ -1283,14 +1283,10 @@ private:
     QAction *ipythonSaveAction = nullptr; //!< console commands -> note
     QAction *ipythonPythonAction = nullptr; //!< chooses the Python of the console
     QAction *ipythonShowAction = nullptr; //!< shows or closes the console (View menu, toolbar)
-    //! Data tools written in Python (scidavisTools.py), in the Analysis menus
-    QAction *actionToolStats = nullptr, *actionToolLowess = nullptr, *actionToolBaseline = nullptr,
-            *actionToolDigitizer = nullptr;
-    void runPythonTool(const QString &function);
+    //! Entries of the plugins in the Analysis menus
     //! runs Python code with the program folder on sys.path; errors go to a message box titled title
     void runPythonCode(const QString &code, const QString &title);
-    void addDataTools(QMenu *menu);
-    void translateDataTools();
+    void addPluginActions(QMenu *menu);
     //! Plugins: <app>/plugins/<id>/plugin.json (PluginManager.h); their actions go to the
     //! Analysis menus ("analysis") or to Scripting > Plugins ("plugins")
     QList<QAction *> d_pluginActions;

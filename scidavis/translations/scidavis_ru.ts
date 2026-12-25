@@ -1212,36 +1212,6 @@ in file %2.</source>
         <translation>Не сохранять</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4511"/>
-        <source>Statistical &amp;tests...</source>
-        <translation>Статистические &amp;тесты...</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4512"/>
-        <source>&amp;LOWESS smoothing...</source>
-        <translation>Сглаживание &amp;LOWESS...</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4513"/>
-        <source>&amp;Baseline correction...</source>
-        <translation>&amp;Коррекция базовой линии...</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4514"/>
-        <source>Digitize &amp;image...</source>
-        <translation>Оцифровка &amp;картинки...</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4515"/>
-        <source>Read the data points of a graph from a picture</source>
-        <translation>Снять точки данных графика с картинки</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4538"/>
-        <source>Data tools</source>
-        <translation>Инструменты данных</translation>
-    </message>
-    <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="4600"/>
         <source>Could not start the IPython console (is the python folder with IPython and qtconsole present?):
 %1</source>

@@ -32,6 +32,7 @@ struct PluginActionInfo
 struct PluginInfo
 {
     QString id, dir, name, version, description, author, license, minVersion, module;
+    int order = 0; //!< place of its entries in the menu; equal ones are sorted by the name
     bool enabled = true;
     bool compatible = true;
     QString error; //!< why the plugin cannot be used (bad json, too old program)

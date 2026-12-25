@@ -24,7 +24,8 @@ __all__ = ["plugins_dir", "plugin_dir", "info", "run", "lang", "tr", "main_windo
 
 
 def app_dir():
-    return os.path.dirname(os.path.abspath(__file__))
+    """Folder of the program; this file is in its subfolder pylib."""
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def plugins_dir():
@@ -33,6 +34,18 @@ def plugins_dir():
 
 def plugin_dir(pid):
     return os.path.join(plugins_dir(), pid)
+
+
+def share_modules():
+    """Scripts can import the modules of the plugins ("import scidavisTools"). Their folders go to the end
+    of sys.path: a plugin cannot hide a module of Python or of the program."""
+    d = plugins_dir()
+    for pid in sorted(os.listdir(d)) if os.path.isdir(d) else ():
+        if os.path.isfile(os.path.join(d, pid, "plugin.json")) and os.path.join(d, pid) not in sys.path:
+            sys.path.append(os.path.join(d, pid))
+
+
+share_modules()
 
 
 def info(pid):
@@ -117,12 +130,9 @@ def _read_texts(folder, code):
 def translator(where=None):
     """T = translator(__file__); T("Table %s", name) - English text of the code in the language of the program.
     The translations are in lang/uk.json, lang/ru.json ... of the plugin: {"Table %s": "..."}.
-    Without an argument: texts of the program itself, translations/py/*.json."""
-    if where is None:
-        folder = os.path.join(app_dir(), "translations", "py")
-    else:
-        d = os.path.dirname(os.path.abspath(where))
-        folder = os.path.join(d if os.path.isdir(os.path.join(d, "lang")) else os.path.dirname(d), "lang")
+    Without an argument: texts of the program itself, pylib/lang/*.json."""
+    d = os.path.dirname(os.path.abspath(where or __file__))
+    folder = os.path.join(d if os.path.isdir(os.path.join(d, "lang")) else os.path.dirname(d), "lang")
 
     def translate(text, *args):
         s = _read_texts(folder, lang()).get(text) or text

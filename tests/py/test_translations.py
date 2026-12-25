@@ -1,4 +1,4 @@
-"""Texts of the Python parts: English in the code, translations in translations/py/*.json and plugins/<id>/lang/*.json."""
+"""Texts of the Python parts: English in the code, translations in pylib/lang/*.json and plugins/<id>/lang/*.json."""
 import ast, glob, json, os, re, sys
 sys.path.insert(0, os.environ["SCIDAVIS_TESTS_DIR"])
 from harness import *
@@ -33,14 +33,14 @@ def places(s):
 
 
 def tests():
-    parts = [("program", glob.glob(ROOT + "/scidavis/*.py"), ROOT + "/scidavis/translations/py", None)]
+    parts = [("program", glob.glob(ROOT + "/scidavis/pylib/*.py"), ROOT + "/scidavis/pylib/lang", None)]
     for m in glob.glob(ROOT + "/plugins/*/plugin.json"):
         d = os.path.dirname(m)
         parts.append((os.path.basename(d), glob.glob(d + "/**/*.py", recursive=True), d + "/lang", m))
-    check("the program and its plugins are found", len(parts) >= 7, parts)
+    check("the program and its plugins are found", len(parts) >= 9, parts)
     for name, files, folder, m in parts:
         used = set().union(*map(texts, files)) | (manifest(m) if m else set())
-        check(name + ": has texts", len(used) > 5, len(used))
+        check(name + ": has texts", len(used) > (5 if m else 0), len(used))
         check(name + ": complete languages", all(os.path.exists("%s/%s.json" % (folder, c)) for c in COMPLETE))
         for f in glob.glob(folder + "/*.json"):
             code = os.path.basename(f)[:-5]

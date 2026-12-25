@@ -3,6 +3,8 @@
 === Unreleased ===
 - IPython console: it can run in another Python with its packages (a venv, uv, conda or a system one): Scripting > IPython Console > Python of the console. table(), newTable(), plot() and the rest work with the open project as before. ipykernel is needed there; nothing is installed or downloaded by itself. The choice belongs to the project: a new project always starts with the built-in Python.
 - The IPython console with its helper panel is a plugin now (`plugins/console`): switched off or removed in Scripting > Plugins > Manage plugins, it leaves no menu, button or window. It is installed and switched on as before; scripts, notes and the scripting console do not need it.
+- The data tools (statistical tests, LOWESS, baseline, digitizer) are a plugin too, `plugins/datatools`, in the same place of the menu; `import scidavisTools` works in scripts as before.
+- The Python files are no longer next to the program: they are in `pylib` and `plugins`. The files left there by an older version are moved to `update/old-python` at the first start.
 - Helper panel (project, variables, cheat sheet): it is a part of the IPython console now and goes with it into a window, a tab or the bottom panel; the narrow button beside the console folds it, as at a table. Its width and state are kept, its tabs are at the top. The button of the toolbar and the line of the View menu that switched the panel now open and close the console itself.
 - Fixes: The helper panel lost its place at every start and could not be opened after another project was opened. The console, too, comes back where it was.
 - Fixes: The program stayed open after "Save changes?" - "Yes" for a project that had no file yet, although the project was saved.
@@ -14,7 +16,7 @@
 - Python of the console: the open dialog notices a project saved or opened meanwhile and an environment made next to it.
 - Rare crash when a window of the program was closed (for example the old one after opening another project). Fixed.
 - With the IPython console created, opening another project left a part of the Python tools with the closed window ("no tables"), and a kernel in another Python without `table()`, `newTable()` and `plot()`. Fixed; the kernel of the closed window ends too.
-- Translations of the Python parts (console, helper panel, data tools, plugins) are in files of their own: `translations/py/<language>.json` and `lang/<language>.json` of a plugin. A new language needs no change of the code.
+- Translations of the Python parts (console, helper panel, data tools, plugins) are in files of their own: `pylib/lang/<language>.json` and `lang/<language>.json` of a plugin. A new language needs no change of the code.
 - Fixes: A project that was opened, saved and opened again showed "Invalid creation time" for its tables, and the time of their creation was lost.
 - Tables: every other row is shaded.
 - Symbolic regression: numbers chosen by the search count as fitted constants in AICc, BIC and MDL (the rank of the Jacobian); the bank of textbook forms can be switched off (seed_bank="none").

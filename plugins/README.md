@@ -40,6 +40,7 @@ plugins/symreg/
 - `menu`: `analysis` (Analysis menus of tables and graphs) or `plugins` (Scripting > Plugins).
 - `call`: a function of the module without arguments; `dialog.open_dialog` is `open_dialog` in the submodule `dialog`.
 - `shortcut` is optional.
+- `order` (a number, 0 by default) is the place in the menu; plugins with the same one are sorted by the name.
 
 ## Code
 
@@ -68,8 +69,10 @@ example `lang/de.json`:
 
 A new language is a new file; a text that is not in it stays English. A text kept in a list or a dictionary and
 translated later with `T(variable)` is marked with `N = sp.mark`: `MODELS = [N("Line"), N("Parabola")]`. The
-texts of the program's own Python parts are translated in the same way in `scidavis/translations/py/`.
+texts of the program's own Python parts are translated in the same way in `scidavis/pylib/lang/`.
 `tests/py/test_translations.py` finds texts without a translation and translations that nobody uses.
+
+The modules of the installed plugins can be imported in scripts, notes and the console: `import scidavisTools`.
 
 `scidavisPlugins` has `lang()`, `translator()`, `main_window()` (parent for dialogs), `tables()`, `table(name)`,
 `column_values(t, col)`, `add_column(t, name, values)` and `message()`. PyQt6, numpy and scipy are bundled.

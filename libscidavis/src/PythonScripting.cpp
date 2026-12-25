@@ -228,6 +228,36 @@ QString PythonScripting::errorMsg()
     return msg;
 }
 
+//! Up to 3.6 the Python files lay next to the program; now they are in pylib/ and plugins/. An update
+//! only adds files, so the old ones are moved to update/old-python (one of them may have been edited).
+static void putAwayOldFiles()
+{
+    const QDir app(QCoreApplication::applicationDirPath());
+    if (!app.exists("pylib/scidavisPlugins.py")) // not the portable folder
+        return;
+    static const char *const names[] = {
+        "scidavisIPython.py",   "scidavisKernelDialog.py", "scidavisKernels.py",       "scidavisPanel.py",
+        "scidavisPluginMath.py", "scidavisPluginUi.py",    "scidavisPlugins.py",       "scidavisRemote.py",
+        "scidavisTools.py",     "scidavisUtil.py",         "scidavisrc.py",            "scidavisrc.pyc",
+        "kernel/scidavis_kernel.py", "translations/py/uk.json", "translations/py/ru.json"
+    };
+    bool found = false;
+    for (const char *name : names) {
+        if (!app.exists(name))
+            continue;
+        const QString to = app.filePath("update/old-python/" + QFileInfo(name).fileName());
+        app.mkpath("update/old-python");
+        QFile::remove(to);
+        found = QFile::rename(app.filePath(name), to) || found;
+    }
+    if (!found)
+        return;
+    QDir(app.filePath("__pycache__")).removeRecursively(); // only compiled copies of the files above
+    QDir(app.filePath("kernel/__pycache__")).removeRecursively();
+    app.rmdir("kernel"); // only if empty
+    app.rmdir("translations/py");
+}
+
 PythonScripting::PythonScripting(ApplicationWindow *parent, bool batch)
     : ScriptingEnv(parent, langName)
 {
@@ -243,6 +273,7 @@ PythonScripting::PythonScripting(ApplicationWindow *parent, bool batch)
         // the interpreter lives in <exe dir>/python (portable, no system Python needed)
         static std::wstring home = QDir::toNativeSeparators(bundledHome()).toStdWString();
         Py_SetPythonHome(home.c_str());
+        putAwayOldFiles();
 #if PY_MAJOR_VERSION >= 3
         PyImport_AppendInittab("scidavis", &PyInit_scidavis);
 #endif
@@ -416,9 +447,9 @@ bool PythonScripting::initialize()
 #endif
     if (!initialized)
         initialized = loadInitFile(QDir::rootPath() + "etc/scidavisrc");
-    if (!initialized)
-        initialized =
-                loadInitFile(QCoreApplication::instance()->applicationDirPath() + "/scidavisrc");
+    for (const char *dir : { "/pylib/", "/" }) // the portable folder; a build folder
+        if (!initialized)
+            initialized = loadInitFile(QCoreApplication::applicationDirPath() + dir + "scidavisrc");
     if (!initialized)
         initialized = loadInitFile("scidavisrc");
 
@@ -476,7 +507,12 @@ bool PythonScripting::loadInitFile(const QString &path)
     PyRun_SimpleString("import sys\nsys.path.append('" PYTHON_UTIL_PATH "')");
     QString appDir = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
     appDir.replace('\\', "\\\\").replace('\'', "\\'");
-    PyRun_SimpleString(QString("sys.path.append('%1')").arg(appDir).toUtf8().constData());
+    PyRun_SimpleString(QString("for p in ('%1\\\\pylib', '%1'):\n"
+                               "    if p not in sys.path: sys.path.append(p)\n"
+                               "del p\n")
+                               .arg(appDir)
+                               .toUtf8()
+                               .constData());
     QFileInfo pyFile(path + ".py"), pycFile(path + ".pyc");
     bool success = false;
     if (pycFile.isReadable() && (pycFile.lastModified() >= pyFile.lastModified())) {

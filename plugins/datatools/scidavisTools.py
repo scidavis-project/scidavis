@@ -7,7 +7,7 @@
 
 The numeric functions (lowess_fit, baseline_als, ...) can also be used from scripts and the IPython console:
     import scidavisTools as st;  y2 = st.lowess_fit(x, y, frac=0.3)
-The texts follow Language= in scidavis.ini; the translations are in translations/py/*.json.
+The texts follow Language= in scidavis.ini; the translations are in lang/*.json.
 """
 import os
 import __main__
@@ -15,12 +15,12 @@ import numpy as np
 from PyQt6 import QtCore, QtGui, QtWidgets
 import scidavisPlugins as sp
 
-T = sp.translator()
+T = sp.translator(__file__)
 
 # --------------------------------------------------------------------------------------------
 # texts
 # --------------------------------------------------------------------------------------------
-TEXTS = {  # translations: translations/py/*.json
+TEXTS = {  # translations: lang/*.json
 	"table": "Table",
 	"x": "X column",
 	"y": "Y column",

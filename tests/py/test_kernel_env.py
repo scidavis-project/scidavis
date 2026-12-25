@@ -61,7 +61,7 @@ def tests():
         saved = dict(os.environ)
         try:
             os.environ.update(PYTHONHOME="bad", PYTHONPATH="bad", VIRTUAL_ENV="old", QT_API="pyqt6", MPLBACKEND="x", KEEP_ME="1",
-                              PATH=os.pathsep.join([K.HERE, join(K.HERE, "python"), K.HERE + "-other", saved["PATH"]]))
+                              PATH=os.pathsep.join([K.APP, join(K.APP, "python"), K.APP + "-other", saved["PATH"]]))
             e = K.clean_environ(v)
         finally:
             os.environ.clear()
@@ -69,8 +69,8 @@ def tests():
         path = next(x for k, x in e.items() if k.upper() == "PATH").split(os.pathsep)
         check("nothing of the bundled Python", not [k for k in e if k.startswith("PYTHON") and k != "PYTHONIOENCODING"] and "QT_API" not in e, sorted(e))
         check("the rest stays", e.get("KEEP_ME") == "1" and "SYSTEMROOT" in {k.upper() for k in e})
-        check("folders: of the environment first, not of the program", path[0] == os.path.dirname(v) and K.HERE not in path
-              and join(K.HERE, "python") not in path and K.HERE + "-other" in path, path[:4])
+        check("folders: of the environment first, not of the program", path[0] == os.path.dirname(v) and K.APP not in path
+              and join(K.APP, "python") not in path and K.APP + "-other" in path, path[:4])
         check("VIRTUAL_ENV", e["VIRTUAL_ENV"] == join(TMP, "a", ".venv").replace("/", os.sep), e["VIRTUAL_ENV"])
 
     @case
