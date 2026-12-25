@@ -232,7 +232,9 @@ void Note::restore(const QStringList &data)
 
 void Note::setConsoleAvailable(bool on)
 {
+    d_console_available = on;
     d_act_python_button->setVisible(on || consolePython());
+    d_act_to_ipy->setVisible(on);
 }
 
 void Note::setConsolePython(bool on)

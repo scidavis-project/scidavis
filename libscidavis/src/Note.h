@@ -65,6 +65,7 @@ public slots:
     void setConsolePython(bool);
     //! Without the IPython console there is nothing to choose
     void setConsoleAvailable(bool);
+    bool consoleAvailable() const { return d_console_available; }
     void modifiedNote();
 
     // CodeEdit methods
@@ -88,6 +89,7 @@ protected:
     bool eventFilter(QObject *o, QEvent *e) override;
 
 private:
+    bool d_console_available = false;
     void retranslateBar();
     CodeEdit *te = nullptr;
     FindBar *d_find_bar = nullptr;

@@ -19,9 +19,11 @@ from jupyter_client.client import KernelClient
 from jupyter_client.connect import write_connection_file
 from jupyter_client.launcher import launch_kernel
 from PyQt6 import QtCore
+import scidavisPlugins as sp
 from traitlets import Type
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+APP = sp.app_dir()
 SCRIPT = os.path.join(HERE, "kernel", "scidavis_kernel.py")
 WINDOWS = os.name == "nt"
 NAMES = [".venv", "venv", "env"]
@@ -79,7 +81,7 @@ def same(a, b):
 
 def clean_environ(python):
     """Environment variables for another Python: without the traces of the bundled one, with its own folders in PATH."""
-    app = os.path.normcase(HERE)
+    app = os.path.normcase(APP)
     drop = ("VIRTUAL_ENV", "VIRTUAL_ENV_PROMPT", "CONDA_PREFIX", "CONDA_DEFAULT_ENV", "QT_API", "QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH",
             "OPENBLAS_NUM_THREADS", "MPLBACKEND")
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("PYTHON") and k.upper() not in drop}
@@ -260,7 +262,7 @@ def installed():
         except (OSError, ValueError):
             continue
         key = os.path.normcase(os.path.realpath(p))
-        if key not in seen and not os.path.normcase(p).startswith(os.path.normcase(HERE) + os.sep):
+        if key not in seen and not os.path.normcase(p).startswith(os.path.normcase(APP) + os.sep):
             seen.add(key)
             out.append(p)
     return out
@@ -524,7 +526,7 @@ class Kernel(QtCore.QObject):
     def start(self):
         env = clean_environ(self.python)
         if "IPYTHONDIR" not in env:       # history and profile of IPython: with the program, not in the user's folder
-            env["IPYTHONDIR"] = os.path.join(HERE, "ipython") if os.access(HERE, os.W_OK) else self.dir
+            env["IPYTHONDIR"] = os.path.join(APP, "ipython") if os.access(APP, os.W_OK) else self.dir
         cwd = self.cwd if self.cwd and os.path.isdir(self.cwd) else self.dir
         with open(self.log, "ab") as log:
             self.proc = launch_kernel([self.python, SCRIPT, self.connection, os.path.join(self.dir, "names.json")],

@@ -8,6 +8,12 @@ projects); Python is only the way to call them.
 import __main__ as M
 import math, os, sys, tempfile, traceback
 
+# the IPython console is a plugin; its modules are tested too
+from PyQt6.QtCore import QCoreApplication
+_console = QCoreApplication.applicationDirPath() + "/plugins/console"
+if _console not in sys.path:
+    sys.path.insert(0, _console)
+
 # the Python chosen for the console by the user of this copy must not matter
 os.environ.setdefault("SCIDAVIS_KERNEL_SETTINGS", os.path.join(tempfile.gettempdir(), "scidavis-test-kernel-%d.json" % os.getpid()))
 

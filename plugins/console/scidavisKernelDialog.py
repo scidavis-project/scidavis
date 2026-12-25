@@ -6,7 +6,7 @@ import scidavisKernels as K
 import scidavisPlugins as sp
 
 Qt = QtCore.Qt
-T = sp.translator()
+T = sp.translator(__file__)
 
 
 def project_file():

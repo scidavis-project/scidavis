@@ -2,7 +2,8 @@
 
 === Unreleased ===
 - IPython console: it can run in another Python with its packages (a venv, uv, conda or a system one): Scripting > IPython Console > Python of the console. table(), newTable(), plot() and the rest work with the open project as before. ipykernel is needed there; nothing is installed or downloaded by itself. The choice belongs to the project: a new project always starts with the built-in Python.
-- Helper panel (project, variables, cheat sheet): it is a part of the IPython console now and goes with it into a window, a tab or the bottom panel; the narrow button beside the console folds it, as at a table. Its width and state are kept, its tabs are at the top.
+- The IPython console with its helper panel is a plugin now (`plugins/console`): switched off or removed in Scripting > Plugins > Manage plugins, it leaves no menu, button or window. It is installed and switched on as before; scripts, notes and the scripting console do not need it.
+- Helper panel (project, variables, cheat sheet): it is a part of the IPython console now and goes with it into a window, a tab or the bottom panel; the narrow button beside the console folds it, as at a table. Its width and state are kept, its tabs are at the top. The button of the toolbar and the line of the View menu that switched the panel now open and close the console itself.
 - Fixes: The helper panel lost its place at every start and could not be opened after another project was opened. The console, too, comes back where it was.
 - Fixes: The program stayed open after "Save changes?" - "Yes" for a project that had no file yet, although the project was saved.
 - Fixes: A project opened from the start page left the old window under the new one: the close button seemed to close only the IPython console, or nothing. The old window is closed now, as with File > Open; so is an unused window when a project is dropped on it.

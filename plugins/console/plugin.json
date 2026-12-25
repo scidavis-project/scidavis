@@ -1,0 +1,11 @@
+{
+  "id": "console",
+  "name": "IPython console",
+  "version": "1.0.0",
+  "scidavis": "3.6",
+  "author": "SciDAVis project",
+  "license": "GPL-2.0-or-later",
+  "module": "scidavisIPython",
+  "description": "An IPython console that works with the tables and graphs of the project; it can run in another Python (a venv, uv, conda) with its packages",
+  "actions": []
+}

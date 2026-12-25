@@ -28,7 +28,11 @@ def kernel_dirs():
 
 
 def panel(w):
-    [a for a in w.findChildren(QtGui.QAction) if a.text().replace("&", "").startswith("Side panel")][0].trigger()
+    """The console with the helper panel."""
+    if not w.findChild(QtGui.QAction, "showIPythonConsole").isChecked():
+        w.findChild(QtGui.QAction, "showIPythonConsole").trigger()
+    import scidavisPanel
+    scidavisPanel._side.fold(False)
 
 
 def tests():

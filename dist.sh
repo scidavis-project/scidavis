@@ -22,9 +22,11 @@ for plug in "$BUILD"/fitPlugins/*/*.dll; do
   [ -f "$plug" ] && cp -f "$plug" "$DIST/fitPlugins/"
 done
 mkdir -p "$DIST/examples" && cp -u examples/*.py "$DIST/examples/"
-cp -f scidavis/scidavisrc.py scidavis/scidavisUtil.py scidavis/scidavisIPython.py scidavis/scidavisPanel.py scidavis/scidavisTools.py scidavis/scidavisPlugins.py scidavis/scidavisPluginUi.py scidavis/scidavisPluginMath.py scidavis/scidavisKernels.py scidavis/scidavisKernelDialog.py scidavis/scidavisRemote.py "$DIST/"
+cp -f scidavis/scidavisrc.py scidavis/scidavisUtil.py scidavis/scidavisTools.py scidavis/scidavisPlugins.py scidavis/scidavisPluginUi.py scidavis/scidavisPluginMath.py "$DIST/"
 mkdir -p "$DIST/translations/py" && cp -f scidavis/translations/py/*.json "$DIST/translations/py/"
-mkdir -p "$DIST/kernel" && cp -f scidavis/kernel/scidavis_kernel.py "$DIST/kernel/"
+# the IPython console is the plugin "console" now: its files were here up to 3.6
+rm -f "$DIST"/scidavis{IPython,Panel,Kernels,KernelDialog,Remote}.py "$DIST/kernel/scidavis_kernel.py"
+[ -d "$DIST/kernel" ] && rm -rf "$DIST/kernel/__pycache__" && rmdir "$DIST/kernel" 2>/dev/null
 # plugins shipped with the program: plugins/<id>/ without its native/ sources, plus the DLL
 # built from native/ (the old layout had symreg/ and its DLL at the top of the folder)
 rm -rf "$DIST/symreg" "$DIST/scidavis_symreg.dll"

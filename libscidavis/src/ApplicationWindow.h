@@ -1282,8 +1282,7 @@ private:
     QPointer<Note> ipythonNote; //!< the session note, found again even if the user renamed it
     QAction *ipythonSaveAction = nullptr; //!< console commands -> note
     QAction *ipythonPythonAction = nullptr; //!< chooses the Python of the console
-    QAction *ipythonPanelAction = nullptr; //!< shows the side panel (project, variables, cheat sheet)
-    bool ipythonPanelVisible();
+    QAction *ipythonShowAction = nullptr; //!< shows or closes the console (View menu, toolbar)
     //! Data tools written in Python (scidavisTools.py), in the Analysis menus
     QAction *actionToolStats = nullptr, *actionToolLowess = nullptr, *actionToolBaseline = nullptr,
             *actionToolDigitizer = nullptr;
@@ -1341,12 +1340,16 @@ private:
                                     bool simplify, bool numeric, const QLocale &locale);
     QSet<MyWidget *> d_changedWindows; //!< windows changed since the project was saved
     void markWindowChanged(MyWidget *w);
-    void toggleIPythonPanel();
+    void toggleIPythonConsole();
+    void syncIPythonAction();
     QDockWidget *ipythonDock = nullptr; //!< holds the console as a floating window or a bottom panel
     QPointer<QMdiSubWindow> ipythonTab; //!< holds it when it is shown as a tab
     QTreeWidgetItem *ipythonItem = nullptr; //!< its line in the explorer (while it is a tab)
     void syncIPythonItem();
     QPointer<QWidget> ipythonWidget; //!< the qtconsole widget, created by scidavisIPython.py
+    QString d_consoleDir; //!< folder of the plugin "console", empty without it
+    void setConsolePlugin(const QString &dir);
+    QString consoleImport() const;
     int ipythonMode = 0; //!< 0 separate window, 1 tab, 2 docked panel
     QAction *actionScriptingLang, *actionRestartScripting, *actionClearTable, *actionGoToCell;
     QAction *actionNoteExecute, *actionNoteExecuteAll, *actionNoteEvaluate, *actionSaveNote;

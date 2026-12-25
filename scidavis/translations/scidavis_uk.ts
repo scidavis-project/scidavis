@@ -107,8 +107,8 @@
 <context>
     <name>ApplicationWindow</name>
     <message>
-        <source>The IPython console is not available in this program.</source>
-        <translation>У цій програмі немає консолі IPython.</translation>
+        <source>The IPython console is not available: it is a plugin (Scripting &gt; Plugins &gt; Manage plugins).</source>
+        <translation>Консоль IPython недоступна: це плагін (Скрипти &gt; Плагіни &gt; Керування плагінами).</translation>
     </message>
     <message>
         <source>New &amp;Python script (.py)</source>
@@ -3061,17 +3061,6 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12468"/>
         <source>&amp;IPython Console</source>
         <translation>Консоль &amp;IPython</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12046"/>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12472"/>
-        <source>Side pa&amp;nel: project, variables, cheat sheet</source>
-        <translation>Бічна &amp;панель: проєкт, змінні, шпаргалка</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12051"/>
-        <source>A panel on the right with the tables and graphs of the project, the variables of the console and the commands to copy into it</source>
-        <translation>Панель праворуч: таблиці й графіки проєкту, змінні консолі та команди, які можна вставити в неї подвійним кліком</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12055"/>

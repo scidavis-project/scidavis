@@ -808,8 +808,9 @@ void CodeEdit::contextMenuEvent(QContextMenuEvent *e)
         act(menu, tr("&Evaluate Expression") + "\tCtrl+Return", [this]() { evaluate(); });
         act(menu, tr("Run &Cell") + "\tAlt+Return", [this]() { executeCell(); });
         act(menu, tr("Run Cell and &Advance") + "\tShift+Return", [this]() { executeCellAndAdvance(); });
-        act(menu, tr("Send to &IPython Console") + "\tCtrl+Alt+Return", [this]() { sendToIPython(); });
         if (auto *note = qobject_cast<Note *>(parent() ? parent()->parent() : nullptr)) {
+            if (note->consoleAvailable())
+                act(menu, tr("Send to &IPython Console") + "\tCtrl+Alt+Return", [this]() { sendToIPython(); });
             QAction *a = menu.addAction(tr("Auto&exec"));
             a->setCheckable(true);
             a->setChecked(note->autoexec());

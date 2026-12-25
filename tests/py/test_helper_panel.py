@@ -21,6 +21,15 @@ def action(w, text):
     return [a for a in w.findChildren(QtGui.QAction) if a.text().replace("&", "").startswith(text)][0]
 
 
+def console(w):
+    """View > IPython Console, the same as the button of the toolbar."""
+    return w.findChild(QtGui.QAction, "showIPythonConsole")
+
+
+def click(side):
+    QtTest.QTest.mouseClick(side.button, QtCore.Qt.MouseButton.LeftButton)
+
+
 def drop(w, path):
     m = QtCore.QMimeData()
     m.setUrls([QtCore.QUrl.fromLocalFile(path)])
@@ -63,10 +72,10 @@ def tests():
     wait()
     width = side.width()
     check("the width follows the mouse", 380 < width < 410, width)
-    action(first, "Side panel").trigger()
-    check("the menu folds it", not P.visible())
+    click(side)
+    check("the button folds it", not P.visible())
     check("folded is remembered", str(s.value("/General/HelperPanel")).lower() == "false")
-    action(first, "Side panel").trigger()
+    click(side)
     wait()
     check("the same width again", abs(side.width() - width) < 4, (side.width(), width))
     check("width and state are remembered", int(s.value("/General/HelperWidth")) == width and str(s.value("/General/HelperPanel")).lower() == "true")
@@ -76,14 +85,29 @@ def tests():
     for mode, name in (("In a tab", ""), ("In a separate window", "ipythonDock"), ("In a panel at the bottom", "ipythonDock")):
         action(first, mode).trigger()
         wait()
+        check("the button of the toolbar is pressed: " + mode, console(first).isChecked())
         check("it goes with the console: " + mode, P.visible() and P._side is side and side.window() is w.window()
               and abs(side.width() - width) < 4, (P.visible(), side.width()))
 
     dock = holder(side, "ipythonDock")
+    bars = [b for b in first.findChildren(QtWidgets.QToolBar) if console(first) in b.actions()]
+    check("it is in a toolbar, with an icon", len(bars) == 1 and not console(first).icon().isNull(), bars)
+    check("no button of the panel in the menus", not [a for a in first.findChildren(QtGui.QAction) if a.text().replace("&", "").startswith("Side panel")])
+    for mode in ("In a tab", "In a separate window", "In a panel at the bottom"):
+        action(first, mode).trigger()
+        wait()
+        console(first).trigger()
+        wait()
+        check("the button closes the console: " + mode, not w.isVisible() and not console(first).isChecked() and str(s.value("/General/IPythonOpen")).lower() == "false")
+        console(first).trigger()
+        wait()
+        check("and opens it at the same place: " + mode, w.isVisible() and console(first).isChecked() and P.visible()
+              and (holder(side, "ipythonDock") is None) == (mode == "In a tab") and (w.window() is not first) == (mode == "In a separate window"))
     dock.close()
     wait()
+    check("closed by its own button: the toolbar shows it", not console(first).isChecked())
     check("closed by the user: not opened at the next start", str(s.value("/General/IPythonOpen")).lower() == "false")
-    action(first, "Side panel").trigger()
+    console(first).trigger()
     wait()
     check("the menu opens the closed console with the panel", P.visible() and str(s.value("/General/IPythonOpen")).lower() == "true")
 
@@ -110,10 +134,11 @@ def tests():
     new = second.findChild(QtWidgets.QDockWidget, "ipythonDock")
     check("the console is where it was", second.dockWidgetArea(new) == QtCore.Qt.DockWidgetArea.TopDockWidgetArea, second.dockWidgetArea(new))
     check("the same width of the panel", abs(P._side.width() - width) < 4, P._side.width())
-    action(second, "Side panel").trigger()
-    check("the menu works in the new window: folded", not P.visible())
-    action(second, "Side panel").trigger()
+    click(P._side)
+    check("the button works in the new window: folded", not P.visible())
+    click(P._side)
     check("and open again", P.visible())
+    check("the button of the toolbar is pressed in the new window", console(second).isChecked())
 
     # nothing of the closed consoles stays: a kernel for each project took 10 MB and two threads
     import psutil

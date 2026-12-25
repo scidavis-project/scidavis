@@ -34,7 +34,8 @@ def _writable_data_path(filename):
 	"""Prefer next to the program (portable), falling back to AppDataLocation if read-only."""
 	import os
 	from PyQt6 import QtCore
-	here = os.path.dirname(os.path.abspath(__file__))
+	import scidavisPlugins
+	here = scidavisPlugins.app_dir()
 	if os.access(here, os.W_OK):
 		return os.path.join(here, filename)
 	base = QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.StandardLocation.AppDataLocation)
@@ -561,7 +562,7 @@ TEXTS = {
 
 def _t(key, *args):
 	import scidavisPlugins
-	return scidavisPlugins.translator()(TEXTS[key], *args)
+	return scidavisPlugins.translator(__file__)(TEXTS[key], *args)
 
 
 def _retranslate(w):
@@ -573,7 +574,7 @@ def _retranslate(w):
 		return
 	w.language = new
 	import os
-	folder = os.path.join(sp.app_dir(), "translations", "py")
+	folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lang")
 	a, b = ({k: sp._read_texts(folder, code).get(s) or s for k, s in TEXTS.items()} for code in (old, new))
 	pairs = [(a["now"] % a["builtin"], b["now"] % b["builtin"])]
 	# up to the path in the line

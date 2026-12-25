@@ -4,14 +4,14 @@ Double click inserts the code into the console input line (it is not run, so you
   Project      - tables, matrices, graphs and notes of the project with their columns
   Variables    - what the console has defined (name, type, size)
   Cheat sheet  - the commands for tables, graphs, fits and export, grouped by topic
-It is a part of the console and goes with it; the narrow button beside it, or View > Side panel, folds it.
+It is a part of the console and goes with it; the narrow button beside it folds it.
 """
 import os
 import __main__
 from PyQt6 import QtCore, QtWidgets
 import scidavisPlugins as sp
 
-T, N = sp.translator(), sp.mark
+T, N = sp.translator(__file__), sp.mark
 
 _side = None       # the part of the console window with the panel
 _console = None
@@ -395,11 +395,6 @@ def toggle():
 		return False
 	_side.fold(_side.is_open)
 	return _side.is_open
-
-
-def show():
-	if _is_alive(_side) and not _side.is_open:
-		_side.fold(False)
 
 
 def visible():
