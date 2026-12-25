@@ -10,6 +10,7 @@
 - Fixes: Windows lost their tabs when the folder was changed.
 - Fixes: Error bars were lost in the project file when their column was given without the name of its table (Graph > Add Error Bars with percent or standard deviation, scripts); the curves after them lost their colours.
 - One click on a folder in the list of the explorer opens it.
+- Fixes: The screen blinked when a project was opened or a new one was started; the project that is open could be opened once more.
 - PDF and SVG have only the points that are seen: a zoomed graph of a large table makes a small file.
 - The data tools (statistical tests, LOWESS, baseline, digitizer) are a plugin too, `plugins/datatools`, in the same place of the menu; `import scidavisTools` works in scripts as before.
 - The Python files are no longer next to the program: they are in `pylib` and `plugins`. The files left there by an older version are moved to `update/old-python` at the first start. The history, the settings and the error log of the console are in the folder `userdata/console` (the old files are moved there); updating or removing the plugin leaves them.

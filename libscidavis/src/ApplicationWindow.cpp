@@ -3887,14 +3887,10 @@ void ApplicationWindow::open()
         QString fn = open_dialog->selectedFiles()[0];
         QFileInfo fi(fn);
 
-        if (projectname != "untitled") {
-            QFileInfo fi(projectname);
-            QString pn = fi.absolutePath();
-            if (fn == pn) {
-                QMessageBox::warning(this, tr("File opening error"),
-                                     tr("The file: <b>%1</b> is the current file!").arg(fn));
-                return;
-            }
+        if (isCurrentFile(fn)) {
+            QMessageBox::warning(this, tr("File opening error"),
+                                 tr("The file: <b>%1</b> is the current file!").arg(fn));
+            return;
         }
 
         if (fn.endsWith(".sciprj", Qt::CaseInsensitive)
@@ -3925,7 +3921,7 @@ void ApplicationWindow::open()
                     || fn.endsWith(".opj", Qt::CaseInsensitive)
                     || fn.endsWith(".ogg", Qt::CaseInsensitive)
                     || fn.endsWith(".org", Qt::CaseInsensitive))
-                    this->close();
+                    closeAfterNext();
             }
         } else {
             QMessageBox::critical(this, tr("File opening error"),
@@ -4011,14 +4007,10 @@ void ApplicationWindow::openRecentProject()
         return;
     }
 
-    if (projectname != "untitled") {
-        QFileInfo fi(projectname);
-        QString pn = fi.absolutePath();
-        if (fn == pn) {
-            QMessageBox::warning(this, tr("File opening error"),
-                                 tr("The file: <p><b> %1 </b><p> is the current file!").arg(fn));
-            return;
-        }
+    if (isCurrentFile(fn)) {
+        QMessageBox::warning(this, tr("File opening error"),
+                             tr("The file: <p><b> %1 </b><p> is the current file!").arg(fn));
+        return;
     }
 
     if (!fn.isEmpty()) {
@@ -4034,7 +4026,7 @@ void ApplicationWindow::openRecentProject()
                 || fn.endsWith(".opj", Qt::CaseInsensitive)
                 || fn.endsWith(".ogg", Qt::CaseInsensitive)
                 || fn.endsWith(".org", Qt::CaseInsensitive)))
-            this->close();
+            closeAfterNext();
     }
 }
 
@@ -4379,7 +4371,7 @@ bool ApplicationWindow::loadProject(const QString &fn)
     blockSignals(false);
     renamedTables.clear();
 
-    show();
+    showPainted(isMaximized());
     executeNotes();
     savedProject();
 
@@ -8868,14 +8860,11 @@ void ApplicationWindow::newProject()
     ed->applyUserSettings();
     ed->newTable();
 
-    if (this->isMaximized())
-        ed->showMaximized();
-    else
-        ed->show();
+    ed->showPainted(isMaximized());
 
     ed->savedProject();
 
-    this->close();
+    closeAfterNext();
 }
 
 void ApplicationWindow::savedProject()
@@ -8941,11 +8930,13 @@ void ApplicationWindow::dropEvent(QDropEvent *e)
             if (ext == "sciprj" || ext == "sciprj~" || ext == "sciprj.gz" || ext == "sciprj.gz~"
                 || ext == "opj" || ext == "qti" || ext == "qti.gz" || ext == "ogm" || ext == "ogw"
                 || ext == "ogg" || ext == "org") {
+                if (isCurrentFile(fileName))
+                    continue; // it is here: not a second window with the same file
                 const bool unused = projectname == "untitled" && saved;
                 ApplicationWindow *a = open(fileName);
                 // an unused window would stay under the new one; not at once: the drop is not finished
                 if (a && a != this && unused)
-                    QTimer::singleShot(0, this, [this]() { close(); });
+                    closeAfterNext();
             } else if (fileName.endsWith(".ipynb", Qt::CaseInsensitive)) {
                 openNotebook(fileName);
             } else if (ext == "csv" || ext == "dat" || ext == "txt" || ext == "tsv") {
@@ -11779,6 +11770,26 @@ void ApplicationWindow::applyTabBarStyle()
 // shown (the table made at start-up; after a click in a toolbar or menu). Every command that acts on
 // "the active window" (plot, Del, copy, fit ...) then silently did nothing. Fall back to the tab
 // that is selected in the tab bar.
+void ApplicationWindow::showPainted(bool maximized)
+{
+    setWindowOpacity(0);
+    if (maximized)
+        showMaximized();
+    else
+        show();
+    QTimer::singleShot(50, this, [this]() { setWindowOpacity(1); });
+}
+
+void ApplicationWindow::closeAfterNext()
+{
+    QTimer::singleShot(200, this, [this]() { close(); });
+}
+
+bool ApplicationWindow::isCurrentFile(const QString &fn) const
+{
+    return projectname != "untitled" && QFileInfo(projectname) == QFileInfo(fn);
+}
+
 bool ApplicationWindow::folderJustOpened() const
 {
     return d_folderOpened.isValid() && d_folderOpened.elapsed() < QApplication::doubleClickInterval();

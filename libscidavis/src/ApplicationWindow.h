@@ -163,6 +163,11 @@ public:
     bool d_started = false; // set once the start-up is over (see currentWindow())
     //! Make w the active window of the workspace, whatever Qt remembers about it
     void makeActive(QMdiSubWindow *w);
+    //! Show the window of a project when it is painted: no white frame
+    void showPainted(bool maximized);
+    //! Close this window when the one that takes its place is on the screen
+    void closeAfterNext();
+    bool isCurrentFile(const QString &fn) const;
     //! The second click of a double click on a folder is not meant for the list of its windows
     bool folderJustOpened() const;
     QElapsedTimer d_folderOpened; //!< by a click in the list of the explorer

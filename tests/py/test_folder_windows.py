@@ -136,7 +136,15 @@ def tests():
               (tree.currentItem().text(0), seen))
     wait(600)
     works("a folder opened in the list", w, root.folder("Two").graph(names["Two"]))
-    settle(w)
+
+    # the file that is open is not opened once more; a new project takes the place of the window
+    open_project(PROJ)
+    check("the same file: no second window", windows() == [w], len(windows()))
+    settle(w, "newProject")
+    wait(600)
+    left = windows()
+    check("a new project: one window, and it is seen", len(left) == 1 and left[0] is not w and left[0].windowOpacity() == 1, [x.windowTitle() for x in left])
+    settle(left[0])
 
 
 start(tests, None)
