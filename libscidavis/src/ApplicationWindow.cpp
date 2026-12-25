@@ -450,18 +450,16 @@ ApplicationWindow::ApplicationWindow()
             SLOT(folderItemDoubleClicked(QTreeWidgetItem *, int)));
     // one click on a folder opens it, as in the tree beside the list
     connect(&lv, &FolderListView::itemReleased, this, [this](QTreeWidgetItem *it) {
-        if (it->type() != FolderListItem::FolderType || folderJustOpened()
+        if (it->type() != FolderListItem::FolderType
             || (QApplication::keyboardModifiers() & (Qt::ControlModifier | Qt::ShiftModifier)))
             return;
-        d_folderOpened.start();
+        lv.ignoreDoubleClick(); // it would come to the list of the folder that is opened
         FolderListItem *item = ((FolderListItem *)it)->folder()->folderListItem();
         // not now: the list is made anew
         QTimer::singleShot(0, this, [this, item]() { folders.setCurrentItem(item); });
     });
     // windows are tabs: one click on a window in the explorer shows it
     connect(&lv, &QTreeWidget::itemPressed, this, [this](QTreeWidgetItem *it, int) {
-        if (folderJustOpened())
-            return;
         if (d_pluginItems.contains(it) && (QApplication::mouseButtons() & Qt::LeftButton)) {
             QTimer::singleShot(120, this, [this, w = d_pluginItems.value(it)]() {
                 if (w)
@@ -3283,6 +3281,7 @@ void ApplicationWindow::updateMainTitle()
 void ApplicationWindow::windowActivated(QMdiSubWindow *w)
 {
     if (isPluginWindow(w)) {
+        markInList(w);
         if (tabbedWindows && !w->isMaximized() && !w->isHidden())
             w->showMaximized(); // like every other tab
         return;
@@ -3290,9 +3289,9 @@ void ApplicationWindow::windowActivated(QMdiSubWindow *w)
     if (!w || !w->inherits("MyWidget") || d_changingFolder)
         return;
     QTimer::singleShot(0, this, SLOT(updateMainTitle()));
+    markInList(w);
 
-    if (tabbedWindows && !w->isMaximized() && !w->isHidden())
-        w->showMaximized(); // a tab fills the whole work area
+    selectTabOf(w); // a tab fills the whole work area
     customToolBars((MyWidget *)w);
     customMenu((MyWidget *)w);
     d_selection_timer->start();
@@ -11799,16 +11798,15 @@ bool ApplicationWindow::isCurrentFile(const QString &fn) const
     return projectname != "untitled" && QFileInfo(projectname) == QFileInfo(fn);
 }
 
-bool ApplicationWindow::folderJustOpened() const
-{
-    return d_folderOpened.isValid() && d_folderOpened.elapsed() < QApplication::doubleClickInterval();
-}
-
 void ApplicationWindow::makeActive(QMdiSubWindow *w)
 {
     d_workspace.setActiveSubWindow(w);
-    if (!w || w->isHidden() || d_workspace.activeSubWindow() == w || w->mdiArea() != &d_workspace)
+    if (!w || w->isHidden() || w->mdiArea() != &d_workspace)
         return;
+    if (d_workspace.activeSubWindow() == w) {
+        selectTabOf(w);
+        return;
+    }
     // A window that was activated while its signals were blocked (a project is loaded) or that was taken
     // out of the tabs (another folder) goes on thinking that it is active, and Qt does nothing. The
     // workspace is told by the same signals.
@@ -11817,6 +11815,46 @@ void ApplicationWindow::makeActive(QMdiSubWindow *w)
     emit w->aboutToActivate();
     emit w->windowStateChanged(state & ~Qt::WindowActive, state | Qt::WindowActive);
     w->blockSignals(blocked);
+    selectTabOf(w);
+}
+
+void ApplicationWindow::selectTabOf(QMdiSubWindow *w)
+{
+    if (!tabbedWindows)
+        return;
+    // the tab bar does not follow when windows left the area and came back; the tabs are in this order
+    const int i = d_workspace.subWindowList(QMdiArea::CreationOrder).indexOf(w);
+    QTabBar *tb = d_workspace.findChild<QTabBar *>();
+    if (tb && i >= 0 && i < tb->count() && tb->currentIndex() != i)
+        tb->setCurrentIndex(i);
+    if (w->isHidden() || w->isMinimized())
+        return;
+    const QRect all = d_workspace.viewport()->rect();
+    if (!w->isMaximized() || w->geometry() != all) {
+        // a window that came back can count as maximized with the size it had before: showMaximized()
+        // does nothing then; setGeometry() takes this state away
+        const bool fixing = inTabFix;
+        inTabFix = true;
+        w->setGeometry(all);
+        w->setWindowState(w->windowState() | Qt::WindowMaximized);
+        inTabFix = fixing;
+    }
+    w->raise();
+}
+
+void ApplicationWindow::markInList(QMdiSubWindow *w)
+{
+    if (d_marked == w || lv.selectedItems().size() > 1)
+        return; // the user may have chosen another line, for its menu
+    d_marked = w;
+    for (int i = 0; i < lv.topLevelItemCount(); ++i) {
+        QTreeWidgetItem *it = lv.topLevelItem(i);
+        auto *wi = dynamic_cast<WindowListItem *>(it);
+        if (wi ? static_cast<QMdiSubWindow *>(wi->window()) == w : d_pluginItems.value(it) == w) {
+            lv.setCurrentItem(it);
+            return;
+        }
+    }
 }
 
 QMdiSubWindow *ApplicationWindow::currentWindow() const
@@ -11858,6 +11896,13 @@ QMdiSubWindow *ApplicationWindow::currentWindow() const
 void ApplicationWindow::applyTabbedWindows(bool on)
 {
     tabbedWindows = on;
+    // Every tab stays maximized. Without this QMdiArea gives the last one its normal size back at each
+    // change of the active window, and a tab could stay a floating frame, with another window under it.
+    d_workspace.setOption(QMdiArea::DontMaximizeSubWindowOnActivation, on);
+    // A tab under the current one can be larger than the area. Its scroll bars would change the size of
+    // the area, and the current window would not be maximized any more.
+    d_workspace.setHorizontalScrollBarPolicy(on ? Qt::ScrollBarAlwaysOff : Qt::ScrollBarAsNeeded);
+    d_workspace.setVerticalScrollBarPolicy(on ? Qt::ScrollBarAlwaysOff : Qt::ScrollBarAsNeeded);
     d_workspace.setViewMode(on ? QMdiArea::TabbedView : QMdiArea::SubWindowView);
     d_workspace.setTabPosition(tabsOnTop ? QTabWidget::North : QTabWidget::South);
     d_workspace.setTabsMovable(true);
@@ -11870,7 +11915,20 @@ void ApplicationWindow::applyTabbedWindows(bool on)
             if (!tb->property("scidavisHooked").toBool()) {
                 tb->setProperty("scidavisHooked", true);
                 connect(tb, &QTabBar::currentChanged, this,
-                        [this](int) { windowActivated(currentWindow()); });
+                        [this](int) {
+                            windowActivated(currentWindow());
+                            // a window that came back to the tabs may think that it is active: then
+                            // Qt does not make it the active one when its tab is chosen
+                            QTimer::singleShot(0, this, [this]() {
+                                QTabBar *bar = tabbedWindows ? d_workspace.findChild<QTabBar *>() : nullptr;
+                                const auto list = d_workspace.subWindowList(QMdiArea::CreationOrder);
+                                if (!bar || d_changingFolder || bar->count() != list.size())
+                                    return;
+                                QMdiSubWindow *w = list.value(bar->currentIndex());
+                                if (w)
+                                    makeActive(w);
+                            });
+                        });
                 // right click on a tab: rename / hide / close; double click: rename
                 tb->setContextMenuPolicy(Qt::CustomContextMenu);
                 connect(tb, &QTabBar::customContextMenuRequested, this, [this, tb](const QPoint &pos) {
@@ -14695,7 +14753,7 @@ void ApplicationWindow::deleteFolderOfMenu(Folder *f)
 void ApplicationWindow::folderItemDoubleClicked(QTreeWidgetItem *it, int column)
 {
     Q_UNUSED(column)
-    if (!it || folderJustOpened())
+    if (!it)
         return;
 
     if (d_pluginItems.contains(it)) {
@@ -14808,17 +14866,14 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
         if (!hiddenWindows.contains(w) && !outWindows.contains(w)
             && show_windows_policy != HideAll) {
             // show only windows in the current folder which are not hidden by the user
-            if (w->status() == MyWidget::Normal)
-                w->showNormal();
-            else if (w->status() == MyWidget::Minimized)
+            if (w->status() == MyWidget::Minimized)
                 w->showMinimized();
-            else if (w->status() == MyWidget::Maximized && w != active_window) {
-                // every tab is maximized: without this the tab was lost
-                if (tabbedWindows)
+            else if (tabbedWindows) { // every tab is maximized
+                if (w->status() != MyWidget::Hidden)
                     w->showMaximized();
-                else
-                    w->showNormal();
-            }
+            } else if (w->status() == MyWidget::Normal
+                       || (w->status() == MyWidget::Maximized && w != active_window))
+                w->showNormal();
         } else
             w->setStatus(MyWidget::Hidden);
 
@@ -14873,7 +14928,14 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
         oldFolder->setActiveWindow(old_active_window);
     }
 
+    if (folders.currentItem() != newFolder->folderListItem()) { // from a script
+        const bool blocked = folders.blockSignals(true);
+        folders.setCurrentItem(newFolder->folderListItem());
+        folders.blockSignals(blocked);
+    }
+
     d_changingFolder = false;
+    d_marked = nullptr; // the list is new
     windowActivated(active_window ? active_window : currentWindow()); // menus, toolbars, properties
 
     return true;

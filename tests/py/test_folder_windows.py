@@ -51,8 +51,8 @@ def double_click(widget, pos):
     timer = QtCore.QTimer()
     timer.timeout.connect(close)
     timer.start(100)
-    QtTest.QTest.mouseClick(widget, LEFT, NONE, pos)
-    QtTest.QTest.mouseDClick(widget, LEFT, NONE, pos)
+    top = widget.window()
+    QtTest.QTest.mouseDClick(top.windowHandle(), LEFT, NONE, widget.mapTo(top, pos))     # press, release, double click, release
     wait()
     timer.stop()
     return seen
@@ -129,9 +129,8 @@ def tests():
         tree.setCurrentItem(tree.topLevelItem(0))
         wait(600)
         point = row(lv, lv.findItems("Two", Qt.MatchFlag.MatchExactly)[0])
-        click(lv.viewport(), point)
-        QtTest.QTest.qWait(20)
-        seen = double_click(lv.viewport(), point) if clicks == 2 else wait()
+        seen = double_click(lv.viewport(), point) if clicks == 2 else click(lv.viewport(), point)
+        wait()
         check("%d click(s) on a folder in the list open it" % clicks, tree.currentItem().text(0) == "Two" and M.app.activeFolder().name() == "Two" and not seen,
               (tree.currentItem().text(0), seen))
     wait(600)

@@ -7,7 +7,7 @@
 - Fixes: The console was shown as a tab and another folder was chosen in the explorer: its line disappeared, and closing the tab could crash the program.
 - Fixes: A column formula in Python was compiled again for every row: 100000 rows took 16 s.
 - Fixes: After another folder was chosen in the explorer the program took another window for the active one: double clicks and menus of the graph on the screen did nothing, and the wrong tab was marked.
-- Fixes: Windows lost their tabs when the folder was changed.
+- Fixes: Windows lost their tabs when the folder was changed. A tab could become a floating frame with another window under it, and the tab, the window on the screen and the marked line of the explorer could be three different ones.
 - Fixes: Error bars were lost in the project file when their column was given without the name of its table (Graph > Add Error Bars with percent or standard deviation, scripts); the curves after them lost their colours.
 - One click on a folder in the list of the explorer opens it. A double click on a window there shows the window and no longer its properties: they are in the menu of the right button.
 - Fixes: After the menu of a folder in the list of the explorer (Properties and others) a click on this folder did not open it; after a rename was cancelled with Esc no folder could be opened. A renamed or deleted folder counts as a change of the project.

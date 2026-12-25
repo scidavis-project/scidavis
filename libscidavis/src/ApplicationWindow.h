@@ -31,7 +31,6 @@
 #ifndef APPLICATION_H
 #define APPLICATION_H
 
-#include <QElapsedTimer>
 #include <QPointer>
 #include <QMainWindow>
 #include <QTreeWidget>
@@ -163,14 +162,16 @@ public:
     bool d_started = false; // set once the start-up is over (see currentWindow())
     //! Make w the active window of the workspace, whatever Qt remembers about it
     void makeActive(QMdiSubWindow *w);
+    //! In tabs: its tab is the current one and it fills the work area
+    void selectTabOf(QMdiSubWindow *w);
+    //! The line of the window in the list of the explorer
+    void markInList(QMdiSubWindow *w);
+    QPointer<QMdiSubWindow> d_marked;
     //! Show the window of a project when it is painted: no white frame
     void showPainted(bool maximized);
     //! Close this window when the one that takes its place is on the screen
     void closeAfter(ApplicationWindow *next);
     bool isCurrentFile(const QString &fn) const;
-    //! The second click of a double click on a folder is not meant for the list of its windows
-    bool folderJustOpened() const;
-    QElapsedTimer d_folderOpened; //!< by a click in the list of the explorer
     bool d_changingFolder = false; //!< windows are shown and hidden by changeFolder()
     QMdiSubWindow *currentWindow() const;
     QToolBar *file_tools, *graph_tools, *table_tools, *plot_tools, *graph_3D_tools, *edit_tools,

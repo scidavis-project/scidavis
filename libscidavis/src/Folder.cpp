@@ -337,11 +337,18 @@ void FolderListView::mouseDoubleClickEvent(QMouseEvent *e)
         return;
     }
 
+    if (d_ignoreDouble) {
+        d_ignoreDouble = false;
+        e->accept();
+        return;
+    }
+
     QTreeWidget::mouseDoubleClickEvent(e);
 }
 
 void FolderListView::mousePressEvent(QMouseEvent *e)
 {
+    d_ignoreDouble = false;
     QTreeWidget::mousePressEvent(e);
     if (e->button() == Qt::LeftButton) {
         presspos = e->pos();

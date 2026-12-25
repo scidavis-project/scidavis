@@ -160,6 +160,10 @@ void MyWidget::setVisible(bool visible)
     if (visible && d_hiddenFrom && !mdiArea()) {
         QMdiArea *area = d_hiddenFrom;
         d_hiddenFrom = nullptr;
+        // The flag stays from the time before, but QMdiSubWindow is not in its maximized mode any more:
+        // showMaximized() would do nothing, and the next resize would leave a floating frame.
+        // Without an event: that one would show the window at once.
+        overrideWindowState(windowState() & ~Qt::WindowMaximized);
         area->addSubWindow(this);
     }
     QMdiSubWindow::setVisible(visible);

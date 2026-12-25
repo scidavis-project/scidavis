@@ -231,6 +231,8 @@ class FolderListView : public SciDAVisObject<QTreeWidget>
 
 public:
     FolderListView(const QString &name = QString());
+    //! The next press is the second one of a double click: nothing is done with it
+    void ignoreDoubleClick() { d_ignoreDouble = true; }
 
 public slots:
     void adjustColumns();
@@ -259,6 +261,7 @@ signals:
 
 private:
     bool mousePressed;
+    bool d_ignoreDouble = false;
     QPoint presspos;
 };
 
