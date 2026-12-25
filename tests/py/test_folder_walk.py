@@ -141,6 +141,7 @@ def tests():
             w = [x for x in QtWidgets.QApplication.topLevelWidgets() if x.metaObject().className() == "ApplicationWindow" and x is not first and x.isVisible()][0]
             wait(400)        # the window that was not used closes by itself
         w.resize(1200, 800)
+        show_explorer(w)
         walk = Walk(w, SEED)
         wait(400)
         found = []

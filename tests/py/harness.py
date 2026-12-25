@@ -102,6 +102,13 @@ def start(tests, lang="muParser"):
     QtCore.QTimer.singleShot(800, go)
 
 
+def show_explorer(win):
+    """The project explorer is hidden at the first start of the program (as in CI)."""
+    from PyQt6 import QtTest, QtWidgets
+    win.findChild(QtWidgets.QDockWidget, "explorerWindow").show()
+    QtTest.QTest.qWait(200)
+
+
 def settle(win, *more):
     """No questions when this window is closed: its commands are in the note and the project counts as saved.
     Then the other slots."""

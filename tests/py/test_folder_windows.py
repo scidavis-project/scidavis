@@ -93,6 +93,7 @@ def tests():
     first.close()
     wait()
     w.resize(1200, 800)
+    show_explorer(w)
     root = M.app.rootFolder()
     tree = [t for t in w.findChildren(QtWidgets.QTreeWidget) if t.topLevelItemCount() == 1 and t.topLevelItem(0).childCount() == 2][0]
     tree.expandAll()
