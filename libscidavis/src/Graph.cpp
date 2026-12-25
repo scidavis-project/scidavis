@@ -68,7 +68,7 @@
 #include <QMenu>
 #include <QTextStream>
 #include <QLocale>
-#include <QPrintDialog>
+#include "PrinterChoice.h"
 #include <QImageWriter>
 #include <QFileInfo>
 #include <QRegularExpression>
@@ -1410,8 +1410,7 @@ void Graph::print()
     else
         printer.setPageOrientation(QPageLayout::Landscape);
 
-    QPrintDialog printDialog(&printer);
-    if (printDialog.exec() == QDialog::Accepted) {
+    if (choosePrinter(printer, this)) {
         QRect plotRect = d_plot->rect();
         QRect paperRect = printer.pageLayout().fullRectPixels(printer.resolution());
         if (d_scale_on_print) {
@@ -1863,15 +1862,12 @@ bool Graph::framed()
 
 QColor Graph::canvasFrameColor()
 {
-    QwtPlotCanvas *canvas = (QwtPlotCanvas *)d_plot->canvas();
-    QPalette pal = canvas->palette();
-    return pal.color(QPalette::Active, QPalette::WindowText);
+    return d_plot->frameColor(); // of the frame that drawCanvasFrame() draws, not of the canvas inside
 }
 
 int Graph::canvasFrameWidth()
 {
-    QwtPlotCanvas *canvas = (QwtPlotCanvas *)d_plot->canvas();
-    return canvas->lineWidth();
+    return d_plot->lineWidth();
 }
 
 void Graph::drawCanvasFrame(const QStringList &frame)
@@ -1891,6 +1887,8 @@ void Graph::drawCanvasFrame(bool frameOn, int width, const QColor &color)
 
     if (frameOn && d_plot->lineWidth() == width
         && pal.color(QPalette::Active, QPalette::WindowText) == color)
+        return;
+    if (!frameOn && d_plot->lineWidth() == 0)
         return;
 
     if (frameOn) {
@@ -2848,6 +2846,18 @@ void Graph::setCurveType(int curve_index, CurveType type, bool update)
     // nothing changed
     if (type == old_type)
         return;
+    if ((type == VectXYXY || type == VectXYAM) && (old_type == VectXYXY || old_type == VectXYAM)) {
+        // the same columns, read as the end point or as the angle and the length
+        auto *v = static_cast<VectorCurve *>(curve(curve_index));
+        if (!v)
+            return;
+        v->setType(type);
+        c_type[curve_index] = type;
+        v->loadData();
+        if (update)
+            updatePlot();
+        return;
+    }
     // not all types can be modified cleanly
     if (type != Line && type != Scatter && type != LineSymbols && type != VerticalBars
         && type != Area && type != VerticalDropLines && type != Spline && type != HorizontalSteps

@@ -33,7 +33,7 @@
 #include <QVector>
 #include <QWidgetList>
 #include <QPrinter>
-#include <QPrintDialog>
+#include "PrinterChoice.h"
 #include <QDateTime>
 #include <QApplication>
 #include <QMessageBox>
@@ -407,8 +407,12 @@ QSize MultiLayer::arrangeLayers(bool userSize)
         QwtPlot *plot = gr->plotWidget();
         QwtPlotLayout *plotLayout = plot->plotLayout();
         QRect cRect = plotLayout->canvasRect().toRect();
-        double ch = (double)cRect.height();
-        double cw = (double)cRect.width();
+        if (cRect.isEmpty()) { // a new layer that was not shown yet: 0/0 below put it nowhere
+            plot->updateLayout();
+            cRect = plotLayout->canvasRect().toRect();
+        }
+        double ch = qMax(1, cRect.height());
+        double cw = qMax(1, cRect.width());
 
         QRect tRect = plotLayout->titleRect().toRect();
         QwtScaleWidget *scale = (QwtScaleWidget *)plot->axisWidget(QwtPlot::xTop);
@@ -882,8 +886,7 @@ void MultiLayer::print()
     else
         printer.setPageOrientation(QPageLayout::Landscape);
 
-    QPrintDialog printDialog(&printer);
-    if (printDialog.exec() == QDialog::Accepted) {
+    if (choosePrinter(printer, this)) {
         QPainter paint(&printer);
         printAllLayers(&paint);
         paint.end();

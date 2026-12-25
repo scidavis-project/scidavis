@@ -34,6 +34,7 @@
 #include "MyParser.h"
 #include "SymbolDialog.h"
 
+#include <QSignalBlocker>
 #include <QListWidget>
 #include <QLineEdit>
 #include <QLayout>
@@ -767,13 +768,25 @@ void Plot3DDialog::showLegend(bool show)
     boxLegend->setChecked(show);
 }
 
+void Plot3DDialog::applyScaling()
+{
+    // the boxes show a rounded number: a scale nobody changed keeps all its digits
+    auto scale = [](const QDoubleSpinBox *box, double old) {
+        const double v = box->value() * 0.01;
+        return qAbs(v - old) < 0.00006 ? old : v; // two decimals of a percent
+    };
+    if (d_plot)
+        emit updateScaling(scale(boxXScale, d_plot->xScale()), scale(boxYScale, d_plot->yScale()),
+                           scale(boxZScale, d_plot->zScale()));
+}
+
 void Plot3DDialog::changeZoom(double)
 {
     if (generalDialog->currentWidget() != (QWidget *)general)
         return;
 
     emit updateZoom(boxZoom->value() * 0.01);
-    emit updateScaling(boxXScale->value(), boxYScale->value() * 0.01, boxZScale->value() * 0.01);
+    applyScaling();
 }
 
 void Plot3DDialog::changeTransparency(int val)
@@ -820,8 +833,7 @@ bool Plot3DDialog::updatePlot()
         emit showColorLegend(boxLegend->isChecked());
         emit setNumbersFont(numbersFont);
         emit updateZoom(boxZoom->value() * 0.01);
-        emit updateScaling(boxXScale->value() * 0.01, boxYScale->value() * 0.01,
-                           boxZScale->value() * 0.01);
+        applyScaling();
     }
 
     if (generalDialog->currentWidget() == (QWidget *)scale) {
@@ -955,7 +967,8 @@ QFont Plot3DDialog::axisFont(int axis)
 
 void Plot3DDialog::setTransparency(double t)
 {
-    boxTransparency->setValue(int(100 * t));
+    const QSignalBlocker blocker(boxTransparency); // shown, not changed
+    boxTransparency->setValue(qRound(100 * t));
 }
 
 void Plot3DDialog::setResolution(int r)

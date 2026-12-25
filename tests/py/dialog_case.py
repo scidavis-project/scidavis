@@ -62,7 +62,11 @@ def work():
     except Exception: log("PYERR",traceback.format_exc())
     end()
 def end():
-    log("END"); out.close(); os._exit(0)
+    log("END"); out.close()
+    if os.environ.get("SCIDAVIS_COVERAGE"):         # _exit() would lose the counters
+        import ctypes
+        ctypes.CDLL("ucrtbase").exit(0)
+    os._exit(0)
 def go():
     try:
         app=M.app

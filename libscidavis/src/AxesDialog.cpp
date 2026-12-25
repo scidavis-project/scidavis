@@ -35,6 +35,7 @@
 #include "ColorButton.h"
 #include "TextFormatButtons.h"
 
+#include <QSignalBlocker>
 #include <QColorDialog>
 #include <QCheckBox>
 #include <QComboBox>
@@ -824,7 +825,7 @@ void AxesDialog::showAxisFormatOptions(int format)
     case Graph::AxisType::ColHeader: {
         labelTable->show();
         if (tablesList.contains(formatInfo[axis]))
-            boxTableName->setItemText(boxTableName->currentIndex(), formatInfo[axis]);
+            boxTableName->setCurrentText(formatInfo[axis]);
         boxTableName->show();
     } break;
     }
@@ -1145,6 +1146,10 @@ void AxesDialog::stepDisabled()
 void AxesDialog::updateAxisColor(int)
 {
     int a = mapToQwtAxisId();
+    // The colours of another axis are only shown. Without this the buttons told of a change, and the
+    // fields still filled with the axis before were applied to this one: just looking at the axes made
+    // the numbers white and took away ticks and formulas.
+    const QSignalBlocker b1(boxAxisColor), b2(boxAxisNumColor);
     boxAxisColor->setColor(d_graph->axisColor(a));
     boxAxisNumColor->setColor(d_graph->axisNumbersColor(a));
 }
@@ -1269,7 +1274,11 @@ bool AxesDialog::updatePlot()
             }
         }
 
-        d_graph->setScale(a, start, end, stp, boxMajorValue->value(),
+        // the box shows how many ticks there are, the plot keeps how many there may be
+        const int majors = boxMajorValue->value() == d_shown_majors
+                ? d_graph->plotWidget()->axisMaxMajor(a)
+                : boxMajorValue->value();
+        d_graph->setScale(a, start, end, stp, majors,
                           boxMinorValue->currentText().toInt(), boxScaleType->currentIndex(),
                           btnInvert->isChecked());
         d_graph->notifyChanges();
@@ -1399,7 +1408,10 @@ void AxesDialog::setGraph(Graph *g)
     boxBackbones->setChecked(d_graph->axesBackbones());
 
     boxFramed->setChecked(d_graph->framed());
-    boxFrameColor->setColor(d_graph->canvasFrameColor());
+    {
+        const QSignalBlocker blocker(boxFrameColor); // it drew the frame with the width not yet set
+        boxFrameColor->setColor(d_graph->canvasFrameColor());
+    }
     boxFrameWidth->setValue(d_graph->canvasFrameWidth());
 
     boxMinorTicksLength->setValue(p->minorTickLength());
@@ -1449,6 +1461,7 @@ void AxesDialog::updateScale()
     QList<double> lst = scDiv->ticks(QwtScaleDiv::MajorTick);
     boxStep->setText(QString::number(d_graph->axisStep(a)));
     boxMajorValue->setValue(lst.count());
+    d_shown_majors = boxMajorValue->value();
 
     if (axesType[a] == Graph::AxisType::Time) {
         boxUnit->show();
@@ -1574,12 +1587,13 @@ void AxesDialog::setAxisType(int)
     showAxisFormatOptions(boxAxisType->findData(static_cast<int>(type)));
 
     if (type == Graph::AxisType::Txt)
-        boxColName->setItemText(boxColName->currentIndex(), formatInfo[a]);
+        boxColName->setCurrentText(formatInfo[a]);
 }
 
 void AxesDialog::setBaselineDist(int)
 {
     int a = mapToQwtAxisId();
+    const QSignalBlocker blocker(boxBaseline); // shown, not changed
     boxBaseline->setValue(axesBaseline[a]);
 }
 
@@ -1779,7 +1793,10 @@ void AxesDialog::updateLabelsFormat(int)
     int a = mapToQwtAxisId();
     int format = d_graph->plotWidget()->axisLabelFormat(a);
     boxFormat->setCurrentIndex(format);
-    boxPrecision->setValue(d_graph->plotWidget()->axisLabelPrecision(a));
+    {
+        const QSignalBlocker blocker(boxPrecision); // shown, not changed
+        boxPrecision->setValue(d_graph->plotWidget()->axisLabelPrecision(a));
+    }
 
     if (format == 0)
         boxPrecision->setEnabled(false);

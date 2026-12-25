@@ -134,7 +134,7 @@ void SurfaceDialog::clearList()
 
 void SurfaceDialog::setFunction(const QString &s)
 {
-    boxFunction->setItemText(boxFunction->currentIndex(), s);
+    boxFunction->setCurrentText(s);
 }
 
 void SurfaceDialog::setLimits(double xs, double xe, double ys, double ye, double zs, double ze)

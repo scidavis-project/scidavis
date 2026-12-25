@@ -51,7 +51,7 @@
 #include <QEvent>
 #include <QCloseEvent>
 #include <QLayout>
-#include <QPrintDialog>
+#include "PrinterChoice.h"
 #include <QLocale>
 #include <QShortcut>
 #include <QProgressDialog>
@@ -244,8 +244,7 @@ void Table::print(const QString &fileName)
         printer.setOutputFormat(QPrinter::PdfFormat);
         printer.setOutputFileName(fileName);
     } else {
-        QPrintDialog printDialog(&printer);
-        if (printDialog.exec() != QDialog::Accepted)
+        if (!choosePrinter(printer, this))
             return;
     }
 

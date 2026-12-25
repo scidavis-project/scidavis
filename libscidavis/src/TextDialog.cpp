@@ -234,12 +234,14 @@ int TextDialog::alignment()
         align = Qt::AlignRight;
         break;
     }
-    return align;
+    return align < 0 ? align : align | d_other_flags;
 }
 
 void TextDialog::setAlignment(int align)
 {
-    switch (align) {
+    // the title keeps its other flags (line wrap, vertical place)
+    d_other_flags = align < 0 ? 0 : align & ~int(Qt::AlignHorizontal_Mask);
+    switch (align < 0 ? align : align & int(Qt::AlignHorizontal_Mask)) {
     case Qt::AlignHCenter:
         alignmentBox->setCurrentIndex(0);
         break;

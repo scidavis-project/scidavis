@@ -144,7 +144,7 @@
 #include <QJsonDocument>
 #include <QTextDocument>
 #include <QPlainTextEdit>
-#include <QPrintDialog>
+#include "PrinterChoice.h"
 #include <QPixmapCache>
 #include <QMenuBar>
 #include <QClipboard>
@@ -1816,17 +1816,13 @@ static void styleToolBar(QToolBar *tb, bool dark)
         "QToolButton:hover { background: #3d4046; border-color: #5a5e66; }"
         "QToolButton:checked, QToolButton:pressed { background: #3f5f8f; border-color: #6d95cf; }"
         "QToolButton::menu-indicator { image: none; }");
-    // first let the tool bar let go of its style, only then delete it (a widget that still points at a
-    // deleted style crashes in setStyle)
-    tb->setStyle(nullptr);
-    for (QProxyStyle *old : tb->findChildren<QProxyStyle *>(QString(), Qt::FindDirectChildrenOnly))
-        if (dynamic_cast<LightIconStyle *>(old))
-            delete old;
-    if (dark) {
-        auto *st = new LightIconStyle(qApp->style()->objectName());
-        st->setParent(tb); // freed with the tool bar
-        tb->setStyle(st);
-    }
+    // One style for all tool bars and for the whole life of the program. (Each bar had its own, deleted at a
+    // change of the theme, while a widget inside could still point at it: a crash in setStyle().)
+    static LightIconStyle *const light = new LightIconStyle(QStringLiteral("Fusion")); // as the dark theme
+    if (dark)
+        tb->setStyle(light);
+    else
+        tb->setStyle(nullptr);
     tb->setStyleSheet(dark ? darkSheet : QString());
 }
 
@@ -7063,6 +7059,7 @@ QDialog *ApplicationWindow::showPlot3dDialog()
         connect(pd, SIGNAL(updatePoints(double, bool)), g, SLOT(updatePoints(double, bool)));
         connect(pd, SIGNAL(showWorksheet()), g, SLOT(showWorksheet()));
         connect(pd, SIGNAL(updateZoom(double)), g, SLOT(updateZoom(double)));
+        connect(pd, SIGNAL(updateTransparency(double)), g, SLOT(changeTransparency(double)));
         connect(pd, SIGNAL(updateScaling(double, double, double)), g,
                 SLOT(updateScaling(double, double, double)));
         connect(pd, SIGNAL(updateCones(double, int)), g, SLOT(updateCones(double, int)));
@@ -7070,6 +7067,7 @@ QDialog *ApplicationWindow::showPlot3dDialog()
                 SLOT(updateCross(double, double, bool, bool)));
 
         pd->setMeshLineWidth(g->meshLineWidth());
+        pd->setTransparency(g->transparency());
         pd->setDataColors(g->minDataColor(), g->maxDataColor());
         pd->setColors(g->titleColor(), g->meshColor(), g->axesColor(), g->numColor(),
                       g->labelColor(), g->bgColor(), g->gridColor());
@@ -7557,16 +7555,14 @@ void ApplicationWindow::printAllPlots()
             plots++;
     }
 
-    QPrintDialog dialog(&printer, this);
-    dialog.setMinMax(0, plots);
-    if (dialog.exec()) {
+    if (plots && choosePrinter(printer, this, plots)) {
         QPainter paint(&printer);
-
-        printer.setFromTo(0, plots);
-
+        bool first = true; // the first plot is on the first page, not on the second one
         for (auto w : windows) {
-            if (w->inherits("MultiLayer") && printer.newPage())
-                ((MultiLayer *)w)->printAllLayers(&paint);
+            if (!w->inherits("MultiLayer") || (!first && !printer.newPage()))
+                continue;
+            first = false;
+            ((MultiLayer *)w)->printAllLayers(&paint);
         }
         paint.end();
     }

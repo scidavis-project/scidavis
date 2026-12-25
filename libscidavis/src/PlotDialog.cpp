@@ -48,6 +48,7 @@
 #include "QStringStdString.h"
 #include "core/column/Column.h"
 
+#include <QSignalBlocker>
 #include <QTreeWidget>
 #include <QLineEdit>
 #include "ScaleDraw.h"
@@ -72,6 +73,12 @@
 #include <QDoubleSpinBox>
 #include <QMenu>
 #include <QDateTime>
+
+//! The line of the tree as a layer; nullptr for a curve (a wrong cast here crashed the program)
+static LayerItem *asLayer(QTreeWidgetItem *item)
+{
+    return item && item->type() == LayerItem::LayerTreeItem ? static_cast<LayerItem *>(item) : nullptr;
+}
 
 PlotDialog::PlotDialog(bool showExtended, QWidget *parent, Qt::WindowFlags fl)
     : QDialog(parent, fl), d_ml(0)
@@ -251,11 +258,14 @@ void PlotDialog::changePlotType(int new_curve_type)
         || old_curve_type == Graph::GrayMap)
         clearTabWidget();
     else if (old_curve_type == Graph::VectXYAM || old_curve_type == Graph::VectXYXY) {
+        const Graph::CurveType type = new_curve_type ? Graph::VectXYAM : Graph::VectXYXY; // the line of the box
+        if (type == old_curve_type)
+            return;
         clearTabWidget();
-        insertTabs(old_curve_type);
+        insertTabs(type);
 
-        graph->setCurveType(item->plotItemIndex(), (Graph::CurveType)new_curve_type);
-        customVectorsPage(new_curve_type);
+        graph->setCurveType(item->plotItemIndex(), type);
+        customVectorsPage(type == Graph::VectXYAM);
     } else {
         clearTabWidget();
         insertTabs(new_curve_type);
@@ -487,7 +497,7 @@ void PlotDialog::applyAxes()
         for (QWidget *w : d_ml->graphPtrs())
             if (Graph *g = qobject_cast<Graph *>(w))
                 targets << g;
-    } else if (LayerItem *item = (LayerItem *)listBox->currentItem()) {
+    } else if (LayerItem *item = asLayer(listBox->currentItem())) {
         if (item->graph())
             targets << item->graph();
     }
@@ -539,7 +549,7 @@ void PlotDialog::applyGrid()
         for (QWidget *w : d_ml->graphPtrs())
             if (Graph *g = qobject_cast<Graph *>(w))
                 targets << g;
-    } else if (LayerItem *item = (LayerItem *)listBox->currentItem()) {
+    } else if (LayerItem *item = asLayer(listBox->currentItem())) {
         if (item->graph())
             targets << item->graph();
     }
@@ -1801,7 +1811,11 @@ void PlotDialog::setActiveCurve(CurveTreeItem *item)
         style = 6;
     boxConnect->setCurrentIndex(style);
 
-    penWidget->setPen(c->pen());
+    {
+        // shown, not changed: the signal applied the page that is still the one of the line before
+        const QSignalBlocker blocker(penWidget);
+        penWidget->setPen(c->pen());
+    }
     fillGroupBox->blockSignals(true);
     fillGroupBox->setChecked(c->brush().style() != Qt::NoBrush);
     fillGroupBox->blockSignals(false);
@@ -1914,13 +1928,12 @@ void PlotDialog::updateEndPointColumns(const QString &text)
 
     xEndBox->clear();
     xEndBox->addItems(list);
-    xEndBox->setItemText(xEndBox->currentIndex(),
-                         table + "_" + cols[2].remove("(X)").remove("(A)"));
+    // selected, not written over the first column of the list
+    xEndBox->setCurrentText(table + "_" + cols[2].remove("(X)").remove("(A)"));
 
     yEndBox->clear();
     yEndBox->addItems(list);
-    yEndBox->setItemText(yEndBox->currentIndex(),
-                         table + "_" + cols[3].remove("(Y)").remove("(M)"));
+    yEndBox->setCurrentText(table + "_" + cols[3].remove("(Y)").remove("(M)"));
 }
 
 bool PlotDialog::acceptParams()
@@ -1968,7 +1981,7 @@ bool PlotDialog::acceptParams()
     }
 
     QTreeWidgetItem *it = listBox->currentItem();
-    if (!it)
+    if (!it || it->type() != CurveTreeItem::PlotCurveTreeItem)
         return false;
 
     CurveTreeItem *item = (CurveTreeItem *)it;
@@ -1981,8 +1994,11 @@ bool PlotDialog::acceptParams()
         return false;
 
     if (privateTabWidget->currentWidget() == axesPage) {
-        plotItem->setAxes(boxXAxis->currentIndex() + 2, boxYAxis->currentIndex());
-        graph->setAutoScale();
+        const int x = boxXAxis->currentIndex() + 2, y = boxYAxis->currentIndex();
+        if (plotItem->xAxis() != x || plotItem->yAxis() != y) { // else the scales of the user stay
+            plotItem->setAxes(x, y);
+            graph->setAutoScale();
+        }
         return true;
     } else if (privateTabWidget->currentWidget() == spectrogramPage) {
         Spectrogram *sp = (Spectrogram *)plotItem;
@@ -2394,7 +2410,7 @@ void PlotDialog::updateBackgroundTransparency(int alpha)
             }
         }
     } else {
-        LayerItem *item = (LayerItem *)listBox->currentItem();
+        LayerItem *item = asLayer(listBox->currentItem());
         if (!item)
             return;
         Graph *g = item->graph();
@@ -2426,7 +2442,7 @@ void PlotDialog::updateCanvasTransparency(int alpha)
             }
         }
     } else {
-        LayerItem *item = (LayerItem *)listBox->currentItem();
+        LayerItem *item = asLayer(listBox->currentItem());
         if (!item)
             return;
         Graph *g = item->graph();
@@ -2454,7 +2470,7 @@ void PlotDialog::pickCanvasColor(QColor c)
             }
         }
     } else {
-        LayerItem *item = (LayerItem *)listBox->currentItem();
+        LayerItem *item = asLayer(listBox->currentItem());
         if (!item)
             return;
         Graph *g = item->graph();
@@ -2482,7 +2498,7 @@ void PlotDialog::pickBackgroundColor(QColor c)
             }
         }
     } else {
-        LayerItem *item = (LayerItem *)listBox->currentItem();
+        LayerItem *item = asLayer(listBox->currentItem());
         if (!item)
             return;
         Graph *g = item->graph();
@@ -2504,7 +2520,7 @@ void PlotDialog::pickBorderColor(QColor c)
                 g->setFrame(boxBorderWidth->value(), c);
         }
     } else {
-        LayerItem *item = (LayerItem *)listBox->currentItem();
+        LayerItem *item = asLayer(listBox->currentItem());
         if (!item)
             return;
         Graph *g = item->graph();
@@ -2527,7 +2543,7 @@ void PlotDialog::updateAntialiasing(bool on)
                 g->setAntialiasing(on);
         }
     } else {
-        LayerItem *item = (LayerItem *)listBox->currentItem();
+        LayerItem *item = asLayer(listBox->currentItem());
         if (!item)
             return;
         Graph *g = item->graph();
@@ -2549,7 +2565,7 @@ void PlotDialog::updateBorder(int width)
                 g->setFrame(width, boxBorderColor->color());
         }
     } else {
-        LayerItem *item = (LayerItem *)listBox->currentItem();
+        LayerItem *item = asLayer(listBox->currentItem());
         if (!item)
             return;
         Graph *g = item->graph();
@@ -2572,7 +2588,7 @@ void PlotDialog::changeMargin(int width)
                 g->setMargin(width);
         }
     } else {
-        LayerItem *item = (LayerItem *)listBox->currentItem();
+        LayerItem *item = asLayer(listBox->currentItem());
         if (!item)
             return;
         Graph *g = item->graph();

@@ -51,7 +51,7 @@
 #include <QClipboard>
 #include <QShortcut>
 #include <QPrinter>
-#include <QPrintDialog>
+#include "PrinterChoice.h"
 #include <QPainter>
 #include <QLocale>
 #include <QXmlStreamWriter>
@@ -622,8 +622,7 @@ void Matrix::print(const QString &fileName)
         printer.setOutputFormat(QPrinter::PdfFormat);
         printer.setOutputFileName(fileName);
     } else {
-        QPrintDialog printDialog(&printer);
-        if (printDialog.exec() != QDialog::Accepted)
+        if (!choosePrinter(printer, this))
             return;
     }
 

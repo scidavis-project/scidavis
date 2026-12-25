@@ -37,7 +37,7 @@
 #include <QApplication>
 #include <QFontDatabase>
 #include <QMenu>
-#include <QPrintDialog>
+#include "PrinterChoice.h"
 #include <QPrinter>
 #include <QMessageBox>
 #include <QFileDialog>
@@ -495,9 +495,7 @@ void ScriptEdit::print()
     QTextDocument *doc = document();
     QPrinter printer;
     printer.setColorMode(QPrinter::GrayScale);
-    QPrintDialog printDialog(&printer);
-    // TODO: Write a dialog to use more features of Qt4's QPrinter class
-    if (printDialog.exec() == QDialog::Accepted)
+    if (choosePrinter(printer, this))
         doc->print(&printer);
 }
 

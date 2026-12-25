@@ -41,7 +41,8 @@
 #include <QMessageBox>
 #include <QFileDialog>
 #include <QPrinter>
-#include <QPrintDialog>
+#include "PrinterChoice.h"
+#include <QImage>
 #include <QClipboard>
 #include <QPixmap>
 #include <QBitmap>
@@ -1926,18 +1927,15 @@ void Graph3D::print()
     printer.setColorMode(QPrinter::Color);
     printer.setFullPage(false);
 
-    QPrintDialog dialog(&printer, this);
-    if (dialog.exec()) {
-        if (IO::save(sp, "scidavis.png", "PNG")) {
-            QPixmap p;
-            p.load("scidavis.png", "PNG", Qt::ColorOnly);
-
+    if (choosePrinter(printer, this)) {
+        const QImage image = sp->grabFramebuffer();
+        if (!image.isNull()) {
             QPainter paint(&printer);
-            paint.drawPixmap(QPoint(0, 0), p);
+            const QRect page = paint.viewport();
+            QRect place(QPoint(0, 0), image.size().scaled(page.size(), Qt::KeepAspectRatio));
+            place.moveCenter(page.center());
+            paint.drawImage(place, image);
             paint.end();
-
-            QFile f("scidavis.png");
-            f.remove();
         } else
             QMessageBox::about(0, tr("IO Error"),
                                tr("Could not print: <h4>") + QString(name()) + "</h4>.");

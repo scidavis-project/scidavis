@@ -21,7 +21,7 @@
 #include <QFontDialog>
 #include <QMenu>
 #include <QMessageBox>
-#include <QPrintDialog>
+#include "PrinterChoice.h"
 #include <QRegularExpression>
 #include <QStringConverter>
 #include <QTextStream>
@@ -892,8 +892,7 @@ void CodeEdit::print()
 {
     QsciPrinter printer;
     printer.setColorMode(QPrinter::GrayScale);
-    QPrintDialog dialog(&printer, this);
-    if (dialog.exec() == QDialog::Accepted)
+    if (choosePrinter(printer, this))
         printer.printRange(this);
 }
 

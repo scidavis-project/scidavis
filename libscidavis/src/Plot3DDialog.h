@@ -121,6 +121,7 @@ public slots:
 
     void initPointsOptionsStack();
     void changeZoom(double);
+    void applyScaling();
     void changeTransparency(int val);
 
     void showLowerGreek();

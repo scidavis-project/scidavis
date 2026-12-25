@@ -99,7 +99,15 @@ AssociationsDialog::AssociationsDialog(QWidget *parent, Qt::WindowFlags fl)
 
 void AssociationsDialog::accept()
 {
-    updateCurves();
+    // without a change the graph stays as it is: an update would also reset the scales of the user
+    bool changed = false;
+    for (int i = 0; graph && i < associations->count(); i++) {
+        auto *c = (DataCurve *)graph->curve(dataCurvesList[i]);
+        changed |= c && c->type() != Graph::Function
+                && c->plotAssociation() != plotAssociation(associations->item(i)->text());
+    }
+    if (changed)
+        updateCurves();
     close();
 }
 

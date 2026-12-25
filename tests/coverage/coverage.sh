@@ -17,7 +17,8 @@ part() {    # part number, tests
     mkdir -p "$d/tmp" "$d/gcda" "$d/py"; cp -r dist-qt6 "$d/app"; cp build-cov/scidavis/scidavis.exe "$d/app/"
     rm -rf "$d/app/userdata" "$d/app/crash" "$d/app/scidavis.ini"
     for t in "$@"; do
-        env -u MSYSTEM TEMP="$(cygpath -w "$d/tmp")" TMP="$(cygpath -w "$d/tmp")" QT_QPA_PLATFORM=offscreen \
+        # the PATH from before the MSYS2 login: the tests look for other Pythons as the program of a user does
+        env -u MSYSTEM -u MINGW_PREFIX PATH="${ORIGINAL_PATH:-$PATH}" HOME="$(cygpath -u "$USERPROFILE")" TEMP="$(cygpath -w "$d/tmp")" TMP="$(cygpath -w "$d/tmp")" QT_QPA_PLATFORM=offscreen \
             GCOV_PREFIX="$(cygpath -m "$d/gcda")" SCIDAVIS_COVERAGE="$(cygpath -m "$d/py")" \
             pwsh -NoProfile -File tests/run-tests.ps1 -Exe "$(cygpath -w "$d/app/scidavis.exe")" -Filter "$t" -TimeoutSec 240 | grep -v ^TOTAL
     done > "$d/result.txt" 2>&1

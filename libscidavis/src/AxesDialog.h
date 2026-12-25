@@ -91,6 +91,7 @@ protected:
     QPushButton *buttonOk;
     QPushButton *buttonCancel;
     QTabWidget generalDialog;
+    int d_shown_majors = -1; //!< the number of major ticks as shown
     QWidget *scalesPage;
     QLineEdit *boxEnd;
     QLineEdit *boxStart;
