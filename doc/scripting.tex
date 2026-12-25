@@ -1607,7 +1607,7 @@ g = plot(t, "Table1_3", 2)
 	     <para><emphasis>What is kept.</emphasis> Closing the console tab
 	     does not lose anything, but closing the program used to. Now every
 	     command you type is written to
-	     <filename>ipython-history.py</filename> next to the program (cells
+	     <filename>userdata/console/history.py</filename> in the program's folder (cells
 	     <literal># %%</literal>), and the Up and Down keys also reach the
 	     commands of earlier sessions. When the project is saved, the
 	     commands typed since the last time are added to the note
@@ -1702,12 +1702,12 @@ In [5]: g.setTitle("damped oscillation")
 	     <para><emphasis>If the item is missing or does not start.</emphasis>
 	     The menu item exists only when the folder <filename>python</filename>
 	     with Python and the IPython packages is next to the program and the
-	     file <filename>scidavisIPython.py</filename> is in the program's
-	     folder. If you delete the <filename>python</filename> folder, the
+	     plugin <filename>plugins/console</filename> is there and switched on
+	     (Scripting > Plugins > Manage plugins). If you delete the <filename>python</filename> folder, the
 	     program still starts, with muParser only. When the console cannot
 	     start, a message explains it; errors that happen later inside the
 	     console windows (not in your commands) are written to
-	     <filename>ipython-errors.log</filename> in the program's
+	     <filename>userdata/console/errors.log</filename> in the program's
 	     folder.</para>
 	   </sect3>
 
@@ -1887,10 +1887,9 @@ WITH_MATPLOTLIB=1 bash dist.sh   # add matplotlib (about 60 MB more; needs
 WITH_PYTHON=0  bash dist.sh      # no Python at all
 	     </programlisting> The files <filename>scidavisrc.py</filename>
 	     (the table helpers above are defined there),
-	     <filename>scidavisUtil.py</filename> and
-	     <filename>scidavisIPython.py</filename> are copied next to the
-	     program. The IPython console is created by
-	     <filename>scidavisIPython.py</filename> as a Qt widget and put into a
+	     <filename>scidavisUtil.py</filename> and the helpers of the
+	     plugins are copied to the folder <filename>pylib</filename>. The IPython console is created by
+	     <filename>plugins/console/scidavisIPython.py</filename> as a Qt widget and put into a
 	     window, a tab or a dock by the program itself.</para>
 	   </sect3>
 	 </sect2>

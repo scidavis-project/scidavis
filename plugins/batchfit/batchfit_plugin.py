@@ -9,7 +9,7 @@ import scidavisPluginUi as ui
 import scidavisPlugins as sp
 
 Qt = QtCore.Qt
-T = lambda en, uk, ru: sp.tr({"en": en, "uk": uk, "ru": ru})
+T = sp.translator(__file__)
 
 
 def run_batch(files, formula, start, xcol=1, ycol=2, ecol=0, keep_start=False, progress=None):
@@ -23,11 +23,11 @@ def run_batch(files, formula, start, xcol=1, ycol=2, ecol=0, keep_start=False, p
             a = pm.read_columns(f)
             need = max(xcol, ycol, ecol)
             if a.shape[1] < need:
-                raise ValueError(T("the file has only %d column(s)", "у файлі лише %d стовпців", "в файле только %d столбцов") % a.shape[1])
+                raise ValueError(T("the file has only %d column(s)") % a.shape[1])
             r = pm.fit_models(formula, [(a[:, xcol - 1], a[:, ycol - 1], a[:, ecol - 1] if ecol else None)],
                               [{"name": n, "value": v} for n, v in now.items()])
             good = r.converged and not r.singular
-            out.append((f, r, "" if good else T("not reliable", "ненадійно", "ненадёжно")))
+            out.append((f, r, "" if good else T("not reliable")))
             if good and not keep_start:
                 now = dict(zip(r.names, r.values))
         except (ValueError, OSError, np.linalg.LinAlgError) as e:
@@ -38,23 +38,23 @@ def run_batch(files, formula, start, xcol=1, ycol=2, ecol=0, keep_start=False, p
 class BatchDialog(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle(T("Batch fit of files", "Масова підгонка файлів", "Пакетная подгонка файлов"))
+        self.setWindowTitle(T("Batch fit of files"))
         self.resize(900, 560)
         self.files, self.results = [], []
         lay = QtWidgets.QHBoxLayout(self)
         left = QtWidgets.QVBoxLayout()
         lay.addLayout(left, 1)
         row = QtWidgets.QHBoxLayout()
-        b_add = QtWidgets.QPushButton(T("&Add files...", "&Додати файли...", "&Добавить файлы..."))
-        b_clear = QtWidgets.QPushButton(T("Clear", "Очистити", "Очистить"))
+        b_add = QtWidgets.QPushButton(T("&Add files..."))
+        b_clear = QtWidgets.QPushButton(T("Clear"))
         row.addWidget(b_add)
         row.addWidget(b_clear)
         left.addLayout(row)
         form = QtWidgets.QFormLayout()
         left.addLayout(form)
         self.cols = []
-        for label, v, lo in ((T("Column X", "Стовпець X", "Столбец X"), 1, 1), (T("Column Y", "Стовпець Y", "Столбец Y"), 2, 1),
-                             (T("Column of errors (0 = none)", "Стовпець похибок (0 = немає)", "Столбец погрешностей (0 = нет)"), 0, 0)):
+        for label, v, lo in ((T("Column X"), 1, 1), (T("Column Y"), 2, 1),
+                             (T("Column of errors (0 = none)"), 0, 0)):
             s = QtWidgets.QSpinBox()
             s.setRange(lo, 999)
             s.setValue(v)
@@ -66,15 +66,13 @@ class BatchDialog(QtWidgets.QDialog):
         form.addRow("y(x) =", self.formula)
         self.params = QtWidgets.QTableWidget(0, 2)
         self.params.setObjectName("params")
-        self.params.setHorizontalHeaderLabels([T("Parameter", "Параметр", "Параметр"), T("Start value", "Початкове значення", "Начальное значение")])
+        self.params.setHorizontalHeaderLabels([T("Parameter"), T("Start value")])
         self.params.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
         left.addWidget(self.params, 1)
-        self.keep = QtWidgets.QCheckBox(T("Start each file from these values", "Кожен файл починати з цих значень",
-                                          "Каждый файл начинать с этих значений"))
-        self.keep.setToolTip(T("Off: the result of a file is the start for the next one", "Вимкнено: результат файла є початком для наступного",
-                               "Выключено: результат файла служит началом для следующего"))
+        self.keep = QtWidgets.QCheckBox(T("Start each file from these values"))
+        self.keep.setToolTip(T("Off: the result of a file is the start for the next one"))
         left.addWidget(self.keep)
-        self.b_run = QtWidgets.QPushButton(T("&Fit all files", "&Підігнати всі файли", "&Подогнать все файлы"))
+        self.b_run = QtWidgets.QPushButton(T("&Fit all files"))
         self.b_run.setObjectName("run")
         left.addWidget(self.b_run)
 
@@ -82,7 +80,7 @@ class BatchDialog(QtWidgets.QDialog):
         lay.addLayout(right, 2)
         self.list = QtWidgets.QTableWidget(0, 3)
         self.list.setObjectName("files")
-        self.list.setHorizontalHeaderLabels([T("File", "Файл", "Файл"), "R²", T("Result", "Результат", "Результат")])
+        self.list.setHorizontalHeaderLabels([T("File"), "R²", T("Result")])
         self.list.horizontalHeader().setSectionResizeMode(2, QtWidgets.QHeaderView.ResizeMode.Stretch)
         self.list.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
         self.list.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -94,10 +92,10 @@ class BatchDialog(QtWidgets.QDialog):
         self.msg = QtWidgets.QLabel()
         self.msg.setWordWrap(True)
         row.addWidget(self.msg, 1)
-        self.b_out = QtWidgets.QPushButton(T("Parameters to a table", "Параметри в таблицю", "Параметры в таблицу"))
+        self.b_out = QtWidgets.QPushButton(T("Parameters to a table"))
         self.b_out.setObjectName("output")
         self.b_out.setEnabled(False)
-        b_close = QtWidgets.QPushButton(T("Close", "Закрити", "Закрыть"))
+        b_close = QtWidgets.QPushButton(T("Close"))
         row.addWidget(self.b_out)
         row.addWidget(b_close)
         b_add.clicked.connect(self.add)
@@ -149,7 +147,7 @@ class BatchDialog(QtWidgets.QDialog):
         except ValueError as e:
             self.msg.setText(str(e))
             return
-        dlg = QtWidgets.QProgressDialog(self.windowTitle(), T("Stop", "Зупинити", "Остановить"), 0, len(self.files), self)
+        dlg = QtWidgets.QProgressDialog(self.windowTitle(), T("Stop"), 0, len(self.files), self)
         dlg.setWindowModality(Qt.WindowModality.WindowModal)
         dlg.setMinimumDuration(500)
 
@@ -168,15 +166,14 @@ class BatchDialog(QtWidgets.QDialog):
             bad += bool(err)
             self.list.item(i, 1).setText("%.5f" % r.r2 if r is not None else "")
             self.list.item(i, 2).setText(text)
-        self.msg.setText(T("Files: %d, with problems: %d", "Файлів: %d, з проблемами: %d", "Файлов: %d, с проблемами: %d") % (len(self.results), bad))
+        self.msg.setText(T("Files: %d, with problems: %d") % (len(self.results), bad))
         self.b_out.setEnabled(any(r is not None for _, r, _ in self.results))
         self.draw()
 
     def draw(self, *_):
         i = self.list.currentRow()
         if not 0 <= i < len(self.files):
-            self.view.set_panels([], T("Add text files with columns of numbers.", "Додайте текстові файли зі стовпцями чисел.",
-                                       "Добавьте текстовые файлы со столбцами чисел."))
+            self.view.set_panels([], T("Add text files with columns of numbers."))
             return
         try:
             a = pm.read_columns(self.files[i])
@@ -210,7 +207,7 @@ class BatchDialog(QtWidgets.QDialog):
             t.column(3 + 2 * k).setPlotDesignation("yErr")
         t.column(0).setPlotDesignation("noDesignation")
         t.column(1).setPlotDesignation("X")
-        self.msg.setText(T("The table %s is created.", "Створено таблицю %s.", "Создана таблица %s.") % t.name())
+        self.msg.setText(T("The table %s is created.") % t.name())
 
 
 def show():

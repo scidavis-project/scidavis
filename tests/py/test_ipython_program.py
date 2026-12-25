@@ -51,6 +51,12 @@ def answer(button_text):
     return seen
 
 
+def later(name):
+    """What the program does at saving and closing, from the event loop."""
+    import scidavisConsole
+    QtCore.QTimer.singleShot(0, getattr(scidavisConsole.of(app), name))
+
+
 def note():
     return M.note(S.SESSION_NOTE)
 
@@ -61,7 +67,7 @@ def s0():
     S.record("typed_two = 2")
     check("two commands wait", S.pending_count() == 2)
     check("no note yet", note() is None)
-    queue("syncIPythonNote")          # what the menu action and saving do
+    later("sync_note")          # what the menu action and saving do
 
 
 def s1():
@@ -71,12 +77,12 @@ def s1():
     check("note holds both commands", "typed_one = 1" in t and "typed_two = 2" in t, t)
     check("nothing waits any more", S.pending_count() == 0)
     state["base"] = t
-    queue("syncIPythonNote")
+    later("sync_note")
 
 
 def s2():
     check("a second sync adds nothing", note().text() == state["base"])
-    queue("askKeepIPythonSession")
+    later("ask_keep")
 
 
 def s3():
@@ -94,7 +100,7 @@ def s4():
     check("Cancel keeps the window open", app.isVisible())
     check("Cancel changes nothing", S.pending_count() == 2 and note().text() == state["base"])
     state["seen"] = answer("Drop")
-    queue("askKeepIPythonSession")
+    later("ask_keep")
 
 
 def s5():
@@ -102,7 +108,7 @@ def s5():
     check("No does not touch the note", S.pending_count() == 2 and note().text() == state["base"])
     check("No still leaves the history file", "kept_by_program = 1" in S.load_history())
     state["seen"] = answer("Keep")
-    queue("askKeepIPythonSession")
+    later("ask_keep")
 
 
 def s6():
@@ -113,12 +119,12 @@ def s6():
     check("old text of the note is kept", t.startswith(state["base"].rstrip()))
     # commands typed for another project window do not belong here: no question, nothing taken
     S.record("for_another_project = 1", owner="424242")
-    queue("askKeepIPythonSession")
+    later("ask_keep")
 
 
 def s7():
     check("another window's commands raise no question", QtWidgets.QApplication.activeModalWidget() is None)
-    queue("syncIPythonNote")
+    later("sync_note")
 
 
 def s8():
@@ -129,14 +135,14 @@ def s8():
     state["renamed"] = note()
     M.renameWindow(note(), "My_commands")
     S.record("after_rename = 1")
-    queue("syncIPythonNote")
+    later("sync_note")
 
 
 def s9():
     check("a renamed session note is found again", "after_rename = 1" in state["renamed"].text(), state["renamed"].text()[-60:])
     check("no second session note appears", M.note(S.SESSION_NOTE) is None)
     S.record("x = 1")
-    queue("syncIPythonNote")
+    later("sync_note")
 
 
 def s10():

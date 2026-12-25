@@ -19,12 +19,13 @@ import json
 import os
 import sys
 
-__all__ = ["plugins_dir", "plugin_dir", "info", "run", "lang", "tr", "main_window", "tables", "table",
+__all__ = ["window", "data_dir", "plugins_dir", "plugin_dir", "info", "run", "lang", "tr", "main_window", "tables", "table",
            "column_values", "add_column", "message"]
 
 
 def app_dir():
-    return os.path.dirname(os.path.abspath(__file__))
+    """Folder of the program; this file is in its subfolder pylib."""
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def plugins_dir():
@@ -35,9 +36,44 @@ def plugin_dir(pid):
     return os.path.join(plugins_dir(), pid)
 
 
+def data_dir(pid):
+    """Folder for what a plugin writes: <program>/userdata/<id>, in AppDataLocation if the program's folder is
+    read-only. Not in the folder of the plugin: that one is deleted when the plugin is updated or removed."""
+    base = app_dir()
+    if not os.access(base, os.W_OK):
+        from PyQt6 import QtCore
+        base = QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.StandardLocation.AppDataLocation) or base
+    d = os.path.join(base, "userdata", pid)
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def share_modules():
+    """Scripts can import the modules of the plugins ("import scidavisTools"). Their folders go to the end
+    of sys.path: a plugin cannot hide a module of Python or of the program."""
+    d = plugins_dir()
+    for pid in sorted(os.listdir(d)) if os.path.isdir(d) else ():
+        if os.path.isfile(os.path.join(d, pid, "plugin.json")) and os.path.join(d, pid) not in sys.path:
+            sys.path.append(os.path.join(d, pid))
+            try:
+                _module(pid)
+            except (OSError, ValueError, AttributeError):
+                pass                 # the list of plugins shows what is wrong with it
+
+
+
 def info(pid):
     with open(os.path.join(plugin_dir(pid), "plugin.json"), encoding="utf-8") as f:
         return json.load(f)
+
+
+_modules = {}        # plugin -> its module; the hook "unload" comes when the files may be gone
+
+
+def _module(pid):
+    if pid not in _modules:
+        _modules[pid] = info(pid).get("module") or pid
+    return _modules[pid]
 
 
 def _resolve(module, call):
@@ -53,28 +89,70 @@ def _resolve(module, call):
     return obj
 
 
-def run(pid, call):
+_callers = []        # windows of the program that call a plugin now
+
+
+def window():
+    """The window of the program where the menu entry was chosen or the event happened (there may be several)."""
+    from PyQt6 import sip
+    return _callers[-1] if _callers and not sip.isdeleted(_callers[-1]) else main_window()
+
+
+def _window_with(owner):
+    from PyQt6 import QtWidgets
+    for w in QtWidgets.QApplication.topLevelWidgets():
+        if w.property("windowId") == owner:
+            return w
+
+
+def hook(pid, call, *args, owner=""):
+    """An event of the program ("hooks" in plugin.json) for a plugin that is in use: it is not loaded for this."""
+    if _module(pid) not in sys.modules:
+        return None
+    try:
+        return _call(_module(pid), call, args, owner)
+    except Exception:
+        _show_error(*sys.exc_info())
+
+
+def run(pid, call, *args, owner=""):
     d = plugin_dir(pid)
     if not os.path.isfile(os.path.join(d, "plugin.json")):
         raise RuntimeError("plugin '%s' is not installed (%s)" % (pid, d))
     if d not in sys.path:
         sys.path.insert(0, d)
-    module = info(pid).get("module") or pid
+    return _call(_module(pid), call, args, owner)
+
+
+def _call(module, call, args, owner):
     fn = _resolve(module, call)
-    return fn() if callable(fn) else fn
+    if not callable(fn):
+        return fn
+    w = _window_with(owner) if owner else None
+    if w is None:
+        return fn(*args)
+    _callers.append(w)
+    try:
+        return fn(*args)
+    finally:
+        _callers.pop()
 
 
 # ---- helpers for plugin code -----------------------------------------------------------------
 def lang():
     """Language of the program: "en", "uk", "ru", ... (Language= in scidavis.ini)."""
     try:
+        from PyQt6 import QtCore
+        app = QtCore.QCoreApplication.instance()
+        now = str(app.property("scidavisLanguage") or "") if app is not None else ""
+        if now:                      # the ini gets a language chosen in the settings only later
+            return now.lower().split("_")[0]
         ini = os.path.join(app_dir(), "scidavis.ini")
         if os.path.exists(ini):
             with open(ini, encoding="utf-8", errors="replace") as f:
                 for line in f:
                     if line.startswith("Language="):
                         return line.split("=", 1)[1].strip().lower().split("_")[0] or "en"
-        from PyQt6 import QtCore
         v = str(QtCore.QSettings("SciDAVis", "SciDAVis").value("General/Language", "")).strip().lower()
         return v.split("_")[0] or "en"
     except Exception:
@@ -82,7 +160,7 @@ def lang():
 
 
 def tr(texts, *args):
-    """tr({"en": "Table %s", "uk": "Таблиця %s"}, name) - text in the language of the program."""
+    """tr({"en": "Table %s", "de": "Tabelle %s"}, name) - text in the language of the program; see also translator()."""
     if isinstance(texts, str):
         s = texts
     else:
@@ -90,6 +168,45 @@ def tr(texts, *args):
     return s % args if args else s
 
 
+_texts = {}        # (folder, language) -> {English: translation}
+
+
+def _read_texts(folder, code):
+    """<folder>/<code>.json; for "pt-br" also pt.json. Without the file the texts stay English."""
+    import json
+    if (folder, code) not in _texts:
+        d = {}
+        for c in (code.split("-")[0], code):
+            try:
+                with open(os.path.join(folder, c + ".json"), encoding="utf-8-sig") as f:
+                    d.update(json.load(f))
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError, TypeError) as e:
+                print("%s/%s.json: %s" % (folder, c, e))
+        _texts[folder, code] = d
+    return _texts[folder, code]
+
+
+def translator(where=None):
+    """T = translator(__file__); T("Table %s", name) - English text of the code in the language of the program.
+    The translations are in lang/uk.json, lang/ru.json ... of the plugin: {"Table %s": "..."}.
+    Without an argument: texts of the program itself, pylib/lang/*.json."""
+    d = os.path.dirname(os.path.abspath(where or __file__))
+    folder = os.path.join(d if os.path.isdir(os.path.join(d, "lang")) else os.path.dirname(d), "lang")
+
+    def translate(text, *args):
+        s = _read_texts(folder, lang()).get(text) or text
+        return s % args if args else s
+    return translate
+
+
+def mark(text):
+    """N = mark; N("Line") marks a text that is translated later, with T(variable)."""
+    return text
+
+
+T = translator()
 _error_box = None
 
 
@@ -110,10 +227,7 @@ def _show_error(tp, val, tb):
             return
         if _error_box is not None and not sip.isdeleted(_error_box) and _error_box.isVisible():
             return      # a timer can fail many times in a second: one box is enough
-        box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Icon.Critical, "Python", tr({
-            "en": "An error in a script or a plugin. The program goes on and the project stays open.",
-            "uk": "Помилка у скрипті або плагіні. Програма працює далі, проєкт відкритий.",
-            "ru": "Ошибка в скрипте или плагине. Программа работает дальше, проект открыт."})
+        box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Icon.Critical, "Python", T("An error in a script or a plugin. The program goes on and the project stays open.")
             + "\n\n" + "".join(traceback.format_exception_only(tp, val)).strip(),
             QtWidgets.QMessageBox.StandardButton.Ok, QtWidgets.QApplication.activeModalWidget() or main_window())
         box.setObjectName("scriptError")
@@ -264,3 +378,6 @@ def fit(graph, curve, formula, parameters, start, x_from, x_to):
     f.setInitialValues(*start)
     f.fit()
     return f.results(), f.errors()
+
+
+share_modules()

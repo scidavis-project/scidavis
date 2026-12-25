@@ -11,6 +11,8 @@ from PyQt6 import QtCore, QtGui
 
 import scidavisPlugins as sp
 
+N = sp.mark
+
 Pen = QtCore.Qt.PenStyle
 LINES = {"solid": Pen.SolidLine, "dash": Pen.DashLine, "dot": Pen.DotLine, "dashdot": Pen.DashDotLine}
 GRIDS = ("none", "major", "both")
@@ -72,23 +74,23 @@ def clean(d):
 
 
 READY = {
-    "column": (("One column of a journal", "Одна колонка журналу", "Одна колонка журнала"),
+    "column": (N("One column of a journal"),
                _s(font="Arial", title_size=9, number_size=8, line=1.5, symbol=6)),
-    "wide": (("Two columns of a journal", "Дві колонки журналу", "Две колонки журнала"),
+    "wide": (N("Two columns of a journal"),
              _s(font="Arial", title_size=11, number_size=10, line=2, symbol=8)),
-    "bw": (("Black and white print", "Чорно-білий друк", "Чёрно-белая печать"),
+    "bw": (N("Black and white print"),
            _s(font="Times New Roman", title_size=10, number_size=9, line=1.5, symbol=7, colors=["#000000"],
               lines=["solid", "dash", "dot", "dashdot"])),
-    "book": (("Textbook", "Підручник", "Учебник"),
+    "book": (N("Textbook"),
              _s(font="Times New Roman", title_size=12, number_size=11, line=2, symbol=8)),
-    "minimal": (("Minimal", "Мінімалізм", "Минимализм"),
+    "minimal": (N("Minimal"),
                 _s(font="Arial", title_size=11, number_size=10, line=2, symbol=6, colors=MUTED, grid="none",
                    frame=0, text="#404040")),
-    "paper": (("Graph paper", "Міліметрівка", "Миллиметровка"),
+    "paper": (N("Graph paper"),
               _s(font="Arial", title_size=11, number_size=10, line=2, symbol=7, grid="both", grid_color="#f0b090")),
-    "slides": (("Slides", "Слайди", "Слайды"),
+    "slides": (N("Slides"),
                _s(font="Arial", title_size=18, number_size=16, line=3, symbol=11)),
-    "dark": (("Slides, dark background", "Слайди, темний фон", "Слайды, тёмный фон"),
+    "dark": (N("Slides, dark background"),
              _s(font="Arial", title_size=18, number_size=16, line=3, symbol=11, colors=BRIGHT, grid_color="#505868",
                 text="#f0f0f0", canvas="#1e222a", background="#1e222a")),
 }

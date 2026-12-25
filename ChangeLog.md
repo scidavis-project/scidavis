@@ -1,6 +1,35 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- IPython console: it can run in another Python with its packages (a venv, uv, conda or a system one): Scripting > IPython Console > Python of the console. table(), newTable(), plot() and the rest work with the open project as before. ipykernel is needed there; nothing is installed or downloaded by itself. The choice belongs to the project: a new project always starts with the built-in Python.
+- The IPython console with its helper panel is a plugin now (`plugins/console`): switched off or removed in Scripting > Plugins > Manage plugins, it leaves no menu, button or window. It is installed and switched on as before; scripts, notes and the scripting console do not need it.
+- Plugins can have a submenu, entries in the View menu and the toolbar, their own windows in the explorer, and can be told about saving, closing and a change of the theme (`plugins/README.md`). The console uses nothing else.
+- Fixes: The console was shown as a tab and another folder was chosen in the explorer: its line disappeared, and closing the tab could crash the program.
+- Fixes: A column formula in Python was compiled again for every row: 100000 rows took 16 s.
+- Fixes: After another folder was chosen in the explorer the program took another window for the active one: double clicks and menus of the graph on the screen did nothing, and the wrong tab was marked.
+- Fixes: Windows lost their tabs when the folder was changed. A tab could become a floating frame with another window under it, and the tab, the window on the screen and the marked line of the explorer could be three different ones.
+- Fixes: Error bars were lost in the project file when their column was given without the name of its table (Graph > Add Error Bars with percent or standard deviation, scripts); the curves after them lost their colours.
+- One click on a folder in the list of the explorer opens it. A double click on a window there shows the window and no longer its properties: they are in the menu of the right button.
+- Fixes: After the menu of a folder in the list of the explorer (Properties and others) a click on this folder did not open it; after a rename was cancelled with Esc no folder could be opened. A renamed or deleted folder counts as a change of the project.
+- Fixes: The screen blinked when a project was opened or a new one was started; the project that is open could be opened once more.
+- PDF and SVG have only the points that are seen: a zoomed graph of a large table makes a small file.
+- The data tools (statistical tests, LOWESS, baseline, digitizer) are a plugin too, `plugins/datatools`, in the same place of the menu; `import scidavisTools` works in scripts as before.
+- The Python files are no longer next to the program: they are in `pylib` and `plugins`. The files left there by an older version are moved to `update/old-python` at the first start. The history, the settings and the error log of the console are in the folder `userdata/console` (the old files are moved there); updating or removing the plugin leaves them.
+- Helper panel (project, variables, cheat sheet): it is a part of the IPython console now and goes with it into a window, a tab or the bottom panel; the narrow button beside the console folds it, as at a table. Its width and state are kept, its tabs are at the top. The button of the toolbar and the line of the View menu that switched the panel now open and close the console itself.
+- Fixes: The helper panel lost its place at every start and could not be opened after another project was opened. The console, too, comes back where it was.
+- Fixes: When the project file could not be written (a full disk, a read-only file) the project counted as saved, and the program could close without it. It stays "not saved" now, and the old file is put back. Saving a compressed project (.sciprj.gz) closed the whole program at such an error, and it did not work in a folder with letters outside of the code page of the system.
+- Fixes: The program stayed open after "Save changes?" - "Yes" for a project that had no file yet, although the project was saved.
+- Fixes: A project opened from the start page left the old window under the new one: the close button seemed to close only the IPython console, or nothing. The old window is closed now, as with File > Open; so is an unused window when a project is dropped on it.
+- Fixes: The first command after a restart of another Python of the console could wait for ever at `table()` or `input()`.
+- Fixes: Every project opened with the IPython console left 10 MB of memory and two threads behind.
+- Fixes: The close button did nothing while a command ran in the built-in Python of the console. The command is interrupted now, and the program closes as usual.
+- Fixes: After a change of the language the helper panel and the lines written by the console stayed in the old one.
+- Notes: a note can run in the Python of the IPython console, with its packages and variables (the button in the bar of the note; saved with the project). The output comes back as `#>` lines, the program does not wait, "Stop" interrupts. The built-in Python stays the default.
+- Python of the console: the open dialog notices a project saved or opened meanwhile and an environment made next to it.
+- Rare crash when a window of the program was closed (for example the old one after opening another project). Fixed.
+- With the IPython console created, opening another project left a part of the Python tools with the closed window ("no tables"), and a kernel in another Python without `table()`, `newTable()` and `plot()`. Fixed; the kernel of the closed window ends too.
+- Translations of the Python parts (console, helper panel, data tools, plugins) are in files of their own: `pylib/lang/<language>.json` and `lang/<language>.json` of a plugin. A new language needs no change of the code.
+- Fixes: A project that was opened, saved and opened again showed "Invalid creation time" for its tables, and the time of their creation was lost.
 - Tables: every other row is shaded.
 - Symbolic regression: numbers chosen by the search count as fitted constants in AICc, BIC and MDL (the rank of the Jacobian); the bank of textbook forms can be switched off (seed_bank="none").
 - Symbolic regression: PySR as an optional search engine. It runs in its own Python, a virtual environment `.venv` next to the project file (or a chosen folder), and sees only the packages of that environment; its formulas are refitted and scored by SciDAVis. Only y = f(x) from a table, with errors or a covariance matrix.

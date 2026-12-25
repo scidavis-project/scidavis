@@ -27,6 +27,7 @@
  *                                                                         *
  ***************************************************************************/
 #include "ApplicationWindow.h"
+#include <QMdiArea>
 #include <QStyleFactory>
 #include <QStyle>
 #include <QVector>
@@ -258,10 +259,13 @@ void MultiLayer::resizeLayers(const QResizeEvent *re)
         }
     }
 
-    resizeLayers(size, oldSize, false);
+    // the size of a tab is that of the program: to show it is not a change of the project
+    resizeLayers(size, oldSize, false,
+                 mdiArea() && mdiArea()->viewMode() != QMdiArea::TabbedView);
 }
 
-void MultiLayer::resizeLayers(const QSize &size, const QSize &oldSize, bool scaleFonts)
+void MultiLayer::resizeLayers(const QSize &size, const QSize &oldSize, bool scaleFonts,
+                              bool modified)
 {
     QApplication::setOverrideCursor(Qt::WaitCursor);
 
@@ -285,7 +289,8 @@ void MultiLayer::resizeLayers(const QSize &size, const QSize &oldSize, bool scal
     }
 
     lastSize = size;
-    emit modifiedPlot();
+    if (modified)
+        emit modifiedPlot();
     emit resizedWindow(this);
     QApplication::restoreOverrideCursor();
 }

@@ -3002,7 +3002,13 @@ bool Graph::addErrorBars(const QString &xColName, const QString &yColName, Table
     if (!master_curve)
         return false;
 
-    QwtErrorPlotCurve *er = new QwtErrorPlotCurve(type, errTable, errColName);
+    // the full name ("Table1_err"): a project file has nothing else to find the table by
+    const int errCol = errTable ? errTable->colIndex(errColName) : -1;
+    if (errCol < 0)
+        return false;
+
+    QwtErrorPlotCurve *er =
+            new QwtErrorPlotCurve(type, errTable, errTable->colName(errCol));
     er->setMasterCurve(master_curve);
     er->setCapLength(cap);
     er->setColor(color);

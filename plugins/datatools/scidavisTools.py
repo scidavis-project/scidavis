@@ -7,166 +7,118 @@
 
 The numeric functions (lowess_fit, baseline_als, ...) can also be used from scripts and the IPython console:
     import scidavisTools as st;  y2 = st.lowess_fit(x, y, frac=0.3)
-The texts follow Language= in scidavis.ini (en / ru / uk).
+The texts follow Language= in scidavis.ini; the translations are in lang/*.json.
 """
 import os
 import __main__
 import numpy as np
 from PyQt6 import QtCore, QtGui, QtWidgets
+import scidavisPlugins as sp
+
+T = sp.translator(__file__)
 
 # --------------------------------------------------------------------------------------------
 # texts
 # --------------------------------------------------------------------------------------------
-_S = {  # key: (en, ru, uk)
-	"table": ("Table", "Таблица", "Таблиця"),
-	"x": ("X column", "Столбец X", "Стовпець X"),
-	"y": ("Y column", "Столбец Y", "Стовпець Y"),
-	"apply": ("Apply", "Применить", "Застосувати"),
-	"close": ("Close", "Закрыть", "Закрити"),
-	"notab": ("The project has no tables. Create a table with data first.",
-	          "В проекте нет таблиц. Сначала создайте таблицу с данными.",
-	          "У проєкті немає таблиць. Спершу створіть таблицю з даними."),
-	"nodata": ("Not enough numbers in the chosen columns.", "В выбранных столбцах слишком мало чисел.",
-	           "У вибраних стовпцях замало чисел."),
-	"preview": ("Preview", "Предпросмотр", "Попередній перегляд"),
-	"data": ("data", "данные", "дані"),
+TEXTS = {  # translations: lang/*.json
+	"table": "Table",
+	"x": "X column",
+	"y": "Y column",
+	"apply": "Apply",
+	"close": "Close",
+	"notab": "The project has no tables. Create a table with data first.",
+	"nodata": "Not enough numbers in the chosen columns.",
+	"preview": "Preview",
+	"data": "data",
 	# LOWESS
-	"lowess_t": ("LOWESS smoothing", "Сглаживание LOWESS", "Згладжування LOWESS"),
-	"span": ("Span (share of points)", "Окно (доля точек)", "Вікно (частка точок)"),
-	"robust": ("Robust iterations", "Робастные итерации", "Робастні ітерації"),
-	"smoothed": ("smoothed", "сглажено", "згладжено"),
-	"lowess_hint": ("Local linear regression. A smaller span follows the data more closely; "
+	"lowess_t": "LOWESS smoothing",
+	"span": "Span (share of points)",
+	"robust": "Robust iterations",
+	"smoothed": "smoothed",
+	"lowess_hint": "Local linear regression. A smaller span follows the data more closely; "
 	                "robust iterations reduce the influence of outliers.",
-	                "Локальная линейная регрессия. Чем меньше окно, тем точнее кривая повторяет данные; "
-	                "робастные итерации уменьшают влияние выбросов.",
-	                "Локальна лінійна регресія. Чим менше вікно, тим точніше крива повторює дані; "
-	                "робастні ітерації зменшують вплив викидів."),
-	"added": ("Columns added to the table: ", "В таблицу добавлены столбцы: ", "До таблиці додано стовпці: "),
+	"added": "Columns added to the table: ",
 	# baseline
-	"base_t": ("Baseline correction", "Коррекция базовой линии", "Корекція базової лінії"),
-	"method": ("Method", "Метод", "Метод"),
-	"m_als": ("Asymmetric least squares", "Асимметричные наименьшие квадраты", "Асиметричні найменші квадрати"),
-	"m_poly": ("Iterative polynomial", "Итеративный полином", "Ітеративний поліном"),
-	"m_line": ("Straight line through the ends", "Прямая через концы", "Пряма через кінці"),
-	"lam": ("Smoothness 10^n, n =", "Гладкость 10^n, n =", "Гладкість 10^n, n ="),
-	"asym": ("Asymmetry p", "Асимметрия p", "Асиметрія p"),
-	"iters": ("Iterations", "Итерации", "Ітерації"),
-	"deg": ("Polynomial degree", "Степень полинома", "Степінь полінома"),
-	"baseline": ("baseline", "базовая линия", "базова лінія"),
-	"corrected": ("corrected", "скорректировано", "скориговано"),
-	"base_hint": ("The baseline is fitted under the peaks. The program adds two columns: the baseline "
+	"base_t": "Baseline correction",
+	"method": "Method",
+	"m_als": "Asymmetric least squares",
+	"m_poly": "Iterative polynomial",
+	"m_line": "Straight line through the ends",
+	"lam": "Smoothness 10^n, n =",
+	"asym": "Asymmetry p",
+	"iters": "Iterations",
+	"deg": "Polynomial degree",
+	"baseline": "baseline",
+	"corrected": "corrected",
+	"base_hint": "The baseline is fitted under the peaks. The program adds two columns: the baseline "
 	              "and the data minus the baseline.",
-	              "Базовая линия подгоняется под пиками. В таблицу добавятся два столбца: базовая линия "
-	              "и данные за вычетом базовой линии.",
-	              "Базова лінія підганяється під піками. До таблиці додадуться два стовпці: базова лінія "
-	              "і дані за вирахуванням базової лінії."),
 	# statistics
-	"stat_t": ("Statistical tests", "Статистические тесты", "Статистичні тести"),
-	"test": ("Test", "Тест", "Тест"),
-	"cols": ("Columns (select with Ctrl / Shift)", "Столбцы (выбор с Ctrl / Shift)", "Стовпці (вибір з Ctrl / Shift)"),
-	"mu0": ("Test value (mean)", "Проверяемое значение (среднее)", "Значення для перевірки (середнє)"),
-	"alt": ("Alternative", "Альтернатива", "Альтернатива"),
-	"two": ("two-sided", "двусторонняя", "двобічна"),
-	"less": ("A is less than B", "A меньше B", "A менше за B"),
-	"greater": ("A is greater than B", "A больше B", "A більше за B"),
-	"alpha": ("Significance level", "Уровень значимости", "Рівень значущості"),
-	"welch": ("Unequal variances (Welch)", "Разные дисперсии (Уэлч)", "Різні дисперсії (Велч)"),
-	"run": ("Run test", "Выполнить тест", "Виконати тест"),
-	"tonote": ("Save to a note", "Сохранить в заметку", "Зберегти в нотатку"),
-	"t_t1": ("One-sample t-test", "t-тест для одной выборки", "t-тест для однієї вибірки"),
-	"t_t2": ("Two-sample t-test", "t-тест для двух выборок", "t-тест для двох вибірок"),
-	"t_tp": ("Paired t-test", "Парный t-тест", "Парний t-тест"),
-	"t_mw": ("Mann-Whitney U test", "U-критерий Манна-Уитни", "U-критерій Манна-Вітні"),
-	"t_wx": ("Wilcoxon signed-rank test (paired)", "Критерий Вилкоксона (парный)", "Критерій Вілкоксона (парний)"),
-	"t_an": ("One-way ANOVA", "Однофакторный дисперсионный анализ (ANOVA)", "Однофакторний дисперсійний аналіз (ANOVA)"),
-	"t_kw": ("Kruskal-Wallis test", "Критерий Краскела-Уоллиса", "Критерій Краскела-Уолліса"),
-	"t_sw": ("Shapiro-Wilk normality test", "Тест нормальности Шапиро-Уилка", "Тест нормальності Шапіро-Вілка"),
-	"t_ci": ("Chi-square test of independence", "Хи-квадрат: независимость", "Хі-квадрат: незалежність"),
-	"t_cg": ("Chi-square goodness of fit", "Хи-квадрат: согласие с ожиданием", "Хі-квадрат: узгодженість із очікуванням"),
-	"h_1": ("Select one column.", "Выберите один столбец.", "Виберіть один стовпець."),
-	"h_2": ("Select two columns: the left one is A, the right one is B.",
-	        "Выберите два столбца: левый это A, правый это B.",
-	        "Виберіть два стовпці: лівий це A, правий це B."),
-	"h_n": ("Select two or more columns; each column is one group.",
-	        "Выберите два и более столбца; каждый столбец это одна группа.",
-	        "Виберіть два й більше стовпців; кожен стовпець це одна група."),
-	"h_ci": ("Select two or more columns of counts: rows are the categories, columns are the groups.",
-	         "Выберите два и более столбца с числами наблюдений: строки это категории, столбцы это группы.",
-	         "Виберіть два й більше стовпців із числом спостережень: рядки це категорії, стовпці це групи."),
-	"h_cg": ("Select the column of observed counts, and optionally the column of expected counts "
+	"stat_t": "Statistical tests",
+	"test": "Test",
+	"cols": "Columns (select with Ctrl / Shift)",
+	"mu0": "Test value (mean)",
+	"alt": "Alternative",
+	"two": "two-sided",
+	"less": "A is less than B",
+	"greater": "A is greater than B",
+	"alpha": "Significance level",
+	"welch": "Unequal variances (Welch)",
+	"run": "Run test",
+	"tonote": "Save to a note",
+	"t_t1": "One-sample t-test",
+	"t_t2": "Two-sample t-test",
+	"t_tp": "Paired t-test",
+	"t_mw": "Mann-Whitney U test",
+	"t_wx": "Wilcoxon signed-rank test (paired)",
+	"t_an": "One-way ANOVA",
+	"t_kw": "Kruskal-Wallis test",
+	"t_sw": "Shapiro-Wilk normality test",
+	"t_ci": "Chi-square test of independence",
+	"t_cg": "Chi-square goodness of fit",
+	"h_1": "Select one column.",
+	"h_2": "Select two columns: the left one is A, the right one is B.",
+	"h_n": "Select two or more columns; each column is one group.",
+	"h_ci": "Select two or more columns of counts: rows are the categories, columns are the groups.",
+	"h_cg": "Select the column of observed counts, and optionally the column of expected counts "
 	         "(without it all categories are expected to be equally frequent).",
-	         "Выберите столбец наблюдаемых чисел и, если нужно, столбец ожидаемых "
-	         "(без него ожидается одинаковая частота всех категорий).",
-	         "Виберіть стовпець спостережуваних чисел і, за потреби, стовпець очікуваних "
-	         "(без нього очікується однакова частота всіх категорій)."),
-	"need": ("Wrong number of columns selected.", "Выбрано неверное число столбцов.", "Вибрано хибну кількість стовпців."),
-	"signif": ("significant: p < %s, the null hypothesis is rejected",
-	           "значимо: p < %s, нулевая гипотеза отвергается",
-	           "значущо: p < %s, нульова гіпотеза відхиляється"),
-	"nosignif": ("not significant: p >= %s, no reason to reject the null hypothesis",
-	             "не значимо: p >= %s, оснований отвергать нулевую гипотезу нет",
-	             "не значущо: p >= %s, підстав відхиляти нульову гіпотезу немає"),
-	"result": ("Result", "Результат", "Результат"),
-	"stat": ("statistic", "статистика", "статистика"),
-	"means": ("mean", "среднее", "середнє"),
-	"sd": ("std. dev.", "ст. откл.", "ст. відх."),
-	"noscipy": ("scipy is not installed.", "scipy не установлен.", "scipy не встановлено."),
+	"need": "Wrong number of columns selected.",
+	"signif": "significant: p < %s, the null hypothesis is rejected",
+	"nosignif": "not significant: p >= %s, no reason to reject the null hypothesis",
+	"result": "Result",
+	"stat": "statistic",
+	"means": "mean",
+	"sd": "std. dev.",
+	"noscipy": "scipy is not installed.",
 	# digitizer
-	"dig_t": ("Digitizer: data from a picture", "Оцифровка: данные с картинки", "Оцифровка: дані з картинки"),
-	"open": ("Open image...", "Открыть картинку...", "Відкрити картинку..."),
-	"paste": ("Paste from clipboard", "Вставить из буфера", "Вставити з буфера"),
-	"images": ("Images", "Картинки", "Картинки"),
-	"step1": ("1. Mark two points on the X axis and two on the Y axis and type their values:",
-	          "1. Отметьте две точки на оси X и две на оси Y и введите их значения:",
-	          "1. Позначте дві точки на осі X і дві на осі Y та введіть їхні значення:"),
-	"setx1": ("X1 point", "Точка X1", "Точка X1"),
-	"setx2": ("X2 point", "Точка X2", "Точка X2"),
-	"sety1": ("Y1 point", "Точка Y1", "Точка Y1"),
-	"sety2": ("Y2 point", "Точка Y2", "Точка Y2"),
-	"logx": ("log X", "log X", "log X"),
-	"logy": ("log Y", "log Y", "log Y"),
-	"step2": ("2. Mark the data points with the mouse, or trace a curve by its colour:",
-	          "2. Отмечайте точки данных мышью или обведите кривую по цвету:",
-	          "2. Позначайте точки даних мишею або обведіть криву за кольором:"),
-	"m_cal": ("set the chosen calibration point", "поставить выбранную точку калибровки", "поставити вибрану точку калібрування"),
-	"m_pt": ("add data points", "добавлять точки данных", "додавати точки даних"),
-	"m_col": ("pick the curve colour", "выбрать цвет кривой", "вибрати колір кривої"),
-	"tol": ("Colour tolerance", "Допуск по цвету", "Допуск за кольором"),
-	"stepx": ("Step, pixels", "Шаг, пикселей", "Крок, пікселів"),
-	"trace": ("Trace the curve", "Обвести кривую", "Обвести криву"),
-	"undo": ("Remove last", "Убрать последнюю", "Прибрати останню"),
-	"clear": ("Clear points", "Очистить точки", "Очистити точки"),
-	"send": ("Send to a table", "Отправить в таблицу", "Надіслати в таблицю"),
-	"plotit": ("and plot", "и построить график", "і побудувати графік"),
-	"needcal": ("Set all four calibration points and their values first.",
-	            "Сначала задайте все четыре точки калибровки и их значения.",
-	            "Спершу задайте всі чотири точки калібрування та їхні значення."),
-	"nocolor": ("Pick the curve colour first (mode: pick the curve colour, then click on the curve).",
-	            "Сначала выберите цвет кривой (режим «выбрать цвет кривой», затем щёлкните по кривой).",
-	            "Спершу виберіть колір кривої (режим «вибрати колір кривої», потім клацніть по кривій)."),
-	"noimg": ("Open an image first.", "Сначала откройте картинку.", "Спершу відкрийте картинку."),
-	"nopoints": ("No points yet.", "Точек пока нет.", "Точок поки що немає."),
-	"found": ("points found: ", "найдено точек: ", "знайдено точок: "),
-	"zoomhint": ("Wheel: zoom. Middle button: move the image.", "Колесо: масштаб. Средняя кнопка: сдвиг картинки.",
-	             "Колесо: масштаб. Середня кнопка: зсув картинки."),
+	"dig_t": "Digitizer: data from a picture",
+	"open": "Open image...",
+	"paste": "Paste from clipboard",
+	"images": "Images",
+	"step1": "1. Mark two points on the X axis and two on the Y axis and type their values:",
+	"setx1": "X1 point",
+	"setx2": "X2 point",
+	"sety1": "Y1 point",
+	"sety2": "Y2 point",
+	"logx": "log X",
+	"logy": "log Y",
+	"step2": "2. Mark the data points with the mouse, or trace a curve by its colour:",
+	"m_cal": "set the chosen calibration point",
+	"m_pt": "add data points",
+	"m_col": "pick the curve colour",
+	"tol": "Colour tolerance",
+	"stepx": "Step, pixels",
+	"trace": "Trace the curve",
+	"undo": "Remove last",
+	"clear": "Clear points",
+	"send": "Send to a table",
+	"plotit": "and plot",
+	"needcal": "Set all four calibration points and their values first.",
+	"nocolor": "Pick the curve colour first (mode: pick the curve colour, then click on the curve).",
+	"noimg": "Open an image first.",
+	"nopoints": "No points yet.",
+	"found": "points found: ",
+	"zoomhint": "Wheel: zoom. Middle button: move the image.",
 }
-
-
-def _lang():
-	"""0 = en, 1 = ru, 2 = uk; from Language= in scidavis.ini next to the program or QSettings."""
-	try:
-		ini = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scidavis.ini")
-		if os.path.exists(ini):
-			with open(ini, encoding="utf-8", errors="replace") as f:
-				for line in f:
-					if line.startswith("Language="):
-						v = line.split("=", 1)[1].strip().lower()
-						return {"ru": 1, "uk": 2}.get(v, 0)
-		v = str(QtCore.QSettings("SciDAVis", "SciDAVis").value("General/Language", "")).strip().lower()
-		return {"ru": 1, "uk": 2}.get(v, 0)
-	except Exception:
-		pass
-	return 0
 
 
 def _is_alive(obj):
@@ -180,7 +132,7 @@ def _is_alive(obj):
 
 
 def _t(key):
-	return _S[key][_lang()]
+	return T(TEXTS[key])
 
 
 # --------------------------------------------------------------------------------------------

@@ -7,34 +7,25 @@ import scidavisPluginUi as ui
 import scidavisPlugins as sp
 
 Qt = QtCore.Qt
-T = lambda en, uk, ru: sp.tr({"en": en, "uk": uk, "ru": ru})
+T, N = sp.translator(__file__), sp.mark
 MODELS = [
-    (("Line", "Пряма", "Прямая"), "a + b*x"),
-    (("Parabola", "Парабола", "Парабола"), "a + b*x + c*x^2"),
-    (("Exponential decay", "Експоненційний спад", "Экспоненциальный спад"), "y0 + A*exp(-x/t)"),
-    (("Saturation", "Насичення", "Насыщение"), "A*(1 - exp(-x/t))"),
-    (("Power law", "Степенева", "Степенная"), "A*x^n"),
-    (("Gauss", "Гаусс", "Гаусс"), "y0 + A*exp(-(x - xc)^2/(2*w^2))"),
-    (("Lorentz", "Лоренц", "Лоренц"), "y0 + A/(1 + ((x - xc)/w)^2)"),
-    (("Damped oscillation", "Затухаючі коливання", "Затухающие колебания"), "y0 + A*exp(-x/t)*sin(2*pi*f*x + phi)"),
-    (("Michaelis-Menten", "Міхаеліса — Ментен", "Михаэлиса — Ментен"), "V*x/(K + x)"),
+    (N("Line"), "a + b*x"),
+    (N("Parabola"), "a + b*x + c*x^2"),
+    (N("Exponential decay"), "y0 + A*exp(-x/t)"),
+    (N("Saturation"), "A*(1 - exp(-x/t))"),
+    (N("Power law"), "A*x^n"),
+    (N("Gauss"), "y0 + A*exp(-(x - xc)^2/(2*w^2))"),
+    (N("Lorentz"), "y0 + A/(1 + ((x - xc)/w)^2)"),
+    (N("Damped oscillation"), "y0 + A*exp(-x/t)*sin(2*pi*f*x + phi)"),
+    (N("Michaelis-Menten"), "V*x/(K + x)"),
 ]
 
 
 PYTHON = "python"       # data of the entry "Python function" in the list of functions
-TEMPLATE = {
-    "en": """# x is an array of the data, the other arguments are the parameters (= start value)
+TEMPLATE = N("""# x is an array of the data, the other arguments are the parameters (= start value)
 def f(x, a=1, t=2):
     return a*np.exp(-x/t)
-""",
-    "uk": """# x - масив даних, решта аргументів - параметри (= початкове значення)
-def f(x, a=1, t=2):
-    return a*np.exp(-x/t)
-""",
-    "ru": """# x - массив данных, остальные аргументы - параметры (= начальное значение)
-def f(x, a=1, t=2):
-    return a*np.exp(-x/t)
-"""}
+""")
 
 
 class Progress:
@@ -52,15 +43,15 @@ class Progress:
             return
         self.last = now
         if self.box is None and now > 700:
-            self.box = QtWidgets.QProgressDialog(T("Calculating...", "Обчислення...", "Вычисление..."),
-                                                 T("Stop", "Зупинити", "Остановить"), 0, 0, self.parent)
+            self.box = QtWidgets.QProgressDialog(T("Calculating..."),
+                                                 T("Stop"), 0, 0, self.parent)
             self.box.setWindowModality(Qt.WindowModality.ApplicationModal)
             self.box.setMinimumDuration(0)
             self.box.show()
         if self.box is not None:
             QtWidgets.QApplication.processEvents()
             if self.box.wasCanceled():
-                raise pm.Cancelled(T("Stopped.", "Зупинено.", "Остановлено."))
+                raise pm.Cancelled(T("Stopped."))
 
     def close(self):
         if self.box is not None:
@@ -115,7 +106,7 @@ def guess(formula, sets):
 class FitDialog(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle(T("Fit workbench", "Майстерня підгонки", "Мастерская подгонки"))
+        self.setWindowTitle(T("Fit workbench"))
         self.resize(1080, 680)
         self.sets, self.result, self.values = [], None, {}
         self.py = None      # the applied Python function
@@ -124,13 +115,13 @@ class FitDialog(QtWidgets.QDialog):
         left = QtWidgets.QVBoxLayout()
         lay.addLayout(left, 2)
 
-        box = QtWidgets.QGroupBox(T("Data", "Дані", "Данные"))
+        box = QtWidgets.QGroupBox(T("Data"))
         form = QtWidgets.QFormLayout(box)
-        self.pick = ui.ColumnPicker(form, [("x", "X", 0), ("y", "Y", 1), ("err", T("Errors of Y", "Похибки Y", "Погрешности Y"), None)], self)
+        self.pick = ui.ColumnPicker(form, [("x", "X", 0), ("y", "Y", 1), ("err", T("Errors of Y"), None)], self)
         row = QtWidgets.QHBoxLayout()
-        self.b_add = QtWidgets.QPushButton(T("&Add one more data set", "&Додати ще один набір", "&Добавить ещё один набор"))
+        self.b_add = QtWidgets.QPushButton(T("&Add one more data set"))
         self.b_add.setObjectName("add")
-        self.b_del = QtWidgets.QPushButton(T("Clear the list", "Очистити список", "Очистить список"))
+        self.b_del = QtWidgets.QPushButton(T("Clear the list"))
         row.addWidget(self.b_add)
         row.addWidget(self.b_del)
         form.addRow(row)
@@ -139,42 +130,37 @@ class FitDialog(QtWidgets.QDialog):
         form.addRow(self.list)
         left.addWidget(box)
 
-        box = QtWidgets.QGroupBox(T("Function", "Функція", "Функция"))
+        box = QtWidgets.QGroupBox(T("Function"))
         form = QtWidgets.QFormLayout(box)
         self.model = QtWidgets.QComboBox()
         self.model.setObjectName("model")
-        for names, f in MODELS:
-            self.model.addItem(T(*names), f)
-        self.model.addItem(T("Own formula", "Власна формула", "Своя формула"), "")
+        for name, f in MODELS:
+            self.model.addItem(T(name), f)
+        self.model.addItem(T("Own formula"), "")
         self.formula = QtWidgets.QLineEdit(MODELS[0][1])
         self.formula.setObjectName("formula")
         form.addRow(self.model)
         form.addRow("y(x) =", self.formula)
         self.formula_label = form.labelForField(self.formula)
-        self.model.addItem(T("Python function", "Функція Python", "Функция Python"), PYTHON)
+        self.model.addItem(T("Python function"), PYTHON)
         self.code_box = QtWidgets.QWidget()
         v = QtWidgets.QVBoxLayout(self.code_box)
         v.setContentsMargins(0, 0, 0, 0)
-        self.code = QtWidgets.QPlainTextEdit(sp.tr(TEMPLATE))
+        self.code = QtWidgets.QPlainTextEdit(T(TEMPLATE))
         self.code.setObjectName("code")
         self.code.setFont(QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.SystemFont.FixedFont))
         self.code.setTabStopDistance(4 * self.code.fontMetrics().horizontalAdvance(" "))
         self.code.setLineWrapMode(QtWidgets.QPlainTextEdit.LineWrapMode.NoWrap)
         self.code.setMinimumHeight(130)
-        self.code.setToolTip(T(
-            "np and scipy are available. The code runs with your rights when you press \"Apply the function\" or \"Fit\".\n"
-            "For solve_ivp set rtol=1e-8: with its usual accuracy the errors of the parameters are not reliable.",
-            "Доступні np і scipy. Код виконується з вашими правами після «Застосувати функцію» або «Підігнати».\n"
-            "Для solve_ivp задайте rtol=1e-8: зі звичайною точністю похибки параметрів ненадійні.",
-            "Доступны np и scipy. Код выполняется с вашими правами после «Применить функцию» или «Подогнать».\n"
-            "Для solve_ivp задайте rtol=1e-8: с обычной точностью погрешности параметров ненадёжны."))
+        self.code.setToolTip(T("np and scipy are available. The code runs with your rights when you press \"Apply the function\" or \"Fit\".\n"
+            "For solve_ivp set rtol=1e-8: with its usual accuracy the errors of the parameters are not reliable."))
         v.addWidget(self.code)
         row = QtWidgets.QHBoxLayout()
         v.addLayout(row)
-        self.b_apply = QtWidgets.QPushButton(T("&Apply the function", "&Застосувати функцію", "&Применить функцию"))
+        self.b_apply = QtWidgets.QPushButton(T("&Apply the function"))
         self.b_apply.setObjectName("applyFunction")
-        b_open = QtWidgets.QPushButton(T("Open...", "Відкрити...", "Открыть..."))
-        b_save = QtWidgets.QPushButton(T("Save...", "Зберегти...", "Сохранить..."))
+        b_open = QtWidgets.QPushButton(T("Open..."))
+        b_save = QtWidgets.QPushButton(T("Save..."))
         for b in (self.b_apply, b_open, b_save):
             b.setAutoDefault(False)
             row.addWidget(b)
@@ -189,18 +175,16 @@ class FitDialog(QtWidgets.QDialog):
         self.params = QtWidgets.QTableWidget(0, 7)
         self.params.setObjectName("params")
         self.params.setHorizontalHeaderLabels([
-            T("Parameter", "Параметр", "Параметр"), T("Start", "Початок", "Начало"), T("Min", "Мін.", "Мин."),
-            T("Max", "Макс.", "Макс."), T("Fixed", "Сталий", "Фикс."), T("Shared", "Спільний", "Общий"),
-            T("Result", "Результат", "Результат")])
+            T("Parameter"), T("Start"), T("Min"),
+            T("Max"), T("Fixed"), T("Shared"),
+            T("Result")])
         h = self.params.horizontalHeader()
         h.setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
         h.setSectionResizeMode(6, QtWidgets.QHeaderView.ResizeMode.Stretch)
         self.params.verticalHeader().hide()
         left.addWidget(self.params, 1)
-        self.scale = QtWidgets.QCheckBox(T("Scale the errors of the parameters by √(χ²/dof)", "Множити похибки параметрів на √(χ²/dof)",
-                                           "Умножать погрешности параметров на √(χ²/dof)"))
-        self.scale.setToolTip(T("Always done when Y has no errors", "Завжди робиться, якщо Y не має похибок",
-                                "Всегда делается, если у Y нет погрешностей"))
+        self.scale = QtWidgets.QCheckBox(T("Scale the errors of the parameters by √(χ²/dof)"))
+        self.scale.setToolTip(T("Always done when Y has no errors"))
         left.addWidget(self.scale)
         self.msg = QtWidgets.QLabel()
         self.msg.setObjectName("message")
@@ -216,20 +200,20 @@ class FitDialog(QtWidgets.QDialog):
         right.addLayout(row)
         self.band = QtWidgets.QComboBox()
         self.band.setObjectName("band")
-        for k, n in (("", T("No band", "Без смуги", "Без полосы")), ("conf", T("95% confidence band", "Смуга довіри 95%", "Полоса доверия 95%")),
-                     ("pred", T("95% prediction band", "Смуга передбачення 95%", "Полоса предсказания 95%"))):
+        for k, n in (("", T("No band")), ("conf", T("95% confidence band")),
+                     ("pred", T("95% prediction band"))):
             self.band.addItem(n, k)
         self.band.setCurrentIndex(1)
         row.addWidget(self.band)
         row.addStretch()
-        self.b_fit = QtWidgets.QPushButton(T("&Fit", "&Підігнати", "&Подогнать"))
+        self.b_fit = QtWidgets.QPushButton(T("&Fit"))
         self.b_fit.setObjectName("fit")
         self.b_fit.setDefault(True)
-        self.b_out = QtWidgets.QPushButton(T("To tables and graph", "У таблиці й графік", "В таблицы и график"))
+        self.b_out = QtWidgets.QPushButton(T("To tables and graph"))
         self.b_out.setObjectName("output")
-        self.b_tex = QtWidgets.QPushButton(T("Copy LaTeX", "Копіювати LaTeX", "Копировать LaTeX"))
+        self.b_tex = QtWidgets.QPushButton(T("Copy LaTeX"))
         self.b_tex.setObjectName("latex")
-        b_close = QtWidgets.QPushButton(T("Close", "Закрити", "Закрыть"))
+        b_close = QtWidgets.QPushButton(T("Close"))
         for b in (self.b_fit, self.b_out, self.b_tex, b_close):
             b.setAutoDefault(b is self.b_fit)
             row.addWidget(b)
@@ -270,17 +254,16 @@ class FitDialog(QtWidgets.QDialog):
         for t, x, y, e in self.chosen():
             tb = sp.table(t)
             if tb is None:
-                raise ValueError(T("There is no table %s.", "Немає таблиці %s.", "Нет таблицы %s.") % t)
+                raise ValueError(T("There is no table %s.") % t)
             out.append((sp.column_values(tb, x), sp.column_values(tb, y), sp.column_values(tb, e) if e else None))
         if not out:
-            raise ValueError(T("Choose the data.", "Оберіть дані.", "Выберите данные."))
+            raise ValueError(T("Choose the data."))
         return out
 
     def data_changed(self, *_):
         self.list.setText("\n".join("%d. %s: %s(%s)%s" % (i + 1, t, y, x, " ± " + e if e else "")
                                     for i, (t, x, y, e) in enumerate(self.sets)) or
-                          T("One data set: the columns chosen above.", "Один набір: стовпці, вибрані вище.",
-                            "Один набор: столбцы, выбранные выше."))
+                          T("One data set: the columns chosen above."))
         self.values = {}
         self.fill_params()
 
@@ -329,7 +312,7 @@ class FitDialog(QtWidgets.QDialog):
         if not self.python():
             return pm.Expression(self.formula.text())
         if self.py is None:
-            raise ValueError(T("Press \"Apply the function\".", "Натисніть «Застосувати функцію».", "Нажмите «Применить функцию»."))
+            raise ValueError(T("Press \"Apply the function\"."))
         return self.py
 
     def title(self):
@@ -411,8 +394,7 @@ class FitDialog(QtWidgets.QDialog):
                 p = {"name": cell(0), "value": num(cell(1)), "min": num(cell(2)), "max": num(cell(3))}
             except ValueError:
                 if strict:
-                    raise ValueError(T("Parameter %s: a number is expected.", "Параметр %s: потрібне число.",
-                                       "Параметр %s: нужно число.") % cell(0)) from None
+                    raise ValueError(T("Parameter %s: a number is expected.") % cell(0)) from None
                 continue
             if p["value"] is None:
                 p["value"] = 1.0
@@ -459,9 +441,7 @@ class FitDialog(QtWidgets.QDialog):
             from scipy import stats
             text += "     p = %.3g" % stats.chi2.sf(r.chi2, r.dof)
         if not r.converged or r.singular:
-            text += T("\nNot reliable: the data does not determine all parameters. Fix some of them or change the start values.",
-                      "\nНенадійно: дані не визначають усіх параметрів. Зафіксуйте частину або змініть початкові значення.",
-                      "\nНенадёжно: данные не определяют всех параметров. Зафиксируйте часть или измените начальные значения.")
+            text += T("\nNot reliable: the data does not determine all parameters. Fix some of them or change the start values.")
         self.msg.setText(text)
         self.draw()
 
@@ -520,12 +500,12 @@ class FitDialog(QtWidgets.QDialog):
             lo = min(float(s["x"].min()) for s in res)
             hi = max(float(s["x"].max()) for s in res)
             res.append({"x": np.array([lo, hi]), "y": np.zeros(2), "kind": "-", "color": "#999999"})
-            panels.append({"series": res, "weight": 1, "label": T("residuals", "залишки", "остатки")})
+            panels.append({"series": res, "weight": 1, "label": T("residuals")})
         self.view.set_panels(panels)
 
     def latex(self):
         QtWidgets.QApplication.clipboard().setText(pm.latex_table(self.result, self.title()))
-        self.msg.setText(T("The LaTeX table is in the clipboard.", "Таблиця LaTeX у буфері обміну.", "Таблица LaTeX в буфере обмена."))
+        self.msg.setText(T("The LaTeX table is in the clipboard."))
 
     def output(self):
         import __main__ as M
@@ -558,8 +538,7 @@ class FitDialog(QtWidgets.QDialog):
         layer.setXTitle(self.chosen()[0][1])
         layer.setYTitle(self.chosen()[0][2])
         layer.replot()
-        self.msg.setText(T("The table %s, the curves and a graph are created.", "Створено таблицю %s, криві й графік.",
-                           "Созданы таблица %s, кривые и график.") % t.name())
+        self.msg.setText(T("The table %s, the curves and a graph are created.") % t.name())
 
 
 def show():

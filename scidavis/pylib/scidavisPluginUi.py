@@ -10,6 +10,8 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 import scidavisPlugins as sp
 
+T, N = sp.translator(), sp.mark
+
 Qt = QtCore.Qt
 COLORS = ["#1f77b4", "#d62728", "#2ca02c", "#ff7f0e", "#9467bd", "#17becf", "#8c564b", "#e377c2"]
 
@@ -227,7 +229,7 @@ class PlotView(QtWidgets.QWidget):
         return pm
 
 
-NONE = {"en": "(none)", "uk": "(немає)", "ru": "(нет)"}
+NONE = N("(none)")
 
 
 class ColumnPicker(QtCore.QObject):
@@ -241,7 +243,7 @@ class ColumnPicker(QtCore.QObject):
         self.roles = roles
         self.cb_table = QtWidgets.QComboBox()
         self.cb_table.setObjectName("table")
-        form.addRow(sp.tr({"en": "Table", "uk": "Таблиця", "ru": "Таблица"}), self.cb_table)
+        form.addRow(T("Table"), self.cb_table)
         self.cb = {}
         for key, label, _ in roles:
             self.cb[key] = QtWidgets.QComboBox()
@@ -283,7 +285,7 @@ class ColumnPicker(QtCore.QObject):
             cb.blockSignals(True)
             cb.clear()
             if default is None:
-                cb.addItem(sp.tr(NONE), None)
+                cb.addItem(T(NONE), None)
             for n in names:
                 cb.addItem(n, n)
             i = cb.findText(cur) if cur in names else (0 if default is None else min(default, len(names) - 1))

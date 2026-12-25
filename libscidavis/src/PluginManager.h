@@ -13,6 +13,7 @@
 #define PLUGINMANAGER_H
 
 #include <QDialog>
+#include <QHash>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -24,18 +25,27 @@ class QLabel;
 struct PluginActionInfo
 {
     QString id; //!< unique inside the plugin
-    QString menu; //!< "analysis" (Analysis menus of tables and graphs) or "plugins" (Plugins menu)
+    //! "analysis" (Analysis menus of tables and graphs), "plugins" (Plugins menu), "view" (View menu) or
+    //! "submenu" (the submenu of the plugin in Scripting)
+    QString menu;
     QString call; //!< function of the plugin module, e.g. "dialog.open_dialog"
     QString text, toolTip, shortcut;
+    QString icon; //!< a file of the plugin or the name of an icon of the program
+    bool checkable = false, toolBar = false;
+    bool separator = false; //!< a line above it in the submenu
 };
 
 struct PluginInfo
 {
     QString id, dir, name, version, description, author, license, minVersion, module;
+    int order = 0; //!< place of its entries in the menu; equal ones are sorted by the name
     bool enabled = true;
     bool compatible = true;
     QString error; //!< why the plugin cannot be used (bad json, too old program)
     QList<PluginActionInfo> actions;
+    QString submenu, submenuTip;
+    QHash<QString, QString> hooks; //!< event of the program -> function, see plugins/README.md
+    QString startIf; //!< setting that asks for the hook "start" when the program starts
 };
 
 namespace PluginManager {

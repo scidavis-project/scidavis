@@ -231,6 +231,8 @@ class FolderListView : public SciDAVisObject<QTreeWidget>
 
 public:
     FolderListView(const QString &name = QString());
+    //! The next press is the second one of a double click: nothing is done with it
+    void ignoreDoubleClick() { d_ignoreDouble = true; }
 
 public slots:
     void adjustColumns();
@@ -244,11 +246,13 @@ protected:
     void mousePressEvent(QMouseEvent *e) override;
     void mouseDoubleClickEvent(QMouseEvent *e) override;
     void keyPressEvent(QKeyEvent *e) override;
-    void mouseReleaseEvent(QMouseEvent *) override { mousePressed = false; };
+    void mouseReleaseEvent(QMouseEvent *) override;
     void enterEvent(QEnterEvent *) override { mousePressed = false; };
 
 signals:
     void dragItems(QList<QTreeWidgetItem *> items);
+    //! The left button was pressed and released on the item, and nothing was dragged
+    void itemReleased(QTreeWidgetItem *item);
     void dropItems(QTreeWidgetItem *dest);
     void renameItem(QTreeWidgetItem *item, int);
     void itemRenamed(QTreeWidgetItem *item, int, const QString &);
@@ -257,6 +261,7 @@ signals:
 
 private:
     bool mousePressed;
+    bool d_ignoreDouble = false;
     QPoint presspos;
 };
 

@@ -211,8 +211,61 @@ using namespace std;
 
 using namespace Qwt3D;
 
-extern "C" {
-void file_compress(const char *file, const char *mode);
+//! gzopen() for any file name (on Windows the narrow one knows only the letters of the system code page)
+static gzFile openGz(const QString &fn, const char *mode)
+{
+#ifdef Q_OS_WIN
+    return gzopen_w(reinterpret_cast<const wchar_t *>(QDir::toNativeSeparators(fn).utf16()), mode);
+#else
+    return gzopen(QFile::encodeName(fn).constData(), mode);
+#endif
+}
+
+//! Puts the finished file fn.new in the place of fn; the old one becomes fn~. If that fails, fn is as before.
+static bool replaceWithNew(const QString &fn)
+{
+    const QString fresh = fn + ".new", backup = fn + "~";
+#ifdef Q_OS_WIN
+    // Windows has no atomic rename over a file: between the two renames only fn~ exists
+    const bool had = QFile::exists(fn);
+    if (had && ((QFile::exists(backup) && !QFile::remove(backup)) || !QFile::rename(fn, backup)))
+        return false;
+    if (QFile::rename(fresh, fn))
+        return true;
+    if (had)
+        QFile::rename(backup, fn);
+    return false;
+#else
+    // we want to atomically replace existing files, so we can't use QFile::rename()
+    return (!QFile::exists(fn) || rename(QFile::encodeName(fn), QFile::encodeName(backup)) == 0)
+            && rename(QFile::encodeName(fresh), QFile::encodeName(fn)) == 0;
+#endif
+}
+
+static bool compressFile(const QString &from, const QString &to)
+{
+    QFile in(from);
+    if (!in.open(QIODevice::ReadOnly))
+        return false;
+    gzFile out = openGz(to + ".new", "wb9");
+    if (!out)
+        return false;
+    bool ok = true;
+    while (ok && !in.atEnd()) {
+        const QByteArray part = in.read(1 << 20);
+        ok = !part.isEmpty() && gzwrite(out, part.constData(), unsigned(part.size())) == int(part.size());
+    }
+    ok = gzclose(out) == Z_OK && ok; // the last part is written here
+    if (ok && replaceWithNew(to))
+        return true;
+    QFile::remove(to + ".new");
+    return false;
+}
+
+//! A sub-window of a plugin: not a window of the project, but it has a line in the explorer.
+static bool isPluginWindow(QMdiSubWindow *w)
+{
+    return w && !w->inherits("MyWidget") && !w->property("explorerType").toString().isEmpty();
 }
 
 ApplicationWindow::ApplicationWindow()
@@ -336,8 +389,8 @@ ApplicationWindow::ApplicationWindow()
     logWindow.hide();
 
 #ifdef SCRIPTING_CONSOLE
-    // the IPython console tells the project windows apart by this (see scidavisIPython.py, _owner)
-    setProperty("ipythonOwner", QString::number(reinterpret_cast<quintptr>(this)));
+    // plugins tell the windows of the program apart by this (scidavisPlugins.window())
+    setProperty("windowId", QString::number(reinterpret_cast<quintptr>(this)));
     consoleWindow.setObjectName("consoleWindow"); // this is needed for QMainWindow::restoreState()
     consoleWindow.setWindowTitle(tr("Scripting Console"));
     addDockWidget(Qt::TopDockWidgetArea, &consoleWindow);
@@ -365,11 +418,9 @@ ApplicationWindow::ApplicationWindow()
     initPlot3DToolBar();
     initMainMenu();
 #ifdef SCRIPTING_PYTHON
-    if (ipythonPanelAction && getSettings().value("/General/HelperPanel", false).toBool())
-        QTimer::singleShot(1200, this, [this]() {
-            if (!ipythonPanelVisible())
-                toggleIPythonPanel();
-        });
+    for (const PluginInfo &p : std::as_const(d_plugins))
+        if (!p.startIf.isEmpty() && p.hooks.contains("start") && getSettings().value(p.startIf).toBool())
+            QTimer::singleShot(1200, this, [this]() { runPluginHook("start"); });
 #endif
 
     d_workspace.setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
@@ -397,13 +448,22 @@ ApplicationWindow::ApplicationWindow()
     QTimer::singleShot(0, this, [this]() { d_started = true; });
     connect(&lv, SIGNAL(itemDoubleClicked(QTreeWidgetItem *, int)), this,
             SLOT(folderItemDoubleClicked(QTreeWidgetItem *, int)));
-    // windows are tabs: one click on a window in the explorer shows it (folders still need a double click)
+    // one click on a folder opens it, as in the tree beside the list
+    connect(&lv, &FolderListView::itemReleased, this, [this](QTreeWidgetItem *it) {
+        if (it->type() != FolderListItem::FolderType
+            || (QApplication::keyboardModifiers() & (Qt::ControlModifier | Qt::ShiftModifier)))
+            return;
+        lv.ignoreDoubleClick(); // it would come to the list of the folder that is opened
+        FolderListItem *item = ((FolderListItem *)it)->folder()->folderListItem();
+        // not now: the list is made anew
+        QTimer::singleShot(0, this, [this, item]() { folders.setCurrentItem(item); });
+    });
+    // windows are tabs: one click on a window in the explorer shows it
     connect(&lv, &QTreeWidget::itemPressed, this, [this](QTreeWidgetItem *it, int) {
-        if (it && it == ipythonItem && ipythonTab
-            && (QApplication::mouseButtons() & Qt::LeftButton)) {
-            QTimer::singleShot(120, this, [this]() {
-                if (ipythonTab)
-                    d_workspace.setActiveSubWindow(ipythonTab);
+        if (d_pluginItems.contains(it) && (QApplication::mouseButtons() & Qt::LeftButton)) {
+            QTimer::singleShot(120, this, [this, w = d_pluginItems.value(it)]() {
+                if (w)
+                    makeActive(w);
             });
             return;
         }
@@ -559,10 +619,7 @@ void ApplicationWindow::initToolBars()
     edit_tools->addAction(actionCopySelection);
     edit_tools->addAction(actionPasteSelection);
     edit_tools->addAction(actionClearSelection);
-#ifdef SCRIPTING_PYTHON
-    if (ipythonPanelAction)
-        edit_tools->addAction(ipythonPanelAction);
-#endif
+    addPluginPlace(edit_tools, "toolbar");
 
     graph_tools = new QToolBar(tr("Graph"), this);
     graph_tools->setObjectName("graph_tools"); // this is needed for QMainWindow::restoreState()
@@ -823,6 +880,7 @@ QString ApplicationWindow::localizedDateTime(const QDateTime &dt)
 void ApplicationWindow::insertTranslatedStrings()
 {
     s_dateLanguage = appLanguage;
+    qApp->setProperty("scidavisLanguage", appLanguage);
     if (projectname == "untitled") { // the root folder of a new project: its name is translated too
         Folder *root = projectFolder();
         if (root && root->folderListItem()) {
@@ -996,10 +1054,7 @@ void ApplicationWindow::initMainMenu()
 #ifdef SCRIPTING_CONSOLE
     view->addAction(actionShowConsole);
 #endif
-#ifdef SCRIPTING_PYTHON
-    if (ipythonPanelAction)
-        view->addAction(ipythonPanelAction);
-#endif
+    addPluginPlace(view, "view");
 
     graph = new QMenu(this);
     graph->setFont(appFont);
@@ -1087,7 +1142,7 @@ void ApplicationWindow::initMainMenu()
     calcul->addAction(actionInterpolate);
     calcul->addAction(actionFFT);
     calcul->addSeparator();
-    addDataTools(calcul);
+    addPluginActions(calcul);
 
     d_quick_fit_menu = new QMenu(this);
     d_quick_fit_menu->setTitle(tr("&Quick Fit"));
@@ -1241,7 +1296,7 @@ void ApplicationWindow::initTableAnalysisMenu()
     dataMenu->addSeparator();
     dataMenu->addAction(actionFFT);
     dataMenu->addSeparator();
-    addDataTools(dataMenu);
+    addPluginActions(dataMenu);
     dataMenu->addAction(actionCorrelate);
     dataMenu->addAction(actionAutoCorrelate);
     dataMenu->addSeparator();
@@ -1265,8 +1320,8 @@ void ApplicationWindow::customMenu(MyWidget *w)
     scriptingMenu->addAction(actionScriptingLang);
 #endif
     scriptingMenu->addAction(actionRestartScripting);
-    if (ipythonMenu)
-        scriptingMenu->addMenu(ipythonMenu);
+    for (QMenu *m : std::as_const(d_pluginMenus))
+        scriptingMenu->addMenu(m);
     if (pluginsMenu)
         scriptingMenu->addMenu(pluginsMenu);
     scriptingMenu->addAction(actionJournal);
@@ -2961,7 +3016,15 @@ void ApplicationWindow::initNote(Note *m, const QString &caption)
 
     d_workspace.addSubWindow(m);
     if (CodeEdit *se = qobject_cast<CodeEdit *>(m->textWidget()))
-        connect(se, &CodeEdit::ipythonRequested, this, &ApplicationWindow::runInIPython);
+    {
+        connect(se, &CodeEdit::ipythonRequested, this, &ApplicationWindow::sendCodeToConsole);
+        connect(se, &CodeEdit::consoleRunRequested, this, &ApplicationWindow::runNoteInConsole);
+    }
+#ifdef SCRIPTING_PYTHON
+    m->setConsoleAvailable(hasPluginHook("run_code"));
+    connect(m, &Note::chooseConsolePython, this, [this]() { runPluginHook("choose"); });
+    connect(m, &Note::stopConsoleRuns, this, [this]() { runPluginHook("stop_code"); });
+#endif
     m->setWindowTitle(name);
     m->setName(name);
     m->setNoteName(name);
@@ -3217,17 +3280,18 @@ void ApplicationWindow::updateMainTitle()
 
 void ApplicationWindow::windowActivated(QMdiSubWindow *w)
 {
-    if (w && w == ipythonTab) {
+    if (isPluginWindow(w)) {
+        markInList(w);
         if (tabbedWindows && !w->isMaximized() && !w->isHidden())
             w->showMaximized(); // like every other tab
         return;
     }
-    if (!w || !w->inherits("MyWidget"))
+    if (!w || !w->inherits("MyWidget") || d_changingFolder)
         return;
     QTimer::singleShot(0, this, SLOT(updateMainTitle()));
+    markInList(w);
 
-    if (tabbedWindows && !w->isMaximized() && !w->isHidden())
-        w->showMaximized(); // a tab fills the whole work area
+    selectTabOf(w); // a tab fills the whole work area
     customToolBars((MyWidget *)w);
     customMenu((MyWidget *)w);
     d_selection_timer->start();
@@ -3822,14 +3886,10 @@ void ApplicationWindow::open()
         QString fn = open_dialog->selectedFiles()[0];
         QFileInfo fi(fn);
 
-        if (projectname != "untitled") {
-            QFileInfo fi(projectname);
-            QString pn = fi.absolutePath();
-            if (fn == pn) {
-                QMessageBox::warning(this, tr("File opening error"),
-                                     tr("The file: <b>%1</b> is the current file!").arg(fn));
-                return;
-            }
+        if (isCurrentFile(fn)) {
+            QMessageBox::warning(this, tr("File opening error"),
+                                 tr("The file: <b>%1</b> is the current file!").arg(fn));
+            return;
         }
 
         if (fn.endsWith(".sciprj", Qt::CaseInsensitive)
@@ -3860,7 +3920,7 @@ void ApplicationWindow::open()
                     || fn.endsWith(".opj", Qt::CaseInsensitive)
                     || fn.endsWith(".ogg", Qt::CaseInsensitive)
                     || fn.endsWith(".org", Qt::CaseInsensitive))
-                    this->close();
+                    closeAfter(a);
             }
         } else {
             QMessageBox::critical(this, tr("File opening error"),
@@ -3946,14 +4006,10 @@ void ApplicationWindow::openRecentProject()
         return;
     }
 
-    if (projectname != "untitled") {
-        QFileInfo fi(projectname);
-        QString pn = fi.absolutePath();
-        if (fn == pn) {
-            QMessageBox::warning(this, tr("File opening error"),
-                                 tr("The file: <p><b> %1 </b><p> is the current file!").arg(fn));
-            return;
-        }
+    if (isCurrentFile(fn)) {
+        QMessageBox::warning(this, tr("File opening error"),
+                             tr("The file: <p><b> %1 </b><p> is the current file!").arg(fn));
+        return;
     }
 
     if (!fn.isEmpty()) {
@@ -3969,7 +4025,7 @@ void ApplicationWindow::openRecentProject()
                 || fn.endsWith(".opj", Qt::CaseInsensitive)
                 || fn.endsWith(".ogg", Qt::CaseInsensitive)
                 || fn.endsWith(".org", Qt::CaseInsensitive)))
-            this->close();
+            closeAfter(a);
     }
 }
 
@@ -3979,7 +4035,7 @@ QFile *ApplicationWindow::openCompressedFile(const QString &fn)
     char buf[16384];
     int len, err;
 
-    gzFile in = gzopen(QFile::encodeName(fn).constData(), "rb");
+    gzFile in = openGz(fn, "rb");
     if (!in) {
         QMessageBox::critical(this, tr("File opening error"), tr("zlib can't open %1.").arg(fn));
         return 0;
@@ -4314,7 +4370,7 @@ bool ApplicationWindow::loadProject(const QString &fn)
     blockSignals(false);
     renamedTables.clear();
 
-    show();
+    showPainted(isMaximized());
     executeNotes();
     savedProject();
 
@@ -4366,12 +4422,6 @@ bool ApplicationWindow::eventFilter(QObject *obj, QEvent *e)
             sw->setWindowState((sw->windowState() & ~Qt::WindowMinimized) | Qt::WindowMaximized);
             inTabFix = false;
         }
-    }
-    if (obj == ipythonTab && e->type() == QEvent::Close) {
-        // keep the console (and its variables), just remove the tab
-        e->ignore();
-        QTimer::singleShot(0, this, SLOT(dropIPythonTab()));
-        return true;
     }
     if (obj == consoleInput && e->type() == QEvent::KeyPress && !consoleHistory.isEmpty()) {
         const int key = static_cast<QKeyEvent *>(e)->key();
@@ -4507,183 +4557,63 @@ void ApplicationWindow::showScriptingLangDialog()
     d->activateWindow();
 }
 
-void ApplicationWindow::dropIPythonTab()
+//! The lines of the plugin windows in the explorer; a plugin calls it when it adds or removes a window.
+void ApplicationWindow::syncPluginItems()
 {
-    if (!ipythonTab)
-        return;
-    if (QWidget *w = ipythonTab->widget()) {
-        ipythonTab->setWidget(nullptr);
-        w->setParent(nullptr);
-        w->hide();
-    }
-    d_workspace.removeSubWindow(ipythonTab);
-    delete ipythonTab;
-    ipythonTab = nullptr;
-    syncIPythonItem();
-}
-
-//! The IPython console shown as a tab is not a project window; it gets its own line in the explorer.
-void ApplicationWindow::syncIPythonItem()
-{
-    if (ipythonTab && !ipythonItem) {
-        ipythonItem = new QTreeWidgetItem(&lv, QTreeWidgetItem::UserType + 9);
-        ipythonItem->setText(0, tr("IPython"));
-        ipythonItem->setText(1, tr("Console"));
-        ipythonItem->setFlags(ipythonItem->flags() & ~(Qt::ItemIsDragEnabled | Qt::ItemIsDropEnabled
-                                                     | Qt::ItemIsEditable));
-    } else if (!ipythonTab && ipythonItem) {
-        delete ipythonItem;
-        ipythonItem = nullptr;
+    qDeleteAll(d_pluginItems.keys());
+    d_pluginItems.clear();
+    for (QMdiSubWindow *w : d_workspace.subWindowList()) {
+        if (!isPluginWindow(w))
+            continue;
+        auto *it = new QTreeWidgetItem(&lv, QTreeWidgetItem::UserType + 9);
+        it->setText(0, w->windowTitle());
+        it->setText(1, w->property("explorerType").toString());
+        it->setFlags(it->flags() & ~(Qt::ItemIsDragEnabled | Qt::ItemIsDropEnabled | Qt::ItemIsEditable));
+        d_pluginItems.insert(it, w);
     }
 }
 
-//! Value of a one-line Python expression of scidavisIPython (invalid if the console was never started:
-//! the module is not imported then, and it is not imported here)
-static QVariant ipythonCall(ApplicationWindow *app, ScriptingEnv *env, const QString &expr)
+void ApplicationWindow::noteRunOutput(int id, const QString &text)
 {
-    const QString code = "(__import__('sys').modules['scidavisIPython']." + expr
-            + " if 'scidavisIPython' in __import__('sys').modules else None)";
-    Script *s = env->newScript(code, app, "<ipython>");
-    if (!s)
-        return QVariant();
-    s->setEmitErrors(false);
-    const QVariant v = s->eval();
-    delete s;
-    return v;
+    CodeEdit::consoleOutput(id, text);
 }
 
-//! The console remembers for which project window each command was typed; this is the key
-static QString ipythonOwner(ApplicationWindow *app)
+void ApplicationWindow::noteRunFinished(int id, bool ok)
 {
-    return QString::number(reinterpret_cast<quintptr>(app));
+    CodeEdit::consoleFinished(id, ok);
 }
 
-int ApplicationWindow::ipythonPendingCount()
+//! A text as a Python literal: base64, so quotes and line breaks need no escaping
+static QString pythonData(const QString &text)
 {
-    if (scriptEnv->objectName() != "Python")
-        return 0;
-    return ipythonCall(this, scriptEnv, "pending_count('" + ipythonOwner(this) + "')").toInt();
+    return "'" + QString::fromLatin1(text.toUtf8().toBase64()) + "'";
 }
 
-int ApplicationWindow::syncIPythonNote()
+void ApplicationWindow::runNoteInConsole(int id, const QString &code)
 {
-    if (scriptEnv->objectName() != "Python")
-        return 0;
-    const int n = ipythonPendingCount();
-    if (n <= 0)
-        return 0;
-
-    // the session note: the one used before, else the one with the standard name; a window of another
-    // kind (table, graph) with that name is not touched, the next free name is used
-    const QString base = "IPython_session";
-    Note *note = ipythonNote;
-    QString name = base;
-    for (int i = 2; !note; ++i) {
-        MyWidget *w = nullptr; // (window(name) returns the last window when the name is not found)
-        foreach (MyWidget *cand, windowsList()) {
-            if (cand && cand->name() == name) {
-                w = cand;
-                break;
-            }
-        }
-        if (!w)
-            break;
-        note = qobject_cast<Note *>(w);
-        if (!note)
-            name = base + "_" + QString::number(i);
-    }
-    const bool fresh = !note || note->text().trimmed().isEmpty();
-    const QString add = ipythonCall(this, scriptEnv,
-                                    "take_addition('" + ipythonOwner(this) + "', " + (fresh ? "True" : "False") + ")")
-                                .toString();
-    if (add.isEmpty())
-        return 0;
-    if (!note) {
-        // a new note must not take over the work area: the window the user works in stays active
-        QMdiSubWindow *prev = d_workspace.activeSubWindow();
-        note = newNote(name);
-        if (prev && prev != note)
-            d_workspace.setActiveSubWindow(prev);
-    }
-    ipythonNote = note;
-    note->setText(fresh ? add : note->text().trimmed() + "\n\n" + add);
-    modifiedProject();
-    return n;
-}
-
-void ApplicationWindow::saveIPythonSessionToNote()
-{
-    if (!syncIPythonNote())
-        QMessageBox::information(this, tr("IPython Console"), tr("There are no new commands to save."));
-}
-
-bool ApplicationWindow::askKeepIPythonSession()
-{
-    const int n = ipythonPendingCount();
-    if (n <= 0)
-        return true;
-    QMessageBox box(QMessageBox::Question, tr("IPython Console"),
-                    tr("The IPython console has %n command(s) that are not in the project.", "", n) + "\n\n"
-                            + tr("Keep them in the note \"%1\"? (They stay in the console history file "
-                                 "in any case.)")
-                                      .arg("IPython_session"),
-                    QMessageBox::NoButton, this);
-    QPushButton *keep = box.addButton(tr("Keep in the note"), QMessageBox::YesRole);
-    QPushButton *drop = box.addButton(tr("Do not keep"), QMessageBox::NoRole);
-    box.addButton(QMessageBox::Cancel);
-    box.setDefaultButton(keep);
-    box.exec();
-    if (box.clickedButton() == keep) {
-        syncIPythonNote();
-        return true;
-    }
-    return box.clickedButton() == drop;
-}
-
-void ApplicationWindow::runInIPython(const QString &code)
-{
-    if (!ipythonWidget || !ipythonWidget->isVisible())
-        openIPythonConsole(ipythonMode);
-    if (!ipythonWidget)
-        return;
-    // the text goes through base64, so quotes and line breaks need no escaping
-    const QString b64 = QString::fromLatin1(code.toUtf8().toBase64());
-    Script *s = scriptEnv->newScript("import scidavisIPython\nscidavisIPython.run_b64('" + b64 + "')", this,
-                                     "<ipython>");
-    if (!s)
-        return;
-    s->setEmitErrors(true);
-    connect(s, &Script::error, this, [this](const QString &msg, const QString &, int) {
-        QMessageBox::critical(this, tr("IPython Console"), msg);
-    });
-    s->exec();
-    delete s;
-}
-
-void ApplicationWindow::translateDataTools()
-{
-    if (!actionToolStats)
-        return;
-    actionToolStats->setText(tr("Statistical &tests..."));
-    actionToolLowess->setText(tr("&LOWESS smoothing..."));
-    actionToolBaseline->setText(tr("&Baseline correction..."));
-    actionToolDigitizer->setText(tr("Digitize &image..."));
-    actionToolDigitizer->setToolTip(tr("Read the data points of a graph from a picture"));
-}
-
-void ApplicationWindow::addDataTools(QMenu *menu)
-{
-    if (actionToolStats) {
-        menu->addAction(actionToolStats);
-        menu->addAction(actionToolLowess);
-        menu->addAction(actionToolBaseline);
-        menu->addAction(actionToolDigitizer);
-    }
-    if (!actionManagePlugins) {
-        if (actionToolStats)
-            menu->addSeparator();
+    auto fail = [id](const QString &why) {
+        CodeEdit::consoleOutput(id, why);
+        CodeEdit::consoleFinished(id, false);
+    };
+    if (!hasPluginHook("run_code")) {
+        fail(tr("The IPython console is not available: it is a plugin (Scripting > Plugins > Manage plugins)."));
         return;
     }
+    QString error;
+    runPluginHook("run_code", { QString::number(id), pythonData(code) }, &error);
+    if (!error.isEmpty())
+        fail(error);
+}
+
+void ApplicationWindow::sendCodeToConsole(const QString &code)
+{
+    runPluginHook("send_code", { pythonData(code) });
+}
+
+void ApplicationWindow::addPluginActions(QMenu *menu)
+{
+    if (!actionManagePlugins)
+        return;
     // plugin entries go before this separator; loadPlugins() replaces them when plugins change
     QAction *sep = menu->addSeparator();
     d_pluginAnchors.erase(std::remove_if(d_pluginAnchors.begin(), d_pluginAnchors.end(),
@@ -4704,26 +4634,69 @@ void ApplicationWindow::loadPlugins()
     pluginsMenu->setTitle(tr("&Plugins"));
     for (const PluginAnchor &a : std::as_const(d_pluginAnchors))
         if (a.menu)
-            for (QAction *old : std::as_const(d_pluginActions))
-                a.menu->removeAction(old);
-    qDeleteAll(d_pluginActions);
+            for (QAction *act : std::as_const(d_pluginActions))
+                a.menu->removeAction(act);
+    // the actions of the plugins that stay are kept, with their marks and places
+    QHash<QString, QAction *> before;
+    for (QAction *a : std::as_const(d_pluginActions))
+        before.insert(a->objectName(), a);
     d_pluginActions.clear();
 
     const QStringList disabled = getSettings().value("/Plugins/Disabled").toStringList();
     const QString lang = appLanguage.isEmpty() ? QString("en") : appLanguage.section('_', 0, 0);
-    for (const PluginInfo &p : PluginManager::scan(lang, disabled)) {
-        if (!p.enabled || !p.compatible)
-            continue;
+    QList<PluginInfo> plugins = PluginManager::scan(lang, disabled);
+    std::stable_sort(plugins.begin(), plugins.end(),
+                     [](const PluginInfo &a, const PluginInfo &b) { return a.order < b.order; });
+    plugins.removeIf([](const PluginInfo &p) { return !p.enabled || !p.compatible; });
+    QHash<QString, QMenu *> menusBefore = d_pluginMenus;
+    for (const PluginInfo &old : std::as_const(d_plugins))
+        if (std::none_of(plugins.cbegin(), plugins.cend(), [&old](const PluginInfo &p) { return p.id == old.id; }))
+            callPluginHook(old, "unload");
+    d_plugins = plugins;
+    d_pluginMenus.clear();
+    for (const PluginInfo &p : std::as_const(plugins)) {
+        QMenu *menu = nullptr;
+        if (!p.submenu.isEmpty()) {
+            menu = menusBefore.take(p.id);
+            if (!menu) {
+                menu = new QMenu(this);
+                menu->setToolTipsVisible(true);
+                for (QObject *o : pluginsMenu->menuAction()->associatedObjects())
+                    if (auto *m = qobject_cast<QMenu *>(o)) // Scripting, if the menus are already there
+                        m->insertMenu(pluginsMenu->menuAction(), menu);
+            }
+            d_pluginMenus.insert(p.id, menu);
+            menu->setTitle(p.submenu);
+            menu->setToolTip(p.submenuTip);
+            menu->clear();
+        }
         for (const PluginActionInfo &ai : p.actions) {
-            auto *a = new QAction(ai.text, this);
-            a->setObjectName("plugin_" + p.id + "_" + ai.id);
+            const QString name = "plugin_" + p.id + "_" + ai.id, id = p.id;
+            QAction *a = before.take(name);
+            if (!a) {
+                a = new QAction(this);
+                a->setObjectName(name);
+                connect(a, &QAction::triggered, this,
+                        [this, id, a]() { runPlugin(id, a->property("pluginCall").toString()); });
+            }
+            a->setText(ai.text);
+            a->setProperty("pluginCall", ai.call);
+            a->setCheckable(ai.checkable);
+            a->setProperty("pluginToolBar", ai.toolBar);
+            if (!ai.icon.isEmpty()) {
+                a->setIcon(themeIcon(QFile::exists(p.dir + "/" + ai.icon) ? p.dir + "/" + ai.icon : ai.icon));
+                a->setIconVisibleInMenu(false);
+            }
             a->setToolTip(ai.toolTip.isEmpty() ? p.description : ai.toolTip);
             a->setStatusTip(a->toolTip());
-            a->setProperty("pluginMenu", ai.menu == "analysis" ? "analysis" : "plugins");
+            a->setProperty("pluginMenu", ai.menu);
+            if (menu && ai.menu == "submenu") {
+                if (ai.separator)
+                    menu->addSeparator();
+                menu->addAction(a);
+            }
             if (!ai.shortcut.isEmpty())
                 a->setShortcut(QKeySequence(ai.shortcut));
-            const QString id = p.id, call = ai.call;
-            connect(a, &QAction::triggered, this, [this, id, call]() { runPlugin(id, call); });
             d_pluginActions << a;
             if (!ai.shortcut.isEmpty())
                 addAction(a); // the shortcut works whatever menu is shown
@@ -4734,7 +4707,90 @@ void ApplicationWindow::loadPlugins()
             for (QAction *act : std::as_const(d_pluginActions))
                 if (act->property("pluginMenu").toString() == "analysis")
                     a.menu->insertAction(a.before, act);
+    qDeleteAll(before);
+    qDeleteAll(menusBefore);
+    placePluginActions();
     fillPluginsMenu();
+    for (MyWidget *w : windowsList())
+        if (Note *n = qobject_cast<Note *>(w))
+            n->setConsoleAvailable(hasPluginHook("run_code"));
+}
+
+//! The View menu ("view") and the toolbar ("toolbar"), where plugins can have entries at the end
+void ApplicationWindow::addPluginPlace(QWidget *place, const QString &kind)
+{
+    place->setProperty("pluginPlace", kind);
+    d_pluginPlaces.append(place);
+    placePluginActions();
+}
+
+void ApplicationWindow::placePluginActions()
+{
+    for (const QPointer<QWidget> &place : std::as_const(d_pluginPlaces)) {
+        if (!place)
+            continue;
+        const bool bar = place->property("pluginPlace").toString() == "toolbar";
+        for (QAction *a : std::as_const(d_pluginActions))
+            if ((bar ? a->property("pluginToolBar").toBool() : a->property("pluginMenu").toString() == "view")
+                && !place->actions().contains(a))
+                place->addAction(a);
+    }
+}
+
+bool ApplicationWindow::hasPluginHook(const QString &hook) const
+{
+    return std::any_of(d_plugins.cbegin(), d_plugins.cend(),
+                       [&hook](const PluginInfo &p) { return p.hooks.contains(hook); });
+}
+
+static QString pythonQuoted(QString v)
+{
+    return "'" + v.replace("\\", "\\\\").replace("'", "\\'") + "'";
+}
+
+//! An event of the program for a plugin that is in use. A plugin that was not used yet is not loaded for it.
+QString ApplicationWindow::callPluginHook(const PluginInfo &p, const QString &hook)
+{
+    if (!p.hooks.contains(hook) || !scriptEnv || scriptEnv->objectName() != "Python")
+        return QString();
+    Script *s = scriptEnv->newScript(QStringLiteral("__import__('scidavisPlugins').hook(%1, %2, owner='%3')")
+                                             .arg(pythonQuoted(p.id), pythonQuoted(p.hooks.value(hook)),
+                                                  property("windowId").toString()),
+                                     this, "<plugin>");
+    if (!s)
+        return QString();
+    s->setEmitErrors(false);
+    const QString answer = s->eval().toString();
+    delete s;
+    return answer;
+}
+
+//! The event for all plugins; false if one of them answered "cancel"
+bool ApplicationWindow::pluginEvent(const QString &hook)
+{
+    const QList<PluginInfo> plugins = d_plugins; // a dialog of a plugin may let the list change
+    for (const PluginInfo &p : plugins)
+        if (callPluginHook(p, hook) == "cancel")
+            return false;
+    return true;
+}
+
+//! Loads the first plugin that offers this and runs it; args are Python literals. An error is put into
+//! error or shown.
+void ApplicationWindow::runPluginHook(const QString &hook, const QStringList &args, QString *error)
+{
+    for (const PluginInfo &p : std::as_const(d_plugins))
+        if (p.hooks.contains(hook)) {
+            runPluginCode(p.id, p.hooks.value(hook), args, error);
+            return;
+        }
+}
+
+void ApplicationWindow::runPluginCode(const QString &id, const QString &call, const QStringList &args, QString *error)
+{
+    QStringList all { pythonQuoted(id), pythonQuoted(call) };
+    all << args << "owner='" + property("windowId").toString() + "'";
+    runPythonCode("__import__('scidavisPlugins').run(" + all.join(", ") + ")\n", tr("Plugins"), error);
 }
 
 void ApplicationWindow::fillPluginsMenu()
@@ -4763,12 +4819,9 @@ void ApplicationWindow::showPluginDialog()
 
 void ApplicationWindow::runPlugin(const QString &id, const QString &call)
 {
-    auto quote = [](QString v) { return v.replace("\\", "\\\\").replace("'", "\\'"); };
-    runPythonCode(QStringLiteral("__import__('scidavisPlugins').run('%1', '%2')\n").arg(quote(id), quote(call)),
-                  tr("Plugins"));
+    runPluginCode(id, call);
 }
 
-//! Runs a function of scidavisTools.py (statistics, LOWESS, baseline, digitizer)
 void ApplicationWindow::createExtras()
 {
     actionCommandPalette = new QAction(this);
@@ -4857,8 +4910,14 @@ void ApplicationWindow::showStartPage()
         if (file.endsWith(".py", Qt::CaseInsensitive)) {
             if (Note *n = newNote(QFileInfo(file).completeBaseName()))
                 n->importASCII(file);
-        } else
-            open(file);
+        } else {
+            // as File > Open: the project gets a window of its own and this one goes, or it would stay
+            // under the new one
+            saveSettings(); // the recent projects must be saved
+            ApplicationWindow *a = open(file);
+            if (a && a != this)
+                closeAfter(a);
+        }
     });
     connect(page, &WelcomePage::command, this, [this](const QString &id) {
         if (id == "open")
@@ -4880,7 +4939,8 @@ void ApplicationWindow::showPropertyPanel(bool on)
         propertyDock->setObjectName("propertyDock"); // needed for QMainWindow::restoreState()
         propertyPanel = new PlotPropertyPanel(propertyDock);
         propertyDock->setWidget(propertyPanel);
-        addDockWidget(Qt::RightDockWidgetArea, propertyDock);
+        if (!restoreDockWidget(propertyDock)) // the layout was restored before this dock existed
+            addDockWidget(Qt::RightDockWidgetArea, propertyDock);
         connect(propertyPanel, &PlotPropertyPanel::allPropertiesRequested, actionShowPlotDialog, &QAction::trigger);
         connect(propertyDock->toggleViewAction(), &QAction::toggled, actionPropertyPanel, &QAction::setChecked);
         propertyPanel->setPlot(qobject_cast<MultiLayer *>(currentWindow()));
@@ -5107,151 +5167,28 @@ void ApplicationWindow::appendToJournal(const QString &code)
     journal->setText(journal->text() + code + "\n");
 }
 
-void ApplicationWindow::runPythonTool(const QString &function)
-{
-    runPythonCode(QStringLiteral("__import__('scidavisTools').%1()\n").arg(function), tr("Data tools"));
-}
-
-void ApplicationWindow::runPythonCode(const QString &body, const QString &title)
+void ApplicationWindow::runPythonCode(const QString &body, const QString &title, QString *error)
 {
     if (scriptEnv->objectName() != "Python" && !setScriptingLang("Python")) {
-        QMessageBox::critical(this, title, tr("Scripting language \"%1\" failed to initialize.").arg("Python"));
-        return;
-    }
-    QString dir = qApp->applicationDirPath();
-    dir.replace("\\", "/");
-    dir.replace("'", "\\'");
-    const QString code = QStringLiteral("import sys\n"
-                                        "if '%1' not in sys.path: sys.path.insert(0, '%1')\n")
-                                 .arg(dir)
-            + body;
-    Script *s = scriptEnv->newScript(code, this, "<tools>");
-    if (!s)
-        return;
-    s->setEmitErrors(true);
-    connect(s, &Script::error, this, [this, title](const QString &msg, const QString &, int) {
-        QMessageBox::critical(this, title, msg);
-    });
-    s->exec();
-    delete s;
-}
-
-bool ApplicationWindow::ipythonPanelVisible()
-{
-    if (!ipythonWidget)
-        return false;
-    Script *s = scriptEnv->newScript("__import__('scidavisPanel').visible()", this, "<ipython>");
-    if (!s)
-        return false;
-    s->setEmitErrors(false);
-    const bool v = s->eval().toBool();
-    delete s;
-    return v;
-}
-
-void ApplicationWindow::toggleIPythonPanel()
-{
-    if (!ipythonWidget)
-        openIPythonConsole(ipythonMode); // the panel belongs to the console
-    if (!ipythonWidget)
-        return;
-    Script *s = scriptEnv->newScript("__import__('scidavisPanel').toggle()", this, "<ipython>");
-    if (!s)
-        return;
-    s->setEmitErrors(true);
-    connect(s, &Script::error, this, [this](const QString &msg, const QString &, int) {
-        QMessageBox::critical(this, tr("IPython Console"), msg);
-    });
-    s->exec();
-    delete s;
-}
-
-void ApplicationWindow::openIPythonConsole(int mode)
-{
-    mode = qBound(0, mode, 2);
-    ipythonMode = mode;
-    getSettings().setValue("/General/IPythonMode", mode);
-
-    if (scriptEnv->objectName() != "Python" && !setScriptingLang("Python")) {
-        QMessageBox::critical(this, tr("Scripting Error"),
-                              tr("Scripting language \"%1\" failed to initialize.").arg("Python"));
-        return;
-    }
-    QString dir = qApp->applicationDirPath();
-    dir.replace("\\", "/");
-    if (!ipythonWidget) {
-        // the Python side only builds the console widget; it is placed into a window, a tab or a
-        // dock here, so that the three modes can be switched at any time
-        Script *s = scriptEnv->newScript("import sys\nif '" + dir + "' not in sys.path: sys.path.insert(0, '"
-                                                 + dir + "')\nimport scidavisIPython\nscidavisIPython.create()",
-                                         this, "<ipython>");
-        if (!s)
-            return;
-        s->setEmitErrors(true);
-        bool failed = false;
-        connect(s, &Script::error, this, [this, &failed](const QString &msg, const QString &, int) {
-            failed = true;
-            QMessageBox::critical(this, tr("IPython Console"),
-                                  tr("Could not start the IPython console "
-                                     "(is the python folder with IPython and qtconsole present?):\n%1")
-                                          .arg(msg));
-        });
-        s->exec();
-        if (!failed) {
-            s->setCode("scidavisIPython.address()");
-            const QVariant addr = s->eval();
-            if (addr.isValid())
-                ipythonWidget = reinterpret_cast<QWidget *>(addr.toString().toULongLong());
-        }
-        delete s;
-        if (!ipythonWidget)
-            return;
-    }
-    QWidget *w = ipythonWidget;
-
-    // take the console out of whatever holds it now
-    if (ipythonDock && ipythonDock->widget() == w)
-        ipythonDock->setWidget(nullptr);
-    if (mode != 1 && ipythonTab)
-        dropIPythonTab();
-
-    if (mode == 1) {
-        if (ipythonDock)
-            ipythonDock->hide();
-        if (!ipythonTab) {
-            ipythonTab = new QMdiSubWindow;
-            ipythonTab->setAttribute(Qt::WA_DeleteOnClose, false);
-            ipythonTab->installEventFilter(this); // closing only hides it
-            d_workspace.addSubWindow(ipythonTab);
-        }
-        ipythonTab->setWindowTitle(tr("IPython"));
-        ipythonTab->setWidget(w);
-        w->show();
-        ipythonTab->show();
-        if (tabbedWindows)
-            ipythonTab->showMaximized();
+        const QString why = tr("Scripting language \"%1\" failed to initialize.").arg("Python");
+        if (error)
+            *error = why;
         else
-            ipythonTab->resize(800, 500);
-        d_workspace.setActiveSubWindow(ipythonTab);
-        syncIPythonItem();
-    } else {
-        if (!ipythonDock) {
-            ipythonDock = new QDockWidget(tr("IPython"), this);
-            ipythonDock->setObjectName("ipythonDock");
-            addDockWidget(Qt::BottomDockWidgetArea, ipythonDock);
-        }
-        ipythonDock->setWidget(w);
-        w->show();
-        ipythonDock->setFloating(mode == 0);
-        if (mode == 0) {
-            ipythonDock->resize(900, 600);
-            const QPoint c = geometry().center();
-            ipythonDock->move(c.x() - 450, c.y() - 300);
-        }
-        ipythonDock->show();
-        ipythonDock->raise();
+            QMessageBox::critical(this, title, why);
+        return;
     }
-    w->setFocus();
+    Script *s = scriptEnv->newScript(body, this, "<tools>");
+    if (!s)
+        return;
+    s->setEmitErrors(true);
+    connect(s, &Script::error, this, [this, title, error](const QString &msg, const QString &, int) {
+        if (error)
+            *error = msg;
+        else
+            QMessageBox::critical(this, title, msg);
+    });
+    s->exec();
+    delete s;
 }
 
 void ApplicationWindow::restartScriptingEnv()
@@ -6343,23 +6280,13 @@ bool ApplicationWindow::saveProject()
         || projectname.endsWith(".ogw", Qt::CaseInsensitive)
         || projectname.endsWith(".ogg", Qt::CaseInsensitive)
         || projectname.endsWith(".org", Qt::CaseInsensitive)) {
-        saveProjectAs();
-        return false;
+        return saveProjectAs();
     }
 
-    bool compress = false;
-    QString fn = projectname;
-    if (fn.endsWith(".gz")) {
-        fn = fn.left(fn.length() - 3);
-        compress = true;
-    }
+    pluginEvent("before_save"); // what was typed in the console goes into the project
 
-    syncIPythonNote(); // what was typed in the IPython console goes into the project
-
-    saveFolder(projectFolder(), fn);
-
-    if (compress)
-        file_compress(QFile::encodeName(fn).constData(), "wb9");
+    if (!saveFolder(projectFolder(), projectname))
+        return false; // the project stays "not saved": closing the window asks again
 
     updateMainTitle();
     savedProject();
@@ -6377,7 +6304,7 @@ bool ApplicationWindow::saveProject()
     return true;
 }
 
-void ApplicationWindow::saveProjectAs()
+bool ApplicationWindow::saveProjectAs()
 {
     QString filter = tr("SciDAVis project") + " (*.sciprj);;";
     filter += tr("Compressed SciDAVis project") + " (*.sciprj.gz)";
@@ -6385,29 +6312,33 @@ void ApplicationWindow::saveProjectAs()
     QString selectedFilter;
     QString fn = QFileDialog::getSaveFileName(this, tr("Save Project As"), workingDir, filter,
                                               &selectedFilter);
-    if (!fn.isEmpty()) {
-        QFileInfo fi(fn);
-        workingDir = fi.absolutePath();
-        QString baseName = fi.fileName();
-        if (!baseName.endsWith(".sciprj") && !baseName.endsWith(".sciprj.gz")) {
-            fn.append(".sciprj");
-            if (selectedFilter.contains(".gz"))
-                fn.append(".gz");
-        }
-        projectname = fn;
-
-        if (saveProject()) {
-            recentProjects.removeAll(fn);
-            recentProjects.push_front(fn);
-            updateRecentProjectsList();
-
-            QFileInfo fi(fn);
-            QString baseName = fi.baseName();
-            FolderListItem *item = (FolderListItem *)folders.topLevelItem(0);
-            item->setText(0, baseName);
-            item->folder()->setName(baseName);
-        }
+    if (fn.isEmpty())
+        return false;
+    QFileInfo fi(fn);
+    workingDir = fi.absolutePath();
+    QString baseName = fi.fileName();
+    if (!baseName.endsWith(".sciprj") && !baseName.endsWith(".sciprj.gz")) {
+        fn.append(".sciprj");
+        if (selectedFilter.contains(".gz"))
+            fn.append(".gz");
     }
+    const QString before = projectname;
+    projectname = fn;
+
+    if (!saveProject()) {
+        projectname = before;
+        return false;
+    }
+    recentProjects.removeAll(fn);
+    recentProjects.push_front(fn);
+    updateRecentProjectsList();
+
+    fi = QFileInfo(fn);
+    baseName = fi.baseName();
+    FolderListItem *item = (FolderListItem *)folders.topLevelItem(0);
+    item->setText(0, baseName);
+    item->folder()->setName(baseName);
+    return true;
 }
 
 void ApplicationWindow::saveNoteAs()
@@ -8600,6 +8531,8 @@ bool ApplicationWindow::hidden(MyWidget *window)
 
 void ApplicationWindow::updateWindowStatus(MyWidget *w)
 {
+    if (d_changingFolder)
+        return;
     setListView(w->name(), w->aspect());
     styleWindowListItem(
             lv.findItems(w->name(), Qt::MatchExactly | Qt::MatchCaseSensitive).value(0),
@@ -8652,7 +8585,7 @@ void ApplicationWindow::resizeWindow()
     if (!w)
         return;
 
-    d_workspace.setActiveSubWindow(w);
+    makeActive(w);
 
     ImageDialog *id = new ImageDialog(this);
     id->setAttribute(Qt::WA_DeleteOnClose);
@@ -8685,11 +8618,13 @@ void ApplicationWindow::activateSubWindow(MyWidget *w)
     if (!w)
         return;
 
+    const bool wasHidden = w->status() == MyWidget::Hidden || hidden(w);
     w->setNormal();
-    d_workspace.setActiveSubWindow(w);
+    makeActive(w);
 
     updateWindowLists(w);
-    emit modified();
+    if (wasHidden) // to look at another window is not a change of the project
+        emit modified();
 }
 
 void ApplicationWindow::maximizeWindow()
@@ -8924,14 +8859,11 @@ void ApplicationWindow::newProject()
     ed->applyUserSettings();
     ed->newTable();
 
-    if (this->isMaximized())
-        ed->showMaximized();
-    else
-        ed->show();
+    ed->showPainted(isMaximized());
 
     ed->savedProject();
 
-    this->close();
+    closeAfter(ed);
 }
 
 void ApplicationWindow::savedProject()
@@ -8958,12 +8890,16 @@ void ApplicationWindow::markWindowChanged(MyWidget *w)
 
 void ApplicationWindow::modifiedProject()
 {
+    if (d_changingFolder)
+        return;
     actionSaveProject->setEnabled(true);
     saved = false;
 }
 
 void ApplicationWindow::modifiedProject(MyWidget *w)
 {
+    if (d_changingFolder)
+        return;
     modifiedProject();
 
     actionUndo->setEnabled(true);
@@ -8993,7 +8929,13 @@ void ApplicationWindow::dropEvent(QDropEvent *e)
             if (ext == "sciprj" || ext == "sciprj~" || ext == "sciprj.gz" || ext == "sciprj.gz~"
                 || ext == "opj" || ext == "qti" || ext == "qti.gz" || ext == "ogm" || ext == "ogw"
                 || ext == "ogg" || ext == "org") {
-                open(fileName);
+                if (isCurrentFile(fileName))
+                    continue; // it is here: not a second window with the same file
+                const bool unused = projectname == "untitled" && saved;
+                ApplicationWindow *a = open(fileName);
+                // an unused window would stay under the new one; not at once: the drop is not finished
+                if (a && a != this && unused)
+                    closeAfter(a);
             } else if (fileName.endsWith(".ipynb", Qt::CaseInsensitive)) {
                 openNotebook(fileName);
             } else if (ext == "csv" || ext == "dat" || ext == "txt" || ext == "tsv") {
@@ -9036,9 +8978,7 @@ void ApplicationWindow::dragEnterEvent(QDragEnterEvent *e)
 void ApplicationWindow::closeEvent(QCloseEvent *ce)
 {
 #ifdef SCRIPTING_PYTHON
-    if (ipythonPanelAction) // remember whether the side panel was open, to open it again at the next start
-        getSettings().setValue("/General/HelperPanel", ipythonPanelVisible());
-    if (!askKeepIPythonSession()) {
+    if (!pluginEvent("before_close")) {
         ce->ignore();
         return;
     }
@@ -9049,7 +8989,7 @@ void ApplicationWindow::closeEvent(QCloseEvent *ce)
         switch (QMessageBox::information(this, tr("SciDAVis"), s, tr("Yes"), tr("No"), tr("Cancel"),
                                          0, 2)) {
         case 0:
-            if (!saveProject()) {
+            if (!saveProject()) { // cancelled or not written
                 ce->ignore();
                 break;
             }
@@ -9115,9 +9055,9 @@ void ApplicationWindow::deleteSelectedItems()
             Folder *f = ((FolderListItem *)item)->folder();
             if (deleteFolder(f))
                 delete item;
-        } else if (item == ipythonItem) {
-            if (ipythonTab)
-                ipythonTab->close(); // only hides it (the console keeps its session)
+        } else if (d_pluginItems.contains(item)) {
+            if (QMdiSubWindow *w = d_pluginItems.value(item))
+                QTimer::singleShot(0, w, [w]() { w->close(); }); // not now: the item belongs to the list
         } else
             ((WindowListItem *)item)->window()->close();
     }
@@ -9175,7 +9115,8 @@ QMenu *ApplicationWindow::showWindowPopupMenuImpl(QTreeWidgetItem *it)
     }
 
     if (auto fl = dynamic_cast<FolderListItem *>(it)) {
-        current_folder = fl->folder();
+        // the folder is not opened: the commands of the menu get it, current_folder stays the one on
+        // the screen (it was changed here, and then a click on this folder opened nothing)
         return showFolderPopupMenuImpl(fl, false);
     }
 
@@ -9305,7 +9246,7 @@ void ApplicationWindow::showGraphContextMenu()
             calcul->addAction(actionInterpolate);
             calcul->addAction(actionFFT);
             calcul->addSeparator();
-            addDataTools(calcul);
+            addPluginActions(calcul);
             calcul->addAction(actionFitLinear);
             calcul->addAction(actionShowFitPolynomDialog);
             calcul->addSeparator();
@@ -9421,7 +9362,7 @@ void ApplicationWindow::showLayerButtonContextMenu()
             calcul->addAction(actionInterpolate);
             calcul->addAction(actionFFT);
             calcul->addSeparator();
-            addDataTools(calcul);
+            addPluginActions(calcul);
             calcul->addAction(actionFitLinear);
             calcul->addAction(actionShowFitPolynomDialog);
             calcul->addSeparator();
@@ -11077,12 +11018,13 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
             QStringList curve = s.split("\t", Qt::SkipEmptyParts);
             Table *w = app->table(curve[3]);
             Table *errTable = app->table(curve[4]);
-            if (w && errTable) {
-                ag->addErrorBars(curve[2], curve[3], errTable, curve[4], curve[1].toInt(),
-                                 curve[5].toInt(), curve[6].toInt(), QColor(COLORVALUE(curve[7])),
-                                 curve[8].toInt(), curve[10].toInt(), curve[9].toInt());
-            }
-            curveID++;
+            // error bars that are not found have no number: the look of the next curves depends on it
+            if (w && errTable
+                && ag->addErrorBars(curve[2], curve[3], errTable, curve[4], curve[1].toInt(),
+                                    curve[5].toInt(), curve[6].toInt(),
+                                    QColor(COLORVALUE(curve[7])), curve[8].toInt(),
+                                    curve[10].toInt(), curve[9].toInt()))
+                curveID++;
         } else if (s == "<spectrogram>") {
             curveID++;
             QStringList lst;
@@ -11828,6 +11770,93 @@ void ApplicationWindow::applyTabBarStyle()
 // shown (the table made at start-up; after a click in a toolbar or menu). Every command that acts on
 // "the active window" (plot, Del, copy, fit ...) then silently did nothing. Fall back to the tab
 // that is selected in the tab bar.
+void ApplicationWindow::showPainted(bool maximized)
+{
+    setWindowOpacity(0);
+    if (maximized)
+        showMaximized();
+    else
+        show();
+    QTimer::singleShot(50, this, [this]() {
+        repaint(); // graphs with many points take a while
+        setWindowOpacity(1);
+    });
+}
+
+void ApplicationWindow::closeAfter(ApplicationWindow *next)
+{
+    QTimer::singleShot(200, this, [this, w = QPointer<ApplicationWindow>(next)]() {
+        if (w && w->isVisible() && w->windowOpacity() < 1)
+            closeAfter(w); // not painted yet
+        else
+            close();
+    });
+}
+
+bool ApplicationWindow::isCurrentFile(const QString &fn) const
+{
+    return projectname != "untitled" && QFileInfo(projectname) == QFileInfo(fn);
+}
+
+void ApplicationWindow::makeActive(QMdiSubWindow *w)
+{
+    d_workspace.setActiveSubWindow(w);
+    if (!w || w->isHidden() || w->mdiArea() != &d_workspace)
+        return;
+    if (d_workspace.activeSubWindow() == w) {
+        selectTabOf(w);
+        return;
+    }
+    // A window that was activated while its signals were blocked (a project is loaded) or that was taken
+    // out of the tabs (another folder) goes on thinking that it is active, and Qt does nothing. The
+    // workspace is told by the same signals.
+    const Qt::WindowStates state = w->windowState();
+    const bool blocked = w->blockSignals(false);
+    emit w->aboutToActivate();
+    emit w->windowStateChanged(state & ~Qt::WindowActive, state | Qt::WindowActive);
+    w->blockSignals(blocked);
+    selectTabOf(w);
+}
+
+void ApplicationWindow::selectTabOf(QMdiSubWindow *w)
+{
+    if (!tabbedWindows)
+        return;
+    // the tab bar does not follow when windows left the area and came back; the tabs are in this order
+    const int i = d_workspace.subWindowList(QMdiArea::CreationOrder).indexOf(w);
+    QTabBar *tb = d_workspace.findChild<QTabBar *>();
+    if (tb && i >= 0 && i < tb->count() && tb->currentIndex() != i)
+        tb->setCurrentIndex(i);
+    if (w->isHidden() || w->isMinimized())
+        return;
+    const QRect all = d_workspace.viewport()->rect();
+    if (!w->isMaximized() || w->geometry() != all) {
+        // a window that came back can count as maximized with the size it had before: showMaximized()
+        // does nothing then; setGeometry() takes this state away
+        const bool fixing = inTabFix;
+        inTabFix = true;
+        w->setGeometry(all);
+        w->setWindowState(w->windowState() | Qt::WindowMaximized);
+        inTabFix = fixing;
+    }
+    w->raise();
+}
+
+void ApplicationWindow::markInList(QMdiSubWindow *w)
+{
+    if (d_marked == w || lv.selectedItems().size() > 1)
+        return; // the user may have chosen another line, for its menu
+    d_marked = w;
+    for (int i = 0; i < lv.topLevelItemCount(); ++i) {
+        QTreeWidgetItem *it = lv.topLevelItem(i);
+        auto *wi = dynamic_cast<WindowListItem *>(it);
+        if (wi ? static_cast<QMdiSubWindow *>(wi->window()) == w : d_pluginItems.value(it) == w) {
+            lv.setCurrentItem(it);
+            return;
+        }
+    }
+}
+
 QMdiSubWindow *ApplicationWindow::currentWindow() const
 {
     QMdiSubWindow *w = d_workspace.activeSubWindow();
@@ -11867,6 +11896,13 @@ QMdiSubWindow *ApplicationWindow::currentWindow() const
 void ApplicationWindow::applyTabbedWindows(bool on)
 {
     tabbedWindows = on;
+    // Every tab stays maximized. Without this QMdiArea gives the last one its normal size back at each
+    // change of the active window, and a tab could stay a floating frame, with another window under it.
+    d_workspace.setOption(QMdiArea::DontMaximizeSubWindowOnActivation, on);
+    // A tab under the current one can be larger than the area. Its scroll bars would change the size of
+    // the area, and the current window would not be maximized any more.
+    d_workspace.setHorizontalScrollBarPolicy(on ? Qt::ScrollBarAlwaysOff : Qt::ScrollBarAsNeeded);
+    d_workspace.setVerticalScrollBarPolicy(on ? Qt::ScrollBarAlwaysOff : Qt::ScrollBarAsNeeded);
     d_workspace.setViewMode(on ? QMdiArea::TabbedView : QMdiArea::SubWindowView);
     d_workspace.setTabPosition(tabsOnTop ? QTabWidget::North : QTabWidget::South);
     d_workspace.setTabsMovable(true);
@@ -11879,7 +11915,20 @@ void ApplicationWindow::applyTabbedWindows(bool on)
             if (!tb->property("scidavisHooked").toBool()) {
                 tb->setProperty("scidavisHooked", true);
                 connect(tb, &QTabBar::currentChanged, this,
-                        [this](int) { windowActivated(currentWindow()); });
+                        [this](int) {
+                            windowActivated(currentWindow());
+                            // a window that came back to the tabs may think that it is active: then
+                            // Qt does not make it the active one when its tab is chosen
+                            QTimer::singleShot(0, this, [this]() {
+                                QTabBar *bar = tabbedWindows ? d_workspace.findChild<QTabBar *>() : nullptr;
+                                const auto list = d_workspace.subWindowList(QMdiArea::CreationOrder);
+                                if (!bar || d_changingFolder || bar->count() != list.size())
+                                    return;
+                                QMdiSubWindow *w = list.value(bar->currentIndex());
+                                if (w)
+                                    makeActive(w);
+                            });
+                        });
                 // right click on a tab: rename / hide / close; double click: rename
                 tb->setContextMenuPolicy(Qt::CustomContextMenu);
                 connect(tb, &QTabBar::customContextMenuRequested, this, [this, tb](const QPoint &pos) {
@@ -11889,11 +11938,11 @@ void ApplicationWindow::applyTabbedWindows(bool on)
                     tb->setCurrentIndex(i);
                     QMdiSubWindow *cw = currentWindow();
                     QMenu m(this);
-                    if (cw == ipythonTab) {
+                    if (isPluginWindow(cw)) {
                         m.addAction(themeIcon("close", ":/close.xpm"), tr("Close &Window"), this,
-                                    [this]() {
-                                        if (ipythonTab)
-                                            ipythonTab->close();
+                                    [w = QPointer<QMdiSubWindow>(cw)]() {
+                                        if (w)
+                                            w->close();
                                     });
                     } else if (qobject_cast<MyWidget *>(cw)) {
                         m.addAction(tr("&Rename Window"), this, SLOT(renameActiveWindow()));
@@ -12033,16 +12082,7 @@ void ApplicationWindow::applyTheme()
         else if (w->inherits("Matrix"))
             applyGridStyle(w, dark);
     }
-    if (ipythonWidget && scriptEnv && scriptEnv->objectName() == "Python") {
-        if (Script *s = scriptEnv->newScript(
-                    "import scidavisIPython\nif hasattr(scidavisIPython, 'apply_theme'): "
-                    "scidavisIPython.apply_theme()",
-                    this, "<theme>")) {
-            s->setEmitErrors(false);
-            s->exec();
-            delete s;
-        }
-    }
+    pluginEvent("theme");
 }
 
 void ApplicationWindow::setPlot3DOptions()
@@ -12612,62 +12652,6 @@ void ApplicationWindow::createActions()
     connect(actionRestartScripting, SIGNAL(triggered()), this, SLOT(restartScriptingEnv()));
 
 #ifdef SCRIPTING_PYTHON
-    if (PythonScripting::available()
-        && QFile::exists(qApp->applicationDirPath() + "/scidavisIPython.py")) {
-        ipythonMenu = new QMenu(tr("&IPython Console"), this);
-        ipythonMenu->setToolTipsVisible(true);
-        ipythonMenu->setToolTip(
-                tr("An IPython console that works with the project's tables and graphs"));
-        // the mark shows where the console is *now*; nothing is marked while it is closed
-        QActionGroup *grp = new QActionGroup(this); // radio buttons, but "none" is allowed
-        grp->setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
-        connect(ipythonMenu, &QMenu::aboutToShow, this, [this]() {
-            const bool dockOpen = ipythonDock && ipythonDock->isVisible()
-                    && ipythonDock->widget() == ipythonWidget;
-            const bool tabOpen = ipythonTab && ipythonTab->isVisible();
-            ipythonModeActions[0]->setChecked(dockOpen && ipythonDock->isFloating());
-            ipythonModeActions[1]->setChecked(tabOpen);
-            ipythonModeActions[2]->setChecked(dockOpen && !ipythonDock->isFloating());
-        });
-        const QString names[3] = { tr("In a separate &window"), tr("In a &tab"),
-                                   tr("In a &panel at the bottom") };
-        for (int i = 0; i < 3; i++) {
-            ipythonModeActions[i] = ipythonMenu->addAction(names[i]);
-            ipythonModeActions[i]->setCheckable(true);
-            grp->addAction(ipythonModeActions[i]);
-            connect(ipythonModeActions[i], &QAction::triggered, this,
-                    [this, i]() { openIPythonConsole(i); });
-        }
-        // the panel is switched in the View menu and the toolbar, not in this submenu
-        ipythonPanelAction = new QAction(tr("Side pa&nel: project, variables, cheat sheet"), this);
-        ipythonPanelAction->setCheckable(true);
-        ipythonPanelAction->setIcon(style()->standardIcon(QStyle::SP_FileDialogContentsView));
-        ipythonPanelAction->setIconVisibleInMenu(false);
-        ipythonPanelAction->setToolTip(
-                tr("A panel on the right with the tables and graphs of the project, the variables "
-                   "of the console and the commands to copy into it"));
-        connect(ipythonPanelAction, &QAction::triggered, this, [this]() { toggleIPythonPanel(); });
-        ipythonMenu->addSeparator();
-        ipythonSaveAction = ipythonMenu->addAction(tr("&Save the console commands to a note"));
-        ipythonSaveAction->setToolTip(
-                tr("Put the commands typed in the console into the note \"IPython_session\" of the project"));
-        connect(ipythonSaveAction, &QAction::triggered, this, &ApplicationWindow::saveIPythonSessionToNote);
-        connect(ipythonMenu, &QMenu::aboutToShow, this,
-                [this]() { ipythonPanelAction->setChecked(ipythonPanelVisible()); });
-        ipythonMode = qBound(0, getSettings().value("/General/IPythonMode", 0).toInt(), 2);
-    }
-    if (PythonScripting::available() && QFile::exists(qApp->applicationDirPath() + "/scidavisTools.py")) {
-        auto tool = [this](const QString &call) {
-            QAction *a = new QAction(this);
-            connect(a, &QAction::triggered, this, [this, call]() { runPythonTool(call); });
-            return a;
-        };
-        actionToolStats = tool("stats");
-        actionToolLowess = tool("lowess");
-        actionToolBaseline = tool("baseline");
-        actionToolDigitizer = tool("digitizer");
-        translateDataTools();
-    }
     if (PythonScripting::available()) {
         actionManagePlugins = new QAction(this);
         connect(actionManagePlugins, &QAction::triggered, this, &ApplicationWindow::showPluginDialog);
@@ -13082,17 +13066,8 @@ void ApplicationWindow::translateActionsStrings()
     actionScriptingLang->setText(tr("Scripting &Language"));
 #endif
     actionRestartScripting->setText(tr("&Restart Scripting"));
-    translateDataTools();
     translateExtras();
     loadPlugins();
-    if (ipythonMenu) {
-        ipythonMenu->setTitle(tr("&IPython Console"));
-        ipythonModeActions[0]->setText(tr("In a separate &window"));
-        ipythonModeActions[1]->setText(tr("In a &tab"));
-        ipythonModeActions[2]->setText(tr("In a &panel at the bottom"));
-        ipythonPanelAction->setText(tr("Side pa&nel: project, variables, cheat sheet"));
-        ipythonSaveAction->setText(tr("&Save the console commands to a note"));
-    }
 
     actionNoteExecute->setText(tr("E&xecute"));
     actionNoteExecute->setShortcut(tr("Ctrl+J"));
@@ -13889,6 +13864,7 @@ void ApplicationWindow::switchToLanguage(const QString &locale)
         return;
 
     appLanguage = locale;
+    qApp->setProperty("scidavisLanguage", appLanguage); // for the Python parts: the ini is written later
     if (locale == "en") {
         qApp->removeTranslator(appTranslator);
         qApp->removeTranslator(qtTranslator);
@@ -14232,8 +14208,21 @@ void ApplicationWindow::rawSaveFolder(Folder *folder, QIODevice *device)
     stream.flush();
 }
 
-void ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
+//! Writes the folder as a project; false if it was not saved (the user has seen why).
+bool ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
 {
+    if (fn.endsWith(".gz")) {
+        const QString plain = fn + ".tmp";
+        if (!saveFolder(folder, plain))
+            return false;
+        const bool ok = compressFile(plain, fn);
+        QFile::remove(plain);
+        if (!ok)
+            QMessageBox::critical(this, tr("File save error"),
+                                  tr("The project was not saved: the file <b>%1</b> cannot be written.").arg(fn));
+        return ok;
+    }
+
     // file saving procedure follows
     // https://bugs.launchpad.net/ubuntu/+source/linux/+bug/317781/comments/54
     QFile f(fn + ".new");
@@ -14249,7 +14238,7 @@ void ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
                 QMessageBox::Retry | QMessageBox::Default,
                 QMessageBox::Abort | QMessageBox::Escape)) {
         case QMessageBox::Abort:
-            return;
+            return false;
         }
     }
 
@@ -14270,9 +14259,9 @@ void ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
     // this one was taken from
     // http://support.microsoft.com/kb/148505/en-us
     // http://msdn.microsoft.com/en-us/library/17618685(VS.80).aspx
-    if (!f.flush() || _commit(f.handle()) != 0) {
+    if (t.status() != QTextStream::Ok || f.error() != QFileDevice::NoError || !f.flush() || _commit(f.handle()) != 0) {
 #else
-    if (!f.flush() || fsync(f.handle()) != 0) {
+    if (t.status() != QTextStream::Ok || f.error() != QFileDevice::NoError || !f.flush() || fsync(f.handle()) != 0) {
 #endif
         QApplication::restoreOverrideCursor();
         QMessageBox::critical(
@@ -14283,20 +14272,10 @@ void ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
                         .arg(fn + ".new")
                         .arg(f.handle()));
         f.close();
-        return;
+        return false;
     }
     f.close();
-#ifdef Q_OS_WIN
-    // unfortunately, Windows doesn't support atomic renames; so Windows users will have to live
-    // with the risk of losing the file in case of a crash between remove and rename
-    if ((QFile::exists(fn)
-         && ((QFile::exists(fn + "~") && !QFile::remove(fn + "~")) || !QFile::rename(fn, fn + "~")))
-        || !QFile::rename(fn + ".new", fn)) {
-#else
-    // we want to atomically replace existing files, so we can't use QFile::rename()
-    if ((QFile::exists(fn) && rename(QFile::encodeName(fn), QFile::encodeName(fn + "~")) != 0)
-        || rename(QFile::encodeName(fn + ".new"), QFile::encodeName(fn)) != 0) {
-#endif
+    if (!replaceWithNew(fn)) {
         QApplication::restoreOverrideCursor();
         QMessageBox::critical(
                 this, tr("Error renaming backup files"),
@@ -14309,10 +14288,11 @@ void ApplicationWindow::saveFolder(Folder *folder, const QString &fn)
                         .arg(fn + ".new")
                         .arg(fn + "~")
                         .arg(fn));
-        return;
+        return false;
     }
 
     QApplication::restoreOverrideCursor();
+    return true;
 }
 
 void ApplicationWindow::saveAsProject()
@@ -14335,15 +14315,9 @@ void ApplicationWindow::saveFolderAsProject(Folder *f)
         if (!baseName.endsWith(".sciprj") && !baseName.endsWith(".sciprj.gz")) {
             fn.append(".sciprj");
         }
-        bool compress = false;
-        if (fn.endsWith(".gz")) {
-            fn = fn.left(fn.length() - 3);
-            compress = true;
-        }
-
+        if (selectedFilter.contains(".gz") && !fn.endsWith(".gz"))
+            fn.append(".gz");
         saveFolder(f, fn);
-        if (selectedFilter.contains(".gz") || compress)
-            file_compress(QFile::encodeName(fn).constData(), "wb9");
     }
 }
 
@@ -14366,12 +14340,19 @@ QMenu *ApplicationWindow::showFolderPopupMenuImpl(QTreeWidgetItem *it, bool from
     if (!it || folders.isRenaming())
         return nullptr;
 
+    Folder *f = ((FolderListItem *)it)->folder();
+    // new things go into the folder of the menu: it is opened first
+    auto openFirst = [this, f]() { folders.setCurrentItem(f->folderListItem()); };
+
     QMenu *cm = new QMenu(this);
     cm->addAction(tr("&Find..."), this, SLOT(showFindDialogue()));
     cm->addSeparator();
-    cm->addAction(tr("App&end Project..."), this, SLOT(appendProject()));
-    if (((FolderListItem *)it)->folder()->parent())
-        cm->addAction(tr("Save &As Project..."), this, SLOT(saveAsProject()));
+    cm->addAction(tr("App&end Project..."), this, [this, openFirst]() {
+        openFirst();
+        appendProject();
+    });
+    if (f->parent())
+        cm->addAction(tr("Save &As Project..."), this, [this, f]() { saveFolderAsProject(f); });
     else
         cm->addAction(tr("Save Project &As..."), this, SLOT(saveProjectAs()));
     cm->addSeparator();
@@ -14382,10 +14363,10 @@ QMenu *ApplicationWindow::showFolderPopupMenuImpl(QTreeWidgetItem *it, bool from
         cm->addSeparator();
     }
 
-    if (((FolderListItem *)it)->folder()->parent()) {
-        cm->addAction(themeIcon("close", ":/close.xpm"), tr("&Delete Folder"), this, SLOT(deleteFolder()),
-                      Qt::Key_F8);
-        cm->addAction(tr("&Rename"), this, SLOT(startRenameFolder()), Qt::Key_F2);
+    if (f->parent()) {
+        cm->addAction(themeIcon("close", ":/close.xpm"), tr("&Delete Folder"), Qt::Key_F8, this,
+                      [this, f]() { deleteFolderOfMenu(f); });
+        cm->addAction(tr("&Rename"), Qt::Key_F2, this, [this, f]() { startRenameFolder(f); });
         cm->addSeparator();
     } else {
         cm->addAction(tr("&Rename Project..."), this, SLOT(saveProjectAs()), Qt::Key_F2);
@@ -14402,8 +14383,11 @@ QMenu *ApplicationWindow::showFolderPopupMenuImpl(QTreeWidgetItem *it, bool from
         window->addAction(actionNewSurfacePlot);
     }
 
-    cm->addAction(themeIcon("newfolder", ":/newfolder.xpm"), tr("New F&older"), this, SLOT(addFolder()),
-                  Qt::Key_F7);
+    cm->addAction(themeIcon("newfolder", ":/newfolder.xpm"), tr("New F&older"), Qt::Key_F7, this,
+                  [this, openFirst]() {
+                      openFirst();
+                      addFolder();
+                  });
     cm->addSeparator();
 
     QMenu *viewWindowsMenu = cm->addMenu(tr("&View Windows"));
@@ -14417,7 +14401,7 @@ QMenu *ApplicationWindow::showFolderPopupMenuImpl(QTreeWidgetItem *it, bool from
         actId->setChecked(show_windows_policy == i);
     }
     cm->addSeparator();
-    cm->addAction(tr("&Properties..."), this, SLOT(folderProperties()));
+    cm->addAction(tr("&Properties..."), this, [this, f]() { folderProperties(f); });
     return cm;
 }
 
@@ -14454,25 +14438,24 @@ void ApplicationWindow::showFindDialogue()
     fd->exec();
 }
 
-void ApplicationWindow::startRenameFolder()
+void ApplicationWindow::startRenameFolder(Folder *f)
 {
-    if (current_folder == projectFolder()) { // the project is named by its file: rename = save under a new name
+    if (f == projectFolder()) { // the project is named by its file: rename = save under a new name
         saveProjectAs();
         return;
     }
-    FolderListItem *fi = current_folder->folderListItem();
+    FolderListItem *fi = f->folderListItem();
     if (!fi)
         return;
-
-    disconnect(&folders, SIGNAL(currentItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)), this,
-               SLOT(folderItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)));
     fi->setFlags(fi->flags() | Qt::ItemIsEditable);
-    fi->treeWidget()->editItem(fi, 0);
+    folders.scrollToItem(fi);
+    folders.editItem(fi, 0);
 }
 
 void ApplicationWindow::startRenameFolder(QTreeWidgetItem *item, int column)
 {
-    if (!item || item == ipythonItem)
+    Q_UNUSED(column)
+    if (!item || d_pluginItems.contains(item))
         return;
     if (item == folders.topLevelItem(0)) { // the project root
         saveProjectAs();
@@ -14480,13 +14463,7 @@ void ApplicationWindow::startRenameFolder(QTreeWidgetItem *item, int column)
     }
 
     if (item->treeWidget() == &lv && item->type() == FolderListItem::FolderType) {
-        disconnect(&folders, SIGNAL(currentItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)), this,
-                   SLOT(folderItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)));
-        current_folder = ((FolderListItem *)item)->folder();
-        FolderListItem *it = current_folder->folderListItem();
-        it->treeWidget()->setCurrentItem(it, 0);
-        it->setFlags(it->flags() | Qt::ItemIsEditable);
-        it->treeWidget()->editItem(it, column);
+        startRenameFolder(((FolderListItem *)item)->folder());
     } else {
         item->setFlags(item->flags() | Qt::ItemIsEditable);
         item->treeWidget()->editItem(item, 0);
@@ -14498,54 +14475,48 @@ void ApplicationWindow::renameFolder(QTreeWidgetItem *it, int col, const QString
 {
     Q_UNUSED(col)
 
-    auto reconnectFolders = [this]() {
-        connect(&folders, SIGNAL(currentItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)), this,
-                SLOT(folderItemChanged(QTreeWidgetItem *, QTreeWidgetItem *)),
-                Qt::UniqueConnection);
-    };
-
-    if (!it) {
-        reconnectFolders();
+    if (!it)
         return;
-    }
 
+    Folder *f = ((FolderListItem *)it)->folder(); // not always the folder on the screen
     if (it->text(0) == text) {
         it->setFlags(it->flags() & ~Qt::ItemIsEditable);
-        reconnectFolders();
         return;
     }
 
-    Folder *parent = (Folder *)current_folder->parent();
+    Folder *parent = (Folder *)f->parent();
     if (!parent) // the parent folder is the project folder (it always exists)
         parent = projectFolder();
 
     if (text.isEmpty()) {
         QMessageBox::critical(this, tr("Error"), tr("Please enter a valid name!"));
         it->setFlags(it->flags() & ~Qt::ItemIsEditable);
-        it->setText(0, current_folder->name());
-        reconnectFolders();
+        it->setText(0, f->name());
         return;
     }
 
     QStringList lst = parent->subfolders();
-    lst.removeAll(current_folder->name());
+    lst.removeAll(f->name());
     if (lst.contains(text)) {
         QMessageBox::critical(this, tr("Error"),
                               tr("Name already exists!") + "\n"
                                       + tr("Please choose another name!"));
 
         it->setFlags(it->flags() | Qt::ItemIsEditable);
-        it->setText(0, current_folder->name());
+        it->setText(0, f->name());
         it->treeWidget()->editItem(it, 0);
         return;
     }
 
-    current_folder->setName(text);
+    f->setName(text);
     it->setText(0, text);
     it->setFlags(it->flags() & ~Qt::ItemIsEditable);
-    reconnectFolders();
-    folders.scrollToItem(parent->folderListItem(), QAbstractItemView::EnsureVisible);
-    folders.setCurrentItem(parent->folderListItem()); // update the list views
+    for (int i = 0; i < lv.topLevelItemCount(); ++i) { // the same folder in the list
+        auto *item = dynamic_cast<FolderListItem *>(lv.topLevelItem(i));
+        if (item && item->folder() == f)
+            item->setText(0, text);
+    }
+    emit modified();
 }
 
 void ApplicationWindow::showAllFolderWindows()
@@ -14669,24 +14640,24 @@ void ApplicationWindow::projectProperties()
     mbox->show();
 }
 
-void ApplicationWindow::folderProperties()
+void ApplicationWindow::folderProperties(Folder *f)
 {
-    if (!current_folder->parent()) {
+    if (!f->parent()) {
         projectProperties();
         return;
     }
 
-    QString s = current_folder->name() + "\n\n";
+    QString s = f->name() + "\n\n";
     s += "\n\n\n";
     s += tr("Type") + ": " + tr("Folder") + "\n\n";
-    s += tr("Path") + ": " + current_folder->path() + "\n\n";
-    s += tr("Contents") + ": " + QString::number(current_folder->windowsList().count()) + " "
+    s += tr("Path") + ": " + f->path() + "\n\n";
+    s += tr("Contents") + ": " + QString::number(f->windowsList().count()) + " "
             + tr("windows");
-    s += ", " + QString::number(current_folder->subfolders().count()) + " " + tr("folders")
+    s += ", " + QString::number(f->subfolders().count()) + " " + tr("folders")
             + "\n\n";
     // s += "\n\n\n";
-    s += tr("Created") + ": " + current_folder->birthDate() + "\n\n";
-    // s += tr("Modified") + ": " + current_folder->modificationDate() + "\n\n";
+    s += tr("Created") + ": " + f->birthDate() + "\n\n";
+    // s += tr("Modified") + ": " + f->modificationDate() + "\n\n";
 
     QMessageBox *mbox = new QMessageBox(tr("Properties"), s, QMessageBox::NoIcon, QMessageBox::Ok,
                                         QMessageBox::NoButton, QMessageBox::NoButton, this);
@@ -14757,16 +14728,22 @@ bool ApplicationWindow::deleteFolder(Folder *f)
 
 void ApplicationWindow::deleteFolder()
 {
-    Folder *parent = (Folder *)current_folder->parent();
+    deleteFolderOfMenu(current_folder);
+}
+
+void ApplicationWindow::deleteFolderOfMenu(Folder *f)
+{
+    Folder *parent = (Folder *)f->parent();
     if (!parent)
         parent = projectFolder();
 
     folders.blockSignals(true);
 
-    if (deleteFolder(current_folder)) {
+    if (deleteFolder(f)) {
         current_folder = parent;
         folders.setCurrentItem(parent->folderListItem());
         changeFolder(parent, true);
+        emit modified();
     }
 
     folders.blockSignals(false);
@@ -14779,9 +14756,9 @@ void ApplicationWindow::folderItemDoubleClicked(QTreeWidgetItem *it, int column)
     if (!it)
         return;
 
-    if (it == ipythonItem) {
-        if (ipythonTab)
-            d_workspace.setActiveSubWindow(ipythonTab);
+    if (d_pluginItems.contains(it)) {
+        if (d_pluginItems.value(it))
+            makeActive(d_pluginItems.value(it));
         return;
     }
     if (it->type() == FolderListItem::FolderType) {
@@ -14793,10 +14770,9 @@ void ApplicationWindow::folderItemDoubleClicked(QTreeWidgetItem *it, int column)
             return;
         if (currentWindow() != w)
             activateSubWindow(w);
-        if (tabbedWindows) { // a tab always fills the work area: the double click opens Properties
-            lv.setCurrentItem(it);
-            windowProperties();
-        } else if (!w->isMaximized())
+        if (tabbedWindows) // a tab always fills the work area
+            return;
+        if (!w->isMaximized())
             w->setMaximized();
         else
             w->setNormal();
@@ -14848,6 +14824,16 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
     if (current_folder == newFolder && !force)
         return false;
 
+    // The signals of the windows are not blocked: QMdiArea needs them to know which one is active.
+    // Without that currentWindow() was another window than the one on the screen, and a double click
+    // or a menu of a graph did nothing.
+    struct Changing
+    {
+        bool &flag;
+        Changing(bool &f) : flag(f) { flag = true; }
+        ~Changing() { flag = false; }
+    } changing { d_changingFolder };
+
     deactivateFolders();
     newFolder->folderListItem()->setActive(true);
 
@@ -14866,6 +14852,7 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
     hideFolderWindows(oldFolder);
     current_folder = newFolder;
 
+    d_pluginItems.clear(); // the lines of the plugin windows go with the others
     lv.clear();
 
     QObjectList folderLst = newFolder->children();
@@ -14876,27 +14863,31 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
 
     QList<MyWidget *> lst = newFolder->windowsList();
     foreach (MyWidget *w, lst) {
-        w->blockSignals(true);
         if (!hiddenWindows.contains(w) && !outWindows.contains(w)
             && show_windows_policy != HideAll) {
             // show only windows in the current folder which are not hidden by the user
-            if (w->status() == MyWidget::Normal)
-                w->showNormal();
-            else if (w->status() == MyWidget::Minimized)
+            if (w->status() == MyWidget::Minimized)
                 w->showMinimized();
+            else if (tabbedWindows) { // every tab is maximized
+                if (w->status() != MyWidget::Hidden)
+                    w->showMaximized();
+            } else if (w->status() == MyWidget::Normal
+                       || (w->status() == MyWidget::Maximized && w != active_window))
+                w->showNormal();
         } else
             w->setStatus(MyWidget::Hidden);
 
         addListViewItem(w);
     }
+    syncPluginItems();
 
     if (!(newFolder->children()).isEmpty()) {
         FolderListItem *fi = newFolder->folderListItem();
         FolderListItem *item = (FolderListItem *)fi->child(0);
-        if (!item)
-            return false;
-        int initial_depth = item->depth();
-        QTreeWidgetItemIterator it(item);
+        int initial_depth = item ? item->depth() : 0;
+        QTreeWidgetItemIterator it(fi);
+        if (item)
+            it = QTreeWidgetItemIterator(item);
         while (item && item->depth() >= initial_depth) { // show/hide windows in subfolders
             lst = ((Folder *)item->folder())->windowsList();
             foreach (MyWidget *w, lst) {
@@ -14918,7 +14909,7 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
     d_workspace.blockSignals(false);
 
     if (active_window) {
-        d_workspace.setActiveSubWindow(active_window);
+        makeActive(active_window);
         if (active_window_state == MyWidget::Minimized)
             active_window->showMinimized(); // d_workspace.setActiveWindow() makes minimized windows
                                             // to be shown normally
@@ -14930,8 +14921,6 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
                 ((Graph3D *)active_window)->setIgnoreFonts(false);
         }
         current_folder->setActiveWindow(active_window);
-        customMenu(active_window);
-        customToolBars(active_window);
     }
 
     if (old_active_window) {
@@ -14939,8 +14928,15 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
         oldFolder->setActiveWindow(old_active_window);
     }
 
-    foreach (MyWidget *w, newFolder->windowsList())
-        w->blockSignals(false);
+    if (folders.currentItem() != newFolder->folderListItem()) { // from a script
+        const bool blocked = folders.blockSignals(true);
+        folders.setCurrentItem(newFolder->folderListItem());
+        folders.blockSignals(blocked);
+    }
+
+    d_changingFolder = false;
+    d_marked = nullptr; // the list is new
+    windowActivated(active_window ? active_window : currentWindow()); // menus, toolbars, properties
 
     return true;
 }
@@ -15714,7 +15710,7 @@ void ApplicationWindow::showStatusBarContextMenu(const QPoint &pos)
 
 QMenu *ApplicationWindow::showWindowMenuImpl(MyWidget *widget)
 {
-    d_workspace.setActiveSubWindow(widget); // FIXME not user-friendly, but can't be simply removed
+    makeActive(widget); // FIXME not user-friendly, but can't be simply removed
 
     QMenu *cm = new QMenu(this);
     QMenu *depend_menu = new QMenu(this);

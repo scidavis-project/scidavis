@@ -22,6 +22,31 @@ def tests():
         check("text before the first marker is ignored", S.parse_cells("x = 1\ny = 2\n") == [])
 
     @case
+    def files_of_the_console_are_in_one_folder():
+        import shutil
+        import scidavisPlugins as sp
+        real, root = sp.app_dir, tmpfile("app")
+        shutil.rmtree(root, ignore_errors=True)
+        def put(name, text):
+            path = os.path.join(root, *name.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            open(path, "w").write(text)
+        put("ipython-history.py", "3.6"); put("ipython-kernel.json", "old"); put("ipython/kernel.json", "newer")
+        put("ipython/profile_default/history.sqlite", "db"); put("ipython-mine.txt", "of the user")
+        sp.app_dir = lambda: root
+        try:
+            new = os.path.join(root, "userdata", "console")
+            read = lambda *p: open(os.path.join(new, *p)).read()
+            check("in the folder userdata/console", os.path.normcase(S.data_path("history.py")) == os.path.normcase(os.path.join(new, "history.py")), S.data_path())
+            check("the files of older versions are moved", (read("history.py"), read("kernel.json"), read("profile_default", "history.sqlite")) == ("3.6", "newer", "db"))
+            check("the empty folder is gone, other files stay", not os.path.exists(os.path.join(root, "ipython")) and os.path.exists(os.path.join(root, "ipython-mine.txt")), os.listdir(root))
+            put("ipython/history.py", "stale")
+            S.data_path()
+            check("a newer file is not overwritten", read("history.py") == "3.6" and os.path.exists(os.path.join(root, "ipython", "history.py")))
+        finally:
+            sp.app_dir = real
+
+    @case
     def record_writes_history_file():
         check("blank is not recorded", not S.record("  \n ") and not S.record(""))
         check("a command is recorded", S.record("x = 40 + 2"))

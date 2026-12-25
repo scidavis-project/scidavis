@@ -1,35 +1,19 @@
 {
   "id": "fitlab",
-  "name": {
-    "en": "Fit workbench",
-    "uk": "Майстерня підгонки",
-    "ru": "Мастерская подгонки"
-  },
+  "name": "Fit workbench",
   "version": "1.1.0",
   "scidavis": "3.5",
   "author": "SciDAVis project",
   "license": "GPL-2.0-or-later",
   "module": "fitlab_plugin",
-  "description": {
-    "en": "Fit on one screen: several data sets with shared parameters, residuals, confidence and prediction bands, LaTeX table",
-    "uk": "Підгонка на одному екрані: кілька наборів даних зі спільними параметрами, залишки, смуги довіри й передбачення, таблиця LaTeX",
-    "ru": "Подгонка на одном экране: несколько наборов данных с общими параметрами, остатки, полосы доверия и предсказания, таблица LaTeX"
-  },
+  "description": "Fit on one screen: several data sets with shared parameters, residuals, confidence and prediction bands, LaTeX table",
   "actions": [
     {
       "id": "open",
       "menu": "analysis",
       "call": "show",
-      "text": {
-        "en": "Fit workbench...",
-        "uk": "Майстерня підгонки...",
-        "ru": "Мастерская подгонки..."
-      },
-      "tooltip": {
-        "en": "Fit on one screen: several data sets with shared parameters, residuals, confidence and prediction bands, LaTeX table",
-        "uk": "Підгонка на одному екрані: кілька наборів даних зі спільними параметрами, залишки, смуги довіри й передбачення, таблиця LaTeX",
-        "ru": "Подгонка на одном экране: несколько наборов данных с общими параметрами, остатки, полосы доверия и предсказания, таблица LaTeX"
-      }
+      "text": "Fit workbench...",
+      "tooltip": "Fit on one screen: several data sets with shared parameters, residuals, confidence and prediction bands, LaTeX table"
     }
   ]
 }

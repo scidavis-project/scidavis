@@ -1,35 +1,19 @@
 {
   "id": "peaks",
-  "name": {
-    "en": "Peak fitting",
-    "uk": "Підгонка піків",
-    "ru": "Подгонка пиков"
-  },
+  "name": "Peak fitting",
   "version": "1.0.0",
   "scidavis": "3.5",
   "author": "SciDAVis project",
   "license": "GPL-2.0-or-later",
   "module": "peaks_plugin",
-  "description": {
-    "en": "Finds peaks and fits them together with the baseline: Gauss, Lorentz, pseudo-Voigt",
-    "uk": "Знаходить піки та підганяє їх разом із базовою лінією: Гаусс, Лоренц, псевдо-Фойгт",
-    "ru": "Находит пики и подгоняет их вместе с базовой линией: Гаусс, Лоренц, псевдо-Фойгт"
-  },
+  "description": "Finds peaks and fits them together with the baseline: Gauss, Lorentz, pseudo-Voigt",
   "actions": [
     {
       "id": "open",
       "menu": "analysis",
       "call": "show",
-      "text": {
-        "en": "Peak fitting...",
-        "uk": "Підгонка піків...",
-        "ru": "Подгонка пиков..."
-      },
-      "tooltip": {
-        "en": "Finds peaks and fits them together with the baseline: Gauss, Lorentz, pseudo-Voigt",
-        "uk": "Знаходить піки та підганяє їх разом із базовою лінією: Гаусс, Лоренц, псевдо-Фойгт",
-        "ru": "Находит пики и подгоняет их вместе с базовой линией: Гаусс, Лоренц, псевдо-Фойгт"
-      }
+      "text": "Peak fitting...",
+      "tooltip": "Finds peaks and fits them together with the baseline: Gauss, Lorentz, pseudo-Voigt"
     }
   ]
 }

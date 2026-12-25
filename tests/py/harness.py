@@ -8,6 +8,9 @@ projects); Python is only the way to call them.
 import __main__ as M
 import math, os, sys, tempfile, traceback
 
+# the Python chosen for the console by the user of this copy must not matter
+os.environ.setdefault("SCIDAVIS_KERNEL_SETTINGS", os.path.join(tempfile.gettempdir(), "scidavis-test-kernel-%d.json" % os.getpid()))
+
 _res = []
 _out = os.environ.get("SCIDAVIS_TEST_OUT") or os.path.join(tempfile.gettempdir(), "scidavis-test.txt")
 
@@ -90,6 +93,16 @@ def start(tests, lang="muParser"):
     QtCore.QTimer.singleShot(800, go)
 
 
+def settle(win, *more):
+    """No questions when this window is closed: its commands are in the note and the project counts as saved.
+    Then the other slots."""
+    from PyQt6 import QtCore
+    if "scidavisConsole" in sys.modules:
+        sys.modules["scidavisConsole"].of(win).sync_note()
+    for name in ("savedProject",) + more:
+        QtCore.QMetaObject.invokeMethod(win, name, QtCore.Qt.ConnectionType.DirectConnection)
+
+
 def done():
     ok = sum(1 for r in _res if r[1])
     bad = [r for r in _res if not r[1]]
@@ -105,10 +118,9 @@ def done():
     def finish():
         # the test project is thrown away: without this quit() asks 'Save changes to project?' (and, after
         # IPython commands, 'Keep them in the note?'), and a machine nobody sits at (CI) waits for ever
-        for name in ("syncIPythonNote", "savedProject"):
-            try:
-                QtCore.QMetaObject.invokeMethod(M.app, name, QtCore.Qt.ConnectionType.DirectConnection)
-            except Exception:
-                pass
+        try:
+            settle(M.app)
+        except Exception:
+            pass
         QApplication.quit()
     QTimer.singleShot(300, finish)

@@ -22,7 +22,13 @@ for plug in "$BUILD"/fitPlugins/*/*.dll; do
   [ -f "$plug" ] && cp -f "$plug" "$DIST/fitPlugins/"
 done
 mkdir -p "$DIST/examples" && cp -u examples/*.py "$DIST/examples/"
-cp -f scidavis/scidavisrc.py scidavis/scidavisUtil.py scidavis/scidavisIPython.py scidavis/scidavisPanel.py scidavis/scidavisTools.py scidavis/scidavisPlugins.py scidavis/scidavisPluginUi.py scidavis/scidavisPluginMath.py "$DIST/"
+# Python part of the program: start file, helpers of the plugins, their translations
+rm -rf "$DIST/pylib" && mkdir -p "$DIST/pylib"
+cp -f scidavis/scidavisrc.py scidavis/scidavisUtil.py scidavis/pylib/*.py "$DIST/pylib/"
+cp -r scidavis/pylib/lang "$DIST/pylib/"
+# up to 3.6 all of it lay next to the program
+rm -f "$DIST"/scidavis{rc,Util,Tools,Plugins,PluginUi,PluginMath,IPython,Panel,Kernels,KernelDialog,Remote}.py "$DIST/scidavisrc.pyc"
+rm -rf "$DIST/kernel" "$DIST/translations/py" "$DIST/__pycache__"
 # plugins shipped with the program: plugins/<id>/ without its native/ sources, plus the DLL
 # built from native/ (the old layout had symreg/ and its DLL at the top of the folder)
 rm -rf "$DIST/symreg" "$DIST/scidavis_symreg.dll"

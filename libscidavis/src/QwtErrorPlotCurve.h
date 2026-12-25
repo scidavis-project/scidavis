@@ -90,7 +90,7 @@ private:
     void drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, const QRectF &canvasRect, int from, int to) const override;
 
     void drawErrorBars(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
-                       int from, int to) const;
+                       const QRectF &canvasRect, int from, int to) const;
 
     //! Stores the error bar values
     QVector<double> err;

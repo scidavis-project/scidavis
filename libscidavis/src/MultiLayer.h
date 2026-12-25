@@ -225,7 +225,8 @@ signals:
 
 private:
     void resizeLayers(const QResizeEvent *re);
-    void resizeLayers(const QSize &size, const QSize &oldSize, bool scaleFonts);
+    void resizeLayers(const QSize &size, const QSize &oldSize, bool scaleFonts,
+                      bool modified = true);
     QSize lastSize; // workaround for resize layers after hide/minimize
 
     Graph *active_graph;

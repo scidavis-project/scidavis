@@ -29,7 +29,7 @@ def s0():
     mdi().setActiveSubWindow(work)
     state["active"] = active_name()
     S.record("c1 = 1")
-    QtCore.QMetaObject.invokeMethod(app, "syncIPythonNote", QtCore.Qt.ConnectionType.QueuedConnection)
+    QtCore.QTimer.singleShot(0, S.sync_note)
 
 
 def s1():

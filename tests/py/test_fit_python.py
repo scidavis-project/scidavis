@@ -150,7 +150,7 @@ def tests():
         finally:
             fl.pm.fit_models = orig
             tm.stop()
-        check("a slow fit can be stopped", seen and d.result is None and d.msg.text() in ("Stopped.", "Зупинено.", "Остановлено."), (seen, d.msg.text()))
+        check("a slow fit can be stopped", seen and d.result is None and d.msg.text() == "Stopped.", (seen, d.msg.text()))
         check("the cursor is back", W.QApplication.overrideCursor() is None)
 
         d.model.setCurrentIndex(0)

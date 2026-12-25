@@ -93,13 +93,13 @@ def tests():
     def commands_that_need_python_after_muparser():
         # everything in one go: the change events of the languages are still in the queue
         lang("muParser"); lang("Python"); lang("muParser")
-        QtCore.QMetaObject.invokeMethod(M.app, "openIPythonConsole", DIRECT, QtCore.Q_ARG(int, 1))
+        M.app.findChild(QtGui.QAction, "plugin_console_tab").trigger()
         events(500)
         consoles = lambda: [w for w in QtWidgets.QApplication.allWidgets()
                             if type(w).__name__.endswith("JupyterWidget") or "IPython" in type(w).__name__]
         check("IPython console opened after muParser", len(consoles()) >= 1)
         lang("muParser"); events(); print("x" * 100)
-        QtCore.QMetaObject.invokeMethod(M.app, "openIPythonConsole", DIRECT, QtCore.Q_ARG(int, 1))
+        M.app.findChild(QtGui.QAction, "plugin_console_tab").trigger()
         events(300)
         check("and once more", len(consoles()) >= 1)
         lang("muParser"); events()

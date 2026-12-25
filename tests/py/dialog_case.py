@@ -27,7 +27,7 @@ def tree(w):
         if n>=len(items): return
         log("   item",n,items[n].text(0)); w.setCurrentItem(items[n]); QtTest.QTest.qWait(20)
         for b in w.window().findChildren(W.QPushButton):
-            if b.text().replace("&","") in ("Застосувати","Apply"): b.click(); break
+            if b.text().replace("&","") =="Apply": b.click(); break
         n+=1
 def work():
     try:
@@ -51,7 +51,7 @@ def work():
                 if i<len(f) and f[i].isEnabled(): log(" ",cls.__name__,i,f[i].objectName()); act(f[i]); QtTest.QTest.qWait(5)
         n=len(d.findChildren(W.QAbstractButton)); 
         texts=[b.text() for b in d.findChildren(W.QPushButton)]
-        last=("ok","ок","&ok","close","закрити","скасувати","cancel")
+        last=("ok","close","cancel")
         order=sorted(range(len(texts)),key=lambda i:texts[i].replace("&","").strip().lower() in last)
         for i in order:
             d=left()
