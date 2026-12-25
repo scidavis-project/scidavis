@@ -74,7 +74,7 @@ static bool darkTheme()
 
 QVariant MatrixModel::data(const QModelIndex &index, int role) const
 {
-    if (!index.isValid())
+    if (!index.isValid() || !d_matrix)
         return QVariant();
 
     int row = index.row();
@@ -96,6 +96,8 @@ QVariant MatrixModel::data(const QModelIndex &index, int role) const
 
 QVariant MatrixModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
+    if (!d_matrix)
+        return QVariant();
     QString result;
     switch (orientation) {
     case Qt::Horizontal:
@@ -141,18 +143,18 @@ QVariant MatrixModel::headerData(int section, Qt::Orientation orientation, int r
 int MatrixModel::rowCount(const QModelIndex &parent) const
 {
     Q_UNUSED(parent)
-    return d_matrix->rowCount();
+    return d_matrix ? d_matrix->rowCount() : 0;
 }
 
 int MatrixModel::columnCount(const QModelIndex &parent) const
 {
     Q_UNUSED(parent)
-    return d_matrix->columnCount();
+    return d_matrix ? d_matrix->columnCount() : 0;
 }
 
 bool MatrixModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
-    if (!index.isValid())
+    if (!index.isValid() || !d_matrix)
         return false;
 
     int row = index.row();

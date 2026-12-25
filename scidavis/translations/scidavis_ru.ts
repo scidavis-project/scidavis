@@ -4056,6 +4056,11 @@ Are you sure you want to continue?</source>
         <translation>Новая папка</translation>
     </message>
     <message>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9060"/>
+        <source>Delete the selected objects (%1)? A folder is deleted with all its windows.</source>
+        <translation>Удалить выбранные объекты (%1)? Папка удаляется со всеми её окнами.</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14097"/>
         <source>Delete folder?</source>
         <translation>Удалить папку?</translation>

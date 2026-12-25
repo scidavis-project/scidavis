@@ -47,6 +47,7 @@
 #include <QStyleOptionTab>
 #include <QStyleOptionToolButton>
 #include <QTimer>
+#include <functional>
 #ifdef SCRIPTING_PYTHON
 #include "PythonScripting.h"
 #endif
@@ -333,10 +334,8 @@ ApplicationWindow::ApplicationWindow()
     folders.setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     folders.setContextMenuPolicy(Qt::CustomContextMenu);
 
-    folders.setHeaderLabels(QStringList() << tr("Folder") << QString());
+    folders.setHeaderLabels(QStringList() << tr("Folder"));
     folders.setRootIsDecorated(true);
-    folders.setColumnWidth(1, 0); // helps autoScroll
-    folders.hideColumn(1); // helps autoScroll
     folders.header()->setSectionsClickable(false);
     folders.header()->setSectionResizeMode(QHeaderView::ResizeToContents);
     folders.header()->hide();
@@ -448,37 +447,47 @@ ApplicationWindow::ApplicationWindow()
     QTimer::singleShot(0, this, [this]() { d_started = true; });
     connect(&lv, SIGNAL(itemDoubleClicked(QTreeWidgetItem *, int)), this,
             SLOT(folderItemDoubleClicked(QTreeWidgetItem *, int)));
-    // one click on a folder opens it, as in the tree beside the list
+    // One click opens a folder, as in the tree beside the list, and shows a window. It is the release of
+    // the button: a line that is dragged opens nothing. The keys stay in the list, for the chosen line.
     connect(&lv, &FolderListView::itemReleased, this, [this](QTreeWidgetItem *it) {
-        if (it->type() != FolderListItem::FolderType
-            || (QApplication::keyboardModifiers() & (Qt::ControlModifier | Qt::ShiftModifier)))
-            return;
-        lv.ignoreDoubleClick(); // it would come to the list of the folder that is opened
-        FolderListItem *item = ((FolderListItem *)it)->folder()->folderListItem();
-        // not now: the list is made anew
-        QTimer::singleShot(0, this, [this, item]() { folders.setCurrentItem(item); });
-    });
-    // windows are tabs: one click on a window in the explorer shows it
-    connect(&lv, &QTreeWidget::itemPressed, this, [this](QTreeWidgetItem *it, int) {
-        if (d_pluginItems.contains(it) && (QApplication::mouseButtons() & Qt::LeftButton)) {
-            QTimer::singleShot(120, this, [this, w = d_pluginItems.value(it)]() {
+        if (QApplication::keyboardModifiers() & (Qt::ControlModifier | Qt::ShiftModifier))
+            return; // several lines are chosen
+        // not now: the list is made anew, and the change of the focus would undo the activation
+        if (it->type() == FolderListItem::FolderType) {
+            lv.ignoreDoubleClick(); // it would come to the list of the folder that is opened
+            FolderListItem *item = ((FolderListItem *)it)->folder()->folderListItem();
+            QTimer::singleShot(0, this, [this, item]() {
+                folders.setCurrentItem(item);
+                lv.setFocus();
+            });
+        } else if (d_pluginItems.contains(it)) {
+            QTimer::singleShot(0, this, [this, w = d_pluginItems.value(it)]() {
                 if (w)
                     makeActive(w);
             });
-            return;
-        }
-        if (!tabbedWindows || !it || it->type() != WindowListItem::WindowType)
-            return;
-        if (!(QApplication::mouseButtons() & Qt::LeftButton)
-            || (QApplication::keyboardModifiers() & (Qt::ControlModifier | Qt::ShiftModifier)))
-            return; // right click (menu) or selecting several items
-        MyWidget *w = ((WindowListItem *)it)->window();
-        if (w && currentWindow() != w) // after the click is finished, or the focus change undoes it
-            QTimer::singleShot(120, this, [this, w = QPointer<MyWidget>(w)]() {
-                if (w)
-                    activateSubWindow(w);
+        } else if (tabbedWindows && it->type() == WindowListItem::WindowType) {
+            QTimer::singleShot(0, this, [this, w = QPointer<MyWidget>(((WindowListItem *)it)->window())]() {
+                if (!w || currentWindow() == w) // closed, or shown already
+                    return;
+                activateSubWindow(w);
+                lv.setFocus();
             });
+        }
     });
+    for (FolderListView *view : { &lv, &folders })
+        connect(view, &FolderListView::goUp, this, [this, view]() {
+            Folder *from = current_folder;
+            auto *parent = from ? static_cast<Folder *>(from->parent()) : nullptr;
+            if (!parent)
+                return;
+            folders.setCurrentItem(parent->folderListItem());
+            view->setFocus();
+            for (int i = 0; view == &lv && i < lv.topLevelItemCount(); ++i) {
+                auto *item = dynamic_cast<FolderListItem *>(lv.topLevelItem(i));
+                if (item && item->folder() == from)
+                    lv.setCurrentItem(item);
+            }
+        });
     connect(&lv, SIGNAL(customContextMenuRequested(const QPoint &)), this,
             SLOT(showWindowPopupMenu(const QPoint &)));
     connect(&lv, SIGNAL(dragItems(QList<QTreeWidgetItem *>)), this,
@@ -504,6 +513,7 @@ ApplicationWindow::ApplicationWindow()
     folders.setDragEnabled(true);
     folders.setAcceptDrops(true);
     folders.setDefaultDropAction(Qt::MoveAction);
+    folders.setAutoExpandDelay(700);
 
     connect(d_project->undoStack(), SIGNAL(canUndoChanged(bool)), actionUndo,
             SLOT(setEnabled(bool)));
@@ -8192,7 +8202,7 @@ void ApplicationWindow::addColToTable()
 
 void ApplicationWindow::clearSelection()
 {
-    if (lv.hasFocus()) {
+    if (lv.hasFocus() || folders.hasFocus()) { // never the cells of the window beside the explorer
         deleteSelectedItems();
         return;
     }
@@ -8710,15 +8720,15 @@ void ApplicationWindow::closeWindow(MyWidget *window)
     window->folder()->removeWindow(window);
 
     // update list view in project explorer
-    QTreeWidgetItem *it =
-            lv.findItems(window->name(), Qt::MatchExactly | Qt::MatchCaseSensitive).at(0);
-    if (it)
-        lv.takeTopLevelItem(lv.indexOfTopLevelItem(it));
+    // (the window of a folder that is deleted in the list has no line there)
+    for (int i = lv.topLevelItemCount() - 1; i >= 0; --i) {
+        auto *it = dynamic_cast<WindowListItem *>(lv.topLevelItem(i));
+        if (it && it->window() == window)
+            delete it;
+    }
 
-    if (window->inherits("Matrix"))
-        window->setParent(0);
-    else if (window->inherits("Table"))
-        window->setParent(0);
+    if (window->inherits("Matrix") || window->inherits("Table"))
+        window->putAway();
     else
         window->deleteLater();
     emit modified();
@@ -9035,33 +9045,80 @@ void ApplicationWindow::customEvent(QEvent *e)
 
 void ApplicationWindow::deleteSelectedItems()
 {
-    if (folders.hasFocus()
-        && folders.currentItem()
-                != folders.topLevelItem(
-                        0)) { // we never allow the user to delete the project folder item
-        deleteFolder();
+    // hasFocus() is not enough: the program may be just coming back from a question
+    auto focused = [](QWidget &view) { return view.hasFocus() || view.window()->focusWidget() == &view; };
+    if (focused(folders)) {
+        // we never allow the user to delete the project folder item
+        if (folders.currentItem() && folders.currentItem() != folders.topLevelItem(0))
+            deleteFolder();
         return;
     }
+    const bool inList = focused(lv);
 
-    QList<QTreeWidgetItem *> lst;
-    for (QTreeWidgetItemIterator it(&lv); *it; it++) {
-        if ((*it)->isSelected())
-            lst.append((*it));
+    // The lines go away together with their windows: the objects are taken first.
+    QList<QPointer<MyWidget>> windows;
+    QList<QPointer<Folder>> subfolders;
+    for (QTreeWidgetItem *item : lv.selectedItems()) {
+        if (item->type() == FolderListItem::FolderType)
+            subfolders << ((FolderListItem *)item)->folder();
+        else if (item->type() == WindowListItem::WindowType)
+            windows << ((WindowListItem *)item)->window();
+        else if (QMdiSubWindow *w = d_pluginItems.value(item))
+            QTimer::singleShot(0, w, [w]() { w->close(); }); // not now: the item belongs to the list
     }
+
+    // one question for all of them
+    const int count = windows.size() + subfolders.size();
+    const bool several = count > 1;
+    if (several
+        && QMessageBox::question(this, tr("SciDAVis"),
+                                 tr("Delete the selected objects (%1)? A folder is deleted with all "
+                                    "its windows.")
+                                         .arg(count),
+                                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
+                != QMessageBox::Yes)
+        return;
 
     folders.blockSignals(true);
-    for (auto item : lst) {
-        if (item->type() == FolderListItem::FolderType) {
-            Folder *f = ((FolderListItem *)item)->folder();
-            if (deleteFolder(f))
-                delete item;
-        } else if (d_pluginItems.contains(item)) {
-            if (QMdiSubWindow *w = d_pluginItems.value(item))
-                QTimer::singleShot(0, w, [w]() { w->close(); }); // not now: the item belongs to the list
-        } else
-            ((WindowListItem *)item)->window()->close();
+    if (several) // one Undo gives all the tables back
+        d_project->beginMacro(tr("&Delete Selection").remove('&'));
+    for (const auto &w : windows) {
+        if (!w)
+            continue;
+        const bool ask = w->asksOnClose();
+        if (several)
+            w->askOnCloseEvent(false);
+        w->close();
+        if (w)
+            w->askOnCloseEvent(ask); // it may come back with Undo
     }
+    for (const auto &f : subfolders) {
+        if (!f)
+            continue;
+        Folder *const gone = f;
+        const bool ask = confirmCloseFolder;
+        confirmCloseFolder = ask && !several;
+        const bool deleted = deleteFolder(gone);
+        confirmCloseFolder = ask;
+        if (!deleted)
+            continue;
+        for (int i = lv.topLevelItemCount() - 1; i >= 0; --i) {
+            auto *item = dynamic_cast<FolderListItem *>(lv.topLevelItem(i));
+            if (item && item->folder() == gone)
+                delete item;
+        }
+        emit modified();
+    }
+    if (several)
+        d_project->endMacro();
     folders.blockSignals(false);
+    if (inList) { // another Del must not go to the cells of the next window or to the tree of folders
+        lv.setFocus();
+        QTimer::singleShot(0, &lv, [this]() { // the main window is active again after the question
+            if (!QApplication::activeModalWidget())
+                lv.setFocus();
+        });
+    }
 }
 
 QMenu *ApplicationWindow::showListViewSelectionMenuImpl()
@@ -12193,6 +12250,7 @@ void ApplicationWindow::createActions()
     actionClearSelection =
             new QAction(themeIcon("erase", ":/erase.xpm"), tr("&Delete Selection"), this);
     actionClearSelection->setShortcut(tr("Del", "delete key"));
+    actionClearSelection->setAutoRepeat(false); // a held key must not delete window after window
     connect(actionClearSelection, SIGNAL(triggered()), this, SLOT(clearSelection()));
 
     locktoolbar = new QAction(themeIcon("unlock", ":/unlock.xpm"), tr("&Lock Toolbars"), this);
@@ -14450,6 +14508,7 @@ void ApplicationWindow::startRenameFolder(Folder *f)
     fi->setFlags(fi->flags() | Qt::ItemIsEditable);
     folders.scrollToItem(fi);
     folders.editItem(fi, 0);
+    fi->setFlags(fi->flags() & ~Qt::ItemIsEditable); // also when the editor is left with Esc
 }
 
 void ApplicationWindow::startRenameFolder(QTreeWidgetItem *item, int column)
@@ -14668,11 +14727,10 @@ void ApplicationWindow::folderProperties(Folder *f)
 
 void ApplicationWindow::addFolder()
 {
-    QStringList lst = current_folder->subfolders();
+    const QStringList lst = current_folder->subfolders();
     QString name = tr("New Folder");
-    lst = lst.filter(name);
-    if (!lst.isEmpty())
-        name += " (" + QString::number(lst.size() + 1) + ")";
+    for (int i = 2; lst.contains(name); ++i)
+        name = tr("New Folder") + " (" + QString::number(i) + ")";
 
     Folder &f = current_folder->addChild<Folder>(name);
     addFolderListViewItem(&f);
@@ -14682,6 +14740,7 @@ void ApplicationWindow::addFolder()
     fi->setFlags(fi->flags() | Qt::ItemIsEditable);
     fi->treeWidget()->setCurrentItem(fi, 0);
     fi->treeWidget()->editItem(fi, 0);
+    fi->setFlags(fi->flags() & ~Qt::ItemIsEditable);
     fi->treeWidget()->resizeColumnToContents(0);
 }
 
@@ -14695,31 +14754,27 @@ bool ApplicationWindow::deleteFolder(Folder *f)
         return false;
     } else {
         FolderListItem *fi = f->folderListItem();
-        foreach (MyWidget *w, f->windowsList())
-            closeWindow(w);
-
-        if (!(f->children()).isEmpty()) {
-            FolderListItem *item = (FolderListItem *)fi->child(0);
-            int initial_depth = item->depth();
-            QTreeWidgetItemIterator it(item);
-            while (item && item->depth() >= initial_depth) {
-                Folder *subFolder = (Folder *)item->folder();
-                if (subFolder) {
-                    foreach (MyWidget *w, subFolder->windowsList()) {
-                        removeWindowFromLists(w);
-                        subFolder->removeWindow(w);
-                        delete w;
-                    }
-
-                    FolderListItem *old_item = item;
-                    it++;
-                    item = (FolderListItem *)(*it);
-                    delete subFolder;
-                    delete old_item;
-                }
+        std::function<void(Folder *)> closeAll = [&](Folder *folder) {
+            for (MyWidget *w : folder->windowsList()) {
+                // tables and matrices leave the project too (closeWindow() is called on the way), or they
+                // would keep their names, and Undo would change what nobody sees
+                auto *t = qobject_cast<Table *>(w);
+                auto *m = qobject_cast<Matrix *>(w);
+                if (t && t->d_future_table)
+                    t->d_future_table->remove();
+                else if (m && m->d_future_matrix)
+                    m->d_future_matrix->remove();
+                else
+                    closeWindow(w);
             }
-        }
+            for (Folder *sub : folder->folders())
+                closeAll(sub);
+        };
+        d_project->beginMacro(f->name()); // one Undo gives all its tables back
+        closeAll(f);
+        d_project->endMacro();
 
+        // the subfolders and their lines are the children of these two
         delete f;
         delete fi;
         return true;
@@ -14762,16 +14817,23 @@ void ApplicationWindow::folderItemDoubleClicked(QTreeWidgetItem *it, int column)
         return;
     }
     if (it->type() == FolderListItem::FolderType) {
+        const bool inList = lv.hasFocus(); // Enter
         FolderListItem *item = ((FolderListItem *)it)->folder()->folderListItem();
         folders.setCurrentItem(item);
+        if (inList)
+            lv.setFocus();
     } else if (it->type() == WindowListItem::WindowType) {
         MyWidget *w = ((WindowListItem *)it)->window();
         if (!w)
             return;
         if (currentWindow() != w)
             activateSubWindow(w);
-        if (tabbedWindows) // a tab always fills the work area
+        if (tabbedWindows) { // a tab always fills the work area; the keys are for the window now
+            QWidget *inside = w->focusWidget() ? w->focusWidget() : w->widget();
+            if (inside)
+                inside->setFocus();
             return;
+        }
         if (!w->isMaximized())
             w->setMaximized();
         else
@@ -15091,119 +15153,92 @@ void ApplicationWindow::find(const QString &s, bool windowNames, bool labels, bo
 
 void ApplicationWindow::dropFolderItems(QTreeWidgetItem *dest)
 {
-    if (!dest || draggedItems.isEmpty())
+    const QList<QTreeWidgetItem *> items = draggedItems;
+    draggedItems.clear(); // the lines may be deleted below
+    if (!dest || dest->type() != FolderListItem::FolderType || items.isEmpty())
         return;
 
     Folder *dest_f = ((FolderListItem *)dest)->folder();
-
-    QTreeWidgetItem *it;
-    QStringList subfolders = dest_f->subfolders();
-
-    foreach (it, draggedItems) {
+    FolderListItem *dest_item = dest_f->folderListItem();
+    QList<Folder *> moving;
+    QList<MyWidget *> windows;
+    for (QTreeWidgetItem *it : items) {
         if (it->type() == FolderListItem::FolderType) {
             Folder *f = ((FolderListItem *)it)->folder();
-            FolderListItem *src = f->folderListItem();
-            if (dest_f == f) {
-                QMessageBox::critical(this, "Error", tr("Cannot move an object to itself!"));
-                return;
-            }
-
-            if (((FolderListItem *)dest)->isChildOf(src)) {
-                QMessageBox::critical(this, "Error",
+            if (f == dest_f || f->parent() == dest_f || !f->parent())
+                continue; // dropped where it is
+            if (dest_item->isChildOf(f->folderListItem())) {
+                QMessageBox::critical(this, tr("Error"),
                                       tr("Cannot move a parent folder into a child folder!"));
-                draggedItems.clear();
-                folders.setCurrentItem(current_folder->folderListItem());
                 return;
             }
-
-            Folder *parent = (Folder *)f->parent();
-            if (!parent)
-                parent = projectFolder();
-            if (dest_f == parent)
-                return;
-
-            if (subfolders.contains(f->name())) {
-                QMessageBox::critical(this, tr("SciDAVis") + " - " + tr("Skipped moving folder"),
-                                      tr("The destination folder already contains a folder called "
-                                         "'%1'! Folder skipped!")
-                                              .arg(f->name()));
-            } else
-                moveFolder(src, (FolderListItem *)dest);
-        } else {
-            if (dest_f == current_folder)
-                return;
-
+            moving << f;
+        } else if (it->type() == WindowListItem::WindowType) {
             MyWidget *w = ((WindowListItem *)it)->window();
-            if (w) {
-                current_folder->removeWindow(w);
-                w->hideInTabs();
-                dest_f->addWindow(w);
-                delete it;
-            }
+            if (w && w->folder() != dest_f)
+                windows << w;
         }
     }
 
-    draggedItems.clear();
-    current_folder = dest_f;
-    folders.setCurrentItem(dest_f->folderListItem());
-    changeFolder(dest_f, true);
-    folders.setFocus();
+    bool moved = false;
+    for (MyWidget *w : windows) {
+        w->folder()->removeWindow(w);
+        w->hideInTabs();
+        dest_f->addWindow(w);
+        moved = true;
+    }
+    for (Folder *f : moving) {
+        if (dest_f->subfolders().contains(f->name())) {
+            QMessageBox::critical(this, tr("SciDAVis") + " - " + tr("Skipped moving folder"),
+                                  tr("The destination folder already contains a folder called "
+                                     "'%1'! Folder skipped!")
+                                          .arg(f->name()));
+            continue;
+        }
+        moveFolder(f->folderListItem(), dest_item);
+        moved = true;
+    }
+    if (!moved)
+        return;
+
+    // the user stays in the same folder
+    changeFolder(current_folder, true);
     modifiedProject();
 }
 
 void ApplicationWindow::moveFolder(FolderListItem *src, FolderListItem *dest)
 {
-    folders.blockSignals(true);
+    const bool blocked = folders.blockSignals(true);
 
-    Folder *dest_f = dest->folder();
-    Folder *src_f = src->folder();
+    // a copy of the folder with its windows, then of each of its subfolders
+    std::function<void(Folder *, FolderListItem *)> copy = [&](Folder *from, FolderListItem *parent) {
+        Folder *to = &parent->folder()->addChild<Folder>(from->name());
+        to->setBirthDate(from->birthDate());
+        to->setModificationDate(from->modificationDate());
 
-    dest_f = &dest_f->addChild<Folder>(src_f->name());
-    dest_f->setBirthDate(src_f->birthDate());
-    dest_f->setModificationDate(src_f->modificationDate());
+        FolderListItem *item = new FolderListItem(parent, to);
+        item->setText(0, from->name());
+        item->setActive(false);
+        to->setFolderListItem(item);
 
-    FolderListItem *copy_item = new FolderListItem(dest, dest_f);
-    copy_item->setText(0, src_f->name());
-    dest_f->setFolderListItem(copy_item);
-
-    QList<MyWidget *> lst = src_f->windowsList();
-    foreach (MyWidget *w, lst) {
-        src_f->removeWindow(w);
-        w->hideInTabs();
-        dest_f->addWindow(w);
-    }
-
-    if (!(src_f->children()).isEmpty()) {
-        FolderListItem *item = (FolderListItem *)src->child(0);
-        int initial_depth = item->depth();
-        QTreeWidgetItemIterator it(item);
-        while (item && item->depth() >= initial_depth) {
-            src_f = (Folder *)item->folder();
-
-            dest_f = &dest_f->addChild<Folder>(src_f->name());
-            dest_f->setBirthDate(src_f->birthDate());
-            dest_f->setModificationDate(src_f->modificationDate());
-
-            copy_item = new FolderListItem(copy_item, dest_f);
-            copy_item->setText(0, src_f->name());
-            dest_f->setFolderListItem(copy_item);
-
-            lst = QList<MyWidget *>(src_f->windowsList());
-            foreach (MyWidget *w, lst) {
-                src_f->removeWindow(w);
-                w->hideInTabs();
-                dest_f->addWindow(w);
-            }
-
-            it++;
-            item = (FolderListItem *)(*it);
+        MyWidget *active = from->activeWindow();
+        for (MyWidget *w : from->windowsList()) {
+            from->removeWindow(w);
+            w->hideInTabs();
+            to->addWindow(w);
         }
-    }
+        to->setActiveWindow(active);
+        for (Folder *f : from->folders())
+            copy(f, item);
+        item->setExpanded(from->folderListItem()->isExpanded());
+        if (current_folder == from) // it goes on being the folder on the screen
+            current_folder = to;
+    };
+    copy(src->folder(), dest);
 
-    src_f = src->folder();
-    delete src_f;
+    delete src->folder();
     delete src;
-    folders.blockSignals(false);
+    folders.blockSignals(blocked);
 }
 
 #ifdef SEARCH_FOR_UPDATES

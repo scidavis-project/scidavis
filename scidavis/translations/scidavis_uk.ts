@@ -4046,6 +4046,11 @@ Are you sure you want to continue?</source>
         <translation>Нова тека</translation>
     </message>
     <message>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="9060"/>
+        <source>Delete the selected objects (%1)? A folder is deleted with all its windows.</source>
+        <translation>Видалити вибрані об’єкти (%1)? Тека видаляється з усіма її вікнами.</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="14097"/>
         <source>Delete folder?</source>
         <translation>Видалити теку?</translation>

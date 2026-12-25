@@ -155,6 +155,12 @@ void MyWidget::hideInTabs()
         hide();
 }
 
+void MyWidget::putAway()
+{
+    setParent(nullptr);
+    overrideWindowState(Qt::WindowNoState);
+}
+
 void MyWidget::setVisible(bool visible)
 {
     if (visible && d_hiddenFrom && !mdiArea()) {

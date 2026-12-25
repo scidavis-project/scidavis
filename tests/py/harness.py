@@ -11,6 +11,13 @@ import math, os, sys, tempfile, traceback
 # the Python chosen for the console by the user of this copy must not matter
 os.environ.setdefault("SCIDAVIS_KERNEL_SETTINGS", os.path.join(tempfile.gettempdir(), "scidavis-test-kernel-%d.json" % os.getpid()))
 
+# tests/coverage/coverage.sh: which lines of the Python parts are executed
+_save_coverage = None
+if os.environ.get("SCIDAVIS_COVERAGE"):
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "coverage"))
+    import pymonitor
+    _save_coverage = pymonitor.start(os.environ["SCIDAVIS_COVERAGE"])
+
 _res = []
 _out = os.environ.get("SCIDAVIS_TEST_OUT") or os.path.join(tempfile.gettempdir(), "scidavis-test.txt")
 
@@ -138,5 +145,7 @@ def done():
             settle(M.app)
         except Exception:
             pass
+        if _save_coverage:
+            _save_coverage()
         QApplication.quit()
     QTimer.singleShot(300, finish)

@@ -241,11 +241,13 @@ public slots:
 protected:
     void startDrag(Qt::DropActions supportedActions = Qt::MoveAction) override;
 
+    void dragMoveEvent(QDragMoveEvent *e) override;
     void dropEvent(QDropEvent *e) override;
     void mouseMoveEvent(QMouseEvent *e) override;
     void mousePressEvent(QMouseEvent *e) override;
     void mouseDoubleClickEvent(QMouseEvent *e) override;
     void keyPressEvent(QKeyEvent *e) override;
+    void updateGeometries() override;
     void mouseReleaseEvent(QMouseEvent *) override;
     void enterEvent(QEnterEvent *) override { mousePressed = false; };
 
@@ -258,6 +260,8 @@ signals:
     void itemRenamed(QTreeWidgetItem *item, int, const QString &);
     void addFolderItem();
     void deleteSelection();
+    //! Backspace: to the folder above
+    void goUp();
 
 private:
     bool mousePressed;

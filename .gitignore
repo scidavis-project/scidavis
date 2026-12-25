@@ -14,6 +14,8 @@ CMakeLists.txt.user*
 /build-py/
 __pycache__/
 /build-qt6/
+/build-cov/
+/build-cov.log
 /dist-qt6/
 benchmarks/symreg/data/
 benchmarks/symreg/results/

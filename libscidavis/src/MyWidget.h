@@ -115,6 +115,9 @@ public:
     bool isLeavingArea() const { return d_leaving; }
     //! hide(); in tabbed mode the window also leaves the tab bar
     void hideInTabs();
+    //! A deleted table or matrix waits for Undo: out of the program, and not maximized, or Qt would show
+    //! it as a window of its own at the next change of the style (QMdiSubWindow::event())
+    void putAway();
     //! Set the window status flag (hidden, normal, minimized or maximized)
     void setStatus(Status s);
 
@@ -140,6 +143,7 @@ public:
     void closeEvent(QCloseEvent *);
     //! Toggle the "ask on close" flag
     void askOnCloseEvent(bool ask) { askOnClose = ask; };
+    bool asksOnClose() const { return askOnClose; }
     //! Customizes title bar's context menu)
     void contextMenuEvent(QContextMenuEvent *e);
 
