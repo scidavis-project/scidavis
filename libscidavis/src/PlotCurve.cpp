@@ -33,6 +33,8 @@
 #include <QDateTime>
 #include <QMessageBox>
 #include <qwt_symbol.h>
+#include <qwt_painter.h>
+#include <qwt_scale_map.h>
 
 DataCurve::DataCurve(Table *t, const QString &xColName, const QString &name, int startRow,
                      int endRow)
@@ -281,6 +283,28 @@ void DataCurve::setVisible(bool on)
 int DataCurve::tableRow(int point)
 {
     return d_index_to_row.value(point, -1);
+}
+
+void PlotCurve::drawSymbols(QPainter *painter, const QwtSymbol &symbol, const QwtScaleMap &xMap,
+                            const QwtScaleMap &yMap, const QRectF &canvasRect, int from,
+                            int to) const
+{
+    if (QwtPainter::roundingAlignment(painter)) { // the screen and images: Qwt drops them itself
+        QwtPlotCurve::drawSymbols(painter, symbol, xMap, yMap, canvasRect, from, to);
+        return;
+    }
+    const QRect b = symbol.boundingRect();
+    const double m = 2 + qMax(b.width(), b.height()); // a symbol may be cut by the edge
+    const QRectF visible = canvasRect.adjusted(-m, -m, m, m);
+    QPolygonF points;
+    for (int i = from; i <= to; i++) {
+        const QPointF v = sample(i);
+        const QPointF p(xMap.transform(v.x()), yMap.transform(v.y()));
+        if (visible.contains(p) && (points.isEmpty() || points.last() != p))
+            points << p;
+    }
+    if (!points.isEmpty())
+        symbol.drawSymbols(painter, points);
 }
 
 QRectF PlotCurve::boundingRect() const

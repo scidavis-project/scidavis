@@ -349,6 +349,17 @@ void FolderListView::mousePressEvent(QMouseEvent *e)
     }
 }
 
+void FolderListView::mouseReleaseEvent(QMouseEvent *e)
+{
+    const bool click = mousePressed && e->button() == Qt::LeftButton;
+    mousePressed = false;
+    if (!click)
+        return;
+    QTreeWidgetItem *item = itemAt(e->pos());
+    if (item && item == itemAt(presspos))
+        emit itemReleased(item);
+}
+
 void FolderListView::mouseMoveEvent(QMouseEvent *e)
 {
     if (mousePressed

@@ -6,6 +6,11 @@
 - Plugins can have a submenu, entries in the View menu and the toolbar, their own windows in the explorer, and can be told about saving, closing and a change of the theme (`plugins/README.md`). The console uses nothing else.
 - Fixes: The console was shown as a tab and another folder was chosen in the explorer: its line disappeared, and closing the tab could crash the program.
 - Fixes: A column formula in Python was compiled again for every row: 100000 rows took 16 s.
+- Fixes: After another folder was chosen in the explorer the program took another window for the active one: double clicks and menus of the graph on the screen did nothing, and the wrong tab was marked.
+- Fixes: Windows lost their tabs when the folder was changed.
+- Fixes: Error bars were lost in the project file when their column was given without the name of its table (Graph > Add Error Bars with percent or standard deviation, scripts); the curves after them lost their colours.
+- One click on a folder in the list of the explorer opens it.
+- PDF and SVG have only the points that are seen: a zoomed graph of a large table makes a small file.
 - The data tools (statistical tests, LOWESS, baseline, digitizer) are a plugin too, `plugins/datatools`, in the same place of the menu; `import scidavisTools` works in scripts as before.
 - The Python files are no longer next to the program: they are in `pylib` and `plugins`. The files left there by an older version are moved to `update/old-python` at the first start. The history, the settings and the error log of the console are in the folder `userdata/console` (the old files are moved there); updating or removing the plugin leaves them.
 - Helper panel (project, variables, cheat sheet): it is a part of the IPython console now and goes with it into a window, a tab or the bottom panel; the narrow button beside the console folds it, as at a table. Its width and state are kept, its tabs are at the top. The button of the toolbar and the line of the View menu that switched the panel now open and close the console itself.

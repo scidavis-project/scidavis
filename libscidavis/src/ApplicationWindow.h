@@ -31,6 +31,7 @@
 #ifndef APPLICATION_H
 #define APPLICATION_H
 
+#include <QElapsedTimer>
 #include <QPointer>
 #include <QMainWindow>
 #include <QTreeWidget>
@@ -160,6 +161,12 @@ public:
 #endif
     QMdiArea d_workspace;
     bool d_started = false; // set once the start-up is over (see currentWindow())
+    //! Make w the active window of the workspace, whatever Qt remembers about it
+    void makeActive(QMdiSubWindow *w);
+    //! The second click of a double click on a folder is not meant for the list of its windows
+    bool folderJustOpened() const;
+    QElapsedTimer d_folderOpened; //!< by a click in the list of the explorer
+    bool d_changingFolder = false; //!< windows are shown and hidden by changeFolder()
     QMdiSubWindow *currentWindow() const;
     QToolBar *file_tools, *graph_tools, *table_tools, *plot_tools, *graph_3D_tools, *edit_tools,
             *matrix_plot_tools;

@@ -79,6 +79,11 @@ public:
     QRectF boundingRect() const;
 
 protected:
+    //! In a vector file (PDF, SVG) symbols outside of the canvas are left out
+    void drawSymbols(QPainter *painter, const QwtSymbol &symbol, const QwtScaleMap &xMap,
+                     const QwtScaleMap &yMap, const QRectF &canvasRect, int from,
+                     int to) const override;
+
     int d_type;
     double d_single_x = 0.0;
     bool d_has_single_x = false;

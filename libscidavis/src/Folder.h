@@ -244,11 +244,13 @@ protected:
     void mousePressEvent(QMouseEvent *e) override;
     void mouseDoubleClickEvent(QMouseEvent *e) override;
     void keyPressEvent(QKeyEvent *e) override;
-    void mouseReleaseEvent(QMouseEvent *) override { mousePressed = false; };
+    void mouseReleaseEvent(QMouseEvent *) override;
     void enterEvent(QEnterEvent *) override { mousePressed = false; };
 
 signals:
     void dragItems(QList<QTreeWidgetItem *> items);
+    //! The left button was pressed and released on the item, and nothing was dragged
+    void itemReleased(QTreeWidgetItem *item);
     void dropItems(QTreeWidgetItem *dest);
     void renameItem(QTreeWidgetItem *item, int);
     void itemRenamed(QTreeWidgetItem *item, int, const QString &);

@@ -448,12 +448,24 @@ ApplicationWindow::ApplicationWindow()
     QTimer::singleShot(0, this, [this]() { d_started = true; });
     connect(&lv, SIGNAL(itemDoubleClicked(QTreeWidgetItem *, int)), this,
             SLOT(folderItemDoubleClicked(QTreeWidgetItem *, int)));
-    // windows are tabs: one click on a window in the explorer shows it (folders still need a double click)
+    // one click on a folder opens it, as in the tree beside the list
+    connect(&lv, &FolderListView::itemReleased, this, [this](QTreeWidgetItem *it) {
+        if (it->type() != FolderListItem::FolderType || folderJustOpened()
+            || (QApplication::keyboardModifiers() & (Qt::ControlModifier | Qt::ShiftModifier)))
+            return;
+        d_folderOpened.start();
+        FolderListItem *item = ((FolderListItem *)it)->folder()->folderListItem();
+        // not now: the list is made anew
+        QTimer::singleShot(0, this, [this, item]() { folders.setCurrentItem(item); });
+    });
+    // windows are tabs: one click on a window in the explorer shows it
     connect(&lv, &QTreeWidget::itemPressed, this, [this](QTreeWidgetItem *it, int) {
+        if (folderJustOpened())
+            return;
         if (d_pluginItems.contains(it) && (QApplication::mouseButtons() & Qt::LeftButton)) {
             QTimer::singleShot(120, this, [this, w = d_pluginItems.value(it)]() {
                 if (w)
-                    d_workspace.setActiveSubWindow(w);
+                    makeActive(w);
             });
             return;
         }
@@ -3275,7 +3287,7 @@ void ApplicationWindow::windowActivated(QMdiSubWindow *w)
             w->showMaximized(); // like every other tab
         return;
     }
-    if (!w || !w->inherits("MyWidget"))
+    if (!w || !w->inherits("MyWidget") || d_changingFolder)
         return;
     QTimer::singleShot(0, this, SLOT(updateMainTitle()));
 
@@ -8528,6 +8540,8 @@ bool ApplicationWindow::hidden(MyWidget *window)
 
 void ApplicationWindow::updateWindowStatus(MyWidget *w)
 {
+    if (d_changingFolder)
+        return;
     setListView(w->name(), w->aspect());
     styleWindowListItem(
             lv.findItems(w->name(), Qt::MatchExactly | Qt::MatchCaseSensitive).value(0),
@@ -8580,7 +8594,7 @@ void ApplicationWindow::resizeWindow()
     if (!w)
         return;
 
-    d_workspace.setActiveSubWindow(w);
+    makeActive(w);
 
     ImageDialog *id = new ImageDialog(this);
     id->setAttribute(Qt::WA_DeleteOnClose);
@@ -8613,11 +8627,13 @@ void ApplicationWindow::activateSubWindow(MyWidget *w)
     if (!w)
         return;
 
+    const bool wasHidden = w->status() == MyWidget::Hidden || hidden(w);
     w->setNormal();
-    d_workspace.setActiveSubWindow(w);
+    makeActive(w);
 
     updateWindowLists(w);
-    emit modified();
+    if (wasHidden) // to look at another window is not a change of the project
+        emit modified();
 }
 
 void ApplicationWindow::maximizeWindow()
@@ -8886,12 +8902,16 @@ void ApplicationWindow::markWindowChanged(MyWidget *w)
 
 void ApplicationWindow::modifiedProject()
 {
+    if (d_changingFolder)
+        return;
     actionSaveProject->setEnabled(true);
     saved = false;
 }
 
 void ApplicationWindow::modifiedProject(MyWidget *w)
 {
+    if (d_changingFolder)
+        return;
     modifiedProject();
 
     actionUndo->setEnabled(true);
@@ -11007,12 +11027,13 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
             QStringList curve = s.split("\t", Qt::SkipEmptyParts);
             Table *w = app->table(curve[3]);
             Table *errTable = app->table(curve[4]);
-            if (w && errTable) {
-                ag->addErrorBars(curve[2], curve[3], errTable, curve[4], curve[1].toInt(),
-                                 curve[5].toInt(), curve[6].toInt(), QColor(COLORVALUE(curve[7])),
-                                 curve[8].toInt(), curve[10].toInt(), curve[9].toInt());
-            }
-            curveID++;
+            // error bars that are not found have no number: the look of the next curves depends on it
+            if (w && errTable
+                && ag->addErrorBars(curve[2], curve[3], errTable, curve[4], curve[1].toInt(),
+                                    curve[5].toInt(), curve[6].toInt(),
+                                    QColor(COLORVALUE(curve[7])), curve[8].toInt(),
+                                    curve[10].toInt(), curve[9].toInt()))
+                curveID++;
         } else if (s == "<spectrogram>") {
             curveID++;
             QStringList lst;
@@ -11758,6 +11779,26 @@ void ApplicationWindow::applyTabBarStyle()
 // shown (the table made at start-up; after a click in a toolbar or menu). Every command that acts on
 // "the active window" (plot, Del, copy, fit ...) then silently did nothing. Fall back to the tab
 // that is selected in the tab bar.
+bool ApplicationWindow::folderJustOpened() const
+{
+    return d_folderOpened.isValid() && d_folderOpened.elapsed() < QApplication::doubleClickInterval();
+}
+
+void ApplicationWindow::makeActive(QMdiSubWindow *w)
+{
+    d_workspace.setActiveSubWindow(w);
+    if (!w || w->isHidden() || d_workspace.activeSubWindow() == w || w->mdiArea() != &d_workspace)
+        return;
+    // A window that was activated while its signals were blocked (a project is loaded) or that was taken
+    // out of the tabs (another folder) goes on thinking that it is active, and Qt does nothing. The
+    // workspace is told by the same signals.
+    const Qt::WindowStates state = w->windowState();
+    const bool blocked = w->blockSignals(false);
+    emit w->aboutToActivate();
+    emit w->windowStateChanged(state & ~Qt::WindowActive, state | Qt::WindowActive);
+    w->blockSignals(blocked);
+}
+
 QMdiSubWindow *ApplicationWindow::currentWindow() const
 {
     QMdiSubWindow *w = d_workspace.activeSubWindow();
@@ -14631,12 +14672,12 @@ void ApplicationWindow::deleteFolder()
 void ApplicationWindow::folderItemDoubleClicked(QTreeWidgetItem *it, int column)
 {
     Q_UNUSED(column)
-    if (!it)
+    if (!it || folderJustOpened())
         return;
 
     if (d_pluginItems.contains(it)) {
         if (d_pluginItems.value(it))
-            d_workspace.setActiveSubWindow(d_pluginItems.value(it));
+            makeActive(d_pluginItems.value(it));
         return;
     }
     if (it->type() == FolderListItem::FolderType) {
@@ -14703,6 +14744,16 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
     if (current_folder == newFolder && !force)
         return false;
 
+    // The signals of the windows are not blocked: QMdiArea needs them to know which one is active.
+    // Without that currentWindow() was another window than the one on the screen, and a double click
+    // or a menu of a graph did nothing.
+    struct Changing
+    {
+        bool &flag;
+        Changing(bool &f) : flag(f) { flag = true; }
+        ~Changing() { flag = false; }
+    } changing { d_changingFolder };
+
     deactivateFolders();
     newFolder->folderListItem()->setActive(true);
 
@@ -14732,7 +14783,6 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
 
     QList<MyWidget *> lst = newFolder->windowsList();
     foreach (MyWidget *w, lst) {
-        w->blockSignals(true);
         if (!hiddenWindows.contains(w) && !outWindows.contains(w)
             && show_windows_policy != HideAll) {
             // show only windows in the current folder which are not hidden by the user
@@ -14740,6 +14790,13 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
                 w->showNormal();
             else if (w->status() == MyWidget::Minimized)
                 w->showMinimized();
+            else if (w->status() == MyWidget::Maximized && w != active_window) {
+                // every tab is maximized: without this the tab was lost
+                if (tabbedWindows)
+                    w->showMaximized();
+                else
+                    w->showNormal();
+            }
         } else
             w->setStatus(MyWidget::Hidden);
 
@@ -14750,10 +14807,10 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
     if (!(newFolder->children()).isEmpty()) {
         FolderListItem *fi = newFolder->folderListItem();
         FolderListItem *item = (FolderListItem *)fi->child(0);
-        if (!item)
-            return false;
-        int initial_depth = item->depth();
-        QTreeWidgetItemIterator it(item);
+        int initial_depth = item ? item->depth() : 0;
+        QTreeWidgetItemIterator it(fi);
+        if (item)
+            it = QTreeWidgetItemIterator(item);
         while (item && item->depth() >= initial_depth) { // show/hide windows in subfolders
             lst = ((Folder *)item->folder())->windowsList();
             foreach (MyWidget *w, lst) {
@@ -14775,7 +14832,7 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
     d_workspace.blockSignals(false);
 
     if (active_window) {
-        d_workspace.setActiveSubWindow(active_window);
+        makeActive(active_window);
         if (active_window_state == MyWidget::Minimized)
             active_window->showMinimized(); // d_workspace.setActiveWindow() makes minimized windows
                                             // to be shown normally
@@ -14787,8 +14844,6 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
                 ((Graph3D *)active_window)->setIgnoreFonts(false);
         }
         current_folder->setActiveWindow(active_window);
-        customMenu(active_window);
-        customToolBars(active_window);
     }
 
     if (old_active_window) {
@@ -14796,8 +14851,8 @@ bool ApplicationWindow::changeFolder(Folder *newFolder, bool force)
         oldFolder->setActiveWindow(old_active_window);
     }
 
-    foreach (MyWidget *w, newFolder->windowsList())
-        w->blockSignals(false);
+    d_changingFolder = false;
+    windowActivated(active_window ? active_window : currentWindow()); // menus, toolbars, properties
 
     return true;
 }
@@ -15571,7 +15626,7 @@ void ApplicationWindow::showStatusBarContextMenu(const QPoint &pos)
 
 QMenu *ApplicationWindow::showWindowMenuImpl(MyWidget *widget)
 {
-    d_workspace.setActiveSubWindow(widget); // FIXME not user-friendly, but can't be simply removed
+    makeActive(widget); // FIXME not user-friendly, but can't be simply removed
 
     QMenu *cm = new QMenu(this);
     QMenu *depend_menu = new QMenu(this);

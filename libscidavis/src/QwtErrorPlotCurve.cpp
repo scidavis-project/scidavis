@@ -81,12 +81,13 @@ void QwtErrorPlotCurve::drawSeries(QPainter *painter, const QwtScaleMap &xMap, c
 
     painter->save();
     painter->setPen(pen());
-    drawErrorBars(painter, xMap, yMap, from, to);
+    drawErrorBars(painter, xMap, yMap, canvasRect, from, to);
     painter->restore();
 }
 
 void QwtErrorPlotCurve::drawErrorBars(QPainter *painter, const QwtScaleMap &xMap,
-                                      const QwtScaleMap &yMap, int from, int to) const
+                                      const QwtScaleMap &yMap, const QRectF &canvasRect,
+                                      int from, int to) const
 {
     int sh = 0;
     // int sw = 0;
@@ -109,6 +110,12 @@ void QwtErrorPlotCurve::drawErrorBars(QPainter *painter, const QwtScaleMap &xMap
     for (int i = from; i <= maxIdx; i++) {
         const int xi = xMap.transform(x(i) + d_xOffset);
         const int yi = yMap.transform(y(i) + d_yOffset);
+
+        // bars beside the canvas are not seen, but they make a PDF large
+        const int m = cap + pen().width() + 1;
+        if (type == Vertical ? (xi < canvasRect.left() - m || xi > canvasRect.right() + m)
+                             : (yi < canvasRect.top() - m || yi > canvasRect.bottom() + m))
+            continue;
 
         if (type == Vertical) {
             int y_plus = yMap.transform(y(i) + err[i]);
