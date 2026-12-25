@@ -20,6 +20,7 @@
 - Fixes: When the project file could not be written (a full disk, a read-only file) the project counted as saved, and the program could close without it. It stays "not saved" now, and the old file is put back. Saving a compressed project (.sciprj.gz) closed the whole program at such an error, and it did not work in a folder with letters outside of the code page of the system.
 - Fixes: The program stayed open after "Save changes?" - "Yes" for a project that had no file yet, although the project was saved.
 - Fixes: A project opened from the start page left the old window under the new one: the close button seemed to close only the IPython console, or nothing. The old window is closed now, as with File > Open; so is an unused window when a project is dropped on it.
+- Fixes: The first command after a restart of another Python of the console could wait for ever at `table()` or `input()`.
 - Fixes: Every project opened with the IPython console left 10 MB of memory and two threads behind.
 - Fixes: The close button did nothing while a command ran in the built-in Python of the console. The command is interrupted now, and the program closes as usual.
 - Fixes: After a change of the language the helper panel and the lines written by the console stayed in the old one.

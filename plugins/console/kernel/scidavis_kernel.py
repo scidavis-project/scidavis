@@ -13,6 +13,7 @@ import json
 import signal
 import sys
 import threading
+import time
 import weakref
 
 MARK = "\x00scidavis\x00"      # what the program looks for in an input request
@@ -145,6 +146,25 @@ def _own_interrupt(kernel):
         before()
         signal.signal(signal.SIGINT, _on_interrupt)
     kernel.pre_handler_hook = hook
+
+
+def _sure_requests(kernel):
+    """A question to the program (input() too) is dropped without a word when its stdin connection is not there
+    yet, as just after a restart, and the kernel would wait for the answer for ever. Here it is asked again."""
+    import zmq
+    kernel.stdin_socket.setsockopt(zmq.ROUTER_MANDATORY, 1)      # an error instead of a lost message
+    ask = kernel._input_request
+
+    def sure(*args, **kwargs):
+        end = time.monotonic() + 10
+        while True:
+            try:
+                return ask(*args, **kwargs)
+            except zmq.ZMQError as e:
+                if e.errno != zmq.EHOSTUNREACH or time.monotonic() > end:
+                    raise
+            time.sleep(0.05)
+    kernel._input_request = sure
 
 
 def request(op, obj=None, name=None, args=(), kwargs=None):
@@ -382,6 +402,7 @@ def main():
     except Exception:                 # also a broken numpy: the console still works
         pass
     _own_interrupt(_kernel)
+    _sure_requests(_kernel)
     _short_errors(app.shell)
     app.shell.user_ns.update(ns)
     app.shell.user_ns_hidden.update(ns)
