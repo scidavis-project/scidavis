@@ -15645,6 +15645,11 @@ void ApplicationWindow::fitFrameToLayer()
 
 ApplicationWindow::~ApplicationWindow()
 {
+    // The docks and the workspace are members and go one after another: a widget that dies after the
+    // workspace would still send its last event to eventFilter(), which asks the workspace.
+    for (QObject *o : findChildren<QObject *>())
+        o->removeEventFilter(this);
+
     if (lastCopiedLayer)
         delete lastCopiedLayer;
 
