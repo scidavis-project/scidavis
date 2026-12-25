@@ -127,7 +127,6 @@ def tests():
 
     @case
     def external():
-        K.save(current="")
         S.use_python(py)
         common("external")        # the kernel is still starting: the first run waits for it
         w = S._window

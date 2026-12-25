@@ -1,10 +1,10 @@
-"""Side panel next to the IPython console: Project, Variables and Cheat sheet.
+"""Panel at the right side of the IPython console: Project, Variables and Cheat sheet.
 
 Double click inserts the code into the console input line (it is not run, so you can edit it):
   Project      - tables, matrices, graphs and notes of the project with their columns
   Variables    - what the console has defined (name, type, size)
   Cheat sheet  - the commands for tables, graphs, fits and export, grouped by topic
-Created by scidavisIPython.create(); shown and hidden from Scripts > IPython Console > Side panel.
+It is a part of the console and goes with it; the narrow button beside it, or View > Side panel, folds it.
 """
 import os
 import __main__
@@ -13,12 +13,12 @@ import scidavisPlugins as sp
 
 T, N = sp.translator(), sp.mark
 
-_dock = None
+_side = None       # the part of the console window with the panel
 _console = None
 _initial = {}      # id() of every name the console had at the start: only new ones are shown
 
 TEXTS = {
-	"title": "Helper", "project": "Project", "vars": "Variables", "sheet": "Cheat sheet",
+	"project": "Project", "vars": "Variables", "sheet": "Cheat sheet",
 	"name": "Name", "type": "Type", "value": "Value", "filter": "Filter...",
 	"hint": "Double click inserts the code into the console.",
 	"Table": "Table", "Matrix": "Matrix", "MultiLayer": "Graph", "Note": "Note",
@@ -90,18 +90,6 @@ def _tr(key):
 	return T(TEXTS[key])
 
 
-def _main_window():
-	"""The window of the project (in a test run there can be a second, empty one)."""
-	best = None
-	for w in QtWidgets.QApplication.topLevelWidgets():
-		if isinstance(w, QtWidgets.QMainWindow) and w.metaObject().className() == "ApplicationWindow" and w.isVisible():
-			area = w.findChild(QtWidgets.QMdiArea)
-			if area is not None and area.subWindowList():
-				return w
-			best = best or w
-	return best
-
-
 def _insert(text):
 	"""Put code into the console input line."""
 	if _console is None:
@@ -114,7 +102,6 @@ def _insert(text):
 class _Panel(QtWidgets.QTabWidget):
 	def __init__(self):
 		super().__init__()
-		self.setTabPosition(QtWidgets.QTabWidget.TabPosition.South)
 		self._sig = None
 		self.proj = QtWidgets.QTreeWidget()
 		self.proj.setHeaderHidden(True)
@@ -162,6 +149,11 @@ class _Panel(QtWidgets.QTabWidget):
 	def hideEvent(self, event):
 		super().hideEvent(event)
 		self.timer.stop()
+
+	def changeEvent(self, event):
+		super().changeEvent(event)
+		if event.type() == QtCore.QEvent.Type.LanguageChange and hasattr(self, "timer"):
+			self.retranslate()
 
 	def retranslate(self):
 		self.setTabText(0, _tr("project"))
@@ -311,36 +303,104 @@ class _Panel(QtWidgets.QTabWidget):
 			top.setHidden(not any_vis)
 
 
-def create(console):
-	"""Create the dock (once); it starts hidden. console is the IPython widget."""
-	global _dock, _console, _initial
+class _Side(QtWidgets.QWidget):
+	"""The right part of the console: a narrow button that folds the panel, as at the side of a table."""
+	WIDTH = 280
+
+	def __init__(self):
+		super().__init__()
+		self.button = QtWidgets.QToolButton()
+		self.button.setObjectName("helperButton")
+		self.button.setSizePolicy(QtWidgets.QSizePolicy.Policy.Fixed, QtWidgets.QSizePolicy.Policy.Expanding)
+		self.button.clicked.connect(lambda *_: self.fold(self.is_open))
+		self.panel = _Panel()
+		lay = QtWidgets.QHBoxLayout(self)
+		lay.setContentsMargins(0, 0, 0, 0)
+		lay.setSpacing(0)
+		lay.addWidget(self.button)
+		lay.addWidget(self.panel, 1)
+		s = _settings()
+		try:
+			self.width_open = max(150, int(s.value("/General/HelperWidth", self.WIDTH)))
+		except (TypeError, ValueError):
+			self.width_open = self.WIDTH
+		self.fold(str(s.value("/General/HelperPanel", "false")).lower() != "true", save=False)
+		self.retranslate()
+
+	def sizeHint(self):
+		return QtCore.QSize(self.width_open if self.is_open else self.button.sizeHint().width(), 200)
+
+	def fold(self, folded, save=True):
+		self.is_open = not folded
+		self.panel.setVisible(self.is_open)
+		self.button.setArrowType(QtCore.Qt.ArrowType.RightArrow if self.is_open else QtCore.Qt.ArrowType.LeftArrow)
+		if self.is_open:
+			self.setMinimumWidth(150)
+			self.setMaximumWidth(16777215)
+		else:
+			self.setFixedWidth(self.button.sizeHint().width())
+		split = self.parentWidget()
+		if isinstance(split, QtWidgets.QSplitter):
+			width = self.sizeHint().width()
+			split.setSizes([max(split.width() - split.handleWidth() - width, 1), width])
+		if save:
+			_settings().setValue("/General/HelperPanel", self.is_open)
+
+	def moved(self, *_):
+		if self.is_open:
+			self.width_open = self.width()
+			_settings().setValue("/General/HelperWidth", self.width_open)
+
+	def changeEvent(self, event):
+		super().changeEvent(event)
+		if event.type() == QtCore.QEvent.Type.LanguageChange:
+			self.retranslate()
+
+	def retranslate(self):
+		self.button.setToolTip(T("Show or hide the project, the variables and the cheat sheet"))
+
+
+def _settings():
+	"""scidavis.ini of the program (see ApplicationWindow::getSettings)."""
+	folder = sp.app_dir()
+	if os.name == "nt" and os.access(folder, os.W_OK):
+		return QtCore.QSettings(os.path.join(folder, "scidavis.ini").replace("\\", "/"), QtCore.QSettings.Format.IniFormat)
+	return QtCore.QSettings("SciDAVis", "SciDAVis")
+
+
+def embed(console):
+	"""The widget with the console and the panel at its right: they are one window, tab or dock."""
+	global _side, _console, _initial
 	_console = console
 	try:
 		_initial = {k: id(v) for k, v in console.kernel_manager.kernel.shell.user_ns.items()}
 	except Exception:
 		_initial = {}
-	if not _is_alive(_dock):
-		mw = _main_window()
-		if mw is None:
-			return None
-		_dock = QtWidgets.QDockWidget(_tr("title"), mw)
-		_dock.setObjectName("helperDock")
-		_dock.setWidget(_Panel())
-		mw.addDockWidget(QtCore.Qt.DockWidgetArea.RightDockWidgetArea, _dock)
-		mw.resizeDocks([_dock], [280], QtCore.Qt.Orientation.Horizontal)
-		_dock.hide()
-	return _dock
+	box = QtWidgets.QSplitter(QtCore.Qt.Orientation.Horizontal)
+	box.setObjectName("ipythonBox")
+	box.setChildrenCollapsible(False)
+	_side = _Side()
+	box.addWidget(console)
+	box.addWidget(_side)
+	box.setStretchFactor(0, 1)
+	box.setStretchFactor(1, 0)
+	box.splitterMoved.connect(_side.moved)
+	box.setFocusProxy(console)
+	return box
 
 
 def toggle():
 	"""Show or hide the panel."""
-	if not _is_alive(_dock):
+	if not _is_alive(_side):
 		return False
-	_dock.setVisible(not _dock.isVisible())
-	if _dock.isVisible():
-		_dock.widget().retranslate()
-	return _dock.isVisible()
+	_side.fold(_side.is_open)
+	return _side.is_open
+
+
+def show():
+	if _is_alive(_side) and not _side.is_open:
+		_side.fold(False)
 
 
 def visible():
-	return bool(_is_alive(_dock) and _dock.isVisible())
+	return bool(_is_alive(_side) and _side.is_open and _side.isVisible())

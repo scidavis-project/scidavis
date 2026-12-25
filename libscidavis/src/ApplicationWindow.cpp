@@ -365,10 +365,14 @@ ApplicationWindow::ApplicationWindow()
     initPlot3DToolBar();
     initMainMenu();
 #ifdef SCRIPTING_PYTHON
-    if (ipythonPanelAction && getSettings().value("/General/HelperPanel", false).toBool())
+    // the console was open at the end: open it again (up to 3.6 only the state of its panel was kept)
+    if (ipythonMenu
+        && getSettings()
+                   .value("/General/IPythonOpen", getSettings().value("/General/HelperPanel", false))
+                   .toBool())
         QTimer::singleShot(1200, this, [this]() {
-            if (!ipythonPanelVisible())
-                toggleIPythonPanel();
+            if (!ipythonWidget || !ipythonWidget->isVisible())
+                openIPythonConsole(ipythonMode);
         });
 #endif
 
@@ -823,6 +827,7 @@ QString ApplicationWindow::localizedDateTime(const QDateTime &dt)
 void ApplicationWindow::insertTranslatedStrings()
 {
     s_dateLanguage = appLanguage;
+    qApp->setProperty("scidavisLanguage", appLanguage);
     if (projectname == "untitled") { // the root folder of a new project: its name is translated too
         Folder *root = projectFolder();
         if (root && root->folderListItem()) {
@@ -4382,10 +4387,13 @@ bool ApplicationWindow::eventFilter(QObject *obj, QEvent *e)
     }
     if (obj == ipythonTab && e->type() == QEvent::Close) {
         // keep the console (and its variables), just remove the tab
+        getSettings().setValue("/General/IPythonOpen", false);
         e->ignore();
         QTimer::singleShot(0, this, SLOT(dropIPythonTab()));
         return true;
     }
+    if (ipythonDock && obj == ipythonDock && e->type() == QEvent::Close)
+        getSettings().setValue("/General/IPythonOpen", false);
     if (obj == consoleInput && e->type() == QEvent::KeyPress && !consoleHistory.isEmpty()) {
         const int key = static_cast<QKeyEvent *>(e)->key();
         if (key == Qt::Key_Up || key == Qt::Key_Down) {
@@ -5213,11 +5221,15 @@ bool ApplicationWindow::ipythonPanelVisible()
 
 void ApplicationWindow::toggleIPythonPanel()
 {
-    if (!ipythonWidget)
-        openIPythonConsole(ipythonMode); // the panel belongs to the console
+    // the panel is a part of the console: a closed console is opened, with the panel
+    const bool closed = !ipythonWidget || !ipythonWidget->isVisible();
+    if (closed)
+        openIPythonConsole(ipythonMode);
     if (!ipythonWidget)
         return;
-    Script *s = scriptEnv->newScript("__import__('scidavisPanel').toggle()", this, "<ipython>");
+    Script *s = scriptEnv->newScript(closed ? "__import__('scidavisPanel').show()"
+                                            : "__import__('scidavisPanel').toggle()",
+                                     this, "<ipython>");
     if (!s)
         return;
     s->setEmitErrors(true);
@@ -5233,6 +5245,7 @@ void ApplicationWindow::openIPythonConsole(int mode)
     mode = qBound(0, mode, 2);
     ipythonMode = mode;
     getSettings().setValue("/General/IPythonMode", mode);
+    getSettings().setValue("/General/IPythonOpen", true);
 
     if (scriptEnv->objectName() != "Python" && !setScriptingLang("Python")) {
         QMessageBox::critical(this, tr("Scripting Error"),
@@ -5271,6 +5284,18 @@ void ApplicationWindow::openIPythonConsole(int mode)
     }
     QWidget *w = ipythonWidget;
 
+    // there is one console: the window of another project that has it now must not keep an empty frame
+    for (QWidget *top : QApplication::topLevelWidgets()) {
+        auto *other = qobject_cast<ApplicationWindow *>(top);
+        if (!other || other == this)
+            continue;
+        if (other->ipythonDock && other->ipythonDock->widget() == w) {
+            other->ipythonDock->setWidget(nullptr);
+            other->ipythonDock->hide();
+        }
+        if (other->ipythonTab && other->ipythonTab->widget() == w)
+            other->dropIPythonTab();
+    }
     // take the console out of whatever holds it now
     if (ipythonDock && ipythonDock->widget() == w)
         ipythonDock->setWidget(nullptr);
@@ -5300,12 +5325,16 @@ void ApplicationWindow::openIPythonConsole(int mode)
         if (!ipythonDock) {
             ipythonDock = new QDockWidget(tr("IPython"), this);
             ipythonDock->setObjectName("ipythonDock");
-            addDockWidget(Qt::BottomDockWidgetArea, ipythonDock);
+            ipythonDock->installEventFilter(this); // see eventFilter(): closed by the user
+            // the layout was restored before this dock existed; addDockWidget() forgets the saved place
+            if (!restoreDockWidget(ipythonDock))
+                addDockWidget(Qt::BottomDockWidgetArea, ipythonDock);
         }
         ipythonDock->setWidget(w);
         w->show();
+        const bool placed = mode == 0 && ipythonDock->isFloating();
         ipythonDock->setFloating(mode == 0);
-        if (mode == 0) {
+        if (mode == 0 && !placed) {
             ipythonDock->resize(900, 600);
             const QPoint c = geometry().center();
             ipythonDock->move(c.x() - 450, c.y() - 300);
@@ -9102,8 +9131,6 @@ void ApplicationWindow::dragEnterEvent(QDragEnterEvent *e)
 void ApplicationWindow::closeEvent(QCloseEvent *ce)
 {
 #ifdef SCRIPTING_PYTHON
-    if (ipythonPanelAction) // remember whether the side panel was open, to open it again at the next start
-        getSettings().setValue("/General/HelperPanel", ipythonPanelVisible());
     if (!askKeepIPythonSession()) {
         ce->ignore();
         return;
@@ -13171,6 +13198,15 @@ void ApplicationWindow::translateActionsStrings()
         ipythonPanelAction->setText(tr("Side pa&nel: project, variables, cheat sheet"));
         ipythonSaveAction->setText(tr("&Save the console commands to a note"));
         ipythonPythonAction->setText(tr("Python of the &console..."));
+        ipythonMenu->setToolTip(
+                tr("An IPython console that works with the project's tables and graphs"));
+        ipythonPanelAction->setToolTip(
+                tr("A panel on the right with the tables and graphs of the project, the variables "
+                   "of the console and the commands to copy into it"));
+        ipythonSaveAction->setToolTip(
+                tr("Put the commands typed in the console into the note \"IPython_session\" of the project"));
+        ipythonPythonAction->setToolTip(
+                tr("Run the console in another Python (a venv, uv, conda or a system one) with its packages"));
     }
 
     actionNoteExecute->setText(tr("E&xecute"));
@@ -13968,6 +14004,7 @@ void ApplicationWindow::switchToLanguage(const QString &locale)
         return;
 
     appLanguage = locale;
+    qApp->setProperty("scidavisLanguage", appLanguage); // for the Python parts: the ini is written later
     if (locale == "en") {
         qApp->removeTranslator(appTranslator);
         qApp->removeTranslator(qtTranslator);

@@ -13,7 +13,7 @@ join = os.path.join
 
 def fake(folder, cfg=None, sub="Scripts", exe="python.exe"):
     """An environment that is never started."""
-    d = join(TMP, folder)
+    d = os.path.normpath(join(TMP, folder))
     os.makedirs(join(d, sub), exist_ok=True)
     open(join(d, sub, exe), "wb").write(b"MZ")
     if cfg is not None:
@@ -100,21 +100,37 @@ def tests():
     @case
     def settings():
         d = K.load()
-        check("defaults", d == {"current": "", "own": [], "near": True, "names": [".venv", "venv", "env"]}, d)
-        K.save(current="x", names=["мій env"])
-        check("saved", K.load()["current"] == "x" and K.load()["names"] == ["мій env"])
+        check("defaults", d == {"projects": {}, "own": [], "near": True, "names": [".venv", "venv", "env"]}, d)
+        K.save(projects={"p": "x"}, names=["мій env"])
+        check("saved", K.load()["projects"] == {"p": "x"} and K.load()["names"] == ["мій env"])
         K.save(names=[])
         check("no names is a choice", K.load()["names"] == [])
-        for text in ("", "{", "[]", "null", '{"current": 5, "own": "a", "near": "x", "names": [1, null, "ok", ""]}', "\x00"):
+        for text in ("", "{", "[]", "null", '{"projects": 5, "own": "a", "near": "x", "names": [1, null, "ok", ""]}', "\x00"):
             open(K.settings_file(), "w").write(text)
             d = K.load()
-            check("damaged settings %.12r" % text, d["current"] == "" and d["own"] == [] and d["near"] is True and all(isinstance(n, str) and n for n in d["names"]), d)
+            check("damaged settings %.12r" % text, d["projects"] == {} and d["own"] == [] and d["near"] is True and all(isinstance(n, str) and n for n in d["names"]), d)
         keep = os.environ["SCIDAVIS_KERNEL_SETTINGS"]
         os.environ["SCIDAVIS_KERNEL_SETTINGS"] = join(TMP, "no", "such", "f.json")
-        K.save(current="y")
+        K.save(projects={"p": "y"})
         os.environ["SCIDAVIS_KERNEL_SETTINGS"] = keep
         check("a folder that cannot be written is no error", True)
         os.remove(keep)
+
+    @case
+    def python_of_a_project():
+        a, b = join(TMP, "one.sciprj"), join(TMP, "two.sciprj")
+        open(K.settings_file(), "w").write('{"current": "old.exe"}')
+        check("the last used one of older versions is not taken", K.python_for("") == K.python_for(a) == "")
+        K.remember("", "x")
+        check("a project without a file is not remembered", K.load()["projects"] == {})
+        K.remember(a, "x")
+        check("only for its project", (K.python_for(a), K.python_for(b), K.python_for("")) == ("x", "", ""))
+        K.remember(a, "")
+        check("the built-in one again", K.load()["projects"] == {})
+        for i in range(205):
+            K.remember(join(TMP, "%d.sciprj" % i), "x")
+        check("the list does not grow for ever", len(K.load()["projects"]) == 200 and K.python_for(join(TMP, "204.sciprj")) == "x")
+        os.remove(K.settings_file())
 
     @case
     def check_of_a_python():
@@ -147,7 +163,7 @@ def tests():
             check("told that it was not checked", "«" in d.msg.toPlainText() or '"' in d.msg.toPlainText(), d.msg.toPlainText())
             d.b["use"].click()
             check("no ipykernel: the command is shown, the console stays", "-m pip install ipykernel" in d.msg.toPlainText() and S.current_python() == "", d.msg.toPlainText())
-            check("the choice is not remembered", K.load()["current"] == "")
+            check("the choice is not remembered", K.load()["projects"] == {})
             d.near.setChecked(False)
             check("no search near the project", "a" not in col(0) and K.load()["near"] is False, col(0))
             d.near.setChecked(True)

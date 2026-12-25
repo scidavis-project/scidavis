@@ -47,6 +47,11 @@ def tests():
         X.S.use_python(py)
         X.ready()
         X.run("before = 1")
+        check("a project without a file: nothing to remember", X.K.load()["projects"] == {})
+        first.setProperty("lastFileDir", TMP)       # a new title without a file is not a saved project
+        first.setWindowTitle("x")
+        check("still nothing", X.K.load()["projects"] == {})
+        X.K.remember(project, py)
         old = X.S._window.remote
         check("a kernel in another Python", old is not None and old.is_alive())
     full = set(sys.modules["scidavisRemote"].namespace()[0]) if "scidavisRemote" in sys.modules else set()
@@ -66,7 +71,7 @@ def tests():
     check("the kernel of the closed console has ended", X.until(lambda: not old.is_alive(), 5))
     if not X.S._is_alive(X.S._window):
         panel(second)
-    check("the chosen Python starts again", X.until(lambda: X.S._is_alive(X.S._window) and X.S._window.remote is not None, 10))
+    check("the Python of this project starts", X.until(lambda: X.S._is_alive(X.S._window) and X.S._window.remote is not None, 10))
     X.ready()
     X.run("print('rows', table('Data').numRows())")
     check("table() works in it", "rows 7" in X.text(), X.text()[-600:])
@@ -75,6 +80,28 @@ def tests():
     r = X.S._window.remote
     X.S.use_python("")
     check("and it ends when the built-in one is chosen", X.until(lambda: not r.is_alive(), 5))
+    check("the built-in one is remembered for the project", X.K.python_for(project) == "")
+    # Save: the title changes when the project gets its file
+    X.S.use_python(py)
+    X.ready()
+    X.K.save(projects={})
+    second.setWindowTitle("saved")
+    check("remembered when the project is saved", X.K.same(X.K.python_for(project), py))
+    r = X.S._window.remote
+    for name in ("syncIPythonNote", "savedProject"):
+        QtCore.QMetaObject.invokeMethod(second, name, D)
+    other = os.path.join(TMP, "other.sciprj")
+    M.rootFolder().save(other)
+    check("the creation time of a table survives opening and saving", '<table creation_time=' + '""' not in open(other, encoding="utf-8").read())     # the note in it has this script
+    drop(second, other)
+    second.close()
+    QtTest.QTest.qWait(500)
+    third = windows()[-1]
+    if not X.S._is_alive(X.S._window):
+        panel(third)
+    QtTest.QTest.qWait(1500)
+    check("another project starts with the built-in one", third.property("projectFile").endswith("other.sciprj") and X.S._window.remote is None)
+    check("and the kernel of the first one has ended", X.until(lambda: not r.is_alive(), 5))
     left = set(kernel_dirs()) - before
     check("no connection files are left", not left, left)
 

@@ -13,12 +13,13 @@ $ini = Join-Path $dir 'scidavis.ini'
 $bak = Join-Path ([IO.Path]::GetTempPath()) 'scidavis-ini.bak'
 Remove-Item $bak -ErrorAction SilentlyContinue
 if (Test-Path $ini) { Copy-Item $ini $bak -Force }
-# a saved open side panel creates the IPython console 1.2 s after the start, in the middle of a test
-if (Test-Path $ini) { [IO.File]::WriteAllText($ini, ([IO.File]::ReadAllText($ini) -replace '(?m)^HelperPanel=true', 'HelperPanel=false')) }
+# a console that was open at the end is opened again 1.2 s after the start, in the middle of a test
+if (Test-Path $ini) { [IO.File]::WriteAllText($ini, ([IO.File]::ReadAllText($ini) -replace '(?m)^(HelperPanel|IPythonOpen)=true', '$1=false')) }
 # the tests look for English texts
 $t = if (Test-Path $ini) { [IO.File]::ReadAllText($ini) } else { '' }
 $t = $t -replace '(?m)^Language=.*\r?\n?', ''
 [IO.File]::WriteAllText($ini, $(if ($t -match '(?m)^\[%General\]') { $t -replace '(?m)^\[%General\]\r?\n?', "[%General]`nLanguage=en`n" } else { "[%General]`nLanguage=en`n" + $t }))
+$clean = [IO.File]::ReadAllText($ini)
 # a crash in a test is reported here, not in a system box on the screen of the user (inherited by the program)
 Add-Type -Namespace SciDAVis -Name Err -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetErrorMode(uint mode);'
 [void][SciDAVis.Err]::SetErrorMode(0x8003)
@@ -29,6 +30,7 @@ try {
         $out = Join-Path ([IO.Path]::GetTempPath()) ("scidavis-test-" + $f.BaseName + ".txt")
         Remove-Item $out -ErrorAction SilentlyContinue
         $env:SCIDAVIS_TEST_OUT = $out
+        [IO.File]::WriteAllText($ini, $clean)       # what one test leaves (an open console) is not for the next one
         $p = Start-Process $Exe -ArgumentList '-x', $f.FullName -PassThru
         if (-not $p.WaitForExit($TimeoutSec * 1000)) {
             # what is the program waiting for? window titles of the process, and a screenshot of the screen

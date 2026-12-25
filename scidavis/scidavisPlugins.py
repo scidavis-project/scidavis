@@ -68,13 +68,17 @@ def run(pid, call):
 def lang():
     """Language of the program: "en", "uk", "ru", ... (Language= in scidavis.ini)."""
     try:
+        from PyQt6 import QtCore
+        app = QtCore.QCoreApplication.instance()
+        now = str(app.property("scidavisLanguage") or "") if app is not None else ""
+        if now:                      # the ini gets a language chosen in the settings only later
+            return now.lower().split("_")[0]
         ini = os.path.join(app_dir(), "scidavis.ini")
         if os.path.exists(ini):
             with open(ini, encoding="utf-8", errors="replace") as f:
                 for line in f:
                     if line.startswith("Language="):
                         return line.split("=", 1)[1].strip().lower().split("_")[0] or "en"
-        from PyQt6 import QtCore
         v = str(QtCore.QSettings("SciDAVis", "SciDAVis").value("General/Language", "")).strip().lower()
         return v.split("_")[0] or "en"
     except Exception:

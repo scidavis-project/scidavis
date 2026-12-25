@@ -276,7 +276,7 @@ def settings_file():
 
 
 def load():
-    """{"current": path or "" for the built-in kernel, "own": [paths], "near": bool, "names": [folders]}"""
+    """{"projects": {project file: path of its Python}, "own": [paths], "near": bool, "names": [folders]}"""
     try:
         with open(settings_file(), encoding="utf-8-sig") as f:
             d = json.load(f)
@@ -286,7 +286,8 @@ def load():
         d = {}
     text = lambda v: [x for x in v if isinstance(x, str) and x.strip()] if isinstance(v, list) else None
     names = text(d.get("names"))
-    return {"current": d["current"] if isinstance(d.get("current"), str) else "", "own": text(d.get("own")) or [],
+    projects = d.get("projects") if isinstance(d.get("projects"), dict) else {}
+    return {"projects": {k: v for k, v in projects.items() if isinstance(v, str) and v}, "own": text(d.get("own")) or [],
             "near": d.get("near") is not False, "names": NAMES[:] if names is None else names}
 
 
@@ -300,6 +301,26 @@ def save(**changes):
     except OSError:
         pass          # a read-only folder: the choice holds until the program is closed
     return d
+
+
+def _project_key(project):
+    return os.path.normcase(os.path.abspath(project))
+
+
+def python_for(project):
+    """The Python chosen for the project file, "" for the built-in one (also for a project without a file)."""
+    return load()["projects"].get(_project_key(project), "") if project else ""
+
+
+def remember(project, python):
+    """Only this project starts with this Python; a new one starts with the built-in one."""
+    if not project or python_for(project) == python:
+        return
+    key = _project_key(project)
+    d = {k: v for k, v in load()["projects"].items() if k != key}
+    if python:
+        d[key] = python
+    save(projects=dict(list(d.items())[-200:]))
 
 
 def label(python):

@@ -45,7 +45,6 @@
  "There is no Python there.": "Там нет Python.",
  "The console uses this Python now.": "Консоль теперь использует этот Python.",
  "There is no Python there: %s": "Там нет Python: %s",
- "Helper": "Помощник",
  "Project": "Проект",
  "Variables": "Переменные",
  "Cheat sheet": "Шпаргалка",
@@ -188,5 +187,6 @@
  "points found: ": "найдено точек: ",
  "Wheel: zoom. Middle button: move the image.": "Колесо: масштаб. Средняя кнопка: сдвиг картинки.",
  "log X": "log X",
- "log Y": "log Y"
+ "log Y": "log Y",
+ "Show or hide the project, the variables and the cheat sheet": "Показать или скрыть проект, переменные и шпаргалку"
 }

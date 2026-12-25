@@ -176,7 +176,7 @@ def tests():
         S.use_python(py)
         check("quick changes", ready())
         out("works after them", "print(6 * 7)", "42")
-        check("remembered", K.same(K.load()["current"], py))
+        check("remembered", K.same(w.chosen, py))
 
     @case
     def does_not_start():
@@ -187,7 +187,7 @@ def tests():
         K.SCRIPT = real
         QtTest.QTest.qWait(300)
         check("with the reason", "no_such_script" in text()[-1500:] and S._t("back") in text(), text()[-600:])
-        check("the choice of the user stays", K.load()["current"] != "")
+        check("the choice of the user stays", w.chosen != "")
         r = run("print(here + 3)")
         check("the built-in one works", "44" in r[1], r)
 

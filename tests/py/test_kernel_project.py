@@ -45,6 +45,8 @@ def activate(d):
 
 
 def tests():
+    if sys.stdout is None:             # -x in a program that was started without a console
+        sys.stdout = sys.stderr = open(os.devnull, "w", encoding="utf-8")
     a, b = os.path.join(TMP, "a"), os.path.join(TMP, "b")
     os.makedirs(a), os.makedirs(b)
     first = windows()[0]
@@ -59,8 +61,8 @@ def tests():
     M.rootFolder().save(os.path.join(b, "b.sciprj"))
     M.newTable("InA", 2, 3)
     M.rootFolder().save(os.path.join(a, "a.sciprj"))
-    QtCore.QMetaObject.invokeMethod(first, "savedProject", D)
     drop(first, os.path.join(a, "a.sciprj"))
+    QtCore.QMetaObject.invokeMethod(first, "savedProject", D)
     second = [x for x in windows() if x is not first][0]
     first.close()
     QtTest.QTest.qWait(500)

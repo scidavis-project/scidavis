@@ -12,6 +12,7 @@ import __main__
 from PyQt6 import QtWidgets
 
 _window = None
+_box = None        # what the program places: the console with the helper panel
 
 
 # ---- keeping what was typed -------------------------------------------------------------------
@@ -248,17 +249,20 @@ def _is_alive(obj):
 
 def create():
 	"""Create the console widget (once; recreates if C++ parent destroyed it)."""
-	global _window
-	if not _is_alive(_window):
+	global _window, _box
+	if _is_alive(_window):
+		_follow_project(_window)
+	else:
 		import sys
 		sys.excepthook = _excepthook
 		_end_remote()                       # the console of a project that was closed
 		_window = _create()
 		_window.destroyed.connect(_end_remote)
 		QtWidgets.QApplication.instance().aboutToQuit.connect(_quit)
+		_box = _window
 		try:
 			import scidavisPanel
-			scidavisPanel.create(_window)       # the side panel; hidden until it is asked for
+			_box = scidavisPanel.embed(_window)       # the console and the panel beside it
 		except Exception:
 			_excepthook(*__import__("sys").exc_info())
 		_start_chosen()
@@ -270,7 +274,7 @@ def address():
 	from PyQt6 import sip
 	if not _is_alive(_window):
 		create()
-	return str(int(sip.unwrapinstance(_window)))
+	return str(int(sip.unwrapinstance(_box)))
 
 
 def apply_theme():
@@ -289,10 +293,16 @@ def apply_theme():
 		_excepthook(*__import__("sys").exc_info())
 
 
-def _create():
-	import os
-	os.environ.setdefault("QT_API", "pyqt6")  # qtconsole / qtpy: use PyQt6
-	from qtconsole.rich_jupyter_widget import RichJupyterWidget
+_builtin_km = None      # the manager of the built-in kernel
+
+
+def _builtin_manager():
+	"""One built-in kernel for the whole program: IPython keeps every kernel until the end, so a kernel for
+	each opened project cost 10 MB and two threads that never came back."""
+	global _builtin_km
+	if _builtin_km is not None:
+		del _builtin_km.kernel.frontends[:]       # the console of the project that was closed
+		return _builtin_km
 	from qtconsole.inprocess import QtInProcessKernelManager
 	try:
 		# the in-process kernel has no separate IO thread to answer flush(); do not wait 10 s for it
@@ -324,11 +334,27 @@ def _create():
 	# At once: a module imported before this would keep the wrong one.
 	__import__("sys").modules["__main__"] = __main__
 	kernel.gui = "qt"
+	kernel.shell.events.register("pre_run_cell", lambda *_: _give_names(kernel.shell.user_ns))
+	kernel.shell.events.register("post_run_cell", _after_run)
+	kernel.shell.events.register("pre_run_cell", _watch_close)
+	kernel.shell.events.register("post_run_cell", _end_watch)
+	_builtin_km = km
+	return km
+
+
+def _create():
+	import os
+	os.environ.setdefault("QT_API", "pyqt6")  # qtconsole / qtpy: use PyQt6
+	from qtconsole.rich_jupyter_widget import RichJupyterWidget
+	km = _builtin_manager()
+	kernel = km.kernel
 	kc = km.client()
 	kc.start_channels()
 
 	w = _console_class(RichJupyterWidget)()
 	w.builtin = (km, kc)
+	w.chosen = ""                      # the other Python the user wants for this project
+	_attach(w)
 	w.kernel_manager = km
 	w.kernel_client = kc
 	w.set_default_style(colors="linux" if _is_dark() else "lightbg")
@@ -337,14 +363,68 @@ def _create():
 	            "t = table('Table1'); t.col(2); newTable(...); plot(...)\n"
 	            "What you type is kept in ipython-history.py and in the note IPython_session "
 	            "(right click: save to the note).\n")
-	_given.clear()
-	_give_names(kernel.shell.user_ns)
-	kernel.shell.events.register("pre_run_cell", lambda *_: _give_names(kernel.shell.user_ns))
+	_give_names(kernel.shell.user_ns)      # those of the closed window are replaced: _given knows them
 	w.executed.connect(lambda msg: _executed(w, msg))
 	w.executing.connect(lambda code: _executing(w, code))
-	kernel.shell.events.register("post_run_cell", _after_run)
 	_restore_history(w)
 	return w
+
+
+# A command of the built-in Python runs inside the program, which does not react meanwhile. If the close button of
+# a window is pressed, the command is interrupted, and then the program closes as always (with its questions).
+_watched = None        # the event that ends the watch over the command that runs now
+
+
+def _close_pressed():
+	"""Is there a click on a close button, Alt+F4 or a request to close among the messages that wait? They stay there."""
+	import ctypes
+	from ctypes import wintypes
+	msg, peek = wintypes.MSG(), ctypes.windll.user32.PeekMessageW
+	for kind, value in ((0x00A1, 20), (0x0010, None), (0x0112, 0xF060), (0x0104, 0x73)):
+		# WM_NCLBUTTONDOWN HTCLOSE, WM_CLOSE, WM_SYSCOMMAND SC_CLOSE, WM_SYSKEYDOWN F4
+		if peek(ctypes.byref(msg), None, kind, kind, 0) and (value is None or msg.wParam == value):
+			return True
+	return False
+
+
+def _watch_close(*_):
+	global _watched
+	import os
+	if os.name != "nt" or _watched is not None:
+		return
+	import ctypes
+	import threading
+	_watched = over = threading.Event()
+	pressed = threading.Event()
+	main, api = threading.get_ident(), ctypes.pythonapi
+
+	@ctypes.PYFUNCTYPE(ctypes.c_int, ctypes.c_void_p)
+	def look(_):           # in the main thread, between two steps of the command
+		if not over.is_set() and _close_pressed():
+			pressed.set()
+		return 0
+	_look_calls.append(look)       # a call may still wait after the command has ended
+	del _look_calls[:-50]
+
+	def watch():
+		wait = 1.0
+		while not over.wait(wait):
+			if pressed.is_set():       # from here: raised in look() it would not reach the command
+				api.PyThreadState_SetAsyncExc(ctypes.c_ulong(main), ctypes.py_object(KeyboardInterrupt))
+				return
+			api.Py_AddPendingCall(look, None)
+			wait = 0.3
+	threading.Thread(target=watch, daemon=True).start()
+
+
+def _end_watch(*_):
+	global _watched
+	if _watched is not None:
+		_watched.set()
+		_watched = None
+
+
+_look_calls = []
 
 
 def _look(w):
@@ -484,6 +564,31 @@ def _t(key, *args):
 	return scidavisPlugins.translator()(TEXTS[key], *args)
 
 
+def _retranslate(w):
+	"""The language of the program was changed: the lines the console has written itself follow it."""
+	import scidavisPlugins as sp
+	from PyQt6 import QtGui
+	old, new = w.language, sp.lang()
+	if old == new:
+		return
+	w.language = new
+	import os
+	folder = os.path.join(sp.app_dir(), "translations", "py")
+	a, b = ({k: sp._read_texts(folder, code).get(s) or s for k, s in TEXTS.items()} for code in (old, new))
+	pairs = [(a["now"] % a["builtin"], b["now"] % b["builtin"])]
+	# up to the path in the line
+	pairs += [(a[k].split("%")[0], b[k].split("%")[0]) for k in ("now", "names", "failed", "missing", "need", "back")]
+	block = w._control.document().begin()
+	while block.isValid():
+		for x, y in pairs:
+			if x != y and block.text().startswith(x):
+				c = QtGui.QTextCursor(block)
+				c.setPosition(block.position() + len(x), QtGui.QTextCursor.MoveMode.KeepAnchor)
+				c.insertText(y)
+				break
+		block = block.next()
+
+
 def _console_class(base):
 	from scidavisRemote import MARK
 
@@ -494,6 +599,7 @@ def _console_class(base):
 		builtin = None
 		keep_text = False
 		var_rows = None
+		language = ""            # of the lines written so far
 
 		def __init__(self, *a, **kw):
 			self._waiting = []
@@ -501,6 +607,13 @@ def _console_class(base):
 			self._note_now = None    # the run that is being sent: the built-in kernel answers before the id is known
 			self._note_replied = {}  # run -> did it end well; it is over when its output has come too
 			super().__init__(*a, **kw)
+			import scidavisPlugins
+			self.language = scidavisPlugins.lang()
+
+		def changeEvent(self, event):
+			super().changeEvent(event)
+			if event.type() == event.Type.LanguageChange and self.language:
+				_retranslate(self)
 
 		def _handle_input_request(self, msg):
 			prompt = msg["content"]["prompt"]
@@ -714,14 +827,21 @@ def _note_part(w, run, msg, ok):
 	refresh_variables()
 
 
+def _project_file(app=None):
+	"""The file of the open project, "" if it was not saved yet."""
+	import os
+	try:
+		p = str((app or __main__.app).property("projectFile") or "")
+	except Exception:
+		return ""
+	return p if os.path.isabs(p) and os.path.isfile(p) else ""
+
+
 def _project_dir():
 	import os
 	from PyQt6 import QtCore
-	try:
-		p = str(__main__.app.property("projectFile") or "")
-	except Exception:
-		p = ""
-	if os.path.isfile(p):
+	p = _project_file()
+	if p:
 		return os.path.dirname(p)
 	return QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.StandardLocation.DocumentsLocation)
 
@@ -743,7 +863,8 @@ def use_python(path="", remember=True):
 		_say(w, _t("missing", path))
 		return False
 	if remember:
-		K.save(current=python)
+		w.chosen = python
+		K.remember(_project_file(w.project_window), python)
 	old = w.remote
 	kernel = None
 	if python:
@@ -807,14 +928,42 @@ def _kernel_failed(w, kernel, text):
 
 
 def _start_chosen():
-	"""The Python that was chosen last time; if it is not there any more, the built-in one."""
+	"""The Python chosen for this project; a new project, or a Python that is gone: the built-in one."""
 	try:
 		import scidavisKernels as K
-		path = K.load()["current"]
+		path = K.python_for(_project_file(_window.project_window))
 		if path:
+			_window.chosen = path
 			use_python(path, remember=False)
 	except Exception:
 		_excepthook(*__import__("sys").exc_info())
+
+
+def _attach(w):
+	"""The project window the console works with."""
+	w.project_window = app = getattr(__main__, "app", None)
+	if app is not None:      # the title changes when the project is saved, also under another name
+		app.windowTitleChanged.connect(lambda *_: w.project_window is app and _remember_saved(w))
+
+
+def _follow_project(w):
+	"""A project was opened while the window of the previous one is still there: the console went over to it."""
+	app = getattr(__main__, "app", None)
+	if app is None or app is w.project_window:
+		return
+	import scidavisKernels as K
+	_attach(w)
+	w.chosen = K.python_for(_project_file(app))
+	now = current_python()
+	if w.chosen != now and not (w.chosen and now and K.same(w.chosen, now)):
+		use_python(w.chosen, remember=False)
+
+
+def _remember_saved(w):
+	"""The project got a file, or another one, after its Python was chosen."""
+	if _is_alive(w) and w.chosen:
+		import scidavisKernels as K
+		K.remember(_project_file(w.project_window), w.chosen)
 
 
 _remote = None     # the kernel in another Python, if it runs; it must not outlive its console
