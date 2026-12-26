@@ -45,7 +45,7 @@
 #include <QGridLayout>
 #include <QGroupBox>
 #include <QFont>
-#include <QFontDialog>
+#include "SavedFont.h"
 #include <QColorDialog>
 #include <QTabWidget>
 #include <QStackedWidget>
@@ -1432,7 +1432,7 @@ void ConfigDialog::pickHeaderColor()
 void ConfigDialog::pickTextFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, textFont, this);
+    QFont font = askFont(&ok, textFont, this);
     if (ok) {
         textFont = font;
     } else {
@@ -1443,7 +1443,7 @@ void ConfigDialog::pickTextFont()
 void ConfigDialog::pickHeaderFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, headerFont, this);
+    QFont font = askFont(&ok, headerFont, this);
     if (ok) {
         headerFont = font;
     } else {
@@ -1454,7 +1454,7 @@ void ConfigDialog::pickHeaderFont()
 void ConfigDialog::pickLegendFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, legendFont, this);
+    QFont font = askFont(&ok, legendFont, this);
     if (ok) {
         legendFont = font;
     } else {
@@ -1465,7 +1465,7 @@ void ConfigDialog::pickLegendFont()
 void ConfigDialog::pickAxesFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, axesFont, this);
+    QFont font = askFont(&ok, axesFont, this);
     if (ok) {
         axesFont = font;
     } else {
@@ -1476,7 +1476,7 @@ void ConfigDialog::pickAxesFont()
 void ConfigDialog::pickNumbersFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, numbersFont, this);
+    QFont font = askFont(&ok, numbersFont, this);
     if (ok) {
         numbersFont = font;
     } else {
@@ -1487,7 +1487,7 @@ void ConfigDialog::pickNumbersFont()
 void ConfigDialog::pickTitleFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, titleFont, this);
+    QFont font = askFont(&ok, titleFont, this);
     if (ok)
         titleFont = font;
     else
@@ -1497,7 +1497,7 @@ void ConfigDialog::pickTitleFont()
 void ConfigDialog::pickApplicationFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, appFont, this);
+    QFont font = askFont(&ok, appFont, this);
     if (ok)
         appFont = font;
     else
@@ -1508,7 +1508,7 @@ void ConfigDialog::pickApplicationFont()
 void ConfigDialog::pickScriptFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, scriptFont, this);
+    QFont font = askFont(&ok, scriptFont, this);
     if (!ok)
         return;
     scriptFont = font;
@@ -1618,7 +1618,7 @@ void ConfigDialog::pick3DLabelsColor()
 void ConfigDialog::pick3DTitleFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, plot3DTitleFont, this);
+    QFont font = askFont(&ok, plot3DTitleFont, this);
     if (ok)
         plot3DTitleFont = font;
     else
@@ -1628,7 +1628,7 @@ void ConfigDialog::pick3DTitleFont()
 void ConfigDialog::pick3DNumbersFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, plot3DNumbersFont, this);
+    QFont font = askFont(&ok, plot3DNumbersFont, this);
     if (ok)
         plot3DNumbersFont = font;
     else
@@ -1638,7 +1638,7 @@ void ConfigDialog::pick3DNumbersFont()
 void ConfigDialog::pick3DAxesFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, plot3DAxesFont, this);
+    QFont font = askFont(&ok, plot3DAxesFont, this);
     if (ok)
         plot3DAxesFont = font;
     else

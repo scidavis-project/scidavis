@@ -49,7 +49,7 @@
 #include <QWidgetList>
 #include <QFileDialog>
 #include <QGroupBox>
-#include <QFontDialog>
+#include "SavedFont.h"
 #include <QColorDialog>
 
 #include <qwt3d_color.h>
@@ -658,7 +658,7 @@ QColor Plot3DDialog::pickTitleColor()
 void Plot3DDialog::pickTitleFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, titleFont, this);
+    QFont font = askFont(&ok, titleFont, this);
     if (ok) {
         titleFont = font;
     } else {
@@ -669,7 +669,7 @@ void Plot3DDialog::pickTitleFont()
 void Plot3DDialog::pickNumbersFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, numbersFont, this);
+    QFont font = askFont(&ok, numbersFont, this);
     if (ok) {
         numbersFont = font;
     } else {
@@ -921,7 +921,7 @@ void Plot3DDialog::pickAxisLabelFont()
     QFont font;
     switch (axesList2->currentRow()) {
     case 0:
-        font = QFontDialog::getFont(&ok, xAxisFont, this);
+        font = askFont(&ok, xAxisFont, this);
         if (ok)
             xAxisFont = font;
         else
@@ -929,7 +929,7 @@ void Plot3DDialog::pickAxisLabelFont()
         break;
 
     case 1:
-        font = QFontDialog::getFont(&ok, yAxisFont, this);
+        font = askFont(&ok, yAxisFont, this);
         if (ok)
             yAxisFont = font;
         else
@@ -937,7 +937,7 @@ void Plot3DDialog::pickAxisLabelFont()
         break;
 
     case 2:
-        font = QFontDialog::getFont(&ok, zAxisFont, this);
+        font = askFont(&ok, zAxisFont, this);
         if (ok)
             zAxisFont = font;
         else

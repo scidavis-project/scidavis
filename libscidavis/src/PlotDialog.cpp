@@ -67,7 +67,7 @@
 #include <QWidgetList>
 #include <QFileDialog>
 #include <QGroupBox>
-#include <QFontDialog>
+#include "SavedFont.h"
 #include <QShortcut>
 #include <QKeySequence>
 #include <QDoubleSpinBox>
@@ -2600,7 +2600,7 @@ void PlotDialog::changeMargin(int width)
 void PlotDialog::setTitlesFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, titleFont, this);
+    QFont font = askFont(&ok, titleFont, this);
     if (ok) {
         titleFont = font;
     } else {
@@ -2611,7 +2611,7 @@ void PlotDialog::setTitlesFont()
 void PlotDialog::setAxesLabelsFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, axesFont, this);
+    QFont font = askFont(&ok, axesFont, this);
     if (ok) {
         axesFont = font;
     } else {
@@ -2622,7 +2622,7 @@ void PlotDialog::setAxesLabelsFont()
 void PlotDialog::setAxesNumbersFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, numbersFont, this);
+    QFont font = askFont(&ok, numbersFont, this);
     if (ok) {
         numbersFont = font;
     } else {
@@ -2633,7 +2633,7 @@ void PlotDialog::setAxesNumbersFont()
 void PlotDialog::setLegendsFont()
 {
     bool ok;
-    QFont font = QFontDialog::getFont(&ok, legendFont, this);
+    QFont font = askFont(&ok, legendFont, this);
     if (ok) {
         legendFont = font;
     } else {

@@ -31,6 +31,15 @@ def compared(text):
     """The lines of a project without its version, times and places of the windows."""
     text = re.sub(r'(creation_time)="[^"]*"', "", text)
     text = text.replace("\t</legend>", "</legend>")             # an empty last line of a legend is dropped
+    out, shown = [], ["1"] * 4
+    for x in text.split("\n"):
+        f = x.split("\t")
+        if f[0] == "EnabledAxes":
+            shown = f[1:5]
+        if f[0] == "scale" and shown[int(f[1])] == "0":          # an axis that is not shown follows the other one
+            continue
+        out.append(x)
+    text = "\n".join(out)
     lines = [x for x in text.split("\n")[1:] if not re.match(r"^(geometry|<folder>|<windows>|\d+$|\d\d:|<log>|</log>)", x)]
     return [re.sub(r"\t\d\d?[./].*$", "", x) if re.match(r"^\w+\t\d+\t\d+\t", x) and "scale" not in x and "curve" not in x else x for x in lines]
 
@@ -94,6 +103,7 @@ def make():
 
 
 def tests():
+    call("applyTabbedWindows", QtCore.Q_ARG(bool, False))      # with tabs the fonts follow the size of the main window
     made = make()
     for command, answer in (("plotPie", 0), ("plotStackedHistograms", 0), ("plot2VerticalLayers", 0)):
         t = made[0]
@@ -127,6 +137,8 @@ def tests():
             got, want = compared(save(path("again.sciprj"), windows()[0].folder())), compared(now)
             bad = [x[:160] for x in difflib.unified_diff(want, got, lineterm="", n=0) if not x.startswith(("---", "+++", "@@"))]
             check(version + ": every line is as it was", not bad, (len(bad), bad[:12]))
+
+    call("applyTabbedWindows", QtCore.Q_ARG(bool, True))
 
 
 start(tests, lang="en")

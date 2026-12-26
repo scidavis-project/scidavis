@@ -46,7 +46,7 @@
 #include <QTabWidget>
 #include <QLayout>
 #include <QMessageBox>
-#include <QFontDialog>
+#include "SavedFont.h"
 #include <QDate>
 #include <QList>
 #include <QListWidget>
@@ -968,28 +968,28 @@ void AxesDialog::customAxisFont()
     switch (axesTitlesList->currentRow()) {
     case 0: {
         axis = QwtPlot::xBottom;
-        fnt = QFontDialog::getFont(&okF, xBottomFont, this);
+        fnt = askFont(&okF, xBottomFont, this);
         if (okF)
             xBottomFont = fnt;
         break;
     }
     case 1: {
         axis = QwtPlot::yLeft;
-        fnt = QFontDialog::getFont(&okF, yLeftFont, this);
+        fnt = askFont(&okF, yLeftFont, this);
         if (okF)
             yLeftFont = fnt;
         break;
     }
     case 2: {
         axis = QwtPlot::xTop;
-        fnt = QFontDialog::getFont(&okF, xTopFont, this);
+        fnt = askFont(&okF, xTopFont, this);
         if (okF)
             xTopFont = fnt;
         break;
     }
     case 3: {
         axis = QwtPlot::yRight;
-        fnt = QFontDialog::getFont(&okF, yRightFont, this);
+        fnt = askFont(&okF, yRightFont, this);
         if (okF)
             yRightFont = fnt;
         break;
@@ -1834,7 +1834,7 @@ void AxesDialog::customAxisLabelFont()
     int axis = mapToQwtAxisId();
     bool okF;
     QFont oldFont = d_graph->axisTitleFont(axis);
-    QFont fnt = QFontDialog::getFont(&okF, oldFont, this);
+    QFont fnt = askFont(&okF, oldFont, this);
     if (okF && fnt != oldFont)
         d_graph->setAxisTitleFont(axis, fnt);
 }

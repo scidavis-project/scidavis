@@ -18,7 +18,7 @@
 #include <QContextMenuEvent>
 #include <QFileDialog>
 #include <QFileInfo>
-#include <QFontDialog>
+#include "SavedFont.h"
 #include <QMenu>
 #include <QMessageBox>
 #include "PrinterChoice.h"
@@ -716,7 +716,7 @@ void CodeEdit::duplicateLines()
 void CodeEdit::chooseFont()
 {
     bool ok;
-    const QFont f = QFontDialog::getFont(&ok, editorFont(), this);
+    const QFont f = askFont(&ok, editorFont(), this);
     if (ok)
         setEditorFont(f);
 }

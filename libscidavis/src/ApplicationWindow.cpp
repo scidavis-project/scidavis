@@ -2653,6 +2653,7 @@ MultiLayer *ApplicationWindow::multilayerPlot(int c, int r, int style)
         Graph *ag = (Graph *)widget;
         ag->setAutoscaleFonts(autoScaleFonts); // restore user defined fonts behaviour
         ag->setIgnoreResizeEvents(!autoResizeLayers);
+        ag->updateScale(); // the top and right axes as the other two
     }
     customMenu(g);
     emit modified();

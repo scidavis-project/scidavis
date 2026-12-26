@@ -1702,12 +1702,11 @@ void Graph::removeTitle()
 
 void Graph::initTitle(bool on, const QFont &fnt)
 {
-    if (on) {
-        QwtText t = d_plot->title();
-        t.setFont(fnt);
+    QwtText t = d_plot->title();
+    t.setFont(fnt); // for a title that is added later, too
+    if (on)
         t.setText(tr("Title"));
-        d_plot->setTitle(t);
-    }
+    d_plot->setTitle(t);
 }
 
 void Graph::removeLegend()
@@ -3430,6 +3429,8 @@ void Graph::updateScale()
 
     scDiv = &d_plot->axisScaleDiv(QwtPlot::yLeft);
     lst = scDiv->ticks(QwtScaleDiv::MajorTick);
+    if (lst.size() < 2)
+        return;
 
     step = fabs(lst[1] - lst[0]);
 

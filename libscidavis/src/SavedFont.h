@@ -2,6 +2,9 @@
 #define SAVEDFONT_H
 
 #include <QFont>
+#include <QFontDatabase>
+#include <QFontDialog>
+#include <QFontInfo>
 #include <QString>
 
 //! A font as it is written in projects and settings
@@ -20,6 +23,18 @@ inline QFont savedFont(const QString &family, const QString &size, const QString
         f.setLegacyWeight(w);
     f.setItalic(italic.toInt());
     return f;
+}
+
+//! QFontDialog::getFont() for a font that may be not in the list of the dialog
+/**
+ * "MS Shell Dlg 2", the font of Windows dialogs, or a font of another computer is not in the list; the
+ * dialog would choose the first one of the list, and OK would set it. Now it shows the font that is drawn.
+ */
+inline QFont askFont(bool *ok, QFont font, QWidget *parent)
+{
+    if (!QFontDatabase::families().contains(font.family(), Qt::CaseInsensitive))
+        font.setFamily(QFontInfo(font).family());
+    return QFontDialog::getFont(ok, font, parent);
 }
 
 #endif

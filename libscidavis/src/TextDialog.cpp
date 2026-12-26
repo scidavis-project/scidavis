@@ -30,7 +30,7 @@
 #include "TextDialog.h"
 #include "ApplicationWindow.h"
 
-#include <QFontDialog>
+#include "SavedFont.h"
 #include <QColorDialog>
 #include <QFont>
 #include <QGroupBox>
@@ -257,7 +257,7 @@ void TextDialog::setAlignment(int align)
 void TextDialog::customFont()
 {
     bool okF;
-    QFont fnt = QFontDialog::getFont(&okF, selectedFont, this);
+    QFont fnt = askFont(&okF, selectedFont, this);
     if (okF && fnt != selectedFont) {
         selectedFont = fnt;
         emit changeFont(fnt);

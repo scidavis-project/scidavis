@@ -118,10 +118,15 @@ def tests():
 
     @case
     def fonts():
+        ordinary = QtGui.QFontInfo(QtGui.QFont("MS Shell Dlg 2")).family()
+        want_family = lambda kind: families[-1] if families[-1] != QtGui.QFontDatabase.families()[0] else ordinary
         names = ("Text Font", "Labels Font", "Axes Labels", "Axes Numbers", "Legend", "Title", "Choose font", "Numbers")
+
+        families = []
 
         def pick(d, size, bold, ok=True):
             shown = d.currentFont()
+            families.append(shown.family())
             f = QtGui.QFont(shown); f.setPointSize(size); f.setBold(bold); f.setStyleName("")
             d.setCurrentFont(f)
             d.accept() if ok else d.reject()
@@ -150,13 +155,16 @@ def tests():
             through(k, [lambda d: pick(d, *new)])
             got = [x for x in through(k, [lambda d: pick(d, 5, False, ok=False)]) if x][0]
             check(kind + ": Cancel changes nothing, OK does", got == new, (was, new, got))
+            check(kind + ": the dialog begins with the font that is used", len(set(families[-3:])) == 1 and families[-1] == want_family(kind), (families[-3:], want_family(kind)))
             if kind == "Title" and "Legend" in found[max(0, k - 2):k + 3]:
+                call("applyTabbedWindows", QtCore.Q_ARG(bool, False))     # the fonts follow the size of a graph
                 t = table("Of the fonts", [1, 2], [3, 4])
                 g = M.plot(t, ("2",), 2); g.show(); g.activeLayer().setTitle("words")
                 f = tmpfile("fonts.sciprj"); M.rootFolder().save(f)
                 line = [x for x in open(f, encoding="utf-8").read().split("\n") if x.startswith("TitleFont")][0].split("\t")
-                check("a new graph has the font of the title", int(line[2]) == new[0] and (int(line[3]) >= 600) == new[1], line)
+                check("a new graph has the font of the title", int(line[2]) == new[0] and (int(line[3]) >= 600) == new[1], (line, new))
                 g.confirmClose(False); g.close()
+                call("applyTabbedWindows", QtCore.Q_ARG(bool, True))
             if kind == "Choose font":
                 check("the program has its font", W.QApplication.font().pointSize() == new[0], W.QApplication.font().pointSize())
             through(k, [lambda d: pick(d, *was)])
