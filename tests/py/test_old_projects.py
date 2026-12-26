@@ -269,6 +269,16 @@ def tests():
             check(name, (set(kinds) - {"Graph3D"}) <= set(got) and not boxes, (got, boxes))
             for g in [w for w in new if w.metaObject().className() == "MultiLayer"]:
                 check(name + ": the graph has its curves", g.activeLayer().numCurves() >= 1, g.activeLayer().curveNames())
+            # git, mail and editors change the ends of the lines
+            text = open(f, "rb").read().replace(b"\r\n", b"\n")
+            seen = {}
+            for ends, end in (("Unix", b"\n"), ("Windows", b"\r\n")):
+                copy = tmpfile("ends_%s.sciprj" % ends)
+                open(copy, "wb").write(text.replace(b"\n", end))
+                M.app.setActiveFolder(root)
+                new = new_windows(lambda: drive(lambda: M.app.appendProject(copy.replace("\\", "/"))))
+                seen[ends] = sorted((w.metaObject().className(), [[w.text(c, r) for r in range(1, w.numRows() + 1)] for c in range(1, w.numCols() + 1)] if w.metaObject().className() == "Table" else []) for w in new), list(boxes)
+            check(name + ": the same with the line ends of Windows", seen["Unix"] == seen["Windows"] and not boxes, str(seen)[:600])
 
 
 start(tests, lang="en")

@@ -39,6 +39,7 @@
 #include <QMessageBox>
 #include <QBitmap>
 #include <QImageWriter>
+#include <QFileInfo>
 #include <QPainter>
 #include <QPicture>
 #include <QClipboard>
@@ -658,19 +659,17 @@ void MultiLayer::exportToFile(const QString &fileName)
         return;
     }
 
-    if (fileName.contains(".eps") || fileName.contains(".pdf") || fileName.contains(".ps")) {
+    const QString end = QFileInfo(fileName).suffix().toLower(); // not what is in the middle: a.pdf.png
+    if (end == "eps" || end == "pdf" || end == "ps") {
         exportVector(fileName);
         return;
-    } else if (fileName.contains(".svg")) {
+    } else if (end == "svg") {
         exportSVG(fileName);
         return;
     } else {
-        QList<QByteArray> list = QImageWriter::supportedImageFormats();
-        for (int i = 0; i < list.count(); i++) {
-            if (fileName.contains("." + list[i].toLower())) {
-                exportImage(fileName);
-                return;
-            }
+        if (QImageWriter::supportedImageFormats().contains(end.toLatin1())) {
+            exportImage(fileName);
+            return;
         }
         QMessageBox::critical(this, tr("Error"), tr("File format not handled, operation aborted!"));
     }

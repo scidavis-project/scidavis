@@ -4198,6 +4198,16 @@ static bool dropUnfinished(unique_ptr<QFile> &file)
     return true;
 }
 
+//! Tables and matrices are read by the number of their characters. Git, mail and editors can turn the line ends of
+//! a project into those of Windows; then they are read as if they were not.
+static void ignoreCarriageReturns(QFile &file)
+{
+    file.seek(0);
+    const bool windows = file.readLine().endsWith("\r\n");
+    file.seek(0);
+    file.setTextModeEnabled(windows);
+}
+
 bool ApplicationWindow::loadProject(const QString &fn)
 {
     unique_ptr<QFile> file;
@@ -4215,6 +4225,7 @@ bool ApplicationWindow::loadProject(const QString &fn)
     }
 
     const bool damaged = dropUnfinished(file);
+    ignoreCarriageReturns(*file);
     QTextStream t(file.get());
     t.setEncoding(QStringConverter::Utf8);
     QString s;
@@ -14289,6 +14300,7 @@ void ApplicationWindow::appendProject(const QString &fn)
         }
         file->seek(0);
         damaged = dropUnfinished(file);
+        ignoreCarriageReturns(*file);
     }
 
     recentProjects.removeAll(fn);
@@ -16203,8 +16215,11 @@ void ApplicationWindow::selectPlotType(int type)
     MultiLayer *ml = qobject_cast<MultiLayer *>(currentWindow());
     if (ml) {
         Graph *g = ml->activeGraph();
-        if (g->curves() > 0)
-            g->setCurveType(g->curves() - 1, (Graph::CurveType)type);
+        int last = g ? g->curves() - 1 : -1;
+        while (last > 0 && g->curveType(last) == Graph::ErrorBars) // they have no kind of their own
+            last--;
+        if (last >= 0)
+            g->setCurveType(last, (Graph::CurveType)type);
     }
 }
 

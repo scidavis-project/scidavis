@@ -1338,19 +1338,17 @@ void Graph::exportToFile(const QString &fileName)
         return;
     }
 
-    if (fileName.contains(".eps") || fileName.contains(".pdf") || fileName.contains(".ps")) {
+    const QString end = QFileInfo(fileName).suffix().toLower(); // not what is in the middle: a.pdf.png
+    if (end == "eps" || end == "pdf" || end == "ps") {
         exportVector(fileName);
         return;
-    } else if (fileName.contains(".svg")) {
+    } else if (end == "svg") {
         exportSVG(fileName);
         return;
     } else {
-        QList<QByteArray> list = QImageWriter::supportedImageFormats();
-        for (int i = 0; i < list.count(); i++) {
-            if (fileName.contains("." + list[i].toLower())) {
-                exportImage(fileName);
-                return;
-            }
+        if (QImageWriter::supportedImageFormats().contains(end.toLatin1())) {
+            exportImage(fileName);
+            return;
         }
         QMessageBox::critical(this, tr("Error"), tr("File format not handled, operation aborted!"));
     }
@@ -2796,10 +2794,10 @@ CurveLayout Graph::initCurveLayout(int style, int curves)
         cl.aCol = i + 1;
         cl.sType = 0;
         if (style == Graph::VerticalBars || style == Graph::HorizontalBars) {
-            QwtBarCurve *b = (QwtBarCurve *)curve(i);
-            if (b) {
+            // the last curve may be another one, for example error bars, when the kind of a curve is changed
+            if (auto *b = dynamic_cast<QwtBarCurve *>(curve(i))) {
                 b->setGap(qRound(100 * (1 - 1.0 / (double)curves)));
-                b->setOffset(-50 * (curves - 1) + i * 100);
+                b->setOffset(-50 * (curves - 1) + i % curves * 100);
             }
         }
     } else if (style == Graph::Histogram) {
@@ -2870,11 +2868,13 @@ void Graph::setCurveType(int curve_index, CurveType type, bool update)
         && old_type != VerticalSteps)
         return;
 
-    if ((type == VerticalBars || type == HorizontalBars)
-        != (old_type == VerticalBars || old_type == HorizontalBars)) {
+    if (type == VerticalBars || type == HorizontalBars || old_type == VerticalBars
+        || old_type == HorizontalBars) {
         // bar curves are represented by a different class than the other curve types, which makes
         // changing from/to horizontal or vertical bars more difficult
-        DataCurve *old_curve = static_cast<DataCurve *>(curve(curve_index));
+        auto *old_curve = dynamic_cast<DataCurve *>(curve(curve_index));
+        if (!old_curve || !old_curve->table()) // a function has no columns to make bars of
+            return;
         DataCurve *new_curve = 0;
         switch (type) {
         case Histogram:
@@ -2900,13 +2900,19 @@ void Graph::setCurveType(int curve_index, CurveType type, bool update)
             break;
         }
 
-        old_curve->clearErrorBars();
+        new_curve->setAxes(old_curve->xAxis(), old_curve->yAxis());
+        const bool visible = old_curve->isVisible();
+        const QList<DataCurve *> errors = old_curve->errorBarsList();
         if (int i = d_fit_curves.indexOf(old_curve); i >= 0)
             d_fit_curves.replace(i, new_curve);
 
         d_plot->removeCurve(c_keys[curve_index]);
         c_keys[curve_index] = d_plot->insertCurve(new_curve);
         new_curve->loadData();
+        for (DataCurve *e : errors) // they stay, with the new curve
+            if (auto *er = dynamic_cast<QwtErrorPlotCurve *>(e))
+                er->setMasterCurve(new_curve);
+        new_curve->setVisible(visible);
 
         if (d_range_selector && old_curve == d_range_selector->selectedCurve())
             d_range_selector->setSelectedCurve(new_curve);
@@ -3451,7 +3457,7 @@ void Graph::updateScale()
 
 void Graph::setBarsGap(int curve, int gapPercent, int offset)
 {
-    QwtBarCurve *bars = (QwtBarCurve *)this->curve(curve);
+    auto *bars = dynamic_cast<QwtBarCurve *>(this->curve(curve));
     if (!bars)
         return;
 
@@ -3702,7 +3708,7 @@ ImageMarker *Graph::addImage(ImageMarker *mrk)
     d_images[imagesOnPlot - 1] = d_plot->insertMarker(mrk2);
 
     mrk2->setBoundingRect(mrk->xValue(), mrk->yValue(), mrk->right(), mrk->bottom());
-    return mrk;
+    return mrk2;
 }
 
 ImageMarker *Graph::addImage(const QString &fileName)
@@ -3787,6 +3793,7 @@ bool Graph::modifyFunctionCurve(ApplicationWindow *parent, int curve, int type,
 
     FunctionCurve backup(parent);
     backup.copy(c);
+    const int oldPoints = c->dataSize();
 
     c->setFunctionType((FunctionCurve::FunctionType)type);
     c->setRange(ranges[0], ranges[1]);
@@ -3794,7 +3801,7 @@ bool Graph::modifyFunctionCurve(ApplicationWindow *parent, int curve, int type,
     c->setVariable(var);
     if (!c->loadData(points)) {
         c->copy(&backup);
-        c->loadData(points);
+        c->loadData(oldPoints);
         return false;
     }
 
@@ -3881,10 +3888,13 @@ bool Graph::insertFunctionCurve(ApplicationWindow *parent, const QStringList &fu
         // thus, it's safe to assume every version from 0.1.5 on uses the new format,
         // even though 0.2.0 doesn't actually contain the revised code yet
         type = curve[0].toInt();
-        name = curve.value(1);
-        var = curve.value(2);
-        ranges += curve.value(3).toDouble();
-        ranges += curve.value(4).toDouble();
+        const int n = curve.size();
+        if (n < 5) // a damaged line
+            return false;
+        name = curve.mid(1, n - 4).join(","); // a name may have commas
+        var = curve[n - 3];
+        ranges += curve[n - 2].toDouble();
+        ranges += curve[n - 1].toDouble();
 
         formulas << func_spec.value(1);
         if (type != FunctionCurve::Normal)
@@ -4177,7 +4187,7 @@ Qt::BrushStyle Graph::getBrushStyle(int style)
         brushStyle = Qt::Dense7Pattern;
         break;
     default:
-        throw runtime_error("invalid brush style");
+        brushStyle = Qt::SolidPattern;
     }
     return brushStyle;
 }
@@ -4204,6 +4214,9 @@ Qt::PenStyle Graph::getPenStyle(int style)
 {
     Qt::PenStyle linePen;
     switch (style) {
+    case -1: // a script can take the line away; it is saved so
+        linePen = Qt::NoPen;
+        break;
     case 0:
         linePen = Qt::SolidLine;
         break;
@@ -4222,8 +4235,8 @@ Qt::PenStyle Graph::getPenStyle(int style)
     case 5:
         linePen = Qt::CustomDashLine;
         break;
-    default:
-        throw runtime_error("invalid pen style");
+    default: // a damaged file or one of a newer version: not a reason to lose the project
+        linePen = Qt::SolidLine;
     }
     return linePen;
 }
