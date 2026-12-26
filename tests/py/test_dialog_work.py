@@ -115,12 +115,12 @@ def tests():
         for slot, what in (("lowPassFilterDialog", ((W.QLineEdit, 0, "0.5"),)), ("highPassFilterDialog", ((W.QLineEdit, 0, "0.5"),)),
                            ("bandPassFilterDialog", ((W.QLineEdit, 0, "0.5"), (W.QLineEdit, 1, "2"))),
                            ("bandBlockFilterDialog", ((W.QLineEdit, 0, "0.5"), (W.QLineEdit, 1, "2")))):
-            # 1 and 6 whole periods in the 6.3 s
-            graph(lambda x: math.sin(2 * math.pi * x / 6.3) + math.sin(2 * math.pi * 6 * x / 6.3), slot[:5])
+            # 1 and 6 whole periods in the 6.4 s
+            graph(lambda x: math.sin(2 * math.pi * x / 6.4) + math.sin(2 * math.pi * 6 * x / 6.4), slot[:5])
             new, curves = run(slot, "Filter", *what)
             r = result(new)
             want = {"low": (1, 0), "hig": (0, 1), "bandPass": (0, 1), "bandBlock": (1, 0)}[slot[:3] if slot[0] in "lh" else slot[:8] if "Pass" in slot else slot[:9]]
-            ok = r and max(abs(y - want[0] * math.sin(2 * math.pi * x / 6.3) - want[1] * math.sin(2 * math.pi * 6 * x / 6.3)) for x, y in zip(r[0], r[1])) < 0.06      # the data are resampled by straight lines
+            ok = r and max(abs(y - want[0] * math.sin(2 * math.pi * x / 6.4) - want[1] * math.sin(2 * math.pi * 6 * x / 6.4)) for x, y in zip(r[0], r[1])) < 1e-9
             check(slot + ": only the wanted frequencies are left", ok, (new, curves, messages, r and r[1][:4]))
 
     @case
