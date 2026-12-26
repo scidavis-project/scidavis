@@ -9,6 +9,11 @@
 - Figure style: a style "Default, as in a new graph", which brings back the look set in Preferences > 2D Plots.
 - Fixes: A figure style painted error bars in a colour of their own; they take the colour of their curve now.
 - New error bars start at the edge of the symbol and are not drawn over it ("Through Symbol" is off); in saved projects nothing changes.
+- Fixes: Column and row statistics were saved as a plain table: after the project was opened they did not follow the data any more. They do now; projects saved before keep the plain table.
+- Fixes: With statistics open, Undo changed them instead of the table, and Redo was lost.
+- Fixes: After a column was removed or moved the statistics lost the line of another column or did not follow the data; a column that was emptied kept its old numbers. Undo of a removed column brings its line back. One value has an empty standard deviation, not "nan".
+- Fixes: File > Append Project: a graph took the data of the open table when its own table was renamed because the name was in use.
+- Fixes: A project was called corrupted when the table with the names on an axis of a graph had been deleted.
 - Fixes: FFT smoothing kept frequencies up to twice the limit, 1 / (points * step), since 3.5.0, so it smoothed less than it had to. It works as in 3.4 again.
 - Fixes: `app.windows()` in scripts listed hidden windows twice.
 - Fixes: The console was shown as a tab and another folder was chosen in the explorer: its line disappeared, and closing the tab could crash the program.

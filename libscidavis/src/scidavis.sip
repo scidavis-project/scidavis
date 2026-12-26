@@ -1293,6 +1293,8 @@ class ApplicationWindow: QMainWindow
 // without this, app.windows() returns Tables as QWidgets (strangely, Notes
 // are returned correctly in any case)
 sipType = sipFindType(sipCpp->metaObject()->className());
+if (!sipType && sipCpp->inherits("Table")) // statistics of a table
+	sipType = sipType_Table;
 %End
 
 public:

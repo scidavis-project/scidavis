@@ -2986,14 +2986,14 @@ TableStatistics *ApplicationWindow::newTableStatistics(Table *base, int type, QL
         s->setName(caption);
 
     d_project->addChild(s->d_future_table);
-    connect(base, SIGNAL(modifiedData(Table *, const QString &)), s,
-            SLOT(update(Table *, const QString &)));
-    connect(base, SIGNAL(changedColHeader(const QString &, const QString &)), s,
-            SLOT(renameCol(const QString &, const QString &)));
-    connect(base, SIGNAL(removedCol(const QString &)), s, SLOT(removeCol(const QString &)));
-    connect(base->d_future_table, SIGNAL(aspectAboutToBeRemoved(const AbstractAspect *)), this,
-            SLOT(removeDependentTableStatistics(const AbstractAspect *)));
+    connectStatistics(base);
     return s;
+}
+
+void ApplicationWindow::connectStatistics(Table *base)
+{
+    connect(base->d_future_table, SIGNAL(aspectAboutToBeRemoved(const AbstractAspect *)), this,
+            SLOT(removeDependentTableStatistics(const AbstractAspect *)), Qt::UniqueConnection);
 }
 
 void ApplicationWindow::removeDependentTableStatistics(const AbstractAspect *aspect)
@@ -4217,6 +4217,7 @@ bool ApplicationWindow::loadProject(const QString &fn)
     item->folder()->setName(fi.baseName());
 
     // process tables and matrix information
+    QString statistics;
     while (!t.atEnd() && !progress.wasCanceled()) {
         s = t.readLine(4096); // workaround for safely reading very big lines
         list.clear();
@@ -4238,16 +4239,21 @@ bool ApplicationWindow::loadProject(const QString &fn)
             title = titleBase + QString::number(++aux) + "/" + QString::number(widgets);
             progress.setLabelText(title);
 
-            openTable(this, t);
+            openTable(this, t, statistics);
+            statistics.clear();
             progress.setValue(aux);
+        } else if (s.startsWith("<StatisticsOf>")) {
+            statistics = s;
+            if (s.size() == 4096) // the rest of a long line
+                statistics += t.readLine();
         } else if (s.left(17) == "<TableStatistics>") {
             QStringList lst;
-            while (s != "</TableStatistics>") {
+            while (s != "</TableStatistics>" && !t.atEnd()) {
                 s = t.readLine();
                 lst << s;
             }
             lst.pop_back();
-            openTableStatistics(lst);
+            d_oldStatistics.append({ current_folder, lst });
         } else if (s == "<matrix>") {
             title = titleBase + QString::number(++aux) + "/" + QString::number(widgets);
             progress.setLabelText(title);
@@ -4290,6 +4296,8 @@ bool ApplicationWindow::loadProject(const QString &fn)
         close();
         return false;
     }
+
+    attachStatistics();
 
     // process the rest
     t.seek(0);
@@ -10560,7 +10568,7 @@ Matrix *ApplicationWindow::openMatrix(ApplicationWindow *app, const QStringList 
 }
 
 // TODO: most of this code belongs into Table
-Table *ApplicationWindow::openTable(ApplicationWindow *app, QTextStream &stream)
+Table *ApplicationWindow::openTable(ApplicationWindow *app, QTextStream &stream, const QString &statistics)
 {
     if (app->d_file_version < 0x000200) {
         QStringList flist;
@@ -10680,9 +10688,19 @@ Table *ApplicationWindow::openTable(ApplicationWindow *app, QTextStream &stream)
         if (tmp_file.isOpen())
             reader.setDevice(&tmp_file);
 
-        Table *w = app->newTable("table", 1, 1);
+        Table *w;
+        if (statistics.isEmpty())
+            w = app->newTable("table", 1, 1);
+        else {
+            auto *st = new TableStatistics(scriptEnv, &d_workspace, nullptr, TableStatistics::StatColumn, {});
+            st->setName("table");
+            d_project->addChild(st->d_future_table);
+            d_newStatistics.append({ st, statistics });
+            w = st;
+        }
         reader.readNext();
         reader.readNext(); // read the start document
+        const QString savedName = reader.attributes().value("name").toString();
         if (w->d_future_table->load(&reader) == false) {
             QString msg_text = reader.errorString();
             QMessageBox::critical(this, tr("Error reading table from project file"), msg_text);
@@ -10695,6 +10713,9 @@ Table *ApplicationWindow::openTable(ApplicationWindow *app, QTextStream &stream)
                 msg_text += str + "\n";
             QMessageBox::warning(this, tr("Project loading partly failed"), msg_text);
         }
+        // a project that is appended can have the names that are here already: its graphs belong to its tables
+        if (!savedName.isEmpty() && w->name() != savedName)
+            renamedTables << savedName << w->name();
         w->setBirthDate(QLocale(appLanguage).toString(w->d_future_table->creationTime(), QLocale::ShortFormat));
 
         s = stream.readLine();
@@ -10707,7 +10728,47 @@ Table *ApplicationWindow::openTable(ApplicationWindow *app, QTextStream &stream)
     }
 }
 
-TableStatistics *ApplicationWindow::openTableStatistics(const QStringList &flist)
+void ApplicationWindow::attachStatistics()
+{
+    auto baseTable = [this](QString name) -> Table * {
+        for (int i = 0; i + 1 < renamedTables.size(); i += 2)
+            if (renamedTables[i] == name) {
+                name = renamedTables[i + 1];
+                break;
+            }
+        for (MyWidget *w : windowsList())
+            if (w->name() == name)
+                if (Table *t = qobject_cast<Table *>(w))
+                    return t;
+        return nullptr;
+    };
+
+    Folder *const folder = current_folder;
+    for (const OldStatistics &old : std::exchange(d_oldStatistics, {})) {
+        const QStringList head = old.lines.value(0).split("\t");
+        Table *base = head.size() > 3 && old.lines.size() > 1 ? baseTable(head[1]) : nullptr;
+        if (!base)
+            continue; // there are no numbers in such a file, only the name of the table
+        current_folder = old.folder;
+        openTableStatistics(old.lines, base);
+    }
+    current_folder = folder;
+
+    // without its table it stays a table with the numbers that were saved
+    for (const auto &[st, line] : std::exchange(d_newStatistics, {})) {
+        const QStringList l = line.split("\t");
+        Table *base = l.size() > 2 ? baseTable(l[1]) : nullptr;
+        if (!st || !base || base == st)
+            continue;
+        QList<int> targets;
+        for (int i = 3; i < l.size(); i++)
+            targets << l[i].toInt();
+        st->attach(base, l[2] == "row" ? TableStatistics::StatRow : TableStatistics::StatColumn, targets);
+        connectStatistics(base);
+    }
+}
+
+TableStatistics *ApplicationWindow::openTableStatistics(const QStringList &flist, Table *base)
 {
     QStringList::const_iterator line = flist.begin();
 
@@ -10718,7 +10779,7 @@ TableStatistics *ApplicationWindow::openTableStatistics(const QStringList &flist
     for (int i = 1; i <= (*line).count('\t'); i++)
         targets << (*line).section('\t', i, i).toInt();
 
-    TableStatistics *w = newTableStatistics(table(list[1]),
+    TableStatistics *w = newTableStatistics(base,
                                             list[2] == "row" ? TableStatistics::StatRow
                                                              : TableStatistics::StatColumn,
                                             targets, caption);
@@ -11095,6 +11156,8 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
             }
         } else if (s.contains("ErrorBars")) {
             QStringList curve = s.split("\t", Qt::SkipEmptyParts);
+            for (int i = 2; i <= 4; i++) // curve and columns, see renamedColumnTitle()
+                curve[i] = app->renamedColumnTitle(curve[i]);
             Table *w = app->table(curve[3]);
             Table *errTable = app->table(curve[4]);
             // error bars that are not found have no number: the look of the next curves depends on it
@@ -11254,11 +11317,18 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
                     case Graph::AxisType::DateTime:
                         ag->setLabelsDateTimeFormat(i, format, lst[1] + ";" + lst[2]);
                         break;
-                    case Graph::AxisType::Txt:
-                        ag->setLabelsTextFormat(i, app->table(lst[1]), lst[1]);
+                    // the table may have been deleted, or it was renamed when the project was appended;
+                    // without it the axis has numbers
+                    case Graph::AxisType::Txt: {
+                        const QString column = app->renamedColumnTitle(lst[1]);
+                        Table *t = app->table(column);
+                        if (t && t->colIndex(column) >= 0)
+                            ag->setLabelsTextFormat(i, t, column);
                         break;
+                    }
                     case Graph::AxisType::ColHeader:
-                        ag->setLabelsColHeaderFormat(i, app->table(lst[1]));
+                        if (Table *t = app->table(app->renamedColumnTitle(lst[1] + "_").chopped(1)))
+                            ag->setLabelsColHeaderFormat(i, t);
                         break;
                     }
                 }
@@ -11307,6 +11377,13 @@ Graph3D *ApplicationWindow::openSurfacePlot(ApplicationWindow *app, const QStrin
 
     fList = lst[2].split("\t", Qt::SkipEmptyParts);
     Graph3D *plot = 0;
+
+    if (!app->renamedTables.isEmpty() && (fList[1].endsWith("(Y)") || fList[1].contains("(Z)"))) {
+        QStringList columns = fList[1].split(","); // "<table>_<x column>(X),<table>_<y column>(Y)"
+        for (QString &c : columns)
+            c = app->renamedColumnTitle(c);
+        fList[1] = columns.join(",");
+    }
 
     if (fList[1].endsWith("(Y)", Qt::CaseSensitive)) // Ribbon plot
         plot = app->dataPlot3D(caption, fList[1], fList[2].toDouble(), fList[3].toDouble(),
@@ -14135,6 +14212,7 @@ void ApplicationWindow::appendProject(const QString &fn)
             t.readLine();
 
         // process tables and matrix information
+        QString statistics;
         while (!t.atEnd()) {
             s = t.readLine(4096); // workaround for safely reading very big lines
             lst.clear();
@@ -14153,7 +14231,19 @@ void ApplicationWindow::appendProject(const QString &fn)
 
                 current_folder = &f;
             } else if (s == "<table>") {
-                openTable(this, t);
+                openTable(this, t, statistics);
+                statistics.clear();
+            } else if (s.startsWith("<StatisticsOf>")) {
+                statistics = s;
+                if (s.size() == 4096) // the rest of a long line
+                    statistics += t.readLine();
+            } else if (s.startsWith("<TableStatistics>")) {
+                while (s != "</TableStatistics>" && !t.atEnd()) {
+                    s = t.readLine();
+                    lst << s;
+                }
+                lst.pop_back();
+                d_oldStatistics.append({ current_folder, lst });
             } else if (s == "<matrix>") {
                 while (s != "</matrix>" && !t.atEnd()) {
                     s = t.readLine();
@@ -14184,6 +14274,8 @@ void ApplicationWindow::appendProject(const QString &fn)
                     current_folder = parent;
             }
         }
+
+        attachStatistics();
 
         // process the rest
         t.seek(0);
@@ -14272,6 +14364,8 @@ void ApplicationWindow::rawSaveFolder(Folder *folder, QIODevice *device)
     foreach (MyWidget *w, folder->windowsList()) {
         Table *t = qobject_cast<Table *>(w);
         if (t) {
+            if (auto *st = qobject_cast<TableStatistics *>(w))
+                stream << st->sourceLine();
             stream.flush();
             t->saveToDevice(device, windowGeometryInfo(w));
         } else {

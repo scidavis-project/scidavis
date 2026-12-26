@@ -97,6 +97,11 @@ public:
 #endif
     virtual ~Table();
 
+    //! Changes made while this is off do not go into the undo history: values that follow
+    //! from other data come back by themselves (statistics of a table).
+    void setUndoable(bool on) { d_undoable = on; }
+    QUndoStack *undoStack() const override { return d_undoable ? AbstractPart::undoStack() : nullptr; }
+
     /// set's the view attribute. Ownership not passed to this
     void setView(TableView *view);
 
@@ -243,6 +248,7 @@ public:
     void setImportSource(const QString &json) { d_import_source = json; }
 
 private:
+    bool d_undoable = true;
     QString d_import_source;
     static ActionManager *action_manager;
     // TODO: the default sizes are to be controlled by the global Table settings

@@ -42,13 +42,15 @@ def tests():
         g.activeLayer().addErrorBars("E5_y", t, "err", 1, 1, 8, QtGui.QColor("black"), True)
         bars()
         check("new error bars do not go through the symbol, unless asked", through(PROJ) == ["0", "1"], through(PROJ))
-        count = lambda: sum("\tE5" in l and l.startswith("ErrorBars") for l in open(PROJ, encoding="utf-8").read().splitlines())
-        before = count()
-        M.app.appendProject(PROJ)                               # the same graph once more, now from the file
+        lines = lambda: [l.split("\t") for l in open(PROJ, encoding="utf-8").read().splitlines() if l.startswith("ErrorBars")]
+        before = lines()
+        M.app.appendProject(PROJ)                               # the same graphs once more, now from the file
         bars()
-        check("the graph is there twice", (before, count()) == (2, 4), (before, count()))
-        got = [l.split("\t")[8] for l in open(PROJ, encoding="utf-8").read().splitlines() if l.startswith("ErrorBars") and "\tE5" in l]
-        check("a saved project keeps both kinds", got == ["0", "1"] * 2, got)
+        new = [l for l in lines() if l not in before]
+        check("the error bars are opened, and belong to the tables that came with them", len(new) == len(before)
+              and all(len({x.rsplit("_", 1)[0] for x in l[2:5]}) == 1 for l in new), new)
+        got = [l[8] for l in new][-2:]
+        check("a saved project keeps both kinds", got == ["0", "1"], got)
 
     @case
     def from_the_menu():

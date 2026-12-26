@@ -579,8 +579,12 @@ public slots:
     //! \name Reading from a Project File
     //@{
     Matrix *openMatrix(ApplicationWindow *app, const QStringList &flist);
-    Table *openTable(ApplicationWindow *app, QTextStream &stream);
-    TableStatistics *openTableStatistics(const QStringList &flist);
+    //! statistics: the line <StatisticsOf> before the table, if there was one
+    Table *openTable(ApplicationWindow *app, QTextStream &stream, const QString &statistics = QString());
+    TableStatistics *openTableStatistics(const QStringList &flist, Table *base);
+    //! Statistics find their tables when all tables of the project are open: the table may be in a later folder
+    void attachStatistics();
+    void connectStatistics(Table *base);
     Graph3D *openSurfacePlot(ApplicationWindow *app, const QStringList &lst);
     Graph *openGraph(ApplicationWindow *app, MultiLayer *plot, const QStringList &list);
 
@@ -1284,6 +1288,14 @@ private:
     QAction *actionShowPlotDialog, *actionShowScaleDialog, *actionOpenTemplate, *actionSaveTemplate;
     QAction *actionNextWindow;
     QAction *actionPrevWindow;
+    struct OldStatistics //!< <TableStatistics> of old files
+    {
+        Folder *folder;
+        QStringList lines;
+    };
+    // statistics of the project that is being opened, see attachStatistics()
+    QList<OldStatistics> d_oldStatistics;
+    QList<QPair<QPointer<TableStatistics>, QString>> d_newStatistics;
     //! Entries of the plugins in the Analysis menus
     //! runs Python code with the program folder on sys.path; errors go to a message box titled title
     //! (or into error)
