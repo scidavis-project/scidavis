@@ -24,8 +24,9 @@ MUTED = ["#4c72b0", "#c44e52", "#55a868", "#8172b2", "#ccb974", "#64b5cd"]
 # field: (default, smallest, largest) for numbers, (default, None, None) for the rest
 FIELDS = {
     "font": ("Arial", None, None),
-    "title_size": (10, 4, 72),          # points: axis titles, title of the graph
+    "title_size": (10, 4, 72),          # points: axis titles
     "number_size": (9, 4, 72),          # points: numbers of the axes, legend
+    "heading_size": (None, 4, 72),      # points: title of the graph; None = title_size
     "line": (1.5, 0, 20),               # width of the curves
     "symbol": (7, 1, 50),
     "colors": (OKABE, None, None),      # used one after another by the curves
@@ -34,11 +35,12 @@ FIELDS = {
     "frame": (None, 0, 10),             # width of the frame of the graph, 0 = no frame
     "grid": (None, None, None),         # none, major, both
     "grid_color": (None, None, None),
+    "minor_color": (None, None, None),  # of the minor grid; None = grid_color
     "text": ("#000000", None, None),    # axes, numbers, titles, legend
     "canvas": ("#ffffff", None, None),  # inside the axes
     "background": ("#ffffff", None, None),
 }
-_COLORS = ("grid_color", "text", "canvas", "background")
+_COLORS = ("grid_color", "minor_color", "text", "canvas", "background")
 
 
 def _s(**kw):
@@ -74,6 +76,7 @@ def clean(d):
 
 
 READY = {
+    "default": (N("Default, as in a new graph"), _s()),        # see ready()
     "column": (N("One column of a journal"),
                _s(font="Arial", title_size=9, number_size=8, line=1.5, symbol=6)),
     "wide": (N("Two columns of a journal"),
@@ -94,6 +97,15 @@ READY = {
              _s(font="Arial", title_size=18, number_size=16, line=3, symbol=11, colors=BRIGHT, grid_color="#505868",
                 text="#f0f0f0", canvas="#1e222a", background="#1e222a")),
 }
+
+
+def ready(key):
+    """A ready style; the default one follows Preferences > 2D Plots."""
+    if key == "default":
+        import __main__
+        if hasattr(__main__.app, "defaultGraphStyle"):          # not in SciDAVis 3.6.0 and older
+            return clean(json.loads(__main__.app.defaultGraphStyle()))
+    return dict(READY[key][1])
 
 
 # ---- the user's styles -------------------------------------------------------------------------
@@ -166,12 +178,13 @@ def delete_own(name):
 # ---- graph <-> style ---------------------------------------------------------------------------
 def apply_style(graph, style, colors=True):
     """style: a dict or the key of a ready one. colors=False leaves the colours and lines of the curves."""
-    s = clean(style) if isinstance(style, dict) else READY[style][1]
+    s = clean(style) if isinstance(style, dict) else ready(style)
     title, numbers = QtGui.QFont(s["font"]), QtGui.QFont(s["font"])
     title.setPointSizeF(s["title_size"])
     numbers.setPointSizeF(s["number_size"])
     bold = QtGui.QFont(title)
     bold.setBold(True)
+    bold.setPointSizeF(s["heading_size"] or s["title_size"])
     for layer in graph.layers():
         layer.setAutoscaleFonts(False)
         for axis in range(4):
@@ -200,12 +213,19 @@ def apply_style(graph, style, colors=True):
             grid.setMajor(s["grid"] != "none")
             grid.setMinor(s["grid"] == "both")
         if s["grid_color"]:
-            for get, put in ((grid.xMajorPen, grid.setXMajorPen), (grid.yMajorPen, grid.setYMajorPen),
-                             (grid.xMinorPen, grid.setXMinorPen), (grid.yMinorPen, grid.setYMinorPen)):
+            minor = s["minor_color"] or s["grid_color"]
+            for get, put, color in ((grid.xMajorPen, grid.setXMajorPen, s["grid_color"]), (grid.yMajorPen, grid.setYMajorPen, s["grid_color"]),
+                                    (grid.xMinorPen, grid.setXMinorPen, minor), (grid.yMinorPen, grid.setYMinorPen, minor)):
                 pen = QtGui.QPen(get())
-                pen.setColor(QtGui.QColor(s["grid_color"]))
+                pen.setColor(QtGui.QColor(color))
                 put(pen)
-        for i, c in enumerate(layer.curves()):
+        curves = layer.curves()
+        # error bars take the colour of their curve and are not counted
+        master = [layer.masterCurve(i) if hasattr(layer, "masterCurve") else -1 for i in range(len(curves))]
+        number = {i: k for k, i in enumerate(i for i, m in enumerate(master) if m < 0)}
+        for i, c in enumerate(curves):
+            bars = master[i] >= 0
+            i = number[master[i] if bars else i]
             pen = QtGui.QPen(c.pen())
             pen.setWidthF(s["line"])
             col = QtGui.QColor()
@@ -213,7 +233,7 @@ def apply_style(graph, style, colors=True):
                 col = QtGui.QColor(s["colors"][i % len(s["colors"])])
                 pen.setColor(col)
                 # a curve without a line (only symbols) stays so
-                if s["lines"] and pen.style() != Pen.NoPen:
+                if s["lines"] and not bars and pen.style() != Pen.NoPen:
                     pen.setStyle(LINES[s["lines"][i % len(s["lines"])]])
             c.setPen(pen)
             c.setSymbolLook(round(s["symbol"]), col)
@@ -228,7 +248,7 @@ def style_of(graph):
     s["font"] = title.family()
     points = lambda f: f.pointSizeF() if f.pointSizeF() > 0 else QtGui.QFontInfo(f).pointSizeF()
     s["title_size"], s["number_size"] = round(points(title), 1), round(points(numbers), 1)
-    curves = layer.curves()
+    curves = [c for i, c in enumerate(layer.curves()) if not hasattr(layer, "masterCurve") or layer.masterCurve(i) < 0]
     names = {v: k for k, v in LINES.items()}
     if curves:
         s["line"] = curves[0].pen().widthF()
@@ -242,6 +262,8 @@ def style_of(graph):
     major, minor = grid.xMajor() or grid.yMajor(), grid.xMinor() or grid.yMinor()
     s["grid"] = "both" if minor else "major" if major else "none"
     s["grid_color"] = grid.xMajorPen().color().name()
+    minor = grid.xMinorPen().color().name()
+    s["minor_color"] = minor if minor != s["grid_color"] else None
     s["text"] = layer.axisColor(2).name()
     s["canvas"], s["background"] = layer.canvasColor().name(), layer.backgroundColor().name()
     return clean(s)

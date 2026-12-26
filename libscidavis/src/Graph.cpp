@@ -4866,6 +4866,16 @@ QString Graph::parentPlotName()
     return QString(w->objectName());
 }
 
+const QList<QColor> &Graph::autoColors()
+{
+    // Colour-blind friendly sequence (Okabe-Ito); the first curve stays black. Colours outside
+    // the old fixed palette are stored as rgba, which project files already support.
+    static const QList<QColor> colors { QColor("#000000"), QColor("#D55E00"), QColor("#0072B2"),
+                                        QColor("#009E73"), QColor("#CC79A7"), QColor("#E69F00"),
+                                        QColor("#56B4E9"), QColor("#7F7F7F") };
+    return colors;
+}
+
 void Graph::guessUniqueCurveLayout(int &colorIndex, int &symbolIndex)
 {
     colorIndex = 0;
@@ -4894,14 +4904,8 @@ void Graph::guessUniqueCurveLayout(int &colorIndex, int &symbolIndex)
                 symbolIndex = index;
         }
     }
-    // Colour-blind friendly sequence (Okabe-Ito); the first curve stays black. Colours outside
-    // the old fixed palette are stored as rgba, which project files already support.
-    static const QColor autoColors[] = { QColor("#000000"), QColor("#D55E00"), QColor("#0072B2"),
-                                         QColor("#009E73"), QColor("#CC79A7"), QColor("#E69F00"),
-                                         QColor("#56B4E9"), QColor("#7F7F7F") };
-    const int nAuto = int(sizeof(autoColors) / sizeof(autoColors[0]));
     const int k = plainCurves > 0 ? plainCurves - 1 : 0; // the new curve is already counted
-    colorIndex = int(ColorButton::colorIndex(autoColors[k % nAuto]));
+    colorIndex = int(ColorButton::colorIndex(autoColors()[k % autoColors().size()]));
 
     symbolIndex = (symbolIndex + 1) % 15;
     if (!symbolIndex)

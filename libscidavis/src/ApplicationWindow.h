@@ -244,6 +244,8 @@ public slots:
                                   bool execute = false);
 
     QList<MyWidget *> windowsList();
+    //! The look of a new graph (Preferences > 2D Plots) as JSON, with the fields of plugins/figstyle
+    QString defaultGraphStyle() const;
     void updateWindowLists(MyWidget *w);
     /*!
       Arranges all the visible project windows in a cascade pattern.

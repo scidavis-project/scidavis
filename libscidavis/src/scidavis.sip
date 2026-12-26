@@ -981,6 +981,7 @@ class Graph : QWidget /PyName=Layer/
 #include "src/Legend.h"
 #include "src/ColorButton.h"
 #include "src/FunctionCurve.h"
+#include "src/QwtErrorPlotCurve.h"
 #include "src/DataPointPicker.h"
 #include <qwt_plot_canvas.h>
 %End
@@ -1064,6 +1065,15 @@ public:
 		sipRes->append(sipCpp->curve(i));
 %End
   QStringList curvesList() /PyName=curveNames/; // "table_column"
+  // error bars: the index of their curve; -1 for any other curve
+  int masterCurve(int index);
+%MethodCode
+	sipRes = -1;
+	if (auto *er = dynamic_cast<QwtErrorPlotCurve *>(sipCpp->curve(a0)))
+		for (int i = 0; i < sipCpp->curves() && er->masterCurve(); i++)
+			if (sipCpp->curve(i) == er->masterCurve())
+				sipRes = i;
+%End
   void showCurve(int index, bool visible=true);
 
   QwtPlotCurve* curve(int index);
@@ -1291,6 +1301,7 @@ public:
   ::exit(a0);
 %End
   void switchToLanguage(const QString& locale);
+  QString defaultGraphStyle() const; // the look of a new graph, JSON
 
   Table* table(const QString&);
 %MethodCode

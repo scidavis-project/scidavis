@@ -326,6 +326,8 @@ public slots:
     void updateCurveLayout(int index, const CurveLayout *cL);
     //! Tries to guess not already used curve color and symbol style
     void guessUniqueCurveLayout(int &colorIndex, int &symbolIndex);
+    //! the colours that new curves get, one after another
+    static const QList<QColor> &autoColors();
     //@}
 
     //! \name Zoom

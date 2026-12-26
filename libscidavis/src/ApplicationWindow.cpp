@@ -2844,6 +2844,29 @@ void ApplicationWindow::setPreferences(Graph *g)
     }
 }
 
+QString ApplicationWindow::defaultGraphStyle() const
+{
+    QJsonArray colors;
+    for (const QColor &c : Graph::autoColors())
+        colors << c.name();
+    const bool minor = gridDef.minX || gridDef.minY, major = gridDef.majX || gridDef.majY;
+    const QJsonObject o { { "font", plotAxesFont.family() },
+                          { "title_size", plotAxesFont.pointSizeF() },
+                          { "number_size", plotNumbersFont.pointSizeF() },
+                          { "heading_size", plotTitleFont.pointSizeF() },
+                          { "line", defaultCurveLineWidth },
+                          { "symbol", defaultSymbolSize },
+                          { "colors", colors },
+                          { "lines", QJsonArray { "solid" } },
+                          { "axis_width", axesLineWidth },
+                          { "frame", canvasFrameOn ? canvasFrameWidth : 0 },
+                          { "grid", minor ? "both" : major ? "major" : "none" },
+                          { "grid_color", gridDef.majColor.name() },
+                          { "minor_color", gridDef.minColor.name() },
+                          { "canvas", canvasBackgroundDef.name() } };
+    return QString::fromUtf8(QJsonDocument(o).toJson(QJsonDocument::Compact));
+}
+
 void ApplicationWindow::newWrksheetPlot(const QString &name, const QString &label,
                                         QList<Column *> columns)
 {

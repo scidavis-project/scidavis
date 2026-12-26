@@ -6,6 +6,8 @@
 - Plugins can have a submenu, entries in the View menu and the toolbar, their own windows in the explorer, and can be told about saving, closing and a change of the theme (`plugins/README.md`). The console uses nothing else.
 - Fixes: The FFT filters (low, high, band pass, band block) weakened high frequencies that they had to keep, and their frequency limits were off by one part in the number of points. Evenly spaced data are now filtered as they are, and the result has the same x values; only uneven data are put on an even grid first. Results differ a little from those of older versions.
 - Figure style and panel labels moved from the Analysis menu to the Graph menu. Plugins can put entries there (`"menu": "graph"`).
+- Figure style: a style "Default, as in a new graph", which brings back the look set in Preferences > 2D Plots.
+- Fixes: A figure style painted error bars in a colour of their own; they take the colour of their curve now.
 - Fixes: FFT smoothing kept frequencies up to twice the limit, 1 / (points * step), since 3.5.0, so it smoothed less than it had to. It works as in 3.4 again.
 - Fixes: `app.windows()` in scripts listed hidden windows twice.
 - Fixes: The console was shown as a tab and another folder was chosen in the explorer: its line disappeared, and closing the tab could crash the program.

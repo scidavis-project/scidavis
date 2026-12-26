@@ -31,7 +31,8 @@ def tests():
 
     @case
     def ready_styles():
-        for key, (_, s) in fs.READY.items():
+        for key in fs.READY:
+            s = fs.ready(key)
             g = graph("R" + key)
             fs.apply_style(g, key)
             l = g.activeLayer()
@@ -50,6 +51,40 @@ def tests():
             check(key + ": exported with its background", img.pixelColor(2, 2).name() == s["background"], img.pixelColor(2, 2).name())
             if SHOTS:
                 shutil.copy(f, SHOTS)
+
+    @case
+    def default_brings_back_the_look_of_a_new_graph():
+        new = fs.style_of(graph("Fresh"))
+        want = fs.ready("default")
+        for k in fs.FIELDS:
+            if k not in ("colors", "heading_size"):             # two curves have two colours; the title size is not read
+                check("a new graph has the default style: " + k, new[k] == want[k], (new[k], want[k]))
+        check("a new graph has the default colours", new["colors"] == want["colors"][:2], (new["colors"], want["colors"]))
+        g = graph("Back")
+        fs.apply_style(g, "dark")
+        check("another style is on", fs.style_of(g) != new)
+        fs.apply_style(g, "default")
+        check("the default style is back", fs.style_of(g) == new, (fs.style_of(g), new))
+        d.fill_styles("default")
+        check("the dialog gives the default style unchanged", d.style() == want, (d.style(), want))
+
+    @case
+    def error_bars_look_like_their_curve():
+        g = graph("Bars")
+        l = g.activeLayer()
+        t = M.app.table("Bars")
+        names = l.curveNames()
+        l.addErrorBars(names[1], t, "a", 1, 1, 8, QtGui.QColor("#123456"), False)
+        l.addErrorBars(names[0], t, "b")
+        n = l.numCurves()
+        check("curves and their error bars", n == 4 and [l.masterCurve(i) for i in range(n)] == [-1, -1, 1, 0], [l.masterCurve(i) for i in range(n)])
+        color = lambda i: l.curves()[i].pen().color().name()
+        fs.apply_style(g, "bw", colors=False)
+        check("the colours stay if they are not asked for", color(2) == "#123456", color(2))
+        for key in ("column", "dark", "default"):
+            fs.apply_style(g, key)
+            check(key + ": bars have the colour of their curve", [color(i) for i in range(4)] == [fs.ready(key)["colors"][i] for i in (0, 1, 1, 0)], [color(i) for i in range(4)])
+        check("the style of the graph has no colours of the bars", len(fs.style_of(g)["colors"]) == 2, fs.style_of(g)["colors"])
 
     @case
     def as_is_changes_nothing():

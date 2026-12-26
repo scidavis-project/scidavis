@@ -317,7 +317,7 @@ class StyleDialog(QtWidgets.QDialog):
     def show_style(self, *_):
         name = self.own_name()
         self.b_delete.setEnabled(name is not None)
-        self.set_fields(self.own[name][1] if name is not None else fs.READY[self.style_box.currentData()][1])
+        self.set_fields(self.own[name][1] if name is not None else fs.ready(self.style_box.currentData()))
         self.msg.setText("")
 
     def set_fields(self, s):
@@ -357,7 +357,13 @@ class StyleDialog(QtWidgets.QDialog):
         """The style of the fields; a field that was not touched keeps the exact value of the file
         (a font that is not installed here, an own order of the line styles)."""
         now = self.read_fields()
-        return fs.clean({k: self.base[k] if now[k] == self.shown[k] else now[k] for k in now})
+        changed = {k: v for k, v in now.items() if v != self.shown[k]}
+        # these two have no field of their own and follow the ones that have
+        if "title_size" in changed:
+            changed["heading_size"] = None
+        if "grid_color" in changed:
+            changed["minor_color"] = None
+        return fs.clean({**self.base, **changed})
 
     def edited(self, *_):
         if not self.filling:
