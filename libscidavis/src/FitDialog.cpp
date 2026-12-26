@@ -1333,9 +1333,12 @@ void FitDialog::enableApplyChanges(int)
 
 void FitDialog::deleteFitCurves()
 {
+    const QString current = boxCurve->currentText();
     d_graph->deleteFitCurves();
     boxCurve->clear();
-    boxCurve->addItems(d_graph->curvesList());
+    boxCurve->addItems(d_graph->analysableCurvesList()); // as in setGraph(): not error bars
+    if (const int i = boxCurve->findText(current); i >= 0)
+        boxCurve->setCurrentIndex(i);
 }
 
 void FitDialog::resetFunction()

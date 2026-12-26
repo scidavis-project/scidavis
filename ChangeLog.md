@@ -1,6 +1,7 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- Fixes: Fit plugins (category "Plugins" of the fit dialog) were not found in a copy without an installer: they are looked for beside the program when the saved folder does not exist. "Delete Fit Curves" put error bars into the list of curves.
 - Fixes: Axes dialog: Apply on the page of the scale rounded the limits to six digits (a graph from 123456.789 to 123457.125 became empty) and spoiled the limits of axes with times and dates, which are now written as such; a wrong date gives a message; an axis or its labels switched off and on lost their dates or texts; a date after a time began in the year -4714.
 - Fixes: Kinds of curves: a function changed to bars, or a curve with error bars, could crash the program; the curve keeps its axis (right, top), stays hidden when it was, and keeps its error bars; vertical bars become horizontal ones; a second curve made into bars was shifted by a whole bar.
 - Fixes: A project whose line ends were changed to those of Windows (by git, mail or an editor) lost its tables; a function with a comma in its name was lost; an unknown style of a line or a pattern stopped the opening; a curve without a line can be saved.

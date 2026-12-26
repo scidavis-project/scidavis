@@ -5601,8 +5601,14 @@ void ApplicationWindow::readSettings()
     QString defaultFitPluginsPath = "/usr/lib/scidavis/plugins";
 #endif
 #endif // defined PLUGIN_PATH
+    // a copy without an installer has them beside the program, and may be moved to another folder
+    const QString besideProgram = qApp->applicationDirPath() + "/fitPlugins";
+    if (QDir(besideProgram).exists())
+        defaultFitPluginsPath = besideProgram;
 #ifdef DYNAMIC_PLUGIN_PATH
     fitPluginsPath = settings.value("/FitPlugins", defaultFitPluginsPath).toString();
+    if (!QDir(fitPluginsPath).exists())
+        fitPluginsPath = defaultFitPluginsPath;
 #else // defined PLUGIN_PATH
     fitPluginsPath = defaultFitPluginsPath;
 #endif
