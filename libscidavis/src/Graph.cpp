@@ -3783,7 +3783,7 @@ bool Graph::modifyFunctionCurve(ApplicationWindow *parent, int curve, int type,
                                 const QStringList &formulas, const QString &var,
                                 QList<double> &ranges, int points)
 {
-    FunctionCurve *c = (FunctionCurve *)this->curve(curve);
+    auto *c = dynamic_cast<FunctionCurve *>(this->curve(curve));
     if (!c)
         return false;
 

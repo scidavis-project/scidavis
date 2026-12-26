@@ -203,7 +203,7 @@ void FunctionDialog::setCurveToModify(Graph *g, int curve)
 
     setGraph(g);
 
-    FunctionCurve *c = (FunctionCurve *)graph->curve(curve);
+    auto *c = dynamic_cast<FunctionCurve *>(graph->curve(curve)); // it may be a curve of a table
     if (!c)
         return;
 

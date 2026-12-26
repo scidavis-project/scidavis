@@ -21,7 +21,8 @@ def close(*ws):
 def project():
     f = tmpfile("graph_curves.sciprj")
     M.rootFolder().save(f)
-    return open(f, encoding="utf-8").read()
+    # without folders: each opening leaves one, and they would be opened again and again
+    return re.sub(r"^</?folder>.*\n", "", open(f, encoding="utf-8").read(), flags=re.M)
 
 
 def block(w):
@@ -160,7 +161,7 @@ def tests():
         text = project()
         old = [l for l in text.splitlines() if l.startswith("curve\t")]
         check("two boxes", len(old) == 2 and all(l.split("\t")[3] == str(BOX) for l in old), old)
-        for marks, box, width, range_, whiskers in (((1, 2, 3, 4, 5), 0, 40, (1, 2.5), (2, 1.25)), ((5, 4, 3, 2, 1), 1, 100, (3, 25), (4, 99)), ((0, 0, 0, 0, 0), 5, 0, (0, 1), (5, 5)), ((9, 9, 9, 9, 9), 3, 60, (5, 10), (0, 1))):
+        for marks, box, width, range_, whiskers in (((1, 2, 3, 4, 5), 0, 40, (1, 2.5), (2, 1.25)), ((5, 4, 3, 2, 1), 1, 100, (3, 75), (4, 90)), ((0, 0, 0, 0, 0), 2, 0, (8, 3), (5, 95)), ((9, 9, 9, 9, 9), 3, 60, (4, 90), (0, 1))):
             new = []
             for l in old:
                 p = l.split("\t")
@@ -189,10 +190,11 @@ def tests():
         def edit(formula, work):
             """The dialog of the function with this formula."""
             def look(d):
-                texts = [x.currentText() for x in d.findChildren(W.QComboBox)] + [x.toPlainText() for x in d.findChildren(W.QTextEdit)]
+                page = d.findChildren(W.QStackedWidget)[0].currentWidget()     # the others have functions of before
+                texts = [x.currentText() for x in page.findChildren(W.QComboBox)] + [x.toPlainText() for x in page.findChildren(W.QTextEdit)]
                 if d.windowTitle() != "Edit function" or formula not in texts:
                     return "another"
-                return work(d, d.findChildren(W.QStackedWidget)[0].currentWidget())
+                return work(d, page)
             for key in range(1, 12):
                 action.setData(key)
                 try:
@@ -273,10 +275,11 @@ def tests():
         w = graph(data(), "2")
         l, name = w.activeLayer(), w.name()
         mark = l.addImage(f)
-        mark.setOrigin(QtCore.QPoint(100, 50))
-        images = lambda w: [x.split("\t") for x in block(w) if x.startswith("<image>")]
+        l.setScale(2, 0, 10); l.setScale(0, 0, 10)
+        mark.setCoordinates(3, 7, 5, 5); l.replot()
+        images = lambda w: [x.replace("</image>", "").split("\t") for x in block(w) if x.startswith("<image>")]
         check("a picture is on the graph", len(images(w)) == 1 and images(w)[0][1] == f, images(w))
-        Q.mouseClick(l.canvas(), QtCore.Qt.MouseButton.LeftButton, pos=QtCore.QPoint(120, 65))
+        Q.mouseClick(l.canvas(), QtCore.Qt.MouseButton.LeftButton, pos=QtCore.QPoint(int(l.canvas().width() * .4), int(l.canvas().height() * .4)))
         call("copySelection"); call("pasteSelection"); Q.qWait(10)
         i = images(w)
         size = lambda x: (float(x[4]) - float(x[2]), float(x[5]) - float(x[3]))
