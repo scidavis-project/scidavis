@@ -1087,6 +1087,8 @@ void ApplicationWindow::initMainMenu()
     graph->addAction(actionAddLayer);
     graph->addAction(actionDeleteLayer);
     graph->addAction(actionShowLayerDialog);
+    graph->addSeparator();
+    addPluginPlace(graph, "graph");
 
     plot3DMenu = new QMenu(this);
     plot3DMenu->setFont(appFont);
@@ -4722,7 +4724,7 @@ void ApplicationWindow::loadPlugins()
             n->setConsoleAvailable(hasPluginHook("run_code"));
 }
 
-//! The View menu ("view") and the toolbar ("toolbar"), where plugins can have entries at the end
+//! The View menu ("view"), the Graph menu ("graph") and the toolbar ("toolbar"), where plugins can have entries at the end
 void ApplicationWindow::addPluginPlace(QWidget *place, const QString &kind)
 {
     place->setProperty("pluginPlace", kind);
@@ -4735,9 +4737,10 @@ void ApplicationWindow::placePluginActions()
     for (const QPointer<QWidget> &place : std::as_const(d_pluginPlaces)) {
         if (!place)
             continue;
-        const bool bar = place->property("pluginPlace").toString() == "toolbar";
+        const QString kind = place->property("pluginPlace").toString();
+        const bool bar = kind == "toolbar";
         for (QAction *a : std::as_const(d_pluginActions))
-            if ((bar ? a->property("pluginToolBar").toBool() : a->property("pluginMenu").toString() == "view")
+            if ((bar ? a->property("pluginToolBar").toBool() : a->property("pluginMenu").toString() == kind)
                 && !place->actions().contains(a))
                 place->addAction(a);
     }

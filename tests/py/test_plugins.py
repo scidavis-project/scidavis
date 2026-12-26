@@ -77,6 +77,11 @@ def tests():
         tools = ["plugin_datatools_" + k for k in ("stats", "lowess", "baseline", "digitizer")]
         check("data tools are in the Analysis menu", all(map(analysis_menus_have, tools)))
         check("scripts can import the module of a plugin", "plugins" in __import__("scidavisTools").__file__, __import__("scidavisTools").__file__)
+        def menu(title):
+            return [m for m in M.app.findChildren(QtWidgets.QMenu) if m.title().replace("&", "") == title][0]
+        style = a.get("plugin_figstyle_open")
+        check("figure style is in the Graph menu, and only there",
+              style and [m.title() for m in M.app.findChildren(QtWidgets.QMenu) if style in m.actions()] == [menu("Graph").title()])
         app = SP.app_dir()
         check("app_dir() is the folder of the program", os.path.isfile(os.path.join(app, "scidavis.exe")) or os.name != "nt", app)
         left = [f for f in os.listdir(app) if f.startswith("scidavis") and f.endswith((".py", ".pyc"))]

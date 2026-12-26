@@ -5,6 +5,7 @@
 - The IPython console with its helper panel is a plugin now (`plugins/console`): switched off or removed in Scripting > Plugins > Manage plugins, it leaves no menu, button or window. It is installed and switched on as before; scripts, notes and the scripting console do not need it.
 - Plugins can have a submenu, entries in the View menu and the toolbar, their own windows in the explorer, and can be told about saving, closing and a change of the theme (`plugins/README.md`). The console uses nothing else.
 - Fixes: The FFT filters (low, high, band pass, band block) weakened high frequencies that they had to keep, and their frequency limits were off by one part in the number of points. Evenly spaced data are now filtered as they are, and the result has the same x values; only uneven data are put on an even grid first. Results differ a little from those of older versions.
+- Figure style and panel labels moved from the Analysis menu to the Graph menu. Plugins can put entries there (`"menu": "graph"`).
 - Fixes: FFT smoothing kept frequencies up to twice the limit, 1 / (points * step), since 3.5.0, so it smoothed less than it had to. It works as in 3.4 again.
 - Fixes: `app.windows()` in scripts listed hidden windows twice.
 - Fixes: The console was shown as a tab and another folder was chosen in the explorer: its line disappeared, and closing the tab could crash the program.

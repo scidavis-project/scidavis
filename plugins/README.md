@@ -37,7 +37,7 @@ plugins/symreg/
 
 - `id`: the folder name (Latin letters, digits, `_`, `-`); `scidavis`: the oldest program version it works with.
 - Texts are in English; the translations are in `lang/`, see below. (An object with languages, `{"en": "Hello", "de": "Hallo"}`, works too.)
-- `menu`: `analysis` (Analysis menus of tables and graphs), `plugins` (Scripting > Plugins), `view` (View menu) or `submenu` (a submenu of the plugin in Scripting: `"submenu": {"text": "...", "tooltip": "..."}`; `"separator": true` draws a line above the entry).
+- `menu`: `analysis` (Analysis menus of tables and graphs), `plugins` (Scripting > Plugins), `view` (View menu), `graph` (Graph menu) or `submenu` (a submenu of the plugin in Scripting: `"submenu": {"text": "...", "tooltip": "..."}`; `"separator": true` draws a line above the entry).
 - `checkable`, `toolbar` (`true`: a button in the Edit toolbar too), `icon` (an `.svg` of the plugin; `currentColor` follows the theme) are optional. The action is `findChild(QAction, "plugin_<id>_<action id>")` of the window.
 - `call`: a function of the module without arguments; `dialog.open_dialog` is `open_dialog` in the submodule `dialog`.
 - `shortcut` is optional.

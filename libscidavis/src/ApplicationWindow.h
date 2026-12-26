@@ -1292,7 +1292,7 @@ private:
     QList<QAction *> d_pluginActions;
     QList<PluginInfo> d_plugins; //!< switched on
     QHash<QString, QMenu *> d_pluginMenus; //!< submenus of plugins in Scripting
-    QList<QPointer<QWidget>> d_pluginPlaces; //!< View menu and toolbar
+    QList<QPointer<QWidget>> d_pluginPlaces; //!< View and Graph menus, toolbar
     QHash<QTreeWidgetItem *, QPointer<QMdiSubWindow>> d_pluginItems; //!< plugin windows in the explorer
     void addPluginPlace(QWidget *place, const QString &kind);
     void placePluginActions();

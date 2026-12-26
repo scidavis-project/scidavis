@@ -25,7 +25,8 @@ class QLabel;
 struct PluginActionInfo
 {
     QString id; //!< unique inside the plugin
-    //! "analysis" (Analysis menus of tables and graphs), "plugins" (Plugins menu), "view" (View menu) or
+    //! "analysis" (Analysis menus of tables and graphs), "plugins" (Plugins menu), "view" (View menu),
+    //! "graph" (Graph menu) or
     //! "submenu" (the submenu of the plugin in Scripting)
     QString menu;
     QString call; //!< function of the plugin module, e.g. "dialog.open_dialog"
