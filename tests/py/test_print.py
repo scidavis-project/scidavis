@@ -37,6 +37,13 @@ def by_menu(w):
     call("print")
 
 
+def opengl():
+    """Can this computer draw 3D at all? Qt needs OpenGL 2, Windows without a video driver has 1.1."""
+    from PyQt6 import QtGui
+    context = QtGui.QOpenGLContext()
+    return context.create() and context.format().majorVersion() >= 2
+
+
 def table(rows, name="Pr"):
     t = M.newTable(name, 2, rows)
     for i in range(rows):
@@ -100,7 +107,7 @@ def tests():
 
     @case
     def plot3d():
-        if W.QApplication.platformName() == "offscreen":        # no OpenGL there; CI has a screen
+        if W.QApplication.platformName() == "offscreen":        # no OpenGL there, not even a window
             return
         m = M.newMatrix("Surf", 10, 10)
         for r in range(10):
@@ -112,8 +119,19 @@ def tests():
         g = [w for w in M.app.windows() if w.metaObject().className() == "Graph3D"][0]
         here = os.path.join(os.getcwd(), "scidavis.png")
         before = os.path.exists(here)
+        found = []
+
+        def close():
+            b = W.QApplication.activeModalWidget()
+            if isinstance(b, W.QMessageBox):
+                found.append(b.text()); b.close()
+        timer = QtCore.QTimer(); timer.timeout.connect(close); timer.start(50)
         p = printed("3d", lambda: by_menu(g))
-        check("a 3D plot: a page with the picture", p[0] == 1 and p[1] > 5000, p)
+        timer.stop()
+        if opengl():
+            check("a 3D plot: a page with the picture", p[0] == 1 and p[1] > 5000 and not found, (p, found))
+        else:                                                   # the machines of GitHub
+            check("a 3D plot without OpenGL: a message, no crash", len(found) == 1 and g.name() in found[0], (p, found))
         check("a 3D plot leaves no file in the current folder", os.path.exists(here) == before)
 
 
