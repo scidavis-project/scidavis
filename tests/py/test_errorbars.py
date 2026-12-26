@@ -2,7 +2,7 @@
 import os, sys
 sys.path.insert(0, os.environ["SCIDAVIS_TESTS_DIR"])
 from harness import *
-from PyQt6 import QtCore
+from PyQt6 import QtCore, QtGui
 
 PROJ = tmpfile("errorbars.sciprj")
 D = QtCore.Qt.ConnectionType.DirectConnection
@@ -31,6 +31,24 @@ def tests():
         n = l.numCurves()
         l.addErrorBars("E1_y", t, "nothing")
         check("a column that is not there: no curve", l.numCurves() == n, l.curveNames())
+
+    @case
+    def not_over_the_symbol():
+        def through(path):
+            return [l.split("\t")[8] for l in open(path, encoding="utf-8").read().splitlines() if l.startswith("ErrorBars") and "E5_" in l]
+        t = table("E5")
+        g = M.plot(t, "y", 1)
+        g.activeLayer().addErrorBars("E5_y", t, "err")
+        g.activeLayer().addErrorBars("E5_y", t, "err", 1, 1, 8, QtGui.QColor("black"), True)
+        bars()
+        check("new error bars do not go through the symbol, unless asked", through(PROJ) == ["0", "1"], through(PROJ))
+        count = lambda: sum("\tE5" in l and l.startswith("ErrorBars") for l in open(PROJ, encoding="utf-8").read().splitlines())
+        before = count()
+        M.app.appendProject(PROJ)                               # the same graph once more, now from the file
+        bars()
+        check("the graph is there twice", (before, count()) == (2, 4), (before, count()))
+        got = [l.split("\t")[8] for l in open(PROJ, encoding="utf-8").read().splitlines() if l.startswith("ErrorBars") and "\tE5" in l]
+        check("a saved project keeps both kinds", got == ["0", "1"] * 2, got)
 
     @case
     def from_the_menu():

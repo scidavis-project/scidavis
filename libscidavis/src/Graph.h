@@ -289,12 +289,12 @@ public slots:
     //@{
     bool addErrorBars(const QString &xColName, const QString &yColName, Table *errTable,
                       const QString &errColName, int type = 1, int width = 1, int cap = 8,
-                      const QColor &color = QColor(Qt::black), bool through = true,
+                      const QColor &color = QColor(Qt::black), bool through = false,
                       bool minus = true, bool plus = true);
 
     bool addErrorBars(const QString &yColName, Table *errTable, const QString &errColName,
                       int type = 1, int width = 1, int cap = 8,
-                      const QColor &color = QColor(Qt::black), bool through = true,
+                      const QColor &color = QColor(Qt::black), bool through = false,
                       bool minus = true, bool plus = true);
 
     void updateErrorBars(QwtErrorPlotCurve *er, bool xErr, int width, int cap, const QColor &c,

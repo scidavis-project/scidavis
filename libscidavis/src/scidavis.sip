@@ -1081,7 +1081,7 @@ public:
 
   void addErrorBars(const QString&, Table *, const QString&,
 		  int type = 1, int width = 1, int cap = 8, const QColor& color = QColor(Qt::black),
-		  bool through = true, bool minus = true, bool plus = true);
+		  bool through = false, bool minus = true, bool plus = true);
 
   void addArrow(ArrowMarker*);
 
