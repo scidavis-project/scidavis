@@ -112,12 +112,12 @@ void SmoothFilter::smoothFFT(std::vector<double>& x, std::vector<double>&  y)
 
     double df = 1.0 / (double)(x[1] - x[0]);
     double lf = df / (double)d_right_points; // frequency cutoff
-    df = 0.5 * df / (double)d_x.size();
+    df /= (double)d_x.size();
 
     for (unsigned i = 0; i < d_x.size(); i++) {
         x[i] = d_x[i];
         // GSL halfcomplex packs Re(k) at 2k-1 and Im(k) at 2k, so frequency index is (i + 1) / 2
-        if (((i + 1) / 2) * df > lf)
+        if (((i + 1) / 2) * df > lf + 1e-6 * df) // rounding must not drop the limit itself
             y[i] = 0.0;
     }
 

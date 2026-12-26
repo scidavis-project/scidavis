@@ -118,6 +118,25 @@ def tests():
         check("the moving average is smoother than the data", rough(oy) < rough(noisy), (rough(oy), rough(noisy)))
 
     @case
+    def fft_smoothing_cuts_at_the_right_frequency():
+        """The limit is 1 / (points * step): 10 points of 100 in 1 s are 10 Hz. The limit itself is kept."""
+        for n in (100, 101):
+            wave = lambda f, i: math.cos(2 * math.pi * f * i / n + 1)
+            for points, keep in ((10, (3, 10)), (5, (3, 10, 11, 19)), (2, (3, 10, 11, 19, 40))):
+                t, g, l, c = make("cut", [i / n for i in range(n)], [sum(wave(f, i) for f in (3, 10, 11, 19, 40)) for i in range(n)])
+                s = M.SmoothFilter(l, c); s.setMethod(2); s.setSmoothPoints(points); s.run()
+                err = largest_error(newest_curve(l)[1], [sum(wave(f, i) for f in keep) for i in range(n)])
+                check("FFT smoothing over %d points of %d" % (points, n), err < 1e-9, err)
+
+    @case
+    def hidden_windows_are_listed_once():
+        t, g, l, c = make("hid", xs, xs)
+        M.SmoothFilter(l, c).run()                              # makes a hidden table
+        t.hide()
+        names = [w.name() for w in M.app.windows()]
+        check("app.windows() has every window once", len(names) == len(set(names)) and t.name() in names, names)
+
+    @case
     def fft_finds_the_frequency():
         n, fs, f0 = 256, 256.0, 16.0
         tx = [i / fs for i in range(n)]
@@ -139,7 +158,7 @@ def tests():
         for k, v in settings.items():
             getattr(fft, k)(v)
         fft.run()
-        r = list({w.name(): w for w in M.app.windows() if w.name() not in before and hasattr(w, "numRows")}.values())
+        r = [w for w in M.app.windows() if w.name() not in before and hasattr(w, "numRows")]
         return [[r[0].cell(c, i + 1) for i in range(r[0].numRows())] for c in range(1, 6)] if len(r) == 1 else [[]] * 5
 
     @case

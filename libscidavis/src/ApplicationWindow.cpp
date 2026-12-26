@@ -13463,10 +13463,14 @@ QList<MyWidget *> ApplicationWindow::windowsList()
         item = (FolderListItem *)(*it);
     }
 
-    for (MyWidget *w : hiddenWindows)
-        lst.append(w);
-    for (MyWidget *w : outWindows)
-        lst.append(w);
+    // hidden windows usually stay in their folder: do not list them twice
+    QSet<MyWidget *> listed(lst.cbegin(), lst.cend());
+    for (const auto &more : { hiddenWindows, outWindows })
+        for (MyWidget *w : more)
+            if (!listed.contains(w)) {
+                listed.insert(w);
+                lst.append(w);
+            }
 
     return lst;
 }
