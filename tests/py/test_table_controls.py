@@ -341,6 +341,30 @@ def tests():
         c.setInvalid(0)
         check("a cell that was made empty shows no date", cells(t)[0][0] == "", cells(t))
 
+    @case
+    def lists_of_the_formula():
+        """The drop-down lists open at the field, where there is room, and do not jump to another place afterwards."""
+        M.app.showNormal()
+        t = M.newTable("Tl", 2, 5)
+        t.showMaximized()
+        page(t, 2)
+        Q.qWait(100)
+        for name in ("add_reference_combobox", "add_function_combobox"):
+            b = field(t, name)
+            b.showPopup()
+            lst = b.view().window()
+            seen = set()
+            for _ in range(30):                                 # longer than the animation
+                g = lst.geometry()
+                seen.add((g.x(), g.y(), g.height()))
+                Q.qWait(10)
+            top, screen = b.mapToGlobal(P(0, 0)).y(), b.screen().availableGeometry()
+            under = top + b.height() + g.height() <= screen.bottom()
+            check(name + ": the list stays where it was opened", len(seen) == 1 and lst.isVisible(), seen)
+            check(name + ": under the field when there is room, else above", abs(g.top() - top - b.height()) <= 2 if under else g.bottom() <= top + 2 or g.bottom() <= screen.bottom(), (g.top(), g.height(), top, screen.bottom()))
+            b.hidePopup()
+            Q.qWait(20)
+
     clipboard(old)
 
 
