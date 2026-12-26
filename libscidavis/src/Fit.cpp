@@ -44,6 +44,7 @@
 #include <gsl/gsl_deriv.h>
 #include <gsl/gsl_version.h>
 
+#include <cmath>
 #include <QApplication>
 #include <QMessageBox>
 #include "ErrorBox.h"
@@ -118,6 +119,10 @@ vector<double> Fit::fitGslMultifit(int &iterations, int &status)
         if (status != GSL_CONTINUE)
             break;
     }
+
+    // the parameters are as exact as the numbers of the computer allow: this is the minimum
+    if (status == GSL_ETOLF || status == GSL_ETOLX || status == GSL_ETOLG)
+        status = GSL_SUCCESS;
 
     // grab results
     for (unsigned i = 0; i < d_p; i++)
@@ -262,15 +267,10 @@ QString Fit::logFitInfo(const vector<double> &par, int iterations, int status,
 
     info += tr("From x") + " = " + QLocale().toString(d_x[0], 'g', 15) + " " + tr("to x") + " = "
             + QLocale().toString(d_x.back(), 'g', 15) + "\n";
-    double chi_2_dof = (d_x.size() > d_p) ? (chi_2 / (d_x.size() - d_p)) : 0.0;
     for (unsigned i = 0; i < d_p; i++) {
         info += d_param_names[i] + " " + d_param_explain[i] + " = "
                 + QLocale().toString(par[i], 'g', d_prec) + " +/- ";
-        if (d_scale_errors)
-            info += QLocale().toString(sqrt(chi_2_dof * gsl_matrix_get(covar, i, i)), 'g', d_prec)
-                    + "\n";
-        else
-            info += QLocale().toString(sqrt(gsl_matrix_get(covar, i, i)), 'g', d_prec) + "\n";
+        info += QLocale().toString(sqrt(covariance(i, i)), 'g', d_prec) + "\n";
     }
     info += "--------------------------------------------------------------------------------------"
             "\n";
@@ -320,79 +320,56 @@ QString Fit::legendInfo()
     QString info = tr("Dataset") + ": " + d_curve->title().text() + "\n";
     info += tr("Function") + ": " + d_formula + "\n\n";
 
-    double chi_2_dof = (d_x.size() > d_p) ? (chi_2 / (d_x.size() - d_p)) : 0.0;
     info += "Chi^2 = " + QLocale().toString(chi_2, 'g', d_prec) + "\n";
     info += tr("R^2") + " = " + QLocale().toString(rSquare(), 'g', d_prec) + "\n";
 
     for (unsigned i = 0; i < d_p; i++) {
         info += d_param_names[i] + " = " + QLocale().toString(d_results[i], 'g', d_prec) + " +/- ";
-        if (d_scale_errors)
-            info += QLocale().toString(sqrt(chi_2_dof * gsl_matrix_get(covar, i, i)), 'g', d_prec)
-                    + "\n";
-        else
-            info += QLocale().toString(sqrt(gsl_matrix_get(covar, i, i)), 'g', d_prec) + "\n";
+        info += QLocale().toString(sqrt(covariance(i, i)), 'g', d_prec) + "\n";
     }
     return info;
 }
 
 bool Fit::setYErrorSource(ErrorSource err, const QString &colName, bool fail_silently)
 {
-    try
-    {
-        d_y_errors.resize(d_x.size());
-    }
-    catch (const std::bad_alloc& e)
-    {
+    auto refuse = [&](const QString &message) {
         if (!fail_silently)
-         showCalcError((ApplicationWindow *)parent(), tr("SciDAVis") + " - " + tr("Error"),
-                              tr("Could not allocate memory, operation aborted!\n")
-                                      + tr("Allocator returned: ") + e.what());
-        d_init_err = true;
+            showCalcError((ApplicationWindow *)parent(), tr("Error"), message);
         return false;
-    }
+    };
+    // using 1.0 for unknown errors is important for correct error estimates,
+    // cmp. Fit::fitGslMultifit and Fit::fitGslMultimin
+    std::vector<double> errors(d_x.size(), 1.0);
+    QString dataset;
 
-    d_y_error_source = err;
-    switch (d_y_error_source) {
-    case UnknownErrors: {
-        d_y_error_dataset = QString();
-        // using 1.0 here is important for correct error estimates,
-        // cmp. Fit::fitGslMultifit and Fit::fitGslMultimin
-        std::fill(d_y_errors.begin(),d_y_errors.end(),1.0);
+    switch (err) {
+    case UnknownErrors:
         break;
-    }
     case AssociatedErrors: {
-        bool error = true;
         QwtErrorPlotCurve *er = 0;
         if (d_curve && ((PlotCurve *)d_curve)->type() != Graph::Function) {
-            QList<DataCurve *> lst = ((DataCurve *)d_curve)->errorBarsList();
-            foreach (DataCurve *c, lst) {
-                er = (QwtErrorPlotCurve *)c;
-                if (!er->xErrors()) {
-                    d_y_error_dataset = er->title().text();
-                    error = false;
+            for (DataCurve *c : ((DataCurve *)d_curve)->errorBarsList())
+                if (!((QwtErrorPlotCurve *)c)->xErrors()) {
+                    er = (QwtErrorPlotCurve *)c;
                     break;
                 }
-            }
         }
-        if (error) {
-            if (!fail_silently)
-                showCalcError((ApplicationWindow *)parent(), tr("Error"),
-                                      tr("The curve %1 has no associated Y error bars.")
-                                              .arg(d_curve->title().text()));
-            return false;
-        }
-        if (er)
-            for (unsigned j = 0; j < d_y_errors.size(); j++)
-                d_y_errors[j]=er->errorValue(d_indices[j]);
+        if (!er)
+            return refuse(tr("The curve %1 has no associated Y error bars.")
+                                  .arg(d_curve ? d_curve->title().text() : QString()));
+        dataset = er->title().text();
+        if (!readErrors(er->table(), dataset, errors))
+            return refuse(tr("The column %1 has an empty cell or a zero for a point "
+                             "of the fitted data set. Please choose another column!")
+                                  .arg(dataset));
         break;
     }
-    case PoissonErrors: {
-        d_y_error_dataset = d_curve->title().text();
-
+    case PoissonErrors:
+        dataset = d_curve ? d_curve->title().text() : QString();
         for (unsigned i = 0; i < d_y.size(); i++)
-            d_y_errors[i] = (d_y[i] > 0.0) ? sqrt(d_y[i]) : 1.0;
-    } break;
-    case CustomErrors: { // d_y_errors are equal to the values of the arbitrary dataset
+            errors[i] = (d_y[i] > 0.0) ? sqrt(d_y[i]) : 1.0;
+        break;
+    case CustomErrors: { // the errors are equal to the values of the arbitrary dataset
         if (colName.isEmpty())
             return false;
 
@@ -400,21 +377,41 @@ bool Fit::setYErrorSource(ErrorSource err, const QString &colName, bool fail_sil
         if (!t)
             return false;
 
-        if (unsigned(t->numRows()) < d_y_errors.size()) {
-            if (!fail_silently)
-                showCalcError((ApplicationWindow *)parent(), tr("Error"),
-                                      tr("The column %1 has less points than the fitted data set. "
-                                         "Please choose another column!")
-                                              .arg(colName));
+        if (unsigned(t->numRows()) < d_x.size())
+            return refuse(tr("The column %1 has less points than the fitted data set. "
+                             "Please choose another column!")
+                                  .arg(colName));
+        dataset = colName;
+        if (!readErrors(t, dataset, errors))
+            return refuse(tr("The column %1 has an empty cell or a zero for a point "
+                             "of the fitted data set. Please choose another column!")
+                                  .arg(dataset));
+        break;
+    }
+    }
+
+    d_y_error_source = err;
+    d_y_error_dataset = dataset;
+    d_y_errors = errors;
+    return true;
+}
+
+bool Fit::readErrors(Table *t, const QString &colName, std::vector<double> &errors) const
+{
+    const int col = t ? t->colIndex(colName) : -1;
+    if (col < 0)
+        return false;
+    // a curve leaves out the rows without a value: the number of a point is not the number of its row
+    DataCurve *curve = d_curve && ((PlotCurve *)d_curve)->type() != Graph::Function
+            ? (DataCurve *)d_curve
+            : nullptr;
+    for (size_t i = 0; i < errors.size(); i++) {
+        const int row = curve ? curve->tableRow(d_indices[i]) : int(d_indices[i]);
+        if (row < 0 || row >= t->numRows())
             return false;
-        }
-
-        d_y_error_dataset = colName;
-
-        int col = t->colIndex(colName);
-        for (unsigned i = 0; i < d_y_errors.size(); i++)
-            d_y_errors[i] = t->cell(d_indices[i], col);
-    } break;
+        errors[i] = t->cell(row, col); // an empty cell is 0
+        if (errors[i] == 0.0 || !std::isfinite(errors[i])) // no weight; the sign does not matter
+            return false;
     }
     return true;
 }
@@ -430,7 +427,7 @@ Table *Fit::parametersTable(const QString &tableName)
     for (unsigned i = 0; i < d_p; i++) {
         t->column(0)->setTextAt(i, d_param_names[i]);
         t->column(1)->setValueAt(i, d_results[i]);
-        t->column(2)->setValueAt(i, sqrt(gsl_matrix_get(covar, i, i)));
+        t->column(2)->setValueAt(i, sqrt(covariance(i, i)));
     }
 
     t->column(2)->setPlotDesignation(SciDAVis::yErr);
@@ -449,10 +446,19 @@ Matrix *Fit::covarianceMatrix(const QString &matrixName)
     Matrix *m = app->newMatrix(matrixName, d_p, d_p);
     for (unsigned i = 0; i < d_p; i++) {
         for (unsigned j = 0; j < d_p; j++)
-            m->setText(i, j, QLocale().toString(gsl_matrix_get(covar, i, j), 'g', d_prec));
+            m->setText(i, j, QLocale().toString(covariance(i, j), 'g', d_prec));
     }
     m->showNormal();
     return m;
+}
+
+double Fit::covariance(unsigned i, unsigned j) const
+{
+    double factor = 1.0;
+    // without errors of the data the scatter of the residuals is in the matrix already
+    if (d_scale_errors && d_y_error_source != UnknownErrors)
+        factor = (d_x.size() > d_p) ? (chi_2 / (d_x.size() - d_p)) : 0.0;
+    return factor * gsl_matrix_get(covar, i, j);
 }
 
 void Fit::scaleCovariance(unsigned i, double factor)
@@ -475,13 +481,8 @@ const vector<double> &Fit::errors()
 {
     if (d_result_errors.empty()) {
         d_result_errors.resize(d_p);
-        double chi_2_dof = (d_x.size() > d_p) ? (chi_2 / (d_x.size() - d_p)) : 0.0;
-        for (unsigned i = 0; i < d_p; i++) {
-            if (d_scale_errors)
-                d_result_errors[i] = sqrt(chi_2_dof * gsl_matrix_get(covar, i, i));
-            else
-                d_result_errors[i] = sqrt(gsl_matrix_get(covar, i, i));
-        }
+        for (unsigned i = 0; i < d_p; i++)
+            d_result_errors[i] = sqrt(covariance(i, i));
     }
     return d_result_errors;
 }

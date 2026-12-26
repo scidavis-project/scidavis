@@ -66,11 +66,11 @@ void Convolution::setDataFromTable(Table *t, const QString &signalColName,
         return;
     }
 
-    size_t d_n_response = 0;
+    size_t d_n_response = 0; // up to the last value, an empty cell between the values is a zero
     int rows = d_table->numRows();
     for (int i = 0; i < rows; i++) {
         if (!d_table->text(i, response_col).isEmpty())
-            d_n_response++;
+            d_n_response = i + 1;
     }
     if (d_n_response >= rows / 2) {
         QMessageBox::warning((ApplicationWindow *)parent(), tr("SciDAVis") + " - " + tr("Error"),
@@ -132,6 +132,8 @@ void Convolution::addResultCurve()
 
     d_table->addCol();
     d_table->addCol();
+    // what the FFT has behind the rows is only its filling with zeros
+    d_x.resize(qMin(d_x.size(), size_t(d_table->numRows())));
     std::vector<double> x_temp(d_x.size());
     for (unsigned i = 0; i < d_x.size(); i++) {
         double x = i + 1;

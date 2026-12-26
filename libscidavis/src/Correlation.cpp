@@ -67,8 +67,10 @@ void Correlation::setDataFromTable(Table *t, const QString &colName1, const QStr
     }
 
     unsigned rows = d_table->numRows();
+    // half of the rows more, filled with zeros: the FFT takes the data as periodic, and for the largest
+    // lags the end of one column would meet the beginning of the other
     size_t td_n = 16; // tmp number of points
-    while (td_n < rows)
+    while (td_n < rows + rows / 2)
         td_n *= 2;
 
     try {
@@ -86,8 +88,8 @@ void Correlation::setDataFromTable(Table *t, const QString &colName1, const QStr
         d_x[i] = d_table->cell(i, col1);
         d_y[i] = d_table->cell(i, col2);
     }
-std::fill(d_x.begin()+rows,d_x.end(),0.0);
-std::fill(d_y.begin()+rows,d_y.end(),0.0);
+    std::fill(d_x.begin()+rows,d_x.end(),0.0);
+    std::fill(d_y.begin()+rows,d_y.end(),0.0);
 }
 
 void Correlation::output()

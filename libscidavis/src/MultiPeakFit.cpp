@@ -412,7 +412,7 @@ void LorentzFit::init()
 {
     setObjectName("Lorentz");
     d_explanation = tr("Lorentz");
-    d_param_explain << tr("(area)") << tr("(center)") << tr("(width)") << tr("(offset)");
+    d_param_explain = QStringList() << tr("(area)") << tr("(center)") << tr("(width)") << tr("(offset)");
 }
 
 /*****************************************************************************
@@ -426,7 +426,7 @@ GaussFit::GaussFit(ApplicationWindow *parent, Graph *g)
 {
     setObjectName("Gauss");
     d_explanation = tr("Gauss");
-    d_param_explain << tr("(area)") << tr("(center)") << tr("(width)") << tr("(offset)");
+    d_param_explain = QStringList() << tr("(area)") << tr("(center)") << tr("(width)") << tr("(offset)");
 }
 
 GaussFit::GaussFit(ApplicationWindow *parent, Graph *g, const QString &curveTitle)
@@ -448,7 +448,7 @@ void GaussFit::init()
 {
     setObjectName("Gauss");
     d_explanation = tr("Gauss");
-    d_param_explain << tr("(area)") << tr("(center)") << tr("(width)") << tr("(offset)");
+    d_param_explain = QStringList() << tr("(area)") << tr("(center)") << tr("(width)") << tr("(offset)");
 }
 
 /*****************************************************************************

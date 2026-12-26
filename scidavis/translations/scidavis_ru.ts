@@ -7423,6 +7423,10 @@ It holds the program version and the function names, no data from your project. 
         <translation>Столбец %1 имеет меньше точек, чем подогнанный набор данных. Выберите другой столбец!</translation>
     </message>
     <message>
+        <source>The column %1 has an empty cell or a zero for a point of the fitted data set. Please choose another column!</source>
+        <translation>В столбце %1 для точки аппроксимируемого набора данных есть пустая ячейка или ноль. Выберите другой столбец!</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/Fit.cpp" line="415"/>
         <source>Parameter</source>
         <translation>Параметр</translation>

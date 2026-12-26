@@ -557,7 +557,7 @@ double lorentz_multi_peak_d(const gsl_vector *x, void *params)
     delete[] a;
     delete[] xc;
     delete[] w;
-    return GSL_SUCCESS;
+    return val;
 }
 
 int lorentz_multi_peak_df(const gsl_vector *x, void *params, gsl_matrix *J)
@@ -687,7 +687,8 @@ int boltzmann_df(const gsl_vector *x, void *params, gsl_matrix *J)
         double diff = X[i] - x0;
         double e = exp(diff / dx);
         double r = 1 / (1 + e);
-        double aux = (A1 - A2) * e * r * r / (dx * s);
+        // e * r = 1 - r, also when e is too large for a double
+        double aux = (A1 - A2) * (1 - r) * r / (dx * s);
         gsl_matrix_set(J, i, 0, r / s);
         gsl_matrix_set(J, i, 1, (1 - r) / s);
         gsl_matrix_set(J, i, 2, aux);

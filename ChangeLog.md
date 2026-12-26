@@ -9,6 +9,12 @@
 - Figure style: a style "Default, as in a new graph", which brings back the look set in Preferences > 2D Plots.
 - Fixes: A figure style painted error bars in a colour of their own; they take the colour of their curve now.
 - New error bars start at the edge of the symbol and are not drawn over it ("Through Symbol" is off); in saved projects nothing changes.
+- Fixes: Fits: "Scale Errors with sqrt(Chi^2/doF)" for data without Y errors multiplied the errors of the parameters by that factor twice. The tables of parameters and covariances now have the scaled errors too, when scaling is on.
+- Fixes: Fits of Lorentz peaks with the Nelder-Mead Simplex returned the start values with Chi^2 = 0 and R^2 = 1.
+- Fixes: Fits with Y errors: when the data had empty cells, the errors were taken from wrong rows. A column of errors with an empty cell or a zero for a fitted point is refused.
+- Fixes: Fits: a sigmoid over a wide range of x (thousands) could not be fitted; no curve was drawn when the start values were the exact answer already; errors() of a linear or polynomial fit kept the values of the first fit() after a second one.
+- Fixes: Correlation and autocorrelation: for large lags the end of the data was mixed with their beginning, depending on the number of rows.
+- Fixes: Convolution and deconvolution added rows to the table, up to a power of two, with numbers that do not belong to the result.
 - Fixes: Column and row statistics were saved as a plain table: after the project was opened they did not follow the data any more. They do now; projects saved before keep the plain table.
 - Fixes: With statistics open, Undo changed them instead of the table, and Redo was lost.
 - Fixes: After a column was removed or moved the statistics lost the line of another column or did not follow the data; a column that was emptied kept its old numbers. Undo of a removed column brings its line back. One value has an empty standard deviation, not "nan".

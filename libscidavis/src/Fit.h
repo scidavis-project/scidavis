@@ -112,6 +112,12 @@ protected slots:
     void scriptError(const QString &message, const QString &script_name, int line_number);
 
 private:
+    //! Reads the errors of the points that are fitted; false if one of them is missing or zero.
+    bool readErrors(Table *t, const QString &colName, std::vector<double> &errors) const;
+
+    //! Covariance of two parameters as it is shown: scaled with chi^2/dof if that was asked for.
+    double covariance(unsigned i, unsigned j) const;
+
     //! Execute the fit using GSL multidimensional minimization (Nelder-Mead Simplex).
     std::vector<double> fitGslMultimin(int &iterations, int &status);
 
@@ -202,7 +208,7 @@ protected:
     //! The sum of squares of the residuals from the best-fit line
     double chi_2;
 
-    //! Specifies wheather the errors must be scaled with sqrt(chi_2/dof)
+    //! Specifies wheather the errors must be scaled with sqrt(chi_2/dof); not used for UnknownErrors
     bool d_scale_errors;
 
     //! Script used to evaluate user-defined functions.
