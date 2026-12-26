@@ -196,6 +196,17 @@ private slots:
 protected:
     void showAxis(int, Graph::AxisType, const QString &, bool, int, int, bool, const QColor &, int, int, int,
                   int, const QString &, const QColor &);
+    void applyAxis();
+    bool hasDates(int axis) const;
+    QString limitText(int axis, double value) const;
+    bool readLimit(int axis, QLineEdit *box, const QString &shown, double shownValue,
+                   const QString &title, double *value);
+
+    //! What updateScale() has shown: a limit or a step that is not changed keeps all its digits.
+    QString d_shown_start, d_shown_end, d_shown_step;
+    double d_start = 0, d_end = 0, d_step = 0;
+    int d_shown_unit = -1;
+    Graph::AxisType d_shown_type = Graph::AxisType::Numeric;
 
     QStringList tickLabelsOn, formatInfo;
     QStringList tablesList;

@@ -4831,6 +4831,18 @@ Are you sure you want to continue?</source>
         <source>weeks</source>
         <translation>недели</translation>
     </message>
+    <message>
+        <source>The limits of the axis must be different.</source>
+        <translation>Границы оси должны быть разными.</translation>
+    </message>
+    <message>
+        <source>Please enter the limit in the form %1</source>
+        <translation>Введите границу в виде %1</translation>
+    </message>
+    <message>
+        <source>The limit is not a finite number.</source>
+        <translation>Граница не является конечным числом.</translation>
+    </message>
 </context>
 <context>
     <name>CanvasPicker</name>

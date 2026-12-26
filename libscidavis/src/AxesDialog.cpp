@@ -32,6 +32,8 @@
 #include "Grid.h"
 #include "Plot.h"
 #include "MyParser.h"
+#include "PlotCurve.h"
+#include "Table.h"
 #include "ColorButton.h"
 #include "TextFormatButtons.h"
 
@@ -53,6 +55,9 @@
 #include <QVector>
 #include <QGroupBox>
 #include <QRadioButton>
+#include <QRegularExpression>
+
+#include <cmath>
 
 #include <qwt_plot.h>
 #include <qwt_scale_widget.h>
@@ -537,25 +542,13 @@ void AxesDialog::initAxesPage()
 
     connect(boxShowLabels, SIGNAL(clicked(bool)), this, SLOT(updateTickLabelsList(bool)));
 
-    connect(boxAxisColor, &ColorButton::changed, this, [this](const QColor &c) {
-        if (!d_graph)
-            return;
-        int axis = mapToQwtAxisId();
-        QString formula = boxShowFormula->isChecked() ? boxFormula->toPlainText() : QString();
-        showAxis(axis, currentSelectedAxisType(), formatInfo[axis], boxShowAxis->isChecked(),
-                 boxMajorTicksType->currentIndex(), boxMinorTicksType->currentIndex(),
-                 boxShowLabels->isChecked(), c, boxFormat->currentIndex(), boxPrecision->value(),
-                 boxAngle->value(), boxBaseline->value(), formula, boxAxisNumColor->color());
+    connect(boxAxisColor, &ColorButton::changed, this, [this] {
+        if (d_graph)
+            applyAxis();
     });
-    connect(boxAxisNumColor, &ColorButton::changed, this, [this](const QColor &c) {
-        if (!d_graph)
-            return;
-        int axis = mapToQwtAxisId();
-        QString formula = boxShowFormula->isChecked() ? boxFormula->toPlainText() : QString();
-        showAxis(axis, currentSelectedAxisType(), formatInfo[axis], boxShowAxis->isChecked(),
-                 boxMajorTicksType->currentIndex(), boxMinorTicksType->currentIndex(),
-                 boxShowLabels->isChecked(), boxAxisColor->color(), boxFormat->currentIndex(),
-                 boxPrecision->value(), boxAngle->value(), boxBaseline->value(), formula, c);
+    connect(boxAxisNumColor, &ColorButton::changed, this, [this] {
+        if (d_graph)
+            applyAxis();
     });
     connect(boxShowFormula, SIGNAL(clicked()), this, SLOT(showFormulaBox()));
 
@@ -710,7 +703,10 @@ void AxesDialog::showAxisFormatOptions(int format)
     boxTableName->hide();
     labelTable->hide();
 
-    switch (static_cast<Graph::AxisType>(boxAxisType->itemData(format).toInt())) {
+    const auto type = static_cast<Graph::AxisType>(boxAxisType->itemData(format).toInt());
+    // the format that the axis has, not one of a type that it had before
+    const QString shownFormat = axesType[axis] == type ? formatInfo[axis].section(";", 1) : QString();
+    switch (type) {
     case Graph::AxisType::Numeric:
         label2->show();
         boxFormat->show();
@@ -757,11 +753,8 @@ void AxesDialog::showAxisFormatOptions(int format)
         boxFormat->show();
         boxFormat->setEditable(true);
 
-        QStringList lst = formatInfo[axis].split(";", Qt::KeepEmptyParts);
-        if (lst.count() == 2) {
-            boxFormat->addItem(lst[1]);
-            boxFormat->setItemText(boxFormat->currentIndex(), lst[1]);
-        }
+        if (!shownFormat.isEmpty())
+            boxFormat->addItem(shownFormat);
 
         boxFormat->addItem("h");
         boxFormat->addItem("h ap");
@@ -783,11 +776,8 @@ void AxesDialog::showAxisFormatOptions(int format)
         boxFormat->show();
         boxFormat->setEditable(true);
 
-        QStringList lst = formatInfo[axis].split(";", Qt::KeepEmptyParts);
-        if (lst.count() == 2) {
-            boxFormat->addItem(lst[1]);
-            boxFormat->setItemText(boxFormat->currentIndex(), lst[1]);
-        }
+        if (!shownFormat.isEmpty())
+            boxFormat->addItem(shownFormat);
         boxFormat->addItem("yyyy-MM-dd");
         boxFormat->addItem("dd.MM.yyyy");
         boxFormat->addItem("ddd MMMM d yy");
@@ -799,11 +789,8 @@ void AxesDialog::showAxisFormatOptions(int format)
         boxFormat->show();
         boxFormat->setEditable(true);
 
-        QStringList lst = formatInfo[axis].split(";", Qt::KeepEmptyParts);
-        if (lst.count() == 2) {
-            boxFormat->addItem(lst[1]);
-            boxFormat->setItemText(boxFormat->currentIndex(), lst[1]);
-        }
+        if (!shownFormat.isEmpty())
+            boxFormat->addItem(shownFormat);
 
         const char *date_strings[] = {
             "yyyy-MM-dd", "yyyy/MM/dd", "dd/MM/yyyy", "dd/MM/yy", "dd.MM.yyyy",
@@ -894,15 +881,7 @@ void AxesDialog::showAxis()
         userFormat = false;
     boxPrecision->setEnabled(labels && ok && userFormat);
 
-    QString formula = boxFormula->toPlainText();
-    if (!boxShowFormula->isChecked())
-        formula = QString();
-
-    showAxis(axis, currentSelectedAxisType(), boxColName->currentText(), ok,
-             boxMajorTicksType->currentIndex(), boxMinorTicksType->currentIndex(),
-             boxShowLabels->isChecked(), boxAxisColor->color(), boxFormat->currentIndex(),
-             boxPrecision->value(), boxAngle->value(), boxBaseline->value(), formula,
-             boxAxisNumColor->color());
+    applyAxis();
 }
 
 void AxesDialog::updateShowBox(int axis)
@@ -1162,56 +1141,186 @@ void AxesDialog::changeBaselineDist(int baseline)
     if (d_graph->axisTitle(axis) != boxTitle->toPlainText())
         d_graph->setAxisTitle(axis, boxTitle->toPlainText());
 
-    QString formula = boxFormula->toPlainText();
-    if (!boxShowFormula->isChecked())
-        formula = QString();
-    showAxis(axis, currentSelectedAxisType(), formatInfo[axis], boxShowAxis->isChecked(),
+    applyAxis();
+}
+
+//! The first moment of an axis with times or dates, as it is in the project; empty if it is not one.
+static QString originOf(Graph::AxisType type, const QString &info)
+{
+    const QString s = info.section(";", 0, 0);
+    bool ok = false;
+    if (type == Graph::AxisType::Time)
+        ok = QTime::fromString(s.right(8)).isValid();
+    else if (type == Graph::AxisType::Date)
+        ok = QDate::fromString(s.left(10), "yyyy-MM-dd").isValid();
+    else if (type == Graph::AxisType::DateTime)
+        ok = QDateTime::fromString(s, "yyyy-MM-ddThh:mm:ss").isValid();
+    return ok ? s : QString();
+}
+
+static bool isMoment(Graph::AxisType type)
+{
+    return type == Graph::AxisType::Time || type == Graph::AxisType::Date
+            || type == Graph::AxisType::DateTime;
+}
+
+//! Is there a curve with a column of dates and times at this axis? Its numbers are Julian days.
+bool AxesDialog::hasDates(int axis) const
+{
+    for (int i = 0; i < d_graph->curves(); i++) {
+        auto *c = dynamic_cast<DataCurve *>(d_graph->curve(i));
+        if (!c || !c->table() || (c->xAxis() != axis && c->yAxis() != axis))
+            continue;
+        const bool across = c->type() == Graph::HorizontalBars;
+        const QString name = (c->xAxis() == axis) != across ? c->xColumnName() : c->title().text();
+        const Column *col = c->table()->column(name);
+        if (col && col->columnMode() == SciDAVis::ColumnMode::DateTime)
+            return true;
+    }
+    return false;
+}
+
+//! Applies all that the page of the axes shows to the axis.
+void AxesDialog::applyAxis()
+{
+    const int axis = mapToQwtAxisId();
+    auto type = currentSelectedAxisType();
+    if ((type == Graph::AxisType::Time || type == Graph::AxisType::Date) && hasDates(axis)) {
+        // the days of a column are not counted from the beginning of the axis: only the format is wanted
+        type = Graph::AxisType::DateTime;
+        boxAxisType->setCurrentIndex(boxAxisType->findData(static_cast<int>(type)));
+    }
+
+    if (isMoment(type)) {
+        QString origin = originOf(type, formatInfo[axis]);
+        if (origin.isEmpty())
+            origin = type == Graph::AxisType::Time ? "00:00:00"
+                    : type == Graph::AxisType::Date ? "1900-01-01"
+                                                    : "1900-01-01T00:00:00";
+        formatInfo[axis] = origin + ";" + boxFormat->currentText();
+    } else if (type == Graph::AxisType::Day || type == Graph::AxisType::Month)
+        formatInfo[axis] = QString::number(boxFormat->currentIndex());
+    else if (type == Graph::AxisType::ColHeader)
+        formatInfo[axis] = boxTableName->currentText();
+    else if (type == Graph::AxisType::Txt)
+        formatInfo[axis] = boxColName->currentText();
+    axesType[axis] = type;
+
+    showAxis(axis, type, formatInfo[axis], boxShowAxis->isChecked(),
              boxMajorTicksType->currentIndex(), boxMinorTicksType->currentIndex(),
              boxShowLabels->isChecked(), boxAxisColor->color(), boxFormat->currentIndex(),
-             boxPrecision->value(), boxAngle->value(), baseline, formula, boxAxisNumColor->color());
+             boxPrecision->value(), boxAngle->value(), boxBaseline->value(),
+             boxShowFormula->isChecked() ? boxFormula->toPlainText() : QString(),
+             boxAxisNumColor->color());
+}
+
+//! A limit of the scale as it is shown: a time or a date for the axes that have them.
+QString AxesDialog::limitText(int axis, double value) const
+{
+    const auto type = axesType[axis];
+    const QString origin = originOf(type, formatInfo[axis]);
+    if (type == Graph::AxisType::Time && std::abs(value) < 1e14) {
+        // a time from the beginning of the axis; 26:30:00 is after midnight
+        qint64 ms = qRound64(value) + QTime::fromString(origin.right(8)).msecsSinceStartOfDay();
+        const QString sign = ms < 0 ? "-" : "";
+        ms = std::abs(ms);
+        QString s = sign
+                + QString("%1:%2:%3")
+                          .arg(ms / 3600000, 2, 10, QChar('0'))
+                          .arg(ms / 60000 % 60, 2, 10, QChar('0'))
+                          .arg(ms / 1000 % 60, 2, 10, QChar('0'));
+        return ms % 1000 ? s + QString(".%1").arg(ms % 1000, 3, 10, QChar('0')) : s;
+    }
+    if (type == Graph::AxisType::Date && std::abs(value) < 1e8) {
+        const qint64 seconds = qRound64(value * 86400);
+        const qint64 day = qint64(floor(seconds / 86400.));
+        const QDate first = QDate::fromString(origin.left(10), "yyyy-MM-dd");
+        const QString s = first.addDays(day).toString("yyyy-MM-dd");
+        const int rest = int(seconds - day * 86400);
+        return rest ? s + QTime(0, 0).addSecs(rest).toString(" hh:mm:ss") : s;
+    }
+    if (type == Graph::AxisType::DateTime && std::abs(value) < 1e8) {
+        const QDateTime t = QDateTime::fromMSecsSinceEpoch(qRound64((value - 2440587.5) * 86400000.));
+        return t.toString(t.time().msec() ? "yyyy-MM-dd hh:mm:ss.zzz" : "yyyy-MM-dd hh:mm:ss");
+    }
+    return QString::number(value, 'g', 15);
+}
+
+//! The limit written in the box; false after a message. A limit that was not changed keeps all its digits.
+bool AxesDialog::readLimit(int axis, QLineEdit *box, const QString &shown, double shownValue,
+                           const QString &title, double *value)
+{
+    const QString text = box->text().trimmed();
+    if (text == shown) {
+        *value = shownValue;
+        return true;
+    }
+
+    const auto type = axesType[axis];
+    const QString origin = originOf(type, formatInfo[axis]);
+    QString error;
+    if (type == Graph::AxisType::Time) {
+        static const QRegularExpression re("^(-?)(\\d{1,9}):(\\d{1,2})(?::(\\d{1,2})(?:\\.(\\d{1,3}))?)?$");
+        const auto m = re.match(text);
+        if (m.hasMatch() && m.captured(3).toInt() < 60 && m.captured(4).toInt() < 60) {
+            const double ms = m.captured(2).toDouble() * 3600000 + m.captured(3).toInt() * 60000
+                    + m.captured(4).toInt() * 1000 + m.captured(5).leftJustified(3, '0').toInt();
+            *value = (m.captured(1).isEmpty() ? ms : -ms)
+                    - QTime::fromString(origin.right(8)).msecsSinceStartOfDay();
+            return true;
+        }
+        error = tr("Please enter the limit in the form %1").arg("hh:mm:ss");
+    } else if (isMoment(type)) {
+        QString time = text.section(QRegularExpression("[ T]+"), 1);
+        if (time.indexOf(':') == 1)
+            time.prepend('0');
+        const QDate d = QDate::fromString(text.section(QRegularExpression("[ T]+"), 0, 0), "yyyy-MM-dd");
+        const QTime t = time.isEmpty() ? QTime(0, 0) : QTime::fromString(time, Qt::ISODateWithMs);
+        if (d.isValid() && t.isValid()) {
+            if (type == Graph::AxisType::Date)
+                *value = QDate::fromString(origin.left(10), "yyyy-MM-dd").daysTo(d)
+                        + t.msecsSinceStartOfDay() / 86400000.;
+            else
+                *value = QDateTime(d, t).toMSecsSinceEpoch() / 86400000. + 2440587.5;
+            return true;
+        }
+        error = tr("Please enter the limit in the form %1").arg("yyyy-MM-dd hh:mm:ss");
+    } else {
+        try {
+            MyParser parser;
+            parser.SetExpr(text.toLower());
+            *value = parser.Eval();
+            if (std::isfinite(*value))
+                return true;
+            error = tr("The limit is not a finite number.");
+        } catch (mu::ParserError &e) {
+            error = QStringFromString(e.GetMsg());
+        }
+    }
+    QMessageBox::critical(this, title, error);
+    box->setFocus();
+    return false;
 }
 
 bool AxesDialog::updatePlot()
 {
     if (generalDialog.currentWidget() == (QWidget *)scalesPage) {
-        QString from = boxStart->text().toLower();
-        QString to = boxEnd->text().toLower();
-        QString step = boxStep->text().toLower();
-        int a = Graph::mapToQwtAxis(axesList->currentRow());
-        switch (axesType[a]) {
-        case Graph::AxisType::Time:
-        case Graph::AxisType::Date:
-        case Graph::AxisType::DateTime: {
-            QDateTime qdt = QDateTime::fromString(from, "yyyy-MM-dd hh:mm:ss");
-            from = QString::number(qdt.toMSecsSinceEpoch() / 86400000. + 2440587.5, 'f', 16);
-            qdt = QDateTime::fromString(to, "yyyy-MM-dd hh:mm:ss");
-            to = QString::number(qdt.toMSecsSinceEpoch() / 86400000. + 2440587.5, 'f', 16);
-            break;
-        }
-        default: {
-        }
-        }
-
+        const int a = Graph::mapToQwtAxis(axesList->currentRow());
         double start, end, stp = 0;
-        try {
-            MyParser parser;
-            parser.SetExpr(from);
-            start = parser.Eval();
-        } catch (mu::ParserError &e) {
-            QMessageBox::critical(0, tr("Start limit error"), QStringFromString(e.GetMsg()));
-            boxStart->setFocus();
+        if (!readLimit(a, boxStart, d_shown_start, d_start, tr("Start limit error"), &start)
+            || !readLimit(a, boxEnd, d_shown_end, d_end, tr("End limit error"), &end))
             return false;
-        }
-        try {
-            MyParser parser;
-            parser.SetExpr(to);
-            end = parser.Eval();
-        } catch (mu::ParserError &e) {
-            QMessageBox::critical(0, tr("End limit error"), QStringFromString(e.GetMsg()));
+        if (start == end) {
+            QMessageBox::critical(this, tr("End limit error"),
+                                  tr("The limits of the axis must be different."));
             boxEnd->setFocus();
             return false;
         }
-        if (btnStep->isChecked()) {
+        const QString step = boxStep->text().toLower();
+        if (btnStep->isChecked() && boxStep->text() == d_shown_step
+            && boxUnit->currentIndex() == d_shown_unit && d_step > 0) {
+            stp = d_step; // not changed: to the last digit, the box shows it rounded
+        } else if (btnStep->isChecked()) {
             try {
                 MyParser parser;
                 parser.SetExpr(step.toUtf8().constData());
@@ -1286,13 +1395,9 @@ bool AxesDialog::updatePlot()
         updateGrid();
     } else if (generalDialog.currentWidget() == (QWidget *)axesPage) {
         int axis = mapToQwtAxisId();
-        auto format = currentSelectedAxisType();
-        axesType[axis] = format;
+        axesBaseline[axis] = boxBaseline->value();
 
-        int baseline = boxBaseline->value();
-        axesBaseline[axis] = baseline;
-
-        if (format == Graph::AxisType::Numeric) {
+        if (currentSelectedAxisType() == Graph::AxisType::Numeric) {
             if (boxShowFormula->isChecked()) {
                 QString formula = boxFormula->toPlainText().toLower();
                 try {
@@ -1313,27 +1418,7 @@ bool AxesDialog::updatePlot()
                     return false;
                 }
             }
-        } else if (format == Graph::AxisType::Time || format == Graph::AxisType::Date || format == Graph::AxisType::DateTime) {
-            QStringList lst = formatInfo[axis].split(";", Qt::KeepEmptyParts);
-            if (lst.size() < 2 || lst[0].isEmpty()) {
-                lst = QStringList();
-                if (format == Graph::AxisType::Time)
-                    lst << QTime(0, 0, 0).toString();
-                else if (format == Graph::AxisType::Date)
-                    lst << QDate(1900, 1, 1).toString("yyyy-MM-dd");
-                else
-                    lst << QDateTime(QDate(1900, 1, 1), QTime(0, 0, 0))
-                                    .toString("yyyy-MM-ddThh:mm:ss");
-                lst << boxFormat->currentText();
-            } else
-                lst[1] = boxFormat->currentText();
-            formatInfo[axis] = lst.join(";");
-        } else if (format == Graph::AxisType::Day || format == Graph::AxisType::Month)
-            formatInfo[axis] = QString::number(boxFormat->currentIndex());
-        else if (format == Graph::AxisType::ColHeader)
-            formatInfo[axis] = boxTableName->currentText();
-        else
-            formatInfo[axis] = boxColName->currentText();
+        }
 
         if (d_graph->axisTitle(axis) != boxTitle->toPlainText())
             d_graph->setAxisTitle(axis, boxTitle->toPlainText());
@@ -1343,14 +1428,7 @@ bool AxesDialog::updatePlot()
         else if (axis == QwtPlot::xTop)
             xTopLabelsRotation = boxAngle->value();
 
-        QString formula = boxFormula->toPlainText();
-        if (!boxShowFormula->isChecked())
-            formula = QString();
-        showAxis(axis, format, formatInfo[axis], boxShowAxis->isChecked(),
-                 boxMajorTicksType->currentIndex(), boxMinorTicksType->currentIndex(),
-                 boxShowLabels->isChecked(), boxAxisColor->color(), boxFormat->currentIndex(),
-                 boxPrecision->value(), boxAngle->value(), baseline, formula,
-                 boxAxisNumColor->color());
+        applyAxis();
     } else if (generalDialog.currentWidget() == (QWidget *)frame) {
         d_graph->setAxesLinewidth(boxAxesLinewidth->value());
         d_graph->changeTicksLength(boxMinorTicksLength->value(), boxMajorTicksLength->value());
@@ -1442,24 +1520,17 @@ void AxesDialog::updateScale()
     double aend = std::max(scDiv->lowerBound(), scDiv->upperBound());
     double astep = d_graph->axisStep(a);
 
-    switch (axesType[a]) {
-    case Graph::AxisType::Time:
-    case Graph::AxisType::Date:
-    case Graph::AxisType::DateTime: {
-        QDateTime qdt = QDateTime::fromMSecsSinceEpoch(round((astart - 2440587.5) * 86400000.));
-        boxStart->setText(qdt.toString("yyyy-MM-dd hh:mm:ss"));
-        qdt = QDateTime::fromMSecsSinceEpoch(round((aend - 2440587.5) * 86400000.));
-        boxEnd->setText(qdt.toString("yyyy-MM-dd hh:mm:ss"));
-        break;
-    }
-    default: {
-        boxStart->setText(QString::number(astart));
-        boxEnd->setText(QString::number(aend));
-    }
-    }
+    d_shown_type = axesType[a];
+    d_start = astart;
+    d_end = aend;
+    d_step = astep;
+    d_shown_start = limitText(a, astart);
+    d_shown_end = limitText(a, aend);
+    boxStart->setText(d_shown_start);
+    boxEnd->setText(d_shown_end);
 
     QList<double> lst = scDiv->ticks(QwtScaleDiv::MajorTick);
-    boxStep->setText(QString::number(d_graph->axisStep(a)));
+    boxStep->setText(QString::number(astep, 'g', 15));
     boxMajorValue->setValue(lst.count());
     d_shown_majors = boxMajorValue->value();
 
@@ -1499,7 +1570,7 @@ void AxesDialog::updateScale()
                 astep *= 86400.;
                 boxUnit->setCurrentIndex(1); // seconds
             }
-            boxStep->setText(QString::number(astep));
+            boxStep->setText(QString::number(astep, 'g', 10));
         }
 
         btnMajor->setChecked(false);
@@ -1511,6 +1582,9 @@ void AxesDialog::updateScale()
         btnMajor->setChecked(true);
         boxMajorValue->setEnabled(true);
     }
+
+    d_shown_step = boxStep->text();
+    d_shown_unit = boxUnit->currentIndex();
 
     const QwtScaleEngine *sc_eng = d_plot->axisScaleEngine(a);
     btnInvert->setChecked(sc_eng->testAttribute(QwtScaleEngine::Inverted));
@@ -1612,14 +1686,8 @@ void AxesDialog::updateMajTicksType(int)
         return;
 
     majTicks[axis] = type;
-    QString formula = boxFormula->toPlainText();
-    if (!boxShowFormula->isChecked())
-        formula = QString();
 
-    showAxis(axis, currentSelectedAxisType(), formatInfo[axis], boxShowAxis->isChecked(), type,
-             boxMinorTicksType->currentIndex(), boxShowLabels->isChecked(), boxAxisColor->color(),
-             boxFormat->currentIndex(), boxPrecision->value(), boxAngle->value(),
-             boxBaseline->value(), formula, boxAxisNumColor->color());
+    applyAxis();
 }
 
 void AxesDialog::updateMinTicksType(int)
@@ -1630,15 +1698,8 @@ void AxesDialog::updateMinTicksType(int)
         return;
 
     minTicks[axis] = type;
-    QString formula = boxFormula->toPlainText();
 
-    if (!boxShowFormula->isChecked())
-        formula = QString();
-
-    showAxis(axis, currentSelectedAxisType(), formatInfo[axis], boxShowAxis->isChecked(),
-             boxMajorTicksType->currentIndex(), type, boxShowLabels->isChecked(),
-             boxAxisColor->color(), boxFormat->currentIndex(), boxPrecision->value(),
-             boxAngle->value(), boxBaseline->value(), formula, boxAxisNumColor->color());
+    applyAxis();
 }
 
 void AxesDialog::updateTickLabelsList(bool on)
@@ -1656,35 +1717,7 @@ void AxesDialog::updateTickLabelsList(bool on)
         return;
     tickLabelsOn[axis] = QString::number(on);
 
-    auto type = currentSelectedAxisType();
-    if (type == Graph::AxisType::Day || type == Graph::AxisType::Month)
-        formatInfo[axis] = QString::number(boxFormat->currentIndex());
-    else if (type == Graph::AxisType::Time || type == Graph::AxisType::Date || type == Graph::AxisType::DateTime) {
-        QStringList lst = formatInfo[axis].split(";", Qt::SkipEmptyParts);
-        if (lst.size() < 2 || lst[0].isEmpty()) {
-            lst = QStringList();
-            if (type == Graph::AxisType::Time)
-                lst << QTime(0, 0, 0).toString();
-            else if (type == Graph::AxisType::Date)
-                lst << QDate(1900, 1, 1).toString("yyyy-MM-dd");
-            else
-                lst << QDateTime(QDate(1900, 1, 1), QTime(0, 0, 0)).toString("yyyy-MM-ddThh:mm:ss");
-            lst << boxFormat->currentText();
-        } else
-            lst[1] = boxFormat->currentText();
-        formatInfo[axis] = lst.join(";");
-    } else
-        formatInfo[axis] = boxColName->currentText();
-
-    QString formula = boxFormula->toPlainText();
-    if (!boxShowFormula->isChecked())
-        formula = QString();
-
-    showAxis(axis, type, formatInfo[axis], boxShowAxis->isChecked(),
-             boxMajorTicksType->currentIndex(), boxMinorTicksType->currentIndex(),
-             boxShowLabels->isChecked(), boxAxisColor->color(), boxFormat->currentIndex(),
-             boxPrecision->value(), boxAngle->value(), boxBaseline->value(), formula,
-             boxAxisNumColor->color());
+    applyAxis();
 }
 
 void AxesDialog::setCurrentScale(int axisPos)
@@ -1739,35 +1772,9 @@ void AxesDialog::setLabelsNumericFormat(int)
             boxPrecision->setEnabled(false);
         else
             boxPrecision->setEnabled(true);
-    } else if (type == Graph::AxisType::Day || type == Graph::AxisType::Month)
-        formatInfo[axis] = QString::number(format);
-    else if (type == Graph::AxisType::Time || type == Graph::AxisType::Date || type == Graph::AxisType::DateTime) {
-        QStringList lst = formatInfo[axis].split(";", Qt::KeepEmptyParts);
-        if (lst.size() < 2 || lst[0].isEmpty()) {
-            lst = QStringList();
-            if (type == Graph::AxisType::Time)
-                lst << QTime(0, 0, 0).toString();
-            else if (type == Graph::AxisType::Date)
-                lst << QDate(1900, 1, 1).toString("yyyy-MM-dd");
-            else
-                lst << QDateTime(QDate(1900, 1, 1), QTime(0, 0, 0)).toString("yyyy-MM-ddThh:mm:ss");
-            lst << boxFormat->currentText();
-        } else
-            lst[1] = boxFormat->currentText();
-        formatInfo[axis] = lst.join(";");
-    } else
-        formatInfo[axis] = boxColName->currentText();
+    }
 
-    QString formula = boxFormula->toPlainText();
-    if (!boxShowFormula->isChecked())
-        formula = QString();
-
-    showAxis(axis, type, formatInfo[axis], boxShowAxis->isChecked(),
-             boxMajorTicksType->currentIndex(), boxMinorTicksType->currentIndex(),
-             boxShowLabels->isChecked(), boxAxisColor->color(), format, prec, boxAngle->value(),
-             boxBaseline->value(), formula, boxAxisNumColor->color());
-
-    axesType[axis] = type;
+    applyAxis();
 }
 
 void AxesDialog::showAxisFormula(int axis)
@@ -1849,6 +1856,10 @@ void AxesDialog::pageChanged(int page)
         axesList->setCurrentRow(axesTitlesList->currentRow());
         lastPage = pageWidget;
     }
+    // the type of the axis was changed on the other page: the limits are dates now, or numbers again
+    if (pageWidget == scalesPage && d_graph && axesList->currentRow() >= 0
+        && axesType[Graph::mapToQwtAxis(axesList->currentRow())] != d_shown_type)
+        updateScale();
 }
 
 int AxesDialog::exec()
