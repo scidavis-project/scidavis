@@ -64,6 +64,37 @@ def tests():
             follows("light %d" % n, False)
 
     @case
+    def every_style():
+        """The light theme has the grey of the system in every style, not the beige of Windows 2000."""
+        def style(name=None):
+            got = []
+
+            def work(d):
+                box = [w for n, w in fields(d) if isinstance(w, W.QComboBox) and w.findText("Fusion") >= 0][0]
+                show_page(box)
+                got.extend([box.currentText()] + [box.itemText(i) for i in range(box.count())])
+                if name:
+                    box.setCurrentText(name)
+                    button(d, "Apply").click()
+                    QtTest.QTest.qWait(50)
+            with_dialog(lambda: call("showPreferencesDialog"), work)
+            return got
+
+        def grey(name):
+            c = W.QApplication.palette().color(QtGui.QPalette.ColorRole.Window)
+            check(name + ": a neutral background", max(c.red(), c.green(), c.blue()) - min(c.red(), c.green(), c.blue()) <= 4 and c.lightness() > 225, c.name())
+        was, *names = style()
+        grey("the style at the start")
+        for name in names:
+            style(name)
+            grey(name)
+            set_theme(DARK)
+            set_theme(0)
+            grey(name + ", after the dark theme")
+            follows(name, False)
+        style(was)
+
+    @case
     def windows_made_and_closed_between():
         n = M.newNote("late.py")
         set_theme(DARK)

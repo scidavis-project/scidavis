@@ -1,6 +1,7 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- Fixes: With the standard style of Windows (as at the first start) windows and dialogs had the beige background of Windows 2000; they have the colours of the system now.
 - Fixes: The lists of columns and functions on the Formula page of a table opened downwards and then jumped above the field.
 - Fixes: Fit plugins (category "Plugins" of the fit dialog) were not found in a copy without an installer: they are looked for beside the program when the saved folder does not exist. "Delete Fit Curves" put error bars into the list of curves.
 - Fixes: Axes dialog: Apply on the page of the scale rounded the limits to six digits (a graph from 123456.789 to 123457.125 became empty) and spoiled the limits of axes with times and dates, which are now written as such; a wrong date gives a message; an axis or its labels switched off and on lost their dates or texts; a date after a time began in the year -4714.

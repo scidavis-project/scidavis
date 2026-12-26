@@ -12286,7 +12286,13 @@ void ApplicationWindow::applyTheme()
         pal.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(127, 127, 127));
         pal.setColor(QPalette::Disabled, QPalette::WindowText, QColor(127, 127, 127));
     } else {
-        pal = qApp->style()->standardPalette();
+        if (qApp->style()->objectName().compare("fusion", Qt::CaseInsensitive) == 0) {
+            pal = qApp->style()->standardPalette();
+        } else {
+            // the standard palette of the Windows styles is the beige one of Windows 2000
+            qApp->setPalette(QPalette());
+            pal = qApp->palette();
+        }
         pal.setColor(QPalette::Base, QColor(panelsColor));
         text = QColor(panelsTextColor);
     }
