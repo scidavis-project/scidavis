@@ -30,6 +30,7 @@
 #define NOMINMAX
 #endif
 #include "ApplicationWindow.h"
+#include "SavedFont.h"
 #include "Graph3D.h"
 #include "Bar.h"
 #include "Cone3D.h"
@@ -793,7 +794,7 @@ void Graph3D::setNumbersFont(const QFont &font)
 
 void Graph3D::setNumbersFont(const QStringList &lst)
 {
-    QFont fnt = QFont(lst[1], lst[2].toInt(), lst[3].toInt(), lst[4].toInt());
+    QFont fnt = savedFont(lst[1], lst[2], lst[3], lst[4]);
     sp->coordinates()->setNumberFont(fnt);
 }
 
@@ -823,7 +824,7 @@ void Graph3D::setZAxisLabelFont(const QFont &fnt)
 
 void Graph3D::setXAxisLabelFont(const QStringList &lst)
 {
-    QFont fnt = QFont(lst[1], lst[2].toInt(), lst[3].toInt(), lst[4].toInt());
+    QFont fnt = savedFont(lst[1], lst[2], lst[3], lst[4]);
     sp->coordinates()->axes[X1].setLabelFont(fnt);
     sp->coordinates()->axes[X2].setLabelFont(fnt);
     sp->coordinates()->axes[X3].setLabelFont(fnt);
@@ -832,7 +833,7 @@ void Graph3D::setXAxisLabelFont(const QStringList &lst)
 
 void Graph3D::setYAxisLabelFont(const QStringList &lst)
 {
-    QFont fnt = QFont(lst[1], lst[2].toInt(), lst[3].toInt(), lst[4].toInt());
+    QFont fnt = savedFont(lst[1], lst[2], lst[3], lst[4]);
     sp->coordinates()->axes[Y1].setLabelFont(fnt);
     sp->coordinates()->axes[Y2].setLabelFont(fnt);
     sp->coordinates()->axes[Y3].setLabelFont(fnt);
@@ -841,7 +842,7 @@ void Graph3D::setYAxisLabelFont(const QStringList &lst)
 
 void Graph3D::setZAxisLabelFont(const QStringList &lst)
 {
-    QFont fnt = QFont(lst[1], lst[2].toInt(), lst[3].toInt(), lst[4].toInt());
+    QFont fnt = savedFont(lst[1], lst[2], lst[3], lst[4]);
     sp->coordinates()->axes[Z1].setLabelFont(fnt);
     sp->coordinates()->axes[Z2].setLabelFont(fnt);
     sp->coordinates()->axes[Z3].setLabelFont(fnt);
@@ -2550,7 +2551,7 @@ void Graph3D::setTitle(const QStringList &lst)
     titleCol = QColor(COLORVALUE(lst[2]));
     sp->setTitleColor(Qt2GL(titleCol));
 
-    titleFnt = QFont(lst[3], lst[4].toInt(), lst[5].toInt(), lst[6].toInt());
+    titleFnt = savedFont(lst[3], lst[4], lst[5], lst[6]);
     sp->setTitleFont(titleFnt.family(), titleFnt.pointSize(), titleFnt.weight(), titleFnt.italic());
 }
 

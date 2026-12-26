@@ -30,6 +30,7 @@
 #include "SvgIcon.h"
 #include <QVarLengthArray>
 
+#include "SavedFont.h"
 #include "Graph.h"
 #include "Grid.h"
 #include "CanvasPicker.h"
@@ -1874,13 +1875,12 @@ int Graph::canvasFrameWidth()
 
 void Graph::drawCanvasFrame(const QStringList &frame)
 {
-    d_plot->setLineWidth((frame[1]).toInt());
-    if ((frame[1]).toInt())
-        d_plot->setFrameStyle(QFrame::Box);
-
-    QPalette pal = d_plot->palette();
-    pal.setColor(QPalette::WindowText, QColor(COLORVALUE(frame[2])));
-    d_plot->setPalette(pal);
+    // the line "CanvasFrame" of a project is the frame of the canvas, see saveCanvas(); "Border" is the other one
+    auto *canvas = static_cast<QwtPlotCanvas *>(d_plot->canvas());
+    canvas->setLineWidth(frame.value(1).toInt());
+    QPalette pal = canvas->palette();
+    pal.setColor(QPalette::WindowText, QColor(COLORVALUE(frame.value(2))));
+    canvas->setPalette(pal);
 }
 
 void Graph::drawCanvasFrame(bool frameOn, int width, const QColor &color)
@@ -2475,7 +2475,7 @@ long Graph::insertTextMarker(const QStringList &list, int fileVersion)
     else
         mrk->setOriginCoord(fList[1].toDouble(), fList[2].toDouble());
 
-    QFont fnt = QFont(fList[3], fList[4].toInt(), fList[5].toInt(), fList[6].toInt());
+    QFont fnt = savedFont(fList[3], fList[4], fList[5], fList[6]);
     fnt.setUnderline(fList[7].toInt());
     fnt.setStrikeOut(fList[8].toInt());
     mrk->setFont(fnt);
@@ -3880,54 +3880,56 @@ bool Graph::insertFunctionCurve(ApplicationWindow *parent, const QStringList &fu
         // thus, it's safe to assume every version from 0.1.5 on uses the new format,
         // even though 0.2.0 doesn't actually contain the revised code yet
         type = curve[0].toInt();
-        name = curve[1];
-        var = curve[2];
-        ranges += curve[3].toDouble();
-        ranges += curve[4].toDouble();
+        name = curve.value(1);
+        var = curve.value(2);
+        ranges += curve.value(3).toDouble();
+        ranges += curve.value(4).toDouble();
 
-        formulas << func_spec[1];
+        formulas << func_spec.value(1);
         if (type != FunctionCurve::Normal)
-            formulas << func_spec[2];
+            formulas << func_spec.value(2);
 
     } else if (fileVersion < 87) {
-        if (curve[0][0] == 'f') {
+        if (curve[0].startsWith('f')) {
             type = FunctionCurve::Normal;
             formulas += curve[0].section('=', 1, 1);
-            var = curve[1];
-            ranges += curve[2].toDouble();
-            ranges += curve[3].toDouble();
-        } else if (curve[0][0] == 'X') {
+            var = curve.value(1);
+            ranges += curve.value(2).toDouble();
+            ranges += curve.value(3).toDouble();
+        } else if (curve[0].startsWith('X')) {
             type = FunctionCurve::Parametric;
             formulas += curve[0].section('=', 1, 1);
-            formulas += curve[1].section('=', 1, 1);
-            var = curve[2];
-            ranges += curve[3].toDouble();
-            ranges += curve[4].toDouble();
-        } else if (curve[0][0] == 'R') {
+            formulas += curve.value(1).section('=', 1, 1);
+            var = curve.value(2);
+            ranges += curve.value(3).toDouble();
+            ranges += curve.value(4).toDouble();
+        } else if (curve[0].startsWith('R')) {
             type = FunctionCurve::Polar;
             formulas += curve[0].section('=', 1, 1);
-            formulas += curve[1].section('=', 1, 1);
-            var = curve[2];
-            ranges += curve[3].toDouble();
-            ranges += curve[4].toDouble();
+            formulas += curve.value(1).section('=', 1, 1);
+            var = curve.value(2);
+            ranges += curve.value(3).toDouble();
+            ranges += curve.value(4).toDouble();
         }
     } else {
         type = curve[0].toInt();
-        name = curve[1];
+        name = curve.value(1);
 
         if (type == FunctionCurve::Normal) {
-            formulas << curve[2];
-            var = curve[3];
-            ranges += curve[4].toDouble();
-            ranges += curve[5].toDouble();
+            formulas << curve.value(2);
+            var = curve.value(3);
+            ranges += curve.value(4).toDouble();
+            ranges += curve.value(5).toDouble();
         } else if (type == FunctionCurve::Polar || type == FunctionCurve::Parametric) {
-            formulas << curve[2];
-            formulas << curve[3];
-            var = curve[4];
-            ranges += curve[5].toDouble();
-            ranges += curve[6].toDouble();
+            formulas << curve.value(2);
+            formulas << curve.value(3);
+            var = curve.value(4);
+            ranges += curve.value(5).toDouble();
+            ranges += curve.value(6).toDouble();
         }
     }
+    if (ranges.size() < 2) // a damaged line
+        return false;
     return addFunctionCurve(parent, type, formulas, var, ranges, points, name);
 }
 

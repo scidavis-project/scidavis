@@ -92,6 +92,9 @@ def tests():
     settle(first)       # no questions about the project that was open
     first.close()
     wait()
+    # with tabs the windows of a folder that is not open are outside of the work area: they go with their project
+    alone = [x.objectName() for x in QtWidgets.QApplication.topLevelWidgets() if isinstance(x, QtWidgets.QMdiSubWindow) and not x.objectName().endswith(".py")]
+    check("nothing is left of the closed project", len(alone) == 3, alone)
     w.resize(1200, 800)
     show_explorer(w)
     root = M.app.rootFolder()

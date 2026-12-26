@@ -39,6 +39,7 @@
 #include "SvgIcon.h"
 #include "CodeEdit.h"
 #include "globals.h"
+#include "SavedFont.h"
 #include "ApplicationWindow.h"
 #include "CrashHandler.h"
 #include <QToolTip>
@@ -2549,9 +2550,17 @@ MultiLayer *ApplicationWindow::newGraph(const QString &caption)
     return ml;
 }
 
-MultiLayer *ApplicationWindow::multilayerPlot(Table *w, const QStringList &colList, int style,
+MultiLayer *ApplicationWindow::multilayerPlot(Table *w, const QStringList &columns, int style,
                                               int startRow, int endRow)
-{ // used when plotting selected columns
+{
+    // a script may give the name of a column without its table; the project file needs both
+    QStringList colList = columns;
+    for (QString &name : colList) {
+        const int col = w ? w->colIndex(name) : -1;
+        if (col >= 0)
+            name = w->colName(col);
+    }
+ // used when plotting selected columns
     QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
 
     MultiLayer *g = new MultiLayer("", &d_workspace, 0);
@@ -5543,8 +5552,8 @@ void ApplicationWindow::readSettings()
 
     QStringList applicationFont = settings.value("/Font").toStringList();
     if (applicationFont.size() == 4)
-        appFont = QFont(applicationFont[0], applicationFont[1].toInt(), applicationFont[2].toInt(),
-                        applicationFont[3].toInt());
+        appFont = savedFont(applicationFont[0], applicationFont[1], applicationFont[2],
+                        applicationFont[3]);
 
     settings.beginGroup("/Dialogs");
     d_extended_open_dialog = settings.value("/ExtendedOpenDialog", true).toBool();
@@ -5633,10 +5642,10 @@ void ApplicationWindow::readSettings()
     d_show_table_comments = settings.value("/DisplayComments", true).toBool();
     QStringList tableFonts = settings.value("/Fonts").toStringList();
     if (tableFonts.size() == 8) {
-        tableTextFont = QFont(tableFonts[0], tableFonts[1].toInt(), tableFonts[2].toInt(),
-                              tableFonts[3].toInt());
-        tableHeaderFont = QFont(tableFonts[4], tableFonts[5].toInt(), tableFonts[6].toInt(),
-                                tableFonts[7].toInt());
+        tableTextFont = savedFont(tableFonts[0], tableFonts[1], tableFonts[2],
+                              tableFonts[3]);
+        tableHeaderFont = savedFont(tableFonts[4], tableFonts[5], tableFonts[6],
+                                tableFonts[7]);
     }
 
     settings.beginGroup("/Colors");
@@ -5692,14 +5701,14 @@ void ApplicationWindow::readSettings()
 
     QStringList graphFonts = settings.value("/Fonts").toStringList();
     if (graphFonts.size() == 16) {
-        plotAxesFont = QFont(graphFonts[0], graphFonts[1].toInt(), graphFonts[2].toInt(),
-                             graphFonts[3].toInt());
-        plotNumbersFont = QFont(graphFonts[4], graphFonts[5].toInt(), graphFonts[6].toInt(),
-                                graphFonts[7].toInt());
-        plotLegendFont = QFont(graphFonts[8], graphFonts[9].toInt(), graphFonts[10].toInt(),
-                               graphFonts[11].toInt());
-        plotTitleFont = QFont(graphFonts[12], graphFonts[13].toInt(), graphFonts[14].toInt(),
-                              graphFonts[15].toInt());
+        plotAxesFont = savedFont(graphFonts[0], graphFonts[1], graphFonts[2],
+                             graphFonts[3]);
+        plotNumbersFont = savedFont(graphFonts[4], graphFonts[5], graphFonts[6],
+                                graphFonts[7]);
+        plotLegendFont = savedFont(graphFonts[8], graphFonts[9], graphFonts[10],
+                               graphFonts[11]);
+        plotTitleFont = savedFont(graphFonts[12], graphFonts[13], graphFonts[14],
+                              graphFonts[15]);
     }
     settings.endGroup(); // General
 
@@ -5750,12 +5759,12 @@ void ApplicationWindow::readSettings()
 
     QStringList plot3DFonts = settings.value("/Fonts").toStringList();
     if (plot3DFonts.size() == 12) {
-        plot3DTitleFont = QFont(plot3DFonts[0], plot3DFonts[1].toInt(), plot3DFonts[2].toInt(),
-                                plot3DFonts[3].toInt());
-        plot3DNumbersFont = QFont(plot3DFonts[4], plot3DFonts[5].toInt(), plot3DFonts[6].toInt(),
-                                  plot3DFonts[7].toInt());
-        plot3DAxesFont = QFont(plot3DFonts[8], plot3DFonts[9].toInt(), plot3DFonts[10].toInt(),
-                               plot3DFonts[11].toInt());
+        plot3DTitleFont = savedFont(plot3DFonts[0], plot3DFonts[1], plot3DFonts[2],
+                                plot3DFonts[3]);
+        plot3DNumbersFont = savedFont(plot3DFonts[4], plot3DFonts[5], plot3DFonts[6],
+                                  plot3DFonts[7]);
+        plot3DAxesFont = savedFont(plot3DFonts[8], plot3DFonts[9], plot3DFonts[10],
+                               plot3DFonts[11]);
     }
 
     settings.beginGroup("/Colors");
@@ -8831,6 +8840,8 @@ void ApplicationWindow::closeWindow(MyWidget *window)
     if (!window)
         return;
 
+    if (!window->folder() || !window->folder()->windowsList().contains(window))
+        return; // closed once more before it is deleted
     removeWindowFromLists(window);
     window->folder()->removeWindow(window);
 
@@ -11215,7 +11226,9 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
 
             if (d_file_version >= 0x011800) // 1.24.0
             {
-                // skeep capStyle, joinStyle and custom dash pattern values
+                cl.lCapStyle = curve.value(current_index).toInt();
+                cl.lJoinStyle = curve.value(current_index + 1).toInt();
+                cl.lCustomDash = curve.value(current_index + 2);
                 current_index += 3;
             }
 
@@ -11227,6 +11240,7 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
                 QString formula;
                 for (j++; list[j] != "</formula>"; j++)
                     formula += list[j] + "\n";
+                formula.chop(1); // or there would be one more line after each opening
                 func_spec << formula;
                 j++;
             }
@@ -11304,7 +11318,7 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
             ag->setTitleAlignment(fList[3].toInt());
         } else if (s.contains("TitleFont")) {
             QStringList fList = s.split("\t");
-            QFont fnt = QFont(fList[1], fList[2].toInt(), fList[3].toInt(), fList[4].toInt());
+            QFont fnt = savedFont(fList[1], fList[2], fList[3], fList[4]);
             fnt.setUnderline(fList[5].toInt());
             fnt.setStrikeOut(fList[6].toInt());
             ag->setTitleFont(fnt);
@@ -11323,7 +11337,7 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
             ag->setAxesTitlesAlignment(align);
         } else if (s.contains("ScaleFont")) {
             QStringList fList = s.split("\t");
-            QFont fnt = QFont(fList[1], fList[2].toInt(), fList[3].toInt(), fList[4].toInt());
+            QFont fnt = savedFont(fList[1], fList[2], fList[3], fList[4]);
             fnt.setUnderline(fList[5].toInt());
             fnt.setStrikeOut(fList[6].toInt());
 
@@ -11331,7 +11345,7 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
             ag->setAxisTitleFont(axis, fnt);
         } else if (s.contains("AxisFont")) {
             QStringList fList = s.split("\t");
-            QFont fnt = QFont(fList[1], fList[2].toInt(), fList[3].toInt(), fList[4].toInt());
+            QFont fnt = savedFont(fList[1], fList[2], fList[3], fList[4]);
             fnt.setUnderline(fList[5].toInt());
             fnt.setStrikeOut(fList[6].toInt());
 
@@ -14264,6 +14278,14 @@ void ApplicationWindow::appendProject(const QString &fn)
                                   tr("The file <b>%1</b> is not a valid project file.").arg(fn));
             return;
         }
+        static const QRegularExpression qtiFile("\\.qti(\\.gz)?~?$", QRegularExpression::CaseInsensitiveOption);
+        const QList<QByteArray> v = head[1].split('.');
+        if (qtiFile.match(fn).hasMatch() && 100 * v[0].toInt() + 10 * v.value(1).toInt() + v.value(2).toInt() > 90) {
+            QMessageBox::critical(this, tr("File opening error"),
+                                  tr("SciDAVis does not support QtiPlot project files from "
+                                     "versions later than 0.9.0."));
+            return;
+        }
         file->seek(0);
         damaged = dropUnfinished(file);
     }
@@ -14319,7 +14341,8 @@ void ApplicationWindow::appendProject(const QString &fn)
         lst = version.split(".", Qt::SkipEmptyParts);
         while (lst.size() < 3)
             lst << "0";
-        if (fn.endsWith(".qti", Qt::CaseInsensitive) || fn.endsWith(".qti.gz", Qt::CaseInsensitive))
+        static const QRegularExpression qtiFile("\\.qti(\\.gz)?~?$", QRegularExpression::CaseInsensitiveOption);
+        if (qtiFile.match(fn).hasMatch())
             d_file_version = 100 * (lst[0]).toInt() + 10 * (lst[1]).toInt() + (lst[2]).toInt();
         else
             d_file_version = ((lst[0]).toInt() << 16) + ((lst[1]).toInt() << 8) + (lst[2]).toInt();
@@ -15863,6 +15886,20 @@ void ApplicationWindow::fitFrameToLayer()
 
 ApplicationWindow::~ApplicationWindow()
 {
+    // With tabs the windows of the folders that are not open are outside of the workspace, see
+    // MyWidget::hideInTabs(): nobody else would delete them. The graphs go before their tables.
+    QList<MyWidget *> outside;
+    for (MyWidget *w : windowsList())
+        if (!w->parent())
+            w->inherits("Table") || w->inherits("Matrix") ? outside.append(w) : outside.prepend(w);
+    for (MyWidget *w : outside) {
+        w->removeEventFilter(this);
+        w->disconnect(this);
+        if (Folder *f = w->folder())
+            f->removeWindow(w);
+        delete w;
+    }
+
     // The docks and the workspace are members and go one after another: a widget that dies after the
     // workspace would still send its last event to eventFilter(), which asks the workspace.
     for (QObject *o : findChildren<QObject *>())

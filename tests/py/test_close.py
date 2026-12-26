@@ -111,6 +111,10 @@ def saving_as(w, path):
 
 def tests():
     M.newTable("Data", 2, 5)
+    t = M.newTable("Twice", 2, 2)
+    t.confirmClose(False)
+    t.close(); t.close()                                        # from a script: the program crashed
+    check("a table that is closed twice is gone", M.table("Twice") is None)
     first = windows()[0]
     project = os.path.join(TMP, "p.sciprj")
     M.rootFolder().save(project)
