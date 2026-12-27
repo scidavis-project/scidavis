@@ -55,9 +55,20 @@
 #include <qwt3d_coordsys.h>
 
 #include <gsl/gsl_vector.h>
+#include <cmath>
 #include <fstream>
 #include <stdexcept>
 using namespace std;
+
+// The points of a table are the columns of the grid of Qwt3D. All its rows are the same: two are enough
+// (as many rows as points took gigabytes for some thousand points)
+static const int tableRows = 2;
+
+// A number with as many digits as it needs: a rounded limit cuts off the outer points of the data
+static QString exact(double v)
+{
+    return QString::number(v, 'g', QLocale::FloatingPointShortest);
+}
 
 UserFunction::UserFunction(const QString &s, SurfacePlot &pw) : Function(pw)
 {
@@ -431,6 +442,7 @@ void Graph3D::changeDataColumn(Table *table, const QString &colName)
 
     plotAssociation = table->colName(xCol) + "(X)," + table->colName(yCol) + "(Y),";
     plotAssociation += colName + "(Z)";
+    worksheet = table; // it may be another one
 
     updateDataXYZ(table, xCol, yCol, zCol);
     if (d_autoscale)
@@ -457,8 +469,8 @@ void Graph3D::addData(Table *table, int xCol, int yCol, int zCol, int type)
     if (columns == 0)
         columns++;
 
-    Qwt3D::Triple **data = allocateData(columns, columns);
-    for (j = 0; j < columns; j++) {
+    Qwt3D::Triple **data = allocateData(columns, tableRows);
+    for (j = 0; j < tableRows; j++) {
         int k = 0;
         for (i = 0; i < r; i++) {
             if (!table->column(xCol)->isInvalid(i) && !table->column(yCol)->isInvalid(i)
@@ -474,7 +486,7 @@ void Graph3D::addData(Table *table, int xCol, int yCol, int zCol, int type)
     }
 
     sp->makeCurrent();
-    sp->loadFromData(data, columns, columns, false, false);
+    sp->loadFromData(data, columns, tableRows, false, false);
 
     double start, end;
     sp->coordinates()->axes[Z1].limits(start, end);
@@ -526,8 +538,8 @@ void Graph3D::addData(Table *table, int xCol, int yCol, int zCol, double xl, dou
     if (columns == 0)
         columns++;
 
-    Qwt3D::Triple **data = allocateData(columns, columns);
-    for (j = 0; j < columns; j++) {
+    Qwt3D::Triple **data = allocateData(columns, tableRows);
+    for (j = 0; j < tableRows; j++) {
         int k = 0;
         for (i = 0; i < r; i++) {
             if (!table->column(xCol)->isInvalid(i) && !table->column(yCol)->isInvalid(i)
@@ -548,7 +560,7 @@ void Graph3D::addData(Table *table, int xCol, int yCol, int zCol, double xl, dou
         }
     }
     sp->makeCurrent();
-    sp->loadFromData(data, columns, columns, false, false);
+    sp->loadFromData(data, columns, tableRows, false, false);
     sp->createCoordinateSystem(Triple(xl, yl, zl), Triple(xr, yr, zr));
     sp->legend()->setLimits(zl, zr);
     sp->legend()->setMajors(legendMajorTicks);
@@ -658,10 +670,10 @@ void Graph3D::updateDataXYZ(Table *table, int xCol, int yCol, int zCol)
         return;
     }
 
-    Qwt3D::Triple **data = allocateData(columns, columns);
+    Qwt3D::Triple **data = allocateData(columns, tableRows);
     gsl_vector *z = gsl_vector_alloc(columns);
 
-    for (j = 0; j < columns; j++) {
+    for (j = 0; j < tableRows; j++) {
         int k = 0;
         for (i = 0; i < r; i++) {
             if (!table->column(xCol)->isInvalid(i) && !table->column(yCol)->isInvalid(i)
@@ -684,7 +696,7 @@ void Graph3D::updateDataXYZ(Table *table, int xCol, int yCol, int zCol)
     sp->makeCurrent();
     resetNonEmptyStyle();
 
-    sp->loadFromData(data, columns, columns, false, false);
+    sp->loadFromData(data, columns, tableRows, false, false);
     sp->legend()->setLimits(minz, maxz);
     sp->legend()->setMajors(legendMajorTicks);
 
@@ -855,16 +867,16 @@ QStringList Graph3D::axisTickLengths()
     double majorl, minorl;
 
     sp->coordinates()->axes[X1].ticLength(majorl, minorl);
-    lst << QString::number(majorl);
-    lst << QString::number(minorl);
+    lst << exact(majorl);
+    lst << exact(minorl);
 
     sp->coordinates()->axes[Y1].ticLength(majorl, minorl);
-    lst << QString::number(majorl);
-    lst << QString::number(minorl);
+    lst << exact(majorl);
+    lst << exact(minorl);
 
     sp->coordinates()->axes[Z1].ticLength(majorl, minorl);
-    lst << QString::number(majorl);
-    lst << QString::number(minorl);
+    lst << exact(majorl);
+    lst << exact(minorl);
 
     return lst;
 }
@@ -973,8 +985,25 @@ void Graph3D::resetAxesLabels()
     sp->coordinates()->axes[Z4].setLabelString(labels[2]);
 }
 
-void Graph3D::setAxesLabels(const QStringList &l)
+void Graph3D::setScaleType(int axis, int type)
 {
+    if (axis < 0 || axis > 2 || scaleType[axis] == type)
+        return;
+
+    static const Qwt3D::AXIS axes[3][4] = { { X1, X2, X3, X4 }, { Y1, Y2, Y3, Y4 }, { Z1, Z2, Z3, Z4 } };
+    const Qwt3D::SCALETYPE scale = type ? LOG10SCALE : LINEARSCALE;
+    for (Qwt3D::AXIS a : axes[axis])
+        sp->coordinates()->axes[a].setScale(scale);
+    if (axis == 2)
+        sp->legend()->setScale(scale);
+    scaleType[axis] = type ? 1 : 0;
+}
+
+void Graph3D::setAxesLabels(const QStringList &list)
+{
+    QStringList l = list;
+    while (l.size() < 3)
+        l << QString();
     QString label = l[0];
     sp->coordinates()->axes[X1].setLabelString(label);
     sp->coordinates()->axes[X2].setLabelString(label);
@@ -1121,8 +1150,8 @@ QStringList Graph3D::scaleLimits()
     majors = sp->coordinates()->axes[X1].majors();
     minors = sp->coordinates()->axes[X1].minors();
 
-    limits << QString::number(start);
-    limits << QString::number(stop);
+    limits << exact(start);
+    limits << exact(stop);
     limits << QString::number(majors);
     limits << QString::number(minors);
     limits << QString::number(scaleType[0]);
@@ -1131,8 +1160,8 @@ QStringList Graph3D::scaleLimits()
     majors = sp->coordinates()->axes[Y1].majors();
     minors = sp->coordinates()->axes[Y1].minors();
 
-    limits << QString::number(start);
-    limits << QString::number(stop);
+    limits << exact(start);
+    limits << exact(stop);
     limits << QString::number(majors);
     limits << QString::number(minors);
     limits << QString::number(scaleType[1]);
@@ -1141,8 +1170,8 @@ QStringList Graph3D::scaleLimits()
     majors = sp->coordinates()->axes[Z1].majors();
     minors = sp->coordinates()->axes[Z1].minors();
 
-    limits << QString::number(start);
-    limits << QString::number(stop);
+    limits << exact(start);
+    limits << exact(stop);
     limits << QString::number(majors);
     limits << QString::number(minors);
     limits << QString::number(scaleType[2]);
@@ -1232,19 +1261,7 @@ void Graph3D::updateScale(int axis, const QStringList &options)
         sp->legend()->setLimits(zMin, zMax);
     }
 
-    if (QString::number(scaleType[axis]) != options[4]) {
-        if (options[4] == "0") {
-            targetAxes[0]->setScale(LINEARSCALE);
-            if (axis == 2)
-                sp->legend()->setScale(LINEARSCALE);
-            scaleType[axis] = 0;
-        } else {
-            targetAxes[0]->setScale(LOG10SCALE);
-            if (axis == 2)
-                sp->legend()->setScale(LOG10SCALE);
-            scaleType[axis] = 1;
-        }
-    }
+    setScaleType(axis, options[4].toInt());
 
     newMaj = options[2].toInt();
     if (majors != newMaj)
@@ -1266,7 +1283,7 @@ void Graph3D::updateScales(double xl, double xr, double yl, double yr, double zl
 
     if (d_matrix)
         updateScalesFromMatrix(xl, xr, yl, yr, zl, zr);
-    else {
+    else if (worksheet) {
         QString name = plotAssociation;
 
         int posX = name.indexOf("(");
@@ -1307,31 +1324,58 @@ void Graph3D::updateScalesFromMatrix(double xl, double xr, double yl, double yr,
     double dx = (xEnd - xStart) / (cols - 1);
     double dy = (yEnd - yStart) / (rows - 1);
 
-    // 0.3 / 0.1 is a little less than 3: the last row or column must not get lost for that
+    // The surface goes from limit to limit. Its points are those of the matrix when the limits are at points of
+    // the matrix, else values between them. 0.3 / 0.1 is a little more than 3: no additional column for that.
     const double eps = 1e-6;
-    int nc = int(fabs(xr - xl) / dx + eps) + 1;
-    int nr = int(fabs(yr - yl) / dy + eps) + 1;
+    const double x_begin = qMin(xl, xr), x_end = qMax(xl, xr);
+    const double y_begin = qMin(yl, yr), y_end = qMax(yl, yr);
+    if (x_begin == x_end || y_begin == y_end)
+        return;
+    // limits far outside of the matrix do not need millions of empty points
+    const int nc = int(qBound(1.0, ceil((x_end - x_begin) / dx - eps), qMax(2000.0, double(cols)))) + 1;
+    const int nr = int(qBound(1.0, ceil((y_end - y_begin) / dy - eps), qMax(2000.0, double(rows)))) + 1;
+    const double x_step = (x_end - x_begin) / (nc - 1), y_step = (y_end - y_begin) / (nr - 1);
 
-    double x_begin = qMin(xl, xr);
-    double y_begin = qMin(yl, yr);
     // the coordinates of a matrix may go down
     const bool xDown = d_matrix->xStart() > d_matrix->xEnd();
     const bool yDown = d_matrix->yStart() > d_matrix->yEnd();
+    auto cell = [&](int row, int column) {
+        return d_matrix->cell(yDown ? rows - 1 - row : row, xDown ? cols - 1 - column : column);
+    };
+    // the index before a position and the part of the way to the next one
+    auto place = [eps](double position, int count, double &part) {
+        const int closest = qRound(position);
+        if (fabs(position - closest) < eps) {
+            part = 0.0;
+            return qBound(0, closest, count - 1);
+        }
+        part = position - floor(position);
+        return qBound(0, int(floor(position)), count - 2);
+    };
 
     double **data_matrix = Matrix::allocateMatrixData(nc, nr);
     for (int i = 0; i < nc; i++) {
-        const double column = (x_begin + i * dx - xStart) / dx;
+        const double column = (x_begin + i * x_step - xStart) / dx;
         for (int j = 0; j < nr; j++) {
-            const double row = (y_begin + j * dy - yStart) / dy;
+            const double row = (y_begin + j * y_step - yStart) / dy;
             data_matrix[i][j] = 0.0;
             if (column > -eps && column < cols - 1 + eps && row > -eps && row < rows - 1 + eps) {
-                const int l = xDown ? cols - 1 - qRound(column) : qRound(column);
-                const int k = yDown ? rows - 1 - qRound(row) : qRound(row);
-                data_matrix[i][j] = qBound(zl, d_matrix->cell(k, l), zr);
+                double u, v;
+                const int l = place(column, cols, u), k = place(row, rows, v);
+                double z = cell(k, l);
+                if (u > 0.0)
+                    z += u * (cell(k, l + 1) - z);
+                if (v > 0.0) {
+                    double next = cell(k + 1, l);
+                    if (u > 0.0)
+                        next += u * (cell(k + 1, l + 1) - next);
+                    z += v * (next - z);
+                }
+                data_matrix[i][j] = qBound(zl, z, zr);
             }
         }
     }
-    sp->loadFromData(data_matrix, nc, nr, xl, xr, yl, yr);
+    sp->loadFromData(data_matrix, nc, nr, x_begin, x_end, y_begin, y_end);
     Matrix::freeMatrixData(data_matrix, nc);
 
     sp->createCoordinateSystem(Triple(xl, yl, zl), Triple(xr, yr, zr));
@@ -1403,8 +1447,8 @@ void Graph3D::updateScales(double xl, double xr, double yl, double yr, double zl
     if (columns == 0)
         columns++;
 
-    Qwt3D::Triple **data = allocateData(columns, columns);
-    for (j = 0; j < columns; j++) {
+    Qwt3D::Triple **data = allocateData(columns, tableRows);
+    for (j = 0; j < tableRows; j++) {
         int k = 0;
         for (i = 0; i < r; i++) {
             if (!worksheet->column(xCol)->isInvalid(i) && !worksheet->column(yCol)->isInvalid(i)
@@ -1424,7 +1468,7 @@ void Graph3D::updateScales(double xl, double xr, double yl, double yr, double zl
             }
         }
     }
-    sp->loadFromData(data, columns, columns, false, false);
+    sp->loadFromData(data, columns, tableRows, false, false);
     sp->createCoordinateSystem(Triple(xl, yl, zl), Triple(xr, yr, zr));
     deleteData(data, columns);
 }
@@ -1807,6 +1851,7 @@ void Graph3D::clearData()
     sp->loadFromData(0, 0, 0, false, false);
     sp->updateData();
     sp->update();
+    emit modified();
 }
 
 void Graph3D::setBarsPlot()
@@ -1966,7 +2011,7 @@ void Graph3D::exportImage(const QString &fileName, int quality, bool transparent
         p.begin(&mask);
         p.setPen(Qt::color0);
 
-        QColor background = QColor(Qt::white);
+        QColor background = bgCol;
         QRgb backgroundPixel = background.rgb();
         QImage image = pic.toImage();
         for (int y = 0; y < image.height(); y++) {
@@ -2052,6 +2097,7 @@ void Graph3D::updateBars(double rad)
     barsRad = rad;
     sp->setPlotStyle(Bar(barsRad));
     update();
+    emit modified();
 }
 
 void Graph3D::updatePoints(double size, bool sm)
@@ -2355,14 +2401,14 @@ QString Graph3D::saveToString(const QString &geometry)
 
     double start, stop;
     sp->coordinates()->axes[X1].limits(start, stop);
-    s += QString::number(start) + "\t";
-    s += QString::number(stop) + "\t";
+    s += exact(start) + "\t";
+    s += exact(stop) + "\t";
     sp->coordinates()->axes[Y1].limits(start, stop);
-    s += QString::number(start) + "\t";
-    s += QString::number(stop) + "\t";
+    s += exact(start) + "\t";
+    s += exact(stop) + "\t";
     sp->coordinates()->axes[Z1].limits(start, stop);
-    s += QString::number(start) + "\t";
-    s += QString::number(stop) + "\n";
+    s += exact(start) + "\t";
+    s += exact(stop) + "\n";
 
     QString st;
     if (sp->coordinates()->style() == Qwt3D::NOCOORD)
@@ -2391,16 +2437,16 @@ QString Graph3D::saveToString(const QString &geometry)
     switch (sp->plotStyle()) {
     case USER:
         if (pointStyle == VerticalBars)
-            st = "bars\t" + QString::number(barsRad);
+            st = "bars\t" + exact(barsRad);
         else if (pointStyle == Dots) {
-            st = "points\t" + QString::number(pointSize);
+            st = "points\t" + exact(pointSize);
             st += "\t" + QString::number(smooth);
         } else if (pointStyle == Cones) {
-            st = "cones\t" + QString::number(conesRad);
+            st = "cones\t" + exact(conesRad);
             st += "\t" + QString::number(conesQuality);
         } else if (pointStyle == HairCross) {
-            st = "cross\t" + QString::number(crossHairRad);
-            st += "\t" + QString::number(crossHairLineWidth);
+            st = "cross\t" + exact(crossHairRad);
+            st += "\t" + exact(crossHairLineWidth);
             st += "\t" + QString::number(crossHairSmooth);
             st += "\t" + QString::number(crossHairBoxed);
         }
@@ -2446,7 +2492,7 @@ QString Graph3D::saveToString(const QString &geometry)
     s += COLORNAME(gridCol) + "\t";
     s += COLORNAME(fromColor) + "\t";
     s += COLORNAME(toColor) + "\t";
-    s += QString::number(alpha) + "\t" + color_map + "\n";
+    s += exact(alpha) + "\t" + color_map + "\n";
 
     s += "axesLabels\t";
     s += labels.join("\t") + "\n";
@@ -2493,27 +2539,29 @@ QString Graph3D::saveToString(const QString &geometry)
     s += QString::number(fnt.italic()) + "\n";
 
     s += "rotation\t";
-    s += QString::number(sp->xRotation()) + "\t";
-    s += QString::number(sp->yRotation()) + "\t";
-    s += QString::number(sp->zRotation()) + "\n";
+    s += exact(sp->xRotation()) + "\t";
+    s += exact(sp->yRotation()) + "\t";
+    s += exact(sp->zRotation()) + "\n";
 
     s += "zoom\t";
-    s += QString::number(sp->zoom()) + "\n";
+    s += exact(sp->zoom()) + "\n";
 
     s += "scaling\t";
-    s += QString::number(sp->xScale()) + "\t";
-    s += QString::number(sp->yScale()) + "\t";
-    s += QString::number(sp->zScale()) + "\n";
+    s += exact(sp->xScale()) + "\t";
+    s += exact(sp->yScale()) + "\t";
+    s += exact(sp->zScale()) + "\n";
 
     s += "shift\t";
-    s += QString::number(sp->xShift()) + "\t";
-    s += QString::number(sp->yShift()) + "\t";
-    s += QString::number(sp->zShift()) + "\n";
+    s += exact(sp->xShift()) + "\t";
+    s += exact(sp->yShift()) + "\t";
+    s += exact(sp->zShift()) + "\n";
 
     s += "LineWidth\t";
-    s += QString::number(sp->meshLineWidth()) + "\n";
+    s += exact(sp->meshLineWidth()) + "\n";
     s += "WindowLabel\t" + windowLabel() + "\t" + QString::number(captionPolicy()) + "\n";
     s += "Orthogonal\t" + QString::number(sp->ortho()) + "\n";
+    if (scaleType[0] || scaleType[1] || scaleType[2]) // one more line at the end: older versions do not read it
+        s += QString("scaleTypes\t%1\t%2\t%3\n").arg(scaleType[0]).arg(scaleType[1]).arg(scaleType[2]);
     s += "</SurfacePlot>\n";
     return s;
 }
@@ -2647,8 +2695,12 @@ QColor Graph3D::maxDataColor()
 
 void Graph3D::setDataColors(const QColor &cMin, const QColor &cMax)
 {
-    if (cMin == fromColor && cMax == toColor)
+    if (cMin == fromColor && cMax == toColor) { // the colours are there, their opacity may be a new one
+        static_cast<StandardColor *>(const_cast<Color *>(sp->dataColor()))->setAlpha(alpha);
         return;
+    }
+
+    color_map = QString(); // two colours instead of the map
 
     fromColor = cMin;
     toColor = cMax;
@@ -2783,6 +2835,7 @@ void Graph3D::setDataColorMap(const QString &fileName)
 
     col_ = new StandardColor(sp);
     col_->setColorVector(cv);
+    col_->setAlpha(alpha);
 
     sp->setDataColor(col_);
     sp->updateData();
@@ -2821,15 +2874,14 @@ bool Graph3D::openColorMap(ColorVector &cv, QString fname)
 
 void Graph3D::findBestLayout()
 {
-    double start, end;
-    sp->coordinates()->axes[X1].limits(start, end);
-    double xScale = 1 / fabs(end - start);
-
-    sp->coordinates()->axes[Y1].limits(start, end);
-    double yScale = 1 / fabs(end - start);
-
-    sp->coordinates()->axes[Z1].limits(start, end);
-    double zScale = 1 / fabs(end - start);
+    // a flat surface has no length along Z: 1 / 0 would be written into the project
+    auto scale = [this](Qwt3D::AXIS axis) {
+        double start, end;
+        sp->coordinates()->axes[axis].limits(start, end);
+        const double length = fabs(end - start);
+        return length > 0.0 && std::isfinite(1 / length) ? 1 / length : 1.0;
+    };
+    const double xScale = scale(X1), yScale = scale(Y1), zScale = scale(Z1);
 
     double d = (sp->hull().maxVertex - sp->hull().minVertex).length();
     sp->setScale(xScale, yScale, zScale);
@@ -2884,6 +2936,8 @@ void Graph3D::copy(Graph3D *g)
               g->gridColor());
     setAxesLabels(g->axesLabels());
     setTicks(g->scaleTicks());
+    for (int axis = 0; axis < 3; ++axis)
+        setScaleType(axis, g->axisScaleType(axis));
     setTickLengths(g->axisTickLengths());
     setOptions(g->isLegendOn(), g->resolution(), g->labelsDistance());
     setNumbersFont(g->numbersFont());

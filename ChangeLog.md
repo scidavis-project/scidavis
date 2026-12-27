@@ -1,6 +1,9 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- Fixes: 3D plots: limits were saved with six digits, so points at the edge were lost after opening; an empty title of an axis or an empty plot closed the program when the project was opened; a surface of a matrix whose coordinates go down was mirrored after opening; limits between the points of a matrix no longer stretch the surface; a logarithmic axis, the opacity of a colour map and colours chosen after a map are kept in the project.
+- Fixes: 3D plots: export to SVG, PDF or EPS of a plot that has not been on the screen yet gave an empty file and could close the program; some thousand points of a table took gigabytes of memory; a table with a similar name changed the plot of another one; after another data set was chosen the limits were taken from the old table; a copy of a maximized plot has the same fonts; the choice of a coarse resolution hid the points of a table.
+- Fixes: Coordinates of a matrix are saved with all digits.
 - Fixes: With the standard style of Windows (as at the first start) windows and dialogs had the beige background of Windows 2000; they have the colours of the system now.
 - Fixes: The lists of columns and functions on the Formula page of a table opened downwards and then jumped above the field.
 - Fixes: Fit plugins (category "Plugins" of the fit dialog) were not found in a copy without an installer: they are looked for beside the program when the saved folder does not exist. "Delete Fit Curves" put error bars into the list of curves.

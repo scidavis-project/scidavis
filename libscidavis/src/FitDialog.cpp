@@ -1040,7 +1040,8 @@ void FitDialog::accept()
                 this, tr("Warning"),
                 tr("The curve <b> %1 </b> doesn't exist anymore! Operation aborted!").arg(curve));
         boxCurve->clear();
-        boxCurve->addItems(curvesList);
+        boxCurve->addItems(d_graph->analysableCurvesList());
+        activateCurve(boxCurve->currentText());
         return;
     }
 
@@ -1274,8 +1275,8 @@ void FitDialog::changeDataRange()
 {
     double start = d_graph->selectedXStartValue();
     double end = d_graph->selectedXEndValue();
-    boxFrom->setText(QString::number(qMin(start, end), 'g', 15));
-    boxTo->setText(QString::number(qMax(start, end), 'g', 15));
+    boxFrom->setText(QLocale().toString(qMin(start, end), 'g', 15));
+    boxTo->setText(QLocale().toString(qMax(start, end), 'g', 15));
 }
 
 void FitDialog::setSrcTables(QList<MyWidget *> *tables)

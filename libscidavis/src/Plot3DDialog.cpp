@@ -54,6 +54,12 @@
 
 #include <qwt3d_color.h>
 
+// Fifteen digits are enough to read; a limit nobody changed keeps all of them, see updatePlot()
+static QString shown(const QString &number)
+{
+    return QString::number(number.toDouble(), 'g', 15);
+}
+
 Plot3DDialog::Plot3DDialog(QWidget *parent, Qt::WindowFlags fl) : QDialog(parent, fl)
 {
     setWindowTitle(tr("Surface Plot Options"));
@@ -694,8 +700,8 @@ void Plot3DDialog::setAxesLabels(const QStringList &list)
 void Plot3DDialog::setScales(const QStringList &list)
 {
     scales = list;
-    boxFrom->setText(scales[0]);
-    boxTo->setText(scales[1]);
+    boxFrom->setText(shown(scales[0]));
+    boxTo->setText(shown(scales[1]));
     boxMajors->setValue(scales[2].toInt());
     boxMinors->setValue(scales[3].toInt());
     boxType->setCurrentIndex(scales[4].toInt());
@@ -710,8 +716,8 @@ void Plot3DDialog::setAxesTickLengths(const QStringList &list)
 
 void Plot3DDialog::viewScaleLimits(int axis)
 {
-    boxFrom->setText(scales[5 * axis + 0]);
-    boxTo->setText(scales[5 * axis + 1]);
+    boxFrom->setText(shown(scales[5 * axis + 0]));
+    boxTo->setText(shown(scales[5 * axis + 1]));
     boxMajors->setValue(scales[5 * axis + 2].toInt());
     boxMinors->setValue(scales[5 * axis + 3].toInt());
     boxType->setCurrentIndex(scales[5 * axis + 4].toInt());
@@ -863,6 +869,11 @@ bool Plot3DDialog::updatePlot()
             return false;
         }
 
+        if (boxFrom->text() == shown(scales[5 * axis]))
+            start = scales[5 * axis].toDouble();
+        if (boxTo->text() == shown(scales[5 * axis + 1]))
+            end = scales[5 * axis + 1].toDouble();
+
         if (start >= end) {
             QMessageBox::critical(0, tr("Input error"),
                                   tr("Please enter scale limits that satisfy: from < to!"));
@@ -892,8 +903,8 @@ QStringList Plot3DDialog::scaleOptions(int axis, double start, double end, const
     Q_ASSERT(0 <= axis);
     Q_ASSERT(5 * axis + 4 < scales.size());
     QStringList l;
-    l << QString::number(start);
-    l << QString::number(end);
+    l << QString::number(start, 'g', QLocale::FloatingPointShortest);
+    l << QString::number(end, 'g', QLocale::FloatingPointShortest);
     l << majors;
     l << minors;
     l << QString::number(boxType->currentIndex());

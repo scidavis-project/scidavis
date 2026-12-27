@@ -3541,8 +3541,12 @@ void ApplicationWindow::updateCurves(Table *t, const QString &name)
             }
         } else if (w->inherits("Graph3D")) {
             Graph3D *g = (Graph3D *)w;
-            if ((g->formula()).contains(name))
-                g->updateData(t);
+            // "T_1(X),T_2(Y),T_3(Z)": the whole name, or the column T_1 would change the plot of the table AT
+            for (const QString &column : g->formula().split(','))
+                if (column.left(column.lastIndexOf('(')) == name) {
+                    g->updateData(t);
+                    break;
+                }
         }
     }
 }
@@ -8594,15 +8598,14 @@ MyWidget *ApplicationWindow::clone(MyWidget *w)
             if (w->status() == MyWidget::Maximized)
                 nw->showMaximized();
         } else if (w->inherits("Graph3D")) {
-            ((Graph3D *)nw)->setIgnoreFonts(true);
-            if (w->status() == MyWidget::Maximized) {
-                w->showNormal();
-                w->resize(500, 400);
-                nw->resize(w->size());
+            // the fonts are those of the first plot at its size; a maximized window gets its size later
+            auto *copy = static_cast<Graph3D *>(nw);
+            copy->setIgnoreFonts(true);
+            if (w->status() == MyWidget::Maximized)
                 nw->showMaximized();
-            } else
+            else
                 nw->resize(w->size());
-            ((Graph3D *)nw)->setIgnoreFonts(false);
+            QTimer::singleShot(0, copy, [copy]() { copy->setIgnoreFonts(false); });
         } else {
             nw->resize(w->size());
             nw->showNormal();
@@ -11504,7 +11507,9 @@ Graph3D *ApplicationWindow::openSurfacePlot(ApplicationWindow *app, const QStrin
     if (date.isEmpty())
         date = QLocale(appLanguage).toString(QDateTime::currentDateTime(), QLocale::ShortFormat);
 
-    fList = lst[2].split("\t", Qt::SkipEmptyParts);
+    fList = lst[2].split("\t"); // the name of the data is empty in templates and in plots without data
+    while (fList.size() < 8)
+        fList << QString();
     Graph3D *plot = 0;
 
     if (!app->renamedTables.isEmpty() && (fList[1].endsWith("(Y)") || fList[1].contains("(Z)"))) {
@@ -11514,7 +11519,14 @@ Graph3D *ApplicationWindow::openSurfacePlot(ApplicationWindow *app, const QStrin
         fList[1] = columns.join(",");
     }
 
-    if (fList[1].endsWith("(Y)", Qt::CaseSensitive)) // Ribbon plot
+    if (fList[1].isEmpty()) {
+        plot = app->newPlot3D();
+        if (!app->alreadyUsedName(caption)) {
+            app->renameListViewItem(plot->name(), caption);
+            plot->setName(caption);
+            plot->setWindowTitle(caption);
+        }
+    } else if (fList[1].endsWith("(Y)", Qt::CaseSensitive)) // Ribbon plot
         plot = app->dataPlot3D(caption, fList[1], fList[2].toDouble(), fList[3].toDouble(),
                                fList[4].toDouble(), fList[5].toDouble(), fList[6].toDouble(),
                                fList[7].toDouble());
@@ -11552,7 +11564,7 @@ Graph3D *ApplicationWindow::openSurfacePlot(ApplicationWindow *app, const QStrin
     fList = lst[6].split("\t", Qt::SkipEmptyParts);
     plot->setColors(fList);
 
-    fList = lst[7].split("\t", Qt::SkipEmptyParts);
+    fList = lst[7].split("\t"); // a title may be empty
     fList.pop_front();
     plot->setAxesLabels(fList);
 
@@ -11603,6 +11615,13 @@ Graph3D *ApplicationWindow::openSurfacePlot(ApplicationWindow *app, const QStrin
     if (d_file_version >= 88) {
         fList = lst[21].split("\t", Qt::SkipEmptyParts);
         plot->setOrtho(fList[1].toInt());
+    }
+
+    for (int i = 22; i < lst.size(); ++i) { // only when an axis is logarithmic
+        fList = lst[i].split("\t");
+        if (fList[0] == "scaleTypes")
+            for (int axis = 0; axis < 3 && axis + 1 < fList.size(); ++axis)
+                plot->setScaleType(axis, fList[axis + 1].toInt());
     }
 
     plot->update();
