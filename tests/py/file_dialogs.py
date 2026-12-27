@@ -89,6 +89,16 @@ def activate(w):
     QtTest.QTest.qWait(20)
 
 
+def in_front():
+    """The name of the window the user sees: isVisible() and isMaximized() are true for a tab behind the others too."""
+    area = M.app.findChild(W.QMdiArea)
+    w = area.currentSubWindow()
+    tabs = area.findChild(W.QTabBar)
+    if w and tabs and tabs.isVisible() and tabs.tabText(tabs.currentIndex()) != w.windowTitle():
+        return "tab " + tabs.tabText(tabs.currentIndex()) + ", window " + w.name()
+    return w.name() if w else None
+
+
 def windows(kind=None):
     return [w for w in M.app.windows() if kind is None or w.metaObject().className() == kind]
 

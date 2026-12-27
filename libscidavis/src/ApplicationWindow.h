@@ -525,6 +525,8 @@ public slots:
     void hideActiveWindow();
     void activateSubWindow();
     void activateSubWindow(MyWidget *);
+    //! Shows the window in front of the others, maximized; opens its folder when it is in another one
+    void bringToFront(MyWidget *w);
     void printWindow();
     //@}
 
@@ -563,6 +565,8 @@ public slots:
     void updateCurves(Table *t, const QString &name);
 
     void showTable(const QString &curve);
+    //! Shows the table of the curve at this row (from 0); the cells of the point are selected
+    void showTableRow(DataCurve *curve, int row);
 
     void addColToTable();
     void cutSelection();
@@ -717,10 +721,10 @@ public slots:
     void showLayerButtonContextMenu();
     void showWindowContextMenu();
     void showWindowTitleBarMenu();
-    QMenu *showCurveContextMenuImpl(int);
-    void showCurveContextMenu(int curveKey)
+    QMenu *showCurveContextMenuImpl(int curveKey, int point = -1);
+    void showCurveContextMenu(int curveKey, int point)
     {
-        auto m = showCurveContextMenuImpl(curveKey);
+        auto m = showCurveContextMenuImpl(curveKey, point);
         if (m)
             m->exec(QCursor::pos()), m->deleteLater();
     }

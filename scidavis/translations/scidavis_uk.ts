@@ -1404,6 +1404,11 @@ in file %2.</source>
         <translation>Робоча &amp;таблиця</translation>
     </message>
     <message>
+        <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="7440"/>
+        <source>&amp;Go to Row %1</source>
+        <translation>Пере&amp;йти до рядка %1</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6818"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6924"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="6960"/>

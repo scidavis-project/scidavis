@@ -179,7 +179,8 @@ def tests():
         t = xyz("Wo", [(1, 2, 3), (2, 3, 5), (3, 1, 4)])
         g = of_table(t)
         dialog(g, lambda d: button(d, "Worksheet").click())
-        check("the button shows the table", M.app.findChild(W.QMdiArea).activeSubWindow() is t or t.isMaximized())
+        Q.qWait(20)
+        check("the button shows the table in front", in_front() == t.name(), in_front())
         t.showNormal()
         close(g, t)
 

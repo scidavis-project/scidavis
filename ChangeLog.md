@@ -1,6 +1,8 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- A right click on a point of a graph: "Go to Row N" opens the table at the row of this point.
+- Fixes: "Worksheet" in the menu of a curve, in Plot details and in the options of a 3D plot did nothing with windows as tabs: the table or matrix stayed behind the graph.
 - Fixes: a curve keeps its place among the others when its kind is changed: before, the legend, the removal by name and the list of the curves for the analysis could take another curve.
 - Fixes: Add/Remove Curves: matrices stay in the list after "Show current folder only"; of two curves with one name the chosen one is removed.
 - Fixes: Integrate: the limits can be expressions (`1+1` was taken as 0), `min` and `max` work at once.

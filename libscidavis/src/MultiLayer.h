@@ -207,7 +207,7 @@ signals:
     void showScaleDialog(int);
     void showGraphContextMenu();
     void showLayerButtonContextMenu();
-    void showCurveContextMenu(int);
+    void showCurveContextMenu(int curveKey, int point);
     void showWindowContextMenu();
     void showCurvesDialog();
     void drawTextOff();

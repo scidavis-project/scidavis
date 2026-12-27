@@ -3625,12 +3625,12 @@ void Graph::contextMenuEvent(QContextMenuEvent *e)
     }
 
     QPoint pos = d_plot->canvas()->mapFrom(d_plot, e->pos());
-    int dist, point;
+    int dist, point = -1;
     const long curve = d_plot->closestCurve(pos.x(), pos.y(), dist, point);
     const QwtPlotCurve *c = (QwtPlotCurve *)d_plot->curve(curve);
 
     if (c && dist < 10) // 10 pixels tolerance
-        emit showCurveContextMenu(curve);
+        emit showCurveContextMenu(curve, point);
     else
         emit showContextMenu();
 

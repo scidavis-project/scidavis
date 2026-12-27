@@ -7271,7 +7271,12 @@ QDialog *ApplicationWindow::showPlot3dDialog()
         connect(pd, SIGNAL(updateMeshLineWidth(int)), g, SLOT(setMeshLineWidth(int)));
         connect(pd, SIGNAL(updateBars(double)), g, SLOT(updateBars(double)));
         connect(pd, SIGNAL(updatePoints(double, bool)), g, SLOT(updatePoints(double, bool)));
-        connect(pd, SIGNAL(showWorksheet()), g, SLOT(showWorksheet()));
+        connect(pd, &Plot3DDialog::showWorksheet, g, [this, g]() {
+            if (g->getTable())
+                bringToFront(g->getTable());
+            else
+                bringToFront(g->matrix());
+        });
         connect(pd, SIGNAL(updateZoom(double)), g, SLOT(updateZoom(double)));
         connect(pd, SIGNAL(updateTransparency(double)), g, SLOT(changeTransparency(double)));
         connect(pd, SIGNAL(updateScaling(double, double, double)), g,
@@ -7383,7 +7388,7 @@ void ApplicationWindow::showCurvePlotDialog()
     showPlotDialog(actionShowCurvePlotDialog->data().toInt());
 }
 
-QMenu *ApplicationWindow::showCurveContextMenuImpl(int curveKey)
+QMenu *ApplicationWindow::showCurveContextMenuImpl(int curveKey, int point)
 {
     if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return nullptr;
@@ -7433,6 +7438,12 @@ QMenu *ApplicationWindow::showCurveContextMenuImpl(int curveKey)
 
     curveMenu->addAction(actionShowCurveWorksheet);
     actionShowCurveWorksheet->setData(curveKey);
+
+    // a function has no table; histograms, pies and boxes have no row for a point (-1)
+    const int row = c->type() == Graph::Function ? -1 : c->tableRow(point);
+    if (row >= 0)
+        curveMenu->addAction(tr("&Go to Row %1").arg(row + 1), this,
+                             [this, c, row]() { showTableRow(c, row); });
 
     curveMenu->addAction(actionShowCurvePlotDialog);
     actionShowCurvePlotDialog->setData(curveKey);
@@ -7512,8 +7523,7 @@ void ApplicationWindow::showCurveWorksheet(Graph *g, int curveIndex)
         return;
 
     if (auto sp = dynamic_cast<Spectrogram *>(it)) {
-        if (sp->matrix())
-            sp->matrix()->showMaximized();
+        bringToFront(sp->matrix());
     } else if (((PlotCurve *)it)->type() == Graph::Function)
         g->createTable((PlotCurve *)it);
     else
@@ -8858,6 +8868,21 @@ void ApplicationWindow::activateSubWindow(MyWidget *w)
         emit modified();
 }
 
+void ApplicationWindow::bringToFront(MyWidget *w)
+{
+    if (!w)
+        return;
+
+    if (w->folder() && w->folder() != current_folder)
+        folders.setCurrentItem(w->folder()->folderListItem());
+    const bool wasHidden = w->status() == MyWidget::Hidden || hidden(w);
+    updateWindowLists(w);
+    w->setMaximized();
+    makeActive(w); // a tab is maximized behind the others too: showMaximized() alone does nothing
+    if (wasHidden)
+        emit modified();
+}
+
 void ApplicationWindow::maximizeWindow()
 {
     MyWidget *w = qobject_cast<MyWidget *>(currentWindow());
@@ -9417,15 +9442,25 @@ void ApplicationWindow::showTable(const QString &curve)
     if (!w)
         return;
 
-    updateWindowLists(w);
     int colIndex = w->colIndex(curve);
     w->deselectAll();
     w->setCellsSelected(0, colIndex, w->d_future_table->rowCount() - 1, colIndex);
-    w->showMaximized();
-    QTreeWidgetItem *it = lv.findItems(w->name(), Qt::MatchExactly | Qt::MatchCaseSensitive).at(0);
-    if (it)
-        it->setText(2, tr("Maximized"));
-    emit modified();
+    bringToFront(w);
+}
+
+void ApplicationWindow::showTableRow(DataCurve *curve, int row)
+{
+    Table *t = curve ? curve->table() : nullptr;
+    if (!t || row < 0 || row >= t->numRows())
+        return;
+
+    const int x = t->colIndex(curve->xColumnName());
+    const int y = t->colIndex(curve->yColumnName());
+    bringToFront(t); // first: the view scrolls by the size it has on the screen
+    t->deselectAll();
+    t->goToCell(row, qMax(y, 0));
+    if (x >= 0)
+        t->setCellSelected(row, x);
 }
 
 QStringList ApplicationWindow::depending3DPlots(Matrix *m)
@@ -11860,7 +11895,7 @@ void ApplicationWindow::connectMultilayerPlot(MultiLayer *g)
     connect(g, SIGNAL(showPlotDialog(int)), this, SLOT(showPlotDialog(int)));
     connect(g, SIGNAL(showScaleDialog(int)), this, SLOT(showScalePageFromAxisDialog(int)));
     connect(g, SIGNAL(showAxisDialog(int)), this, SLOT(showAxisPageFromAxisDialog(int)));
-    connect(g, SIGNAL(showCurveContextMenu(int)), this, SLOT(showCurveContextMenu(int)));
+    connect(g, SIGNAL(showCurveContextMenu(int, int)), this, SLOT(showCurveContextMenu(int, int)));
     connect(g, SIGNAL(showWindowContextMenu()), this, SLOT(showWindowContextMenu()));
     connect(g, SIGNAL(showCurvesDialog()), this, SLOT(showCurvesDialog()));
     connect(g, SIGNAL(drawLineEnded(bool)), btnPointer, SLOT(setChecked(bool)));

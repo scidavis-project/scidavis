@@ -341,7 +341,6 @@ public slots:
     //@}
 
     Table *getTable() { return worksheet; };
-    void showWorksheet();
     void setPlotAssociation(const QString &s) { plotAssociation = s; };
     void setSmoothMesh(bool smooth);
 

@@ -202,8 +202,7 @@ void PlotDialog::showPlotAssociations(QTreeWidgetItem *item, int)
 
     if (it->rtti() == QwtPlotItem::Rtti_PlotSpectrogram) {
         Spectrogram *sp = (Spectrogram *)it;
-        if (sp->matrix())
-            sp->matrix()->showMaximized();
+        app->bringToFront(sp->matrix());
         return;
     }
 

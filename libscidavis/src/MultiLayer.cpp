@@ -1032,7 +1032,8 @@ void MultiLayer::connectLayer(Graph *g)
     connect(g, SIGNAL(rightAxisTitleDblClicked()), this, SIGNAL(showRightAxisTitleDialog()));
     connect(g, SIGNAL(topAxisTitleDblClicked()), this, SIGNAL(showTopAxisTitleDialog()));
     connect(g, SIGNAL(showMarkerPopupMenu()), this, SIGNAL(showMarkerPopupMenu()));
-    connect(g, SIGNAL(showCurveContextMenu(int)), this, SIGNAL(showCurveContextMenu(int)));
+    connect(g, SIGNAL(showCurveContextMenu(int, int)), this,
+            SIGNAL(showCurveContextMenu(int, int)));
     connect(g, SIGNAL(cursorInfo(const QString &)), this, SIGNAL(cursorInfo(const QString &)));
     connect(g, SIGNAL(viewImageDialog()), this, SIGNAL(showImageDialog()));
     connect(g, SIGNAL(viewTitleDialog()), this, SIGNAL(viewTitleDialog()));

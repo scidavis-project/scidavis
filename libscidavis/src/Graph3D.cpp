@@ -2772,14 +2772,6 @@ void Graph3D::setTransparency(double t)
     color->setAlpha(t);
 }
 
-void Graph3D::showWorksheet()
-{
-    if (worksheet)
-        worksheet->showMaximized();
-    else if (d_matrix)
-        d_matrix->showMaximized();
-}
-
 void Graph3D::setSmoothMesh(bool smooth)
 {
     if (smoothMesh == smooth)

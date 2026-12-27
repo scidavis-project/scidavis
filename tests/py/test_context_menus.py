@@ -2,6 +2,7 @@
 import os, sys
 sys.path.insert(0, os.environ["SCIDAVIS_TESTS_DIR"])
 from context_menu import *
+from dialog_fields import with_dialog
 
 
 def tests():
@@ -50,11 +51,69 @@ def tests():
         call("showAllCurves")
         menu(first, "Worksheet"); Q.qWait(20)
         chosen = {i.column() for i in view(t).selectionModel().selectedIndexes()}
-        check("Worksheet: the table with the column", t.isVisible() and chosen == {1}, chosen)
+        check("Worksheet: the table in front, with the column", in_front() == t.name() and chosen == {1}, (in_front(), chosen))
         activate(w)
         menu(first, "Delete")
         check("Delete: this curve only", curves(w) == ["C_1_3"], curves(w))
         w.confirmClose(False); w.close()
+
+    @case
+    def to_the_table():
+        """From a point of the graph to its row; the table lies behind the graph, is hidden, or in another folder."""
+        n = 300
+        b = table("Big", [i / 30 for i in range(n)], [None if i == 5 else i / 30 for i in range(n)])
+        w = M.plot(b, ("2",), 2)
+        w.resize(500, 400)
+        l = w.activeLayer()
+        l.setScale(0, 0, 10); l.setScale(2, 0, 10)
+        activate(w); Q.qWait(30)
+        point = at_point(w, 8, 8)                               # rows 239..243 are nearly there
+        go = [x for x in menu(point) if x.startswith("Go to Row ")]
+        check("the row of the point is in the menu", len(go) == 1 and abs(int(go[0].split()[-1]) - 241) <= 2, go)
+        row = int(go[0].split()[-1])
+        chosen = lambda: sorted((i.row() + 1, i.column() + 1) for i in view(b).selectionModel().selectedIndexes())
+
+        def seen():
+            v = view(b)
+            return v.viewport().rect().contains(v.visualRect(v.currentIndex()).center()) and v.currentIndex().row() + 1 == row
+
+        def goes(name):
+            menu(point, go[0]); Q.qWait(30)
+            check(name, in_front() == "Big" and chosen() == [(row, 1), (row, 2)] and seen(), (in_front(), chosen(), seen()))
+        goes("the table is in front, the two cells are chosen and on the screen")
+        activate(b); call("hideActiveWindow"); activate(w)
+        check("the table is hidden", b.isHidden())
+        goes("a hidden table is shown")
+        activate(w)
+        menu(point, "Worksheet"); Q.qWait(20)
+        check("Worksheet: the whole column", in_front() == "Big" and len(chosen()) == n and {c for _, c in chosen()} == {2}, in_front())
+        activate(w)
+        first = [x for x in menu(at_point(w, .2, .2)) if x.startswith("Go to Row ")]
+        check("an empty cell before the point does not move the row", first in (["Go to Row 7"], ["Go to Row 8"]), first)
+
+        root, other = M.app.activeFolder(), M.Folder("Other")
+        root.addChild(other)
+        M.app.setActiveFolder(other)
+        w = M.plot(b, ("2",), 2)
+        w.resize(500, 400)
+        l = w.activeLayer()
+        l.setScale(0, 0, 10); l.setScale(2, 0, 10)
+        activate(w); Q.qWait(30)
+        point = at_point(w, 8, 8)
+        goes("a table in another folder")
+        check("its folder is opened", M.app.activeFolder().name() == root.name(), M.app.activeFolder().name())
+
+    @case
+    def to_the_matrix():
+        m = matrix("Mz", [[1, 2], [3, 4]])
+        activate(m)
+        w = new_windows(lambda: call("plotGrayScale"), "MultiLayer")[0]
+        activate(w)
+
+        def work(d):
+            [b for b in d.findChildren(W.QPushButton) if plain(b.text()) == "Worksheet"][0].click()
+        with_dialog(lambda: call("showPlotDialog", QtCore.Q_ARG(int, 1)), work); Q.qWait(20)
+        check("Plot details of a map, Worksheet: the matrix in front", in_front() == "Mz", in_front())
 
     @case
     def of_a_function():

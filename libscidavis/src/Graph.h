@@ -767,7 +767,7 @@ signals:
 
     void showLayerButtonContextMenu();
     void showContextMenu();
-    void showCurveContextMenu(int);
+    void showCurveContextMenu(int curveKey, int point);
     void showMarkerPopupMenu();
 
     void showAxisDialog(int);
