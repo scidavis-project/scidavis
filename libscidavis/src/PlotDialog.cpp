@@ -2691,11 +2691,9 @@ void LayerItem::insertCurvesList()
 
         if (it->rtti() == QwtPlotItem::Rtti_PlotCurve) {
             PlotCurve *c = (PlotCurve *)it;
-            if (c->type() != Graph::Function) {
-                QString s = ((DataCurve *)it)->plotAssociation();
-                QString table = ((DataCurve *)it)->table()->name();
-                plotAssociation = table + ": " + s.remove(table + "_");
-            } else
+            if (c->type() != Graph::Function)
+                plotAssociation = ((DataCurve *)it)->shownAssociation();
+            else
                 plotAssociation = it->title().text();
         } else
             plotAssociation = it->title().text();

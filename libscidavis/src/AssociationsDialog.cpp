@@ -40,6 +40,7 @@
 #include <QHeaderView>
 #include <QCheckBox>
 #include <QEvent>
+#include <QKeyEvent>
 #include <QLayout>
 #include <QApplication>
 #include <QMessageBox>
@@ -104,7 +105,7 @@ void AssociationsDialog::accept()
     for (int i = 0; graph && i < associations->count(); i++) {
         auto *c = (DataCurve *)graph->curve(dataCurvesList[i]);
         changed |= c && c->type() != Graph::Function
-                && c->plotAssociation() != plotAssociation(associations->item(i)->text());
+                && c->shownAssociation() != associations->item(i)->text();
     }
     if (changed)
         updateCurves();
@@ -118,24 +119,33 @@ void AssociationsDialog::updateCurves()
 
     QApplication::setOverrideCursor(Qt::WaitCursor);
 
-    for (int i = 0; i < associations->count(); i++)
-        changePlotAssociation(i, plotAssociation(associations->item(i)->text()));
+    // the error bars last: they look for the curve they belong to by its new columns
+    for (bool bars : { false, true })
+        for (int i = 0; i < associations->count(); i++) {
+            const QString text = associations->item(i)->text();
+            if (bars == (text.contains("(xErr)") || text.contains("(yErr)")))
+                changePlotAssociation(i, text);
+        }
     graph->updatePlot();
 
     QApplication::restoreOverrideCursor();
 }
 
-void AssociationsDialog::changePlotAssociation(int curve, const QString &text)
+void AssociationsDialog::changePlotAssociation(int curve, const QString &shown)
 {
     DataCurve *c = (DataCurve *)graph->curve(dataCurvesList[curve]); // c_keys[curve]);
     if (!c || c->type() == Graph::Function)
         return;
 
-    if (c->plotAssociation() == text)
+    if (c->shownAssociation() == shown)
         return;
 
+    const QString text = plotAssociation(shown);
     QStringList lst = text.split(",", Qt::SkipEmptyParts);
-    if (lst.count() == 2) {
+    if (lst.count() == 1) { // histograms, pies and boxes: one column, no X
+        c->setTitle(lst[0].remove("(Y)"));
+        c->loadData();
+    } else if (lst.count() == 2) {
         c->setXColumnName(lst[0].remove("(X)"));
         c->setTitle(lst[1].remove("(Y)"));
         c->loadData();
@@ -144,7 +154,10 @@ void AssociationsDialog::changePlotAssociation(int curve, const QString &text)
         QString xColName = lst[0].remove("(X)");
         QString yColName = lst[1].remove("(Y)");
         QString erColName = lst[2].remove("(xErr)").remove("(yErr)");
-        DataCurve *master_curve = graph->masterCurve(xColName, yColName);
+        // the same curve is not looked for: its table may be another one
+        const QStringList now = c->shownAssociation().split(",");
+        const bool same = shown.section(',', 0, 1) == now.mid(0, 2).join(",");
+        DataCurve *master_curve = same ? er->masterCurve() : graph->masterCurve(xColName, yColName);
         if (!master_curve)
             return;
 
@@ -154,8 +167,10 @@ void AssociationsDialog::changePlotAssociation(int curve, const QString &text)
         er->setDirection(type);
         er->setTitle(erColName);
         if (master_curve != er->masterCurve())
+        {
+            er->detachFromMasterCurve(); // or it is deleted together with its former curve
             er->setMasterCurve(master_curve);
-        else
+        } else
             er->loadData();
     } else if (lst.count() == 4) {
         VectorCurve *v = (VectorCurve *)c;
@@ -190,8 +205,8 @@ void AssociationsDialog::initTablesList(QList<MyWidget *> *lst, int curve)
     tables = lst;
     active_table = 0;
 
-    if (curve < 0 || curve >= (int)associations->count())
-        curve = 0;
+    // the number is the one on the graph, the list has no functions and maps
+    curve = qMax(0, int(dataCurvesList.indexOf(curve)));
 
     associations->setCurrentRow(curve);
 }
@@ -249,11 +264,13 @@ void AssociationsDialog::updateColumnTypes()
     QStringList lst = text.split(": ", Qt::SkipEmptyParts);
     QStringList cols = lst[1].split(",", Qt::SkipEmptyParts);
 
-    QString xColName = cols[0].remove("(X)");
-    QString yColName = cols[1].remove("(Y)");
+    const int n = (int)cols.count();
+    // histograms, pies and boxes have one column, no X
+    QString xColName = n > 1 ? cols[0].remove("(X)") : QString();
+    QString yColName = n > 1 ? cols[1].remove("(Y)") : cols[0];
 
-    int n = (int)cols.count();
-    if (n == 2) {
+    table->setColumnHidden(1, n == 1);
+    if (n <= 2) {
         table->hideColumn(3);
         table->hideColumn(4);
     }
@@ -261,7 +278,7 @@ void AssociationsDialog::updateColumnTypes()
     QCheckBox *it = 0;
     for (int i = 0; i < table->rowCount(); i++) {
         it = (QCheckBox *)table->cellWidget(i, 1);
-        if (table->item(i, 0)->text() == xColName)
+        if (n > 1 && table->item(i, 0)->text() == xColName)
             it->setChecked(true);
         else
             it->setChecked(false);
@@ -349,9 +366,7 @@ void AssociationsDialog::setGraph(Graph *g)
             continue;
 
         if (((DataCurve *)it)->type() != Graph::Function) {
-            QString s = ((DataCurve *)it)->plotAssociation();
-            QString table = ((DataCurve *)it)->table()->name();
-            plotAssociationsList << table + ": " + s.remove(table + "_");
+            plotAssociationsList << ((DataCurve *)it)->shownAssociation();
             dataCurvesList << i;
         }
     }
@@ -371,7 +386,10 @@ void AssociationsDialog::updatePlotAssociation(int row, int col)
         cols[0] = table->item(row, 0)->text() + "(X)";
         text = lst[0] + ": " + cols.join(",");
     } else if (col == 2) {
-        cols[1] = table->item(row, 0)->text() + "(Y)";
+        if (cols.count() > 1)
+            cols[1] = table->item(row, 0)->text() + "(Y)";
+        else
+            cols[0] = table->item(row, 0)->text();
         text = lst[0] + ": " + cols.join(",");
     } else if (col == 3) {
         if (text.contains("(A)")) { // vect XYAM curve
@@ -403,10 +421,11 @@ void AssociationsDialog::updatePlotAssociation(int row, int col)
     QString old_as = plotAssociationsList[index];
     for (int i = 0; i < (int)plotAssociationsList.count(); i++) {
         QString as = plotAssociationsList[i];
-        if (as.contains(old_as) && (as.contains("(xErr)") || as.contains("(yErr)"))) {
+        if (as.startsWith(old_as + ",") && (as.contains("(xErr)") || as.contains("(yErr)"))) {
             QStringList ls = as.split(",", Qt::SkipEmptyParts);
             as = text + "," + ls[2];
             plotAssociationsList[i] = as;
+            associations->item(i)->setText(as);
         }
     }
 
@@ -420,7 +439,9 @@ bool AssociationsDialog::eventFilter(QObject *object, QEvent *e)
     if (!it)
         return false;
 
-    if (e->type() == QEvent::MouseButtonPress) {
+    // the space key does what a click does
+    if (e->type() == QEvent::MouseButtonPress
+        || (e->type() == QEvent::KeyPress && ((QKeyEvent *)e)->key() == Qt::Key_Space)) {
         if (((QCheckBox *)it)->isChecked())
             return true;
 

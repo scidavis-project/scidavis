@@ -86,8 +86,7 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
             d_editing_marker = 0;
         }
 
-        if (plot()->markerSelected())
-            plot()->deselectMarker();
+        plot()->deselect(); // the markers and the frame around a title
 
         return !(me->modifiers() & Qt::ShiftModifier);
     } break;

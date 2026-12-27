@@ -6467,6 +6467,10 @@ It holds the program version and the function names, no data from your project. 
         <source>Sorry, but moving points of a function is not possible.</source>
         <translation>Простите, но переместить точки функции невозможно.</translation>
     </message>
+    <message>
+        <source>The points of this kind of curve are calculated, they are not cells of the table.</source>
+        <translation>Точки кривой этого вида вычислены, это не ячейки таблицы.</translation>
+    </message>
 </context>
 <context>
     <name>DataSetDialog</name>

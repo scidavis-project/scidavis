@@ -324,6 +324,12 @@ void DataPickerTool::removePoint()
         return;
 
     int col = t->colIndex(d_selected_curve->title().text());
+    if (col < 0 || ((DataCurve *)d_selected_curve)->tableRow(d_selected_point) < 0) {
+        QMessageBox::warning(const_cast<Graph *>(d_graph), tr("Warning"),
+                             tr("The points of this kind of curve are calculated, they are not cells of the "
+                                "table."));
+        return;
+    }
     if (t->columnType(col) == SciDAVis::ColumnMode::Numeric) {
         t->column(col)->setValueAt(((DataCurve *)d_selected_curve)->tableRow(d_selected_point),
                                    0.0);
@@ -343,7 +349,9 @@ void DataPickerTool::removePoint()
 
 void DataPickerTool::move(const QPoint &point)
 {
-    if (d_mode == Move && d_selected_curve) {
+    // a function has no points to move: the message comes when the button is released
+    if (d_mode == Move && d_selected_curve
+        && ((PlotCurve *)d_selected_curve)->type() != Graph::Function) {
         switch (d_move_mode) {
         case Free:
             d_move_target_pos = point;
@@ -393,7 +401,11 @@ bool DataPickerTool::end(bool ok)
         int row = ((DataCurve *)d_selected_curve)->tableRow(d_selected_point);
         int xcol = t->colIndex(((DataCurve *)d_selected_curve)->xColumnName());
         int ycol = t->colIndex(d_selected_curve->title().text());
-        if (t->columnType(xcol) == SciDAVis::ColumnMode::Numeric
+        if (xcol < 0 || ycol < 0 || row < 0) // histograms, pies and boxes
+            QMessageBox::warning(d_graph, tr("Warning"),
+                                 tr("The points of this kind of curve are calculated, they are not cells of the "
+                                "table."));
+        else if (t->columnType(xcol) == SciDAVis::ColumnMode::Numeric
             && t->columnType(ycol) == SciDAVis::ColumnMode::Numeric) {
             t->column(xcol)->setValueAt(row, new_x_val);
             t->column(ycol)->setValueAt(row, new_y_val);

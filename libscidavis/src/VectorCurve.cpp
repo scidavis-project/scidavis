@@ -317,30 +317,29 @@ bool VectorCurve::loadData()
     int endXCol = d_table->colIndex(d_end_x_a);
     int endYCol = d_table->colIndex(d_end_y_m);
 
+    if (xcol < 0 || ycol < 0 || endXCol < 0 || endYCol < 0)
+        return false;
+
     int rows = abs(d_end_row - d_start_row) + 1;
     QVector<double> X(rows), Y(rows), X2(rows), Y2(rows);
     int size = 0;
-    for (int i = d_start_row; i <= d_end_row; i++) {
-        QString xval = d_table->text(i, xcol);
-        QString yval = d_table->text(i, ycol);
-        QString xend = d_table->text(i, endXCol);
-        QString yend = d_table->text(i, endYCol);
-        if (!xval.isEmpty() && !yval.isEmpty() && !xend.isEmpty() && !yend.isEmpty()) {
-            bool valid_data = true;
-            X[size] = QLocale().toDouble(xval, &valid_data);
-            if (!valid_data)
-                continue;
-            Y[size] = QLocale().toDouble(yval, &valid_data);
-            if (!valid_data)
-                continue;
-            X2[size] = QLocale().toDouble(xend, &valid_data);
-            if (!valid_data)
-                continue;
-            Y2[size] = QLocale().toDouble(yend, &valid_data);
-            if (valid_data)
-                size++;
+    // the number itself: the text of a cell is rounded to the digits that are shown
+    auto number = [this](int row, int col, double *value) {
+        if (d_table->columnType(col) == SciDAVis::ColumnMode::Numeric) {
+            *value = d_table->column(col)->valueAt(row);
+            return !d_table->column(col)->isInvalid(row);
         }
-    }
+        bool ok = false;
+        *value = QLocale().toDouble(d_table->text(row, col), &ok);
+        return ok;
+    };
+    d_index_to_row.clear();
+    for (int i = d_start_row; i <= d_end_row && i < d_table->numRows(); i++)
+        if (number(i, xcol, &X[size]) && number(i, ycol, &Y[size]) && number(i, endXCol, &X2[size])
+            && number(i, endYCol, &Y2[size])) {
+            d_index_to_row << i;
+            size++;
+        }
 
     if (!size)
         return false;

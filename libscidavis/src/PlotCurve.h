@@ -136,6 +136,8 @@ public:
      * Column ids are of the form '&lt;name of table> "_" &lt;name of column>'.
      */
     virtual QString plotAssociation();
+    //! The same for the user: "table: x(X),y(Y)", without the name of the table before every column.
+    QString shownAssociation();
     virtual void updateColumnNames(const QString &oldName, const QString &newName,
                                    bool updateTableName);
 
@@ -172,7 +174,6 @@ protected:
     //! Last row of #d_tabel to be plotted, provided all relevant columns have valid entries.
     int d_end_row;
 
-private:
     /**
      * \brief Mapping of curve indices to row indices in #d_table.
      *
@@ -184,6 +185,8 @@ private:
      * and has to store it like this.
      */
     mutable QVector<int> d_index_to_row;
+
+private:
     bool validCurveType();
 };
 #endif

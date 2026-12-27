@@ -85,6 +85,17 @@ QString DataCurve::plotAssociation()
         return title().text();
 }
 
+QString DataCurve::shownAssociation()
+{
+    const QString table = d_table->name();
+    const bool noX = d_type == Graph::Histogram || d_type == Graph::Pie || d_type == Graph::Box;
+    QStringList cols = (noX ? title().text() : plotAssociation()).split(",", Qt::SkipEmptyParts);
+    for (QString &s : cols) // only the prefix: a column may be named like its table
+        if (s.startsWith(table + "_"))
+            s.remove(0, table.length() + 1);
+    return table + ": " + cols.join(",");
+}
+
 void DataCurve::updateColumnNames(const QString &oldName, const QString &newName,
                                   bool updateTableName)
 {
