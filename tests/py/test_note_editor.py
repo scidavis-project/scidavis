@@ -101,6 +101,44 @@ def tests():
             check("Functions: around the selection", n.text() == "sin(x)", n.text())
 
     @case
+    def language_of_a_note():
+        """x.py is Python whatever language the tables have; 2^3 is 8 for muParser and 1 for Python."""
+        lang = lambda s: QtCore.QMetaObject.invokeMethod(M.app, "setScriptingLang", QtCore.Qt.ConnectionType.DirectConnection, QtCore.Q_ARG(str, s))
+        value = lambda n, e: (activate(n), e.setFocus(), press(e, (KEY.Key_Home, CTRL), (KEY.Key_Return, CTRL)), Q.qWait(10))
+        early, ee = note("Early.py", "2^3")
+        lang("muParser"); Q.qWait(50)
+        try:
+            plain_, pe = note("Tables", "2^3")
+            value(plain_, pe)
+            check("a note without a suffix: the language of the program", "#> 8" in plain_.text(), plain_.text())
+            value(early, ee)
+            check("x.py from before the change of the language", "#> 1" in early.text(), early.text())
+            n, e = note("Late.py", "2^3")
+            value(n, e)
+            check("x.py: one line", "#> 1" in n.text(), n.text())
+            n, e = note("All.py", "import numpy as np\nfor name in ('a', 'b'):\n    print('%s = %d' % (name, np.arange(4).sum()))")
+            press(e, (KEY.Key_J, CTRL | SHIFT)); Q.qWait(10)
+            check("x.py: the whole note", "\na = 6\nb = 6" in n.text(), n.text())
+            t = table("Lang_t", [1, 2], [0, 0])
+            set_formula(t, 2, "2^3")
+            check("the formulas of tables stay with muParser", [t.cell(2, 1), t.cell(2, 2)] == [8, 8], cells(t))
+            M.app.renameWindow(plain_, "Tables.py"); plain_.setText("2^3")
+            value(plain_, pe)
+            check("a note renamed to x.py", "#> 1" in plain_.text(), plain_.text())
+            M.app.renameWindow(plain_, "Tables"); plain_.setText("2^3")
+            value(plain_, pe)
+            check("and back", "#> 8" in plain_.text(), plain_.text())
+            example = os.path.join(W.QApplication.applicationDirPath(), "examples", "nonlinear_fit.py")
+            n, e = note("nonlinear_fit.py", open(example, encoding="utf-8").read())
+            new = new_windows(lambda: press(e, (KEY.Key_J, CTRL | SHIFT)))
+            check("the example of the start page runs", "R^2  = 0.98" in n.text() and len(new) == 2, (n.text()[-300:], [w.name() for w in new]))
+        finally:
+            lang("Python"); Q.qWait(50)
+        n, e = note("After.py", "2^3")
+        value(n, e); value(early, ee)
+        check("after the change back", "#> 1" in n.text() and early.text().count("#> 1") == 2, (n.text(), early.text()))
+
+    @case
     def text_notes():
         n, e = note("Txt.md", "# title\ntext")
         got = ask(e)

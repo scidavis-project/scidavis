@@ -59,6 +59,8 @@ public:
     virtual bool initialize() { return true; };
     //! initialization of the interpreter may fail; or there could be other errors setting up the environment
     bool initialized() const { return d_initialized; }
+    //! the program window this environment works for
+    ApplicationWindow *application() const { return d_parent; }
     //! whether asynchronuous execution is enabled (if supported by the implementation)
     virtual bool isRunning() const { return false; }
 

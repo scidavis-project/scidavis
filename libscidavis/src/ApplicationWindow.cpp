@@ -4760,6 +4760,9 @@ bool ApplicationWindow::setScriptingLang(const QString &lang, bool force, bool b
         return false;
     }
 
+    if (newEnv->objectName() == "Python")
+        d_pythonEnv = newEnv;
+
     // notify everyone who might be interested
     ScriptingChangeEvent sce(newEnv);
     QApplication::sendEvent(this, &sce);
@@ -4770,6 +4773,29 @@ bool ApplicationWindow::setScriptingLang(const QString &lang, bool force, bool b
     QApplication::restoreOverrideCursor();
 
     return true;
+}
+
+ScriptingEnv *ApplicationWindow::pythonEnv()
+{
+    if (scriptEnv->objectName() == "Python")
+        return scriptEnv;
+    if (d_pythonEnv)
+        return d_pythonEnv;
+
+    QApplication::setOverrideCursor(QCursor(Qt::WaitCursor)); // the first start takes a moment
+    ScriptingEnv *env = ScriptingLangManager::newEnv("Python", this);
+    if (env) {
+        connect(env, SIGNAL(error(const QString &, const QString &, int)), this,
+                SLOT(scriptError(const QString &, const QString &, int)));
+        connect(env, SIGNAL(print(const QString &)), this, SLOT(scriptPrint(const QString &)));
+        if (!env->initialize()) {
+            delete env;
+            env = nullptr;
+        }
+    }
+    QApplication::restoreOverrideCursor();
+    d_pythonEnv = env;
+    return env;
 }
 
 void ApplicationWindow::showScriptingLangDialog()

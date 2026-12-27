@@ -108,6 +108,12 @@ private:
     void applyLook();
     void applyTheme();
     void setupLexer();
+    bool isPythonEnv() const;
+    //! Another language for the code of the note
+    void useEnv(ScriptingEnv *env);
+    //! "x.py" runs with Python, other notes with the language of the program. Python is started when
+    //! it is needed; false (and a message below the line \a last) if there is none
+    bool chooseEnv(int last);
     // positions are bytes of the UTF-8 text, as in Scintilla
     int lineStart(int line) const;
     int lineEnd(int line) const;

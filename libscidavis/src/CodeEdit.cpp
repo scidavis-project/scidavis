@@ -3,6 +3,7 @@
     Project              : SciDAVis
     Description          : The code editor of notes / scripts (QScintilla)
  ***************************************************************************/
+#include "ApplicationWindow.h"
 #include "CodeEdit.h"
 #include "Notebook.h"
 #include "ScriptEdit.h" // keeps the font of both kinds of editors
@@ -147,18 +148,54 @@ void CodeEdit::setAutoexecTint(bool on)
 void CodeEdit::customEvent(QEvent *e)
 {
     if (e->type() == SCRIPTING_CHANGE_EVENT) {
-        scriptingChangeEvent((ScriptingChangeEvent *)e);
-        setupLexer();
-        applyLook();
-        QObject *ctx = myScript ? const_cast<QObject *>(myScript->context()) : parent();
-        if (myScript)
-            myScript->release();
-        myScript = scriptEnv->newScript("", ctx ? ctx : static_cast<QObject *>(this), objectName());
-        myScript->setParent(this);
-        connect(myScript, SIGNAL(error(const QString &, const QString &, int)), this,
-                SLOT(insertErrorMsg(const QString &)));
-        connect(myScript, SIGNAL(print(const QString &)), this, SLOT(scriptPrint(const QString &)));
+        ScriptingEnv *env = ((ScriptingChangeEvent *)e)->scriptingEnv();
+        // a Python script stays with its Python when the tables get another language
+        if (d_kind == Python && isPythonEnv() && env->objectName() != "Python")
+            return;
+        useEnv(env);
     }
+}
+
+bool CodeEdit::isPythonEnv() const
+{
+    return scriptEnv->objectName().compare("Python", Qt::CaseInsensitive) == 0;
+}
+
+void CodeEdit::useEnv(ScriptingEnv *env)
+{
+    ScriptingChangeEvent change(env);
+    scriptingChangeEvent(&change);
+    setupLexer();
+    applyLook();
+    QObject *ctx = myScript ? const_cast<QObject *>(myScript->context()) : parent();
+    if (myScript)
+        myScript->release();
+    myScript = scriptEnv->newScript("", ctx ? ctx : static_cast<QObject *>(this), objectName());
+    myScript->setParent(this);
+    connect(myScript, SIGNAL(error(const QString &, const QString &, int)), this,
+            SLOT(insertErrorMsg(const QString &)));
+    connect(myScript, SIGNAL(print(const QString &)), this, SLOT(scriptPrint(const QString &)));
+}
+
+bool CodeEdit::chooseEnv(int last)
+{
+    ApplicationWindow *app = scriptEnv->application();
+    if (!app)
+        return true;
+    ScriptingEnv *env = d_kind == Python ? app->pythonEnv() : app->currentEnv();
+    if (!env) {
+        const bool changing = d_changing;
+        d_changing = true;
+        d_print_pos = lineEnd(last);
+        insertAtPrint("\n");
+        insertErrorMsg(tr("Scripting language \"%1\" failed to initialize.").arg("Python"));
+        d_changing = changing;
+        d_error = false;
+        return false;
+    }
+    if (env != scriptEnv)
+        useEnv(env);
+    return true;
 }
 
 void CodeEdit::changeEvent(QEvent *e)
@@ -172,7 +209,7 @@ void CodeEdit::changeEvent(QEvent *e)
 void CodeEdit::setupLexer()
 {
     const bool python = (d_kind == Python)
-            || (d_kind == Plain && scriptEnv->objectName().compare("Python", Qt::CaseInsensitive) == 0);
+            || (d_kind == Plain && isPythonEnv());
     if (python) {
         if (!qobject_cast<QsciLexerPython *>(lexer())) {
             auto *lx = new QsciLexerPython(this);
@@ -411,6 +448,8 @@ void CodeEdit::runLines(int first, int last, bool cell)
         runInConsole(first, last);
         return;
     }
+    if (!chooseEnv(last))
+        return;
     d_cell_run = cell;
     d_line_start = true;
     myScript->setName(QString("<%1:%2>").arg(objectName()).arg(first + 1));
@@ -582,6 +621,8 @@ bool CodeEdit::executeAll()
         runInConsole(0, last);
         return true;
     }
+    if (!chooseEnv(lines() - 1))
+        return false;
     d_cell_run = false;
     d_error = false;
     d_needs_newline = true;
@@ -607,6 +648,8 @@ void CodeEdit::evaluate()
         runInConsole(first, last);
         return;
     }
+    if (!chooseEnv(last))
+        return;
     myScript->setName(QString("<%1:%2>").arg(objectName()).arg(first + 1));
     myScript->setCode(textOfLines(first, last));
     d_changing = true;
@@ -875,7 +918,7 @@ void CodeEdit::contextMenuEvent(QContextMenuEvent *e)
     act(menu, tr("&Export"), [this]() { exportASCII(); });
 
     // the math functions of the scripting language: for muParser notes, not for Python code
-    const bool pythonCode = (d_kind == Python) || scriptEnv->objectName().compare("Python", Qt::CaseInsensitive) == 0;
+    const bool pythonCode = (d_kind == Python) || isPythonEnv();
     if (code && !pythonCode) {
         qDeleteAll(functionsMenu->findChildren<QMenu *>(Qt::FindDirectChildrenOnly)); // clear() keeps them
         functionsMenu->clear();
