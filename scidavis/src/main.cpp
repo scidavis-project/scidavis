@@ -202,8 +202,16 @@ int main(int argc, char **argv)
         }
 #endif
         mw->parseCommandLineArguments(args);
-        if (CrashHandler::enabled()) // the report of a crash in the last run, once the window is up
-            QTimer::singleShot(1500, mw, [mw]() { CrashHandler::offerLastReport(mw); });
+        // The report of a crash in the last run, once the window is up. Not for mw: it is gone when a
+        // project was given, that opens in a window of its own. A script must not wait for an answer.
+        if (CrashHandler::enabled() && !args.contains("-x") && !args.contains("--execute"))
+            QTimer::singleShot(1500, qApp, []() {
+                for (QWidget *w : QApplication::topLevelWidgets())
+                    if (qobject_cast<ApplicationWindow *>(w) && w->isVisible()) {
+                        CrashHandler::offerLastReport(w);
+                        break;
+                    }
+            });
         if (args.isEmpty())
         {
             QTimer::singleShot(0, mw, SLOT(openLastProject()));

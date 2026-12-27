@@ -5,7 +5,7 @@
 cd "$(dirname "$0")/../.." || exit 1
 ROOT=$PWD; B=$ROOT/build-cov; RUN=$B/run
 [ -f "$B/CMakeCache.txt" ] || cmake -S . -B build-cov -G 'MinGW Makefiles' -DCMAKE_BUILD_TYPE=None \
-    -DCMAKE_CXX_FLAGS="-O1 --coverage -fprofile-update=atomic" -DCMAKE_C_FLAGS="-O1" -DCMAKE_EXE_LINKER_FLAGS="--coverage" \
+    -DCMAKE_CXX_FLAGS="-O1 --coverage -fprofile-update=atomic -DSCIDAVIS_COVERAGE" -DCMAKE_C_FLAGS="-O1" -DCMAKE_EXE_LINKER_FLAGS="--coverage" \
     -DORIGIN_IMPORT=ON -DSEARCH_FOR_UPDATES=ON -DDOWNLOAD_LINKS=OFF -DSCRIPTING_PYTHON=ON > "$B.log" 2>&1 || { tail "$B.log"; exit 1; }
 cmake --build build-cov --target scidavis -j6 > "$B/build.log" 2>&1 || { grep -E " error|Error " "$B/build.log" | head; exit 1; }
 [ "$1" = build ] && exit 0

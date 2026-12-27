@@ -5899,7 +5899,8 @@ void ApplicationWindow::saveSettings()
     settings.setValue("/EditorLineNumbers", CodeEdit::lineNumbersOn());
     settings.setValue("/EditorWhitespace", CodeEdit::whitespaceOn());
     settings.setValue("/EditorWrap", CodeEdit::wrapOn());
-    settings.setValue("/CrashReports", CrashHandler::enabled()); // backtrace on a crash, see CrashHandler.h
+    // CrashHandler::enabled() reads another key inside of this group and would switch the reports on again
+    settings.setValue("/CrashReports", settings.value("/CrashReports", true).toBool());
     settings.setValue("/ShowWindowsPolicy", show_windows_policy);
     settings.setValue("/RecentProjects", recentProjects);
     settings.setValue("/RecentDataFiles", recentDataFiles);

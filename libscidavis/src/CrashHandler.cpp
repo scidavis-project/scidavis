@@ -41,6 +41,10 @@
 #include <exception>
 #endif
 
+#ifdef SCIDAVIS_COVERAGE
+extern "C" void __gcov_dump(void);
+#endif
+
 namespace CrashHandler {
 
 bool enabled()
@@ -165,6 +169,13 @@ void writeReport(CONTEXT *ctx, DWORD code, void *where, EXCEPTION_POINTERS *ep)
             sf.AddrStack.Offset = ctx->Rsp;
             sf.AddrPC.Mode = sf.AddrFrame.Mode = sf.AddrStack.Mode = AddrModeFlat;
             CONTEXT c = *ctx;
+            if (!sf.AddrPC.Offset && !IsBadReadPtr((void *)(uintptr_t)c.Rsp, 8)) {
+                // a call of a null pointer: the way back is on the top of the stack
+                c.Rip = *(DWORD64 *)(uintptr_t)c.Rsp;
+                c.Rsp += 8;
+                sf.AddrPC.Offset = c.Rip;
+                sf.AddrStack.Offset = c.Rsp;
+            }
             for (int i = 0; i < 64; ++i) {
                 if (!StackWalk64_(IMAGE_FILE_MACHINE_AMD64, proc, GetCurrentThread(), &sf, &c,
                                   nullptr, (PVOID)FuncTable_, (PVOID)ModBase_, nullptr))
@@ -212,6 +223,9 @@ void writeReport(CONTEXT *ctx, DWORD code, void *where, EXCEPTION_POINTERS *ep)
     } else if (d != INVALID_HANDLE_VALUE) {
         CloseHandle(d);
     }
+#ifdef SCIDAVIS_COVERAGE // tests/coverage: a program that dies here writes no counters
+    __gcov_dump();
+#endif
 }
 
 LONG WINAPI unhandledFilter(EXCEPTION_POINTERS *ep)
