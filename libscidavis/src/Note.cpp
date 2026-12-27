@@ -33,6 +33,7 @@
 #include "Note.h"
 #include "CodeEdit.h"
 #include "FindBar.h"
+#include "OutputPanel.h"
 
 #include <QDateTime>
 #include <QLayout>
@@ -41,6 +42,7 @@
 #include <QPainter>
 #include <QPaintDevice>
 #include <QVBoxLayout>
+#include <QSplitter>
 #include <QToolBar>
 #include <QToolButton>
 #include <QActionGroup>
@@ -106,7 +108,17 @@ void Note::init(ScriptingEnv *env)
     retranslateBar();
     bar->setVisible(te->kind() != CodeEdit::Markdown);
     lay->addWidget(bar);
-    lay->addWidget(te);
+    auto *split = new QSplitter(Qt::Vertical, box);
+    split->setChildrenCollapsible(false);
+    split->addWidget(te);
+    d_output = new OutputPanel(te, split);
+    split->addWidget(d_output);
+    split->setStretchFactor(0, 3);
+    split->setStretchFactor(1, 1);
+    split->setSizes({ 300, 120 });
+    connect(te, &CodeEdit::outputCleared, d_output, &OutputPanel::clear);
+    connect(te, &CodeEdit::outputText, d_output, &OutputPanel::append);
+    lay->addWidget(split, 1);
     d_find_bar = new FindBar(te, box);
     lay->addWidget(d_find_bar);
     te->installEventFilter(this);
@@ -168,6 +180,8 @@ void Note::setNoteName(const QString &n)
     te->setObjectName(n);
     if (d_run_bar)
         d_run_bar->setVisible(te->kind() != CodeEdit::Markdown);
+    if (d_output && !te->outputApart())
+        d_output->hide();
 }
 
 void Note::retranslateBar()

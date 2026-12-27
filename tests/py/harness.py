@@ -89,6 +89,53 @@ def set_formula(t, col, expr):
     t.findChild(QtWidgets.QPushButton, "set_formula_button").click()
 
 
+def output(n):
+    """The page under the code of a note x.py; None while it is hidden."""
+    from PyQt6 import QtWidgets
+    p = n.findChild(QtWidgets.QWidget, "outputPanel")
+    return None if p.isHidden() else p.findChild(QtWidgets.QPlainTextEdit, "noteOutput").toPlainText()
+
+
+def _output_box(n):
+    from PyQt6 import QtWidgets
+    return n.findChild(QtWidgets.QPlainTextEdit, "noteOutput")
+
+
+def error_lines(n):
+    """The numbers of the output lines that lead to a line of the code: they are underlined."""
+    from PyQt6 import QtGui
+    found, b = [], _output_box(n).document().begin()
+    while b.isValid():
+        c = QtGui.QTextCursor(b)
+        c.movePosition(QtGui.QTextCursor.MoveOperation.NextCharacter)
+        if b.length() > 1 and c.charFormat().fontUnderline():
+            found.append(b.blockNumber())
+        b = b.next()
+    return found
+
+
+def click_line(n, number):
+    """A click with the mouse on a line of the output."""
+    from PyQt6 import QtCore, QtGui, QtTest
+    t = _output_box(n)
+    QtTest.QTest.qWait(30)                                  # it may have been shown just now
+    c = QtGui.QTextCursor(t.document().findBlockByNumber(number))
+    t.setTextCursor(c)
+    t.ensureCursorVisible()
+    QtTest.QTest.mouseClick(t.viewport(), QtCore.Qt.MouseButton.LeftButton, QtCore.Qt.KeyboardModifier.NoModifier, t.cursorRect(c).center() + QtCore.QPoint(3, 0))
+
+
+def cursor_line(n):
+    """The line of the code with the cursor, from 0: a letter typed there tells it (and is taken back)."""
+    from PyQt6 import QtTest, QtWidgets
+    e = [c for c in n.findChildren(QtWidgets.QWidget) if c.metaObject().className() == "CodeEdit"][0]
+    before = n.text().split("\n")
+    QtTest.QTest.keyClicks(e, "~")
+    after = n.text().split("\n")
+    n.setText("\n".join(before))
+    return [i for i, (a, b) in enumerate(zip(before, after)) if a != b][0]
+
+
 def column(t, c):
     return [t.cell(c, r + 1) for r in range(t.numRows())]
 

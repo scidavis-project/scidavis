@@ -44,6 +44,9 @@ public:
     //! The name of the note (the extension decides the kind)
     void setNoteName(const QString &name);
     Kind kind() const { return d_kind; }
+    //! A Python script stays pure code: what it prints goes to outputText(). In other notes the results
+    //! are written below the lines, as "#> ..."
+    bool outputApart() const { return d_kind == Python; }
     //! A tint of the background that tells an auto-executing note
     void setAutoexecTint(bool on);
 
@@ -91,6 +94,10 @@ signals:
     //! Code that the kernel of the console should run for the note; answered with consoleOutput()
     void consoleRunRequested(int id, const QString &code);
     void consoleRunsChanged(int count);
+    //! The whole note is run again
+    void outputCleared();
+    //! \a firstLine: where the code of this run begins (from 0)
+    void outputText(const QString &text, bool error, int firstLine);
     //! Show the find bar (the note has it), with the replace row or without.
     void findRequested(bool replace);
 
@@ -137,6 +144,8 @@ private:
         QList<int> markers; //!< handles of the markers at its lines
         bool lineStart = true;
         int lines = 0;
+        bool apart = false; //!< the output does not go into the text
+        int first = 0; //!< the first line of the code
     };
     QList<ConsoleRun> d_runs;
     bool d_in_console = false;
@@ -147,6 +156,7 @@ private:
     bool d_needs_newline = false;
     bool d_autoexec_tint = false;
     bool d_changing = false;
+    int d_first_line = 0; //!< of the code that is run
     int d_print_pos = 0; //!< where output of a run is inserted (bytes)
     Script *myScript = nullptr;
     QMenu *functionsMenu = nullptr;

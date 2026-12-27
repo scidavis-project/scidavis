@@ -16114,4 +16114,39 @@ floating point values
         <translation>Цей файл не є блокнотом Jupyter або пошкоджений.</translation>
     </message>
 </context>
+<context>
+    <name>OutputPanel</name>
+    <message>
+        <source>Output</source>
+        <translation>Вивід</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Очистити</translation>
+    </message>
+    <message>
+        <source>Save...</source>
+        <translation>Зберегти...</translation>
+    </message>
+    <message>
+        <source>Save the output as a text file</source>
+        <translation>Зберегти вивід у текстовий файл</translation>
+    </message>
+    <message>
+        <source>Close; the next output opens it again</source>
+        <translation>Закрити; наступний вивід відкриє знову</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Текст</translation>
+    </message>
+    <message>
+        <source>File Save Error</source>
+        <translation>Помилка збереження файлу</translation>
+    </message>
+    <message>
+        <source>Could not write to file: %1</source>
+        <translation>Не вдалося записати у файл: %1</translation>
+    </message>
+</context>
 </TS>

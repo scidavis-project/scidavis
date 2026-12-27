@@ -1568,7 +1568,15 @@ g = plot(t, "Table1_3", 2)
 	     current line or the selection, <keycap>Ctrl+Shift+J</keycap> the whole
 	     note, <keycap>Ctrl+Enter</keycap> evaluates an expression.</para>
 
-	     <para>The text that a cell prints is written into the note, below
+	     <para>In a note with a name like <literal>x.py</literal> the output
+	     and the errors appear in a page under the code; the code itself is not
+	     changed. <keycap>Ctrl+Shift+J</keycap> clears the page first; a click
+	     on an underlined line of an error goes to that line of the code.
+	     The page is not saved with the project, its button
+	     <command>Save...</command> writes it to a text file.</para>
+
+	     <para>In a note without <literal>.py</literal> the text that a cell
+	     prints is written into the note, below
 	     the cell, as comment lines that start with <literal>#&gt;</literal>
 	     (errors as well). A cell that ran without an error is shaded green,
 	     one that failed red. When the cell is run again, its old

@@ -187,7 +187,8 @@ bool CodeEdit::chooseEnv(int last)
         const bool changing = d_changing;
         d_changing = true;
         d_print_pos = lineEnd(last);
-        insertAtPrint("\n");
+        if (!outputApart())
+            insertAtPrint("\n");
         insertErrorMsg(tr("Scripting language \"%1\" failed to initialize.").arg("Python"));
         d_changing = changing;
         d_error = false;
@@ -378,6 +379,8 @@ void CodeEdit::cellLines(int line, int *first, int *last, int *next) const
 
 void CodeEdit::clearCellOutput(int first, int last)
 {
+    if (outputApart())
+        return;
     beginUndoAction();
     for (int n = last; n >= first; --n) {
         if (n < 0 || n >= lines() || !text(n).startsWith("#>"))
@@ -454,10 +457,12 @@ void CodeEdit::runLines(int first, int last, bool cell)
     d_line_start = true;
     myScript->setName(QString("<%1:%2>").arg(objectName()).arg(first + 1));
     myScript->setCode(textOfLines(first, last));
+    d_first_line = first;
     d_changing = true; // the lines we write are not "edits" of the code
     beginUndoAction();
     d_print_pos = lineEnd(last);
-    insertAtPrint("\n");
+    if (!outputApart())
+        insertAtPrint("\n");
     myScript->exec();
     endUndoAction();
     d_changing = false;
@@ -479,7 +484,7 @@ void CodeEdit::runInConsole(int first, int last)
         return;
     // the output of the previous run stands right below the code
     int old = last;
-    while (old + 1 < lines() && text(old + 1).startsWith("#>"))
+    while (!outputApart() && old + 1 < lines() && text(old + 1).startsWith("#>"))
         ++old;
     d_changing = true;
     if (old > last)
@@ -490,6 +495,8 @@ void CodeEdit::runInConsole(int first, int last)
     ConsoleRun r;
     r.id = ++count;
     r.pos = lineEnd(last);
+    r.apart = outputApart();
+    r.first = first;
     for (int n = first; n <= last; ++n) {
         markerDelete(n, d_marker_ok);
         markerDelete(n, d_marker_err);
@@ -511,6 +518,21 @@ void CodeEdit::consoleOutput(int id, const QString &text)
         if (r.id != id)
             continue;
         QString s;
+        if (r.apart) {
+            for (const QChar c : text) {
+                if (r.lines > maxOutputLines)
+                    break;
+                if (!c.isNull())
+                    s += c;
+                if (c == '\n' && ++r.lines > maxOutputLines - 1) {
+                    r.lines = maxOutputLines + 1;
+                    s += "...";
+                }
+            }
+            if (!s.isEmpty())
+                emit e->outputText(s, false, r.first);
+            return;
+        }
         for (const QChar c : text) {
             if (r.lines > maxOutputLines)
                 break;
@@ -618,6 +640,8 @@ bool CodeEdit::executeAll()
         int last = lines() - 1;
         while (last > 0 && (text(last).trimmed().isEmpty() || text(last).startsWith("#>")))
             --last;
+        if (outputApart() && d_runs.isEmpty())
+            emit outputCleared();
         runInConsole(0, last);
         return true;
     }
@@ -625,7 +649,10 @@ bool CodeEdit::executeAll()
         return false;
     d_cell_run = false;
     d_error = false;
-    d_needs_newline = true;
+    d_first_line = 0;
+    if (outputApart())
+        emit outputCleared();
+    d_needs_newline = !outputApart();
     myScript->setName(QString("<%1>").arg(objectName()));
     myScript->setCode(text());
     d_changing = true;
@@ -654,15 +681,22 @@ void CodeEdit::evaluate()
     myScript->setCode(textOfLines(first, last));
     d_changing = true;
     beginUndoAction();
+    d_first_line = first;
     d_print_pos = lineEnd(last);
-    insertAtPrint("\n");
+    if (!outputApart())
+        insertAtPrint("\n");
     const QVariant res = myScript->eval();
     if (res.isValid() && !res.isNull() && res.canConvert<QString>()) {
         QString strVal = res.toString();
-        strVal.replace("\n", "\n#> ");
-        insertAtPrint("\n");
-        if (!strVal.isEmpty())
-            insertAtPrint("#> " + strVal + "\n");
+        if (outputApart()) {
+            if (!strVal.isEmpty())
+                emit outputText(strVal + "\n", false, first);
+        } else {
+            strVal.replace("\n", "\n#> ");
+            insertAtPrint("\n");
+            if (!strVal.isEmpty())
+                insertAtPrint("#> " + strVal + "\n");
+        }
     }
     endUndoAction();
     d_changing = false;
@@ -672,6 +706,11 @@ void CodeEdit::evaluate()
 
 void CodeEdit::insertErrorMsg(const QString &message)
 {
+    if (outputApart()) {
+        emit outputText(message.endsWith('\n') ? message : message + "\n", true, d_first_line);
+        d_error = true;
+        return;
+    }
     if (d_needs_newline) {
         insertAtPrint("\n");
         d_needs_newline = false;
@@ -686,6 +725,10 @@ void CodeEdit::insertErrorMsg(const QString &message)
 
 void CodeEdit::scriptPrint(const QString &text)
 {
+    if (outputApart()) {
+        emit outputText(text, false, d_first_line);
+        return;
+    }
     if (d_needs_newline && !text.isEmpty()) {
         insertAtPrint("\n");
         d_needs_newline = false;
@@ -868,7 +911,10 @@ void CodeEdit::contextMenuEvent(QContextMenuEvent *e)
         act(menu, tr("&Evaluate Expression") + "\tCtrl+Return", [this]() { evaluate(); });
         act(menu, tr("Run &Cell") + "\tAlt+Return", [this]() { executeCell(); });
         act(menu, tr("Run Cell and &Advance") + "\tShift+Return", [this]() { executeCellAndAdvance(); });
-        if (auto *note = qobject_cast<Note *>(parent() ? parent()->parent() : nullptr)) {
+        QObject *owner = parent(); // the note is some layers above
+        while (owner && !qobject_cast<Note *>(owner))
+            owner = owner->parent();
+        if (auto *note = qobject_cast<Note *>(owner)) {
             if (note->consoleAvailable())
                 act(menu, tr("Send to &IPython Console") + "\tCtrl+Alt+Return", [this]() { sendToIPython(); });
             QAction *a = menu.addAction(tr("Auto&exec"));

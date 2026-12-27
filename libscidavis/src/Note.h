@@ -32,6 +32,7 @@
 #include "MyWidget.h"
 #include "CodeEdit.h"
 
+class OutputPanel;
 class FindBar;
 class QToolBar;
 class QAction;
@@ -93,6 +94,7 @@ private:
     void retranslateBar();
     CodeEdit *te = nullptr;
     FindBar *d_find_bar = nullptr;
+    OutputPanel *d_output = nullptr;
     QToolBar *d_run_bar = nullptr;
     QAction *d_act_run = nullptr;
     QAction *d_act_run_all = nullptr;
