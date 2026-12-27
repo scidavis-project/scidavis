@@ -267,11 +267,8 @@ void CurvesDialog::init()
         boxShowCurrentFolder->setChecked(currentFolderOnly);
         showCurrentFolder(currentFolderOnly);
 
-        QStringList matrices = app->matrixNames();
-        if (!matrices.isEmpty()) {
+        if (!app->matrixNames().isEmpty())
             boxMatrixStyle->show();
-            available->addItems(matrices);
-        }
 
         int style = app->defaultCurveStyle;
         if (style == Graph::Line)
@@ -398,16 +395,13 @@ bool CurvesDialog::addCurve(const QString &name)
 
 void CurvesDialog::removeCurves()
 {
-    QList<QListWidgetItem *> lst = contents->selectedItems();
-    for (int i = 0; i < lst.size(); ++i) {
-        QListWidgetItem *it = lst.at(i);
-        QString s = it->text();
-        if (boxShowRange->isChecked()) {
-            QStringList lst = s.split("[");
-            s = lst[0];
-        }
-        d_graph->removeCurve(s);
-    }
+    // the curves themselves: a name can be there twice, and error bars go together with their curve
+    QList<QwtPlotItem *> chosen;
+    for (QListWidgetItem *it : contents->selectedItems())
+        chosen << d_graph->plotItem(contents->row(it));
+    for (QwtPlotItem *item : chosen)
+        if (item)
+            d_graph->removeCurve(d_graph->plotItemIndex(item));
 
     showCurveRange(boxShowRange->isChecked());
     d_graph->updatePlot();
@@ -505,8 +499,10 @@ void CurvesDialog::showCurrentFolder(bool currentFolder)
     if (currentFolder) {
         Folder *f = app->currentFolder();
         if (f) {
-            QStringList columns;
+            QStringList columns, matrices;
             foreach (QWidget *w, f->windowsList()) {
+                if (w->inherits("Matrix"))
+                    matrices << ((Matrix *)w)->name();
                 if (!w->inherits("Table"))
                     continue;
 
@@ -516,10 +512,10 @@ void CurvesDialog::showCurrentFolder(bool currentFolder)
                         columns << QString(t->name()) + "_" + t->colLabel(i);
                 }
             }
-            available->addItems(columns);
+            available->addItems(columns + matrices);
         }
     } else
-        available->addItems(app->columnsList(SciDAVis::Y));
+        available->addItems(app->columnsList(SciDAVis::Y) + app->matrixNames());
 }
 
 void CurvesDialog::closeEvent(QCloseEvent *e)

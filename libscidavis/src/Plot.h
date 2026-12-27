@@ -59,6 +59,8 @@ public:
     QList<QwtPlotItem *> curvesList() { return d_curves.values(); };
 
     int insertCurve(QwtPlotItem *c);
+    //! Another curve in the place of this one: the lists of curves are in the order of the keys.
+    void replaceCurve(int key, QwtPlotItem *c);
     void removeCurve(int index);
 
     int closestCurve(int xpos, int ypos, int &dist, int &point);

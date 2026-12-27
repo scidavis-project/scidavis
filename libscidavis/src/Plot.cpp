@@ -461,6 +461,15 @@ int Plot::insertCurve(QwtPlotItem *c)
     return curve_key;
 }
 
+void Plot::replaceCurve(int key, QwtPlotItem *c)
+{
+    removeCurve(key);
+    const int last = curve_key;
+    curve_key = key - 1;
+    insertCurve(c);
+    curve_key = last;
+}
+
 void Plot::removeCurve(int index)
 {
     QwtPlotItem *c = d_curves.take(index);

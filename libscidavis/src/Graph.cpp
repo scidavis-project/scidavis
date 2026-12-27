@@ -2906,8 +2906,7 @@ void Graph::setCurveType(int curve_index, CurveType type, bool update)
         if (int i = d_fit_curves.indexOf(old_curve); i >= 0)
             d_fit_curves.replace(i, new_curve);
 
-        d_plot->removeCurve(c_keys[curve_index]);
-        c_keys[curve_index] = d_plot->insertCurve(new_curve);
+        d_plot->replaceCurve(c_keys[curve_index], new_curve);
         new_curve->loadData();
         for (DataCurve *e : errors) // they stay, with the new curve
             if (auto *er = dynamic_cast<QwtErrorPlotCurve *>(e))

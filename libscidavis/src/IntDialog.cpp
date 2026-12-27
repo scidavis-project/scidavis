@@ -114,11 +114,11 @@ void IntDialog::accept()
     // Check the Xmin
     QString from = boxStart->text().toLower();
     if (from == "min") {
+        start = minx;
         boxStart->setText(QString::number(minx, 'g', QLocale::FloatingPointShortest));
-        return;
     } else if (from == "max") {
+        start = maxx;
         boxStart->setText(QString::number(maxx, 'g', QLocale::FloatingPointShortest));
-        return;
     } else {
         try {
             MyParser parser;
@@ -155,11 +155,11 @@ void IntDialog::accept()
     // Check Xmax
     QString end = boxEnd->text().toLower();
     if (end == "min") {
+        stop = minx;
         boxEnd->setText(QString::number(minx, 'g', QLocale::FloatingPointShortest));
-        return;
     } else if (end == "max") {
+        stop = maxx;
         boxEnd->setText(QString::number(maxx, 'g', QLocale::FloatingPointShortest));
-        return;
     } else {
         try {
             MyParser parser;
@@ -174,6 +174,7 @@ void IntDialog::accept()
                 boxEnd->setFocus();
                 return;
                 */
+                stop = maxx;
                 boxEnd->setText(QString::number(maxx, 'g', QLocale::FloatingPointShortest));
             }
             if (stop < minx) {
@@ -195,7 +196,7 @@ void IntDialog::accept()
     }
 
     Integration *i = new Integration((ApplicationWindow *)this->parent(), graph, curveName,
-                                     boxStart->text().toDouble(), boxEnd->text().toDouble());
+                                     start, stop); // the text can be an expression
     i->setMethod((Integration::InterpolationMethod)boxMethod->currentIndex());
     i->run();
     delete i;
