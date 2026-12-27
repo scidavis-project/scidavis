@@ -69,6 +69,10 @@ class MultiLayer : public MyWidget
     Q_OBJECT
 
 public:
+    //! Another style of the program has frames of another width: between these two calls the layers keep
+    //! their size, then the window is made larger or smaller by the difference.
+    QSize holdLayers();
+    void releaseLayers(const QSize &size);
     MultiLayer(const QString &label, QWidget *parent = 0, const QString name = QString(),
                Qt::WindowFlags f = Qt::Widget);
     ~MultiLayer() override;
@@ -228,6 +232,7 @@ private:
     void resizeLayers(const QResizeEvent *re);
     void resizeLayers(const QSize &size, const QSize &oldSize, bool scaleFonts,
                       bool modified = true);
+    bool d_hold_layers = false;
     QSize lastSize; // workaround for resize layers after hide/minimize
 
     Graph *active_graph;

@@ -342,6 +342,8 @@ class _Side(QtWidgets.QWidget):
 		split = self.parentWidget()
 		if isinstance(split, QtWidgets.QSplitter):
 			width = self.sizeHint().width()
+			if self.is_open and self.width_open == self.WIDTH:  # not chosen by the user: the console keeps the larger part
+				width = max(150, min(width, split.width() // 2 - 10))
 			split.setSizes([max(split.width() - split.handleWidth() - width, 1), width])
 		if save:
 			_settings().setValue("/General/HelperPanel", self.is_open)

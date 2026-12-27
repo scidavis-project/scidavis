@@ -25,6 +25,16 @@ def contrast(img, r):
     return max((max(v, back) + .05) / (min(v, back) + .05) for v in map(light, n))
 
 
+def colours(img):
+    """The colours of at least one pixel in 50."""
+    n = {}
+    for y in range(img.height()):
+        for x in range(img.width()):
+            c = img.pixel(x, y) & 0xffffff
+            n[c] = n.get(c, 0) + 1
+    return sorted(c for c in n if n[c] * 50 > img.width() * img.height())
+
+
 def text_of(w):
     if isinstance(w, (W.QLabel, W.QCheckBox, W.QRadioButton, W.QPushButton, W.QLineEdit, W.QAbstractSpinBox)):
         return w.text()
@@ -48,7 +58,8 @@ def unreadable(d):
         if part.width() > 250:                                  # the text of a button too, of a field at its left end
             part = QtCore.QRect(part.center().x() - 125 if isinstance(w, W.QPushButton) else part.x(), part.y(), 250, part.height())
         if part.height() > 60:                                  # the text of a label stands in the middle
-            part = QtCore.QRect(part.x(), part.center().y() - 20, part.width(), 40)
+            rows = isinstance(w, W.QHeaderView) and w.orientation() == QtCore.Qt.Orientation.Vertical
+            part = QtCore.QRect(part.x(), part.y() if rows else part.center().y() - 20, part.width(), 40)
         n += 1
         c = contrast(img, pixels(part))
         if c < (4.5 if w.isEnabled() else 2.2):
@@ -143,7 +154,34 @@ def tests():
             new.setdefault((img.width(), img.height()), {})[name] = img
             x.confirmClose(False); x.close(); Q.qWait(20)
         both = [v for v in new.values() if len(v) == 2]
-        check("a new graph too", both and all(v["dark"] == v["light"] for v in both), list(new))
+        if both:
+            check("a new graph too", all(v["dark"] == v["light"] for v in both), list(new))
+        else:                                                   # frames of another width (Windows 11): other sizes, the same colours
+            one = {k: colours(img) for v in new.values() for k, img in v.items()}
+            check("a new graph too, by its colours", one["dark"] == one["light"], one)
+
+    @case
+    def frames_of_the_styles():
+        """Frames of another width must not change the graphs, and the size of their texts, for ever."""
+        call("applyTabbedWindows", QtCore.Q_ARG(bool, False)); Q.qWait(30)
+        style = W.QApplication.style().objectName()
+        g.showNormal(); g.resize(640, 480); activate(g); Q.qWait(50)
+
+        def now():
+            M.rootFolder().save(proj)
+            return [l for l in open(proj, encoding="utf-8").read().splitlines() if l.startswith(("ggeometry", "ScaleFont", "PlotTitle"))]
+        first, big = now(), None
+        for name in ("Fusion", "Windows", "windowsvista", "Fusion", "Windows"):
+            call("changeAppStyle", QtCore.Q_ARG(str, name)); Q.qWait(50)
+            got = now()
+            check(name + ": the graph keeps its size and its texts", got == first, [x for x in zip(got, first) if x[0] != x[1]][:3])
+            check(name + ": and fills its window", g.activeLayer().parentWidget().rect().contains(g.activeLayer().geometry()), (g.activeLayer().parentWidget().size(), g.activeLayer().geometry()))
+        g.showMaximized(); Q.qWait(50)
+        for name in ("Fusion", "Windows"):
+            call("changeAppStyle", QtCore.Q_ARG(str, name)); Q.qWait(50)
+            check(name + ": a maximized graph stays inside of its window", g.activeLayer().parentWidget().rect().contains(g.activeLayer().geometry()), (g.activeLayer().parentWidget().size(), g.activeLayer().geometry()))
+        g.showNormal()
+        call("changeAppStyle", QtCore.Q_ARG(str, style)); Q.qWait(50)
         call("applyTabbedWindows", QtCore.Q_ARG(bool, True)); Q.qWait(30)
 
     @case
@@ -267,7 +305,7 @@ def tests():
                 activate(w); Q.qWait(40)
                 for b in M.app.findChildren(W.QToolButton):
                     if b.isVisible() and b.isEnabled() and not b.icon().isNull() and b.width() > 12:
-                        img = b.grab().toImage(); count += 1
+                        img = b.parentWidget().grab(b.geometry()).toImage(); count += 1     # with the bar under it
                         c = contrast(img, img.rect().adjusted(3, 3, -3, -3))
                         if c < 2.5:
                             faint.append((w.name(), b.toolTip() or b.text(), round(c, 1)))

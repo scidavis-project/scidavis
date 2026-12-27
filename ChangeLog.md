@@ -1,6 +1,12 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- Fixes: Plot Associations: with a function on the graph another curve was chosen and shown than the one asked for; error bars follow their curve to its new column, also in the list, and are no longer deleted with a curve they had been moved away from; histograms, pies and boxes show their one column; the space key works; tables and columns with alike names.
+- Fixes: moving a point of a function (or a histogram, a pie, a box) with the mouse closed the program; now a message tells why it cannot be moved.
+- Fixes: vectors are drawn from the numbers of the table, not from the rounded texts of its cells; the data reader names their rows.
+- Fixes: a click on the graph takes away the frame around the title of an axis.
+- Fixes: the report of a crash is also offered when the program is started with a project file; `CrashReports=false` in scidavis.ini is no longer switched on again; the report of a call of a null pointer shows the way back.
+- Fixes: another theme or style changes neither the size of the graphs nor the fonts of their axes; checked buttons of the tool bars can be seen in the style of Windows 11; the console opened for the first time gets the larger part beside the project explorer.
 - The project explorer is open at the first start of the program; who has closed it keeps it closed
 - Fixes: chosen cells of tables and matrices are blue in every style: the styles of Windows took the accent colour of the system, which can be nearly black, and without the focus a pale grey
 - Fixes: empty check boxes and radio buttons can be seen, on the dark theme too; the text of what cannot be used is less pale

@@ -1826,14 +1826,23 @@ static void styleToolBar(QToolBar *tb, bool dark)
         "QToolButton:hover { background: #3d4046; border-color: #5a5e66; }"
         "QToolButton:checked, QToolButton:pressed { background: #3f5f8f; border-color: #6d95cf; }"
         "QToolButton::menu-indicator { image: none; }");
+    // The style of Windows 11 fills a checked button with the accent colour of the system, which can be
+    // nearly black: the dark icon on it was not seen.
+    static const QString lightSheet = QStringLiteral(
+        "QToolButton { background: transparent; border: 1px solid transparent; border-radius: 3px; margin: 1px; }"
+        "QToolButton:hover { background: #e4e9f0; border-color: #c3ccd8; }"
+        "QToolButton:checked, QToolButton:pressed { background: #cfe0f5; border-color: #8fb4e3; }"
+        "QToolButton::menu-indicator { image: none; }");
+    const bool win11 = qApp->style()->objectName().compare("windows11", Qt::CaseInsensitive) == 0;
     // One style for all tool bars and for the whole life of the program. (Each bar had its own, deleted at a
     // change of the theme, while a widget inside could still point at it: a crash in setStyle().)
     static LightIconStyle *const light = new LightIconStyle(QStringLiteral("Fusion")); // as the dark theme
+    tb->setStyleSheet(QString()); // or the buttons keep the style from before under the new sheet
     if (dark)
         tb->setStyle(light);
     else
         tb->setStyle(nullptr);
-    tb->setStyleSheet(dark ? darkSheet : QString());
+    tb->setStyleSheet(dark ? darkSheet : win11 ? lightSheet : QString());
 }
 
 //! What a note is, told by its name: the explorer and the tab show it with its own icon.
@@ -3616,6 +3625,26 @@ void ApplicationWindow::setSaveSettings(bool autoSaving, int min)
         savingTimerId = 0;
 }
 
+namespace {
+//! The graphs keep their size (and with it the fonts of the axes) while the style is changed.
+struct KeepGraphSizes
+{
+    explicit KeepGraphSizes(const QList<MyWidget *> &windows)
+    {
+        for (MyWidget *w : windows)
+            if (auto *m = qobject_cast<MultiLayer *>(w))
+                graphs.append({ m, m->holdLayers() });
+    }
+    ~KeepGraphSizes()
+    {
+        for (const auto &g : graphs)
+            if (g.first)
+                g.first->releaseLayers(g.second);
+    }
+    QList<QPair<QPointer<MultiLayer>, QSize>> graphs;
+};
+}
+
 void ApplicationWindow::changeAppStyle(const QString &s)
 {
     // style keys are case insensitive
@@ -3627,6 +3656,7 @@ void ApplicationWindow::changeAppStyle(const QString &s)
         return;
     }
 
+    const KeepGraphSizes keep(windowsList());
     qApp->setStyle(s);
     appStyle = qApp->style()->objectName();
 
@@ -12364,6 +12394,7 @@ void ApplicationWindow::applyTabbedWindows(bool on)
 void ApplicationWindow::applyTheme()
 {
     const bool dark = (appTheme == 1);
+    const KeepGraphSizes keep(windowsList());
 
     // Qt 6 follows the Windows light/dark setting; the program's own theme choice wins
     QGuiApplication::styleHints()->setColorScheme(dark ? Qt::ColorScheme::Dark

@@ -110,12 +110,14 @@ class View:
         self._call("syncPluginItems")
 
     def _open_dock(self, box, floating):
+        first = False
         if not _alive(self.dock):
             self.dock = _Dock(self)
             self.dock.visibilityChanged.connect(lambda *_: self.sync())
             # the layout was restored before this dock existed; addDockWidget() forgets the saved place
             if not self.win.restoreDockWidget(self.dock):
                 self.win.addDockWidget(QtCore.Qt.DockWidgetArea.BottomDockWidgetArea, self.dock)
+                first = True
         dock = self.dock
         dock.setWidget(box)
         box.show()
@@ -127,6 +129,18 @@ class View:
             dock.move(c.x() - 450, c.y() - 300)
         dock.show()
         dock.raise_()
+        if first and not floating:
+            self._share_bottom()
+
+    def _share_bottom(self):
+        """The first time: the console gets the larger part beside the project explorer, not the rest."""
+        bottom = QtCore.Qt.DockWidgetArea.BottomDockWidgetArea
+        others = [d for d in self.win.findChildren(QtWidgets.QDockWidget) if d is not self.dock and d.isVisible()
+                  and not d.isFloating() and self.win.dockWidgetArea(d) == bottom]
+        if others:
+            w = self.win.width()
+            self.win.resizeDocks([self.dock] + others, [w * 6 // 10] + [w * 4 // 10 // len(others)] * len(others),
+                                 QtCore.Qt.Orientation.Horizontal)
 
     def drop_tab(self):
         """Take the console out of the tab and remove the tab."""

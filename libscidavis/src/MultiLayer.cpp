@@ -243,8 +243,37 @@ void MultiLayer::contextMenuEvent(QContextMenuEvent *e)
     e->accept();
 }
 
+QSize MultiLayer::holdLayers()
+{
+    d_hold_layers = true;
+    return canvas->size();
+}
+
+void MultiLayer::releaseLayers(const QSize &size)
+{
+    auto layOut = [this]() {
+        for (QWidget *w : { static_cast<QWidget *>(this), widget() })
+            if (w && w->layout())
+                w->layout()->activate();
+    };
+    layOut();
+    const bool own = !isMaximized() && !isMinimized() && !isFullScreen() && mdiArea()
+            && mdiArea()->viewMode() != QMdiArea::TabbedView;
+    if (own && canvas->size() != size) {
+        resize(this->size() + size - canvas->size());
+        layOut();
+    }
+    d_hold_layers = false;
+    if (canvas->size() != size && !size.isEmpty()) // a maximized window or a tab
+        resizeLayers(canvas->size(), size, false, false);
+}
+
 void MultiLayer::resizeLayers(const QResizeEvent *re)
 {
+    if (d_hold_layers) {
+        lastSize = re->size();
+        return;
+    }
     QSize oldSize = re->oldSize();
     QSize size = re->size();
 

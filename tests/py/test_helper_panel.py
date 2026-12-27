@@ -61,6 +61,7 @@ def tests():
     check("folded: only the button", not P.visible() and side.button.isVisible() and side.width() < 40, side.width())
     check("no window of its own", first.findChild(QtWidgets.QDockWidget, "helperDock") is None)
     wide = w.width()
+    check("the console opened for the first time is wider than the explorer beside it", holder(side, "ipythonDock").width() > first.width() // 2, (holder(side, "ipythonDock").width(), first.width()))
 
     QtTest.QTest.mouseClick(side.button, QtCore.Qt.MouseButton.LeftButton)
     wait()
