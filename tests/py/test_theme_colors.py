@@ -135,13 +135,15 @@ def tests():
             a, b = [[x for x in text.splitlines() if not x.startswith("geometry")] for text in (got[1], first[1])]
             odd = [(x, y) for x, y in zip(a, b) if x != y]
             check(name + ": the project is the same", len(a) == len(b) and not odd, odd[:5])
-        new = {}
-        for i, name in ((0, "first"),) + THEMES:                # the first one after the tabs has another size
+        new = {}                                                # {size: {theme: picture}}, the first one after the tabs has another size
+        for i, name in THEMES * 4:
             theme(i)
             x = M.plot(t, ("2",), 2); x.showNormal(); x.resize(640, 480); activate(x); Q.qWait(50)
-            new[name] = x.activeLayer().grab().toImage()
-            x.confirmClose(False); x.close()
-        check("a new graph too", new["dark"] == new["light"])
+            img = x.activeLayer().grab().toImage()
+            new.setdefault((img.width(), img.height()), {})[name] = img
+            x.confirmClose(False); x.close(); Q.qWait(20)
+        both = [v for v in new.values() if len(v) == 2]
+        check("a new graph too", both and all(v["dark"] == v["light"] for v in both), list(new))
         call("applyTabbedWindows", QtCore.Q_ARG(bool, True)); Q.qWait(30)
 
     @case

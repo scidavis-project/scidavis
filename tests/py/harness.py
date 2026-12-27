@@ -110,7 +110,7 @@ def start(tests, lang="muParser"):
 
 
 def show_explorer(win):
-    """The project explorer is hidden at the first start of the program (as in CI)."""
+    """The project explorer can have been closed before."""
     from PyQt6 import QtTest, QtWidgets
     win.findChild(QtWidgets.QDockWidget, "explorerWindow").show()
     QtTest.QTest.qWait(200)

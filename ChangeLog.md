@@ -1,6 +1,7 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- The project explorer is open at the first start of the program; who has closed it keeps it closed
 - Fixes: chosen cells of tables and matrices are blue in every style: the styles of Windows took the accent colour of the system, which can be nearly black, and without the focus a pale grey
 - Fixes: empty check boxes and radio buttons can be seen, on the dark theme too; the text of what cannot be used is less pale
 - Fixes: Ctrl+W closes the window again: Qt has the same key in the menu of the title, and with two owners nothing happened

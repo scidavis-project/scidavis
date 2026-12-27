@@ -5604,7 +5604,10 @@ void ApplicationWindow::readSettings()
     restoreGeometry(settings.value("/ProjectWindow/Geometry").toByteArray());
 
     // restore dock windows and tool bars
-    restoreState(settings.value("/DockWindows").toByteArray());
+    if (settings.contains("/DockWindows"))
+        restoreState(settings.value("/DockWindows").toByteArray());
+    else // the first start: a new user has to see that a project has folders
+        explorerWindow.show();
     explorerSplitter->restoreState(settings.value("/ExplorerSplitter").toByteArray());
 
     QStringList applicationFont = settings.value("/Font").toStringList();
