@@ -2792,6 +2792,13 @@ static void applyGridStyle(QWidget *w, bool dark)
         gs->setObjectName("gridStyle");
         gs->setParent(tv);
         tv->setStyle(gs);
+    } else if (w->inherits("Matrix")
+               && qApp->style()->objectName().compare("windows11", Qt::CaseInsensitive) == 0) {
+        // this style only tints the chosen cells a little: on the yellow of a matrix nothing was seen
+        QStyle *gs = new QProxyStyle(QStringLiteral("Fusion"));
+        gs->setObjectName("gridStyle");
+        gs->setParent(tv);
+        tv->setStyle(gs);
     }
 }
 
@@ -3194,8 +3201,7 @@ void ApplicationWindow::initMatrix(Matrix *m)
     m->setWindowIcon(themeIcon("matrix", ":/matrix.xpm"));
     m->askOnCloseEvent(confirmCloseMatrix);
     m->setNumericFormat(d_default_numeric_format, d_decimal_digits);
-    if (appTheme == 1)
-        applyGridStyle(m, true);
+    applyGridStyle(m, appTheme == 1);
     m->setFolder(current_folder);
 
     current_folder->addWindow(m);
@@ -12022,12 +12028,46 @@ private:
             "QMenu { background: #2d2d30; border: 1px solid #5a5a60; }"
             "QMenu::item { padding: 4px 26px 4px 8px; color: #e1e1e1; }"
             "QMenu::item:selected { background: #2a6ebe; color: white; }"
-            "QMenu::item:disabled { color: #7f7f7f; }"
+            "QMenu::item:disabled { color: #919191; }"
             "QMenu::icon { padding: 1px; margin-left: 2px; }"
             "QMenu::separator { height: 1px; background: #5a5a60; margin: 3px 6px; }")
                                 : QString());
     }
     bool d_dark = false;
+};
+
+// Fusion draws the frame of a check box or a radio button nearly in the colour of the window: an empty one
+// could hardly be seen, on the dark theme most of all.
+class ClearFusionStyle : public QProxyStyle
+{
+public:
+    explicit ClearFusionStyle(bool dark) : QProxyStyle(QStringLiteral("Fusion")), d_dark(dark)
+    {
+        setObjectName("fusion");
+    }
+    void drawPrimitive(PrimitiveElement pe, const QStyleOption *opt, QPainter *p,
+                       const QWidget *w) const override
+    {
+        QProxyStyle::drawPrimitive(pe, opt, p, w);
+        const bool radio = pe == PE_IndicatorRadioButton;
+        if (!radio && pe != PE_IndicatorCheckBox && pe != PE_IndicatorItemViewItemCheck)
+            return;
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        p->setBrush(Qt::NoBrush);
+        const bool on = opt->state & State_Enabled;
+        p->setPen(d_dark ? (on ? QColor(150, 150, 156) : QColor(95, 95, 100))
+                         : (on ? QColor(125, 125, 130) : QColor(185, 185, 190)));
+        const QRectF r = QRectF(opt->rect).adjusted(0.5, 0.5, -0.5, -0.5);
+        if (radio)
+            p->drawEllipse(r);
+        else
+            p->drawRoundedRect(r, 1.5, 1.5);
+        p->restore();
+    }
+
+private:
+    bool d_dark;
 };
 
 // Table grid lines: the Fusion default is nearly the window colour, i.e. invisible on the dark theme.
@@ -12324,7 +12364,10 @@ void ApplicationWindow::applyTheme()
     // Qt 6 follows the Windows light/dark setting; the program's own theme choice wins
     QGuiApplication::styleHints()->setColorScheme(dark ? Qt::ColorScheme::Dark
                                                        : Qt::ColorScheme::Light);
-    qApp->setStyle(dark ? QStringLiteral("Fusion") : appStyle);
+    if (dark || appStyle.compare("fusion", Qt::CaseInsensitive) == 0)
+        qApp->setStyle(new ClearFusionStyle(dark)); // the application owns it
+    else
+        qApp->setStyle(appStyle);
 
     QPalette pal;
     QColor text;
@@ -12345,16 +12388,24 @@ void ApplicationWindow::applyTheme()
         pal.setColor(QPalette::Link, QColor(90, 160, 255));
         pal.setColor(QPalette::Highlight, QColor(42, 110, 190));
         pal.setColor(QPalette::HighlightedText, Qt::white);
-        pal.setColor(QPalette::Disabled, QPalette::Text, QColor(127, 127, 127));
-        pal.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(127, 127, 127));
-        pal.setColor(QPalette::Disabled, QPalette::WindowText, QColor(127, 127, 127));
+        pal.setColor(QPalette::Disabled, QPalette::Text, QColor(145, 145, 145));
+        pal.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(145, 145, 145));
+        pal.setColor(QPalette::Disabled, QPalette::WindowText, QColor(145, 145, 145));
     } else {
         if (qApp->style()->objectName().compare("fusion", Qt::CaseInsensitive) == 0) {
             pal = qApp->style()->standardPalette();
+            for (auto role : { QPalette::Text, QPalette::ButtonText, QPalette::WindowText })
+                pal.setColor(QPalette::Disabled, role, QColor(135, 135, 135)); // was too pale
         } else {
             // the standard palette of the Windows styles is the beige one of Windows 2000
             qApp->setPalette(QPalette());
             pal = qApp->palette();
+        }
+        // The styles of Windows take the accent colour of the system, which can be nearly black, and a
+        // grey as pale as the shaded rows while another window has the focus.
+        for (auto group : { QPalette::Active, QPalette::Inactive }) {
+            pal.setColor(group, QPalette::Highlight, QColor(42, 110, 190));
+            pal.setColor(group, QPalette::HighlightedText, Qt::white);
         }
         pal.setColor(QPalette::Base, QColor(panelsColor));
         text = QColor(panelsTextColor);

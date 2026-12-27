@@ -1,5 +1,6 @@
 """The menu bar for the tests: its entries as a user sees them, for each kind of window."""
 from context_menu import *
+from PyQt6 import sip
 
 
 def menus():
@@ -125,14 +126,14 @@ def choose_everything(*kinds):
             timer.start(25)
             try:
                 a = entry(*p)
-                before = state(w)
+                before = dict(state(w), chosen=a.isChecked())
                 a.trigger()
                 Q.qWait(40)
                 for x in W.QApplication.topLevelWidgets():
                     if isinstance(x, W.QDialog) and x.isVisible():
                         opened.append((type(x).__name__, x.windowTitle(), ""))
                         x.close()
-                after = state(w)
+                after = dict(state(w), chosen=a.isChecked() if not sip.isdeleted(a) else None)
                 changed = [k for k in before if before[k] != after[k]]
                 if not (opened or urls.seen or changed):
                     silent.append("/".join(p[1:]))

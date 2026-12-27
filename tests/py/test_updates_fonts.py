@@ -148,7 +148,7 @@ def tests():
                 button(d, press).click()
                 if d.isVisible():
                     d.reject()
-            return drive(lambda: call("showPreferencesDialog"), prefs, *works)
+            return drive(lambda: call("showPreferencesDialog"), prefs, *works, limit=60000)     # the list of fonts is slow at first
         for k, kind in enumerate(found):
             was = [x for x in through(k, [lambda d: pick(d, 5, False, ok=False)]) if x][0]
             new = (was[0] + 3, not was[1])

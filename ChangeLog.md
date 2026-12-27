@@ -1,6 +1,8 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- Fixes: chosen cells of tables and matrices are blue in every style: the styles of Windows took the accent colour of the system, which can be nearly black, and without the focus a pale grey
+- Fixes: empty check boxes and radio buttons can be seen, on the dark theme too; the text of what cannot be used is less pale
 - Fixes: Ctrl+W closes the window again: Qt has the same key in the menu of the title, and with two owners nothing happened
 - Fixes: in an empty folder, or when the last window was hidden, the menus of the window before stayed; their commands and Ctrl+W changed or deleted a window nobody saw
 - Fixes: after a floating window is hidden the next one becomes the current one
