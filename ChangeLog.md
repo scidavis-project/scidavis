@@ -1,6 +1,8 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- Fixes: Fit plugins: Rational0 had a wrong derivative and stopped far from the right parameters; Rational1 calculated with the square root of PI instead of PI^2 of its formula: parameters t found with it before were wrong.
+- Fixes: Fit dialog: limits set with the range selectors while the dialog is open were read wrongly in languages with a decimal comma; error bars are not offered as a curve after a curve is lost.
 - Fixes: 3D plots: limits were saved with six digits, so points at the edge were lost after opening; an empty title of an axis or an empty plot closed the program when the project was opened; a surface of a matrix whose coordinates go down was mirrored after opening; limits between the points of a matrix no longer stretch the surface; a logarithmic axis, the opacity of a colour map and colours chosen after a map are kept in the project.
 - Fixes: 3D plots: export to SVG, PDF or EPS of a plot that has not been on the screen yet gave an empty file and could close the program; some thousand points of a table took gigabytes of memory; a table with a similar name changed the plot of another one; after another data set was chosen the limits were taken from the old table; a copy of a maximized plot has the same fonts; the choice of a coarse resolution hid the points of a table.
 - Fixes: Coordinates of a matrix are saved with all digits.

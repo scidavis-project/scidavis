@@ -238,7 +238,9 @@ def tests():
         x = [i / 8 for i in range(81)]
         c = M.newTable(name, 2, len(x))
         for i, v in enumerate(x):
-            c.setCell(1, i + 1, v); c.setCell(2, i + 1, y(v))
+            c.setCell(1, i + 1, v)
+            if y(v) is not None:
+                c.setCell(2, i + 1, y(v))
         w = M.plot(c, "2", 1)
         w.show(); Q.qWait(20)
         return c
@@ -282,6 +284,8 @@ def tests():
                     got = f.result()
                     if name == "Polynomial":
                         got = got[:len(want)]
+                    if name == "Rational1":                     # only t^2 is in the formula: -t is as good
+                        got[1] = abs(got[1])
                     bad = [(a, b) for a, b in zip(got, want) if abs(a - b) > (.05 if "Simplex" in method else 1e-3) * abs(b)]
                     check("%s, %s" % (name, method), not bad and not messages, (got, want, messages))
             dialog(work)
@@ -290,19 +294,21 @@ def tests():
     def plugins():
         """The functions of the folder fitPlugins."""
         formulas = {"ExponentialSaturation": (lambda x: 3 * (1 - exp(-.7 * x)), (3, .7)), "Exp/Lin": (lambda x: exp(-.2 * x) / (1 + .3 * x), (.2, 1, .3)),
-                    "PlanckWavelength": (lambda x: 900 / ((x + .5) ** 5 * (exp(6 / (x + .5)) - 1)), None)}
+                    "PlanckWavelength": (lambda x: 900 / (x ** 5 * (exp(6 / x) - 1)) if x else None, (900, 6)),
+                    "Rational0": (lambda x: (2 + 3 * x) / (1 + .5 * x), (.5, 2, 3)),
+                    "Rational1": (lambda x: 4 * .3 ** 2 * x / (1 + 4 * math.pi ** 2 * .3 ** 2 * x ** 2), (4, .3))}
         names = []
         dialog(lambda f: names.extend(category(f, "Plugins")))
-        check("the plugins are found", len(names) == 5 and set(formulas) <= set(names), names)
+        check("the plugins are found", sorted(names) == sorted(formulas), names)
         for name, (y, want) in formulas.items():
-            if want is None or name not in names:
+            if name not in names:
                 continue
             on("P" + re.sub(r"\W", "", name), y)
 
             def work(f):
                 f.functions.setCurrentRow(category(f, "Plugins").index(name))
                 f.use.setChecked(True)
-                check(name + ": the formula and the parameters are shown", "exp" in f.formula.toPlainText() and len(f.params.text().split(",")) == len(want), (f.formula.toPlainText(), f.params.text()))
+                check(name + ": the formula and the parameters are shown", "x" in f.formula.toPlainText() and len(f.params.text().split(",")) == len(want), (f.formula.toPlainText(), f.params.text()))
                 f.press(f.edit, "Fit >>")
                 for method in ALGORITHMS:
                     f.method.setCurrentText(method)
@@ -310,11 +316,67 @@ def tests():
                     for i, v in enumerate(want):
                         f.table.item(i, 1).setText(repr(v * 1.1))
                     got = f.result()
+                    if name == "Rational1":                     # only t^2 is in the formula: -t is as good
+                        got[1] = abs(got[1])
                     bad = [(a, b) for a, b in zip(got, want) if abs(a - b) > (.05 if "Simplex" in method else 1e-3) * abs(b)]
                     check("%s, %s" % (name, method), not bad and not messages, (got, want, messages))
                 n = w.activeLayer().numCurves()
                 check(name + ": the curves of the fits are on the graph", n == 4, n)
             dialog(work)
+
+    @case
+    def range_of_the_graph():
+        """The range selectors of the graph give the limits; they may move while the dialog is open."""
+        for language in ("en_US", "de_DE"):                     # 1.125 is a thousand in German
+            on("Ra" + language[:2], lambda x: 2 * x + 1)
+            usual = QtCore.QLocale()
+            QtCore.QLocale.setDefault(QtCore.QLocale(language))
+            try:
+                activate(w)
+                call("showRangeSelectors")
+                canvas = [c for c in w.findChildren(W.QFrame) if c.metaObject().className() == "QwtPlotCanvas"][0]
+                number = lambda e: QtCore.QLocale().toDouble(e.text())[0]
+
+                def work(f):
+                    a, b = number(f.start), number(f.end)
+                    check(language + ": the limits are the whole curve", (a, b) == (0, 10), (f.start.text(), f.end.text()))
+                    for _ in range(9):
+                        Q.keyClick(canvas, QtCore.Qt.Key.Key_Left, QtCore.Qt.KeyboardModifier.ControlModifier)
+                        Q.keyClick(canvas, QtCore.Qt.Key.Key_Right, QtCore.Qt.KeyboardModifier.ControlModifier)
+                        Q.keyClick(canvas, QtCore.Qt.Key.Key_Right, QtCore.Qt.KeyboardModifier.ControlModifier)
+                    a, b = number(f.start), number(f.end)
+                    check(language + ": the limits follow the selectors", sorted((abs(a - 0), abs(b - 10)))[0] == 0 and (a, b) != (0, 10) and 0 <= a < b <= 10, (f.start.text(), f.end.text()))
+                    f.own("line", "m, k", "m*x+k")
+                    f.start_values(1, 1)
+                    got = f.result()
+                    check(language + ": a fit with them", abs(got[0] - 2) < 1e-6 and abs(got[1] - 1) < 1e-6 and not messages, (got, messages))
+                dialog(work)
+                call("pickPointerCursor")
+            finally:
+                QtCore.QLocale.setDefault(usual)
+
+    @case
+    def lost_curve():
+        """The curve is removed (by a script) while the dialog is open."""
+        c = on("Lo", lambda x: 2 * x + 1)
+        d = on("Lq", lambda x: 3 * x)
+        g = w.activeLayer()
+        g.insertCurve(c, "Lo_2", 1)
+
+        def work(f):
+            names = [f.curve.itemText(i) for i in range(f.curve.count())]
+            f.own("line", "m, k", "m*x+k")
+            f.start_values(1, 1)
+            f.curve.setCurrentText("Lq_2")
+            g.removeCurve(g.curveNames().index("Lq_2") if hasattr(g, "curveNames") else 0)
+            f.press(f.fit, "Fit")
+            check("the curve is lost: a message", len(messages) == 1 and "Lq_2" in messages[0], (names, messages))
+            left = [f.curve.itemText(i) for i in range(f.curve.count())]
+            check("the others are offered", left == ["Lo_2"], left)
+            messages.clear()
+            got = f.result()
+            check("and may be fitted", abs(got[0] - 2) < 1e-6 and abs(got[1] - 1) < 1e-6 and not messages, (got, messages))
+        dialog(work)
 
     @case
     def folder_of_plugins():
