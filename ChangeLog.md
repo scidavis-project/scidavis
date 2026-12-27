@@ -1,6 +1,9 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- Fixes: a curve keeps its place among the others when its kind is changed: before, the legend, the removal by name and the list of the curves for the analysis could take another curve.
+- Fixes: Add/Remove Curves: matrices stay in the list after "Show current folder only"; of two curves with one name the chosen one is removed.
+- Fixes: Integrate: the limits can be expressions (`1+1` was taken as 0), `min` and `max` work at once.
 - Fixes: Plot Associations: with a function on the graph another curve was chosen and shown than the one asked for; error bars follow their curve to its new column, also in the list, and are no longer deleted with a curve they had been moved away from; histograms, pies and boxes show their one column; the space key works; tables and columns with alike names.
 - Fixes: moving a point of a function (or a histogram, a pie, a box) with the mouse closed the program; now a message tells why it cannot be moved.
 - Fixes: vectors are drawn from the numbers of the table, not from the rounded texts of its cells; the data reader names their rows.

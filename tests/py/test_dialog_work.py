@@ -102,6 +102,73 @@ def tests():
         check("integration: the area under 2x from 0 to 6.3 is written", "39.69" in text or "3.969" in text, text[-300:])
 
     @case
+    def limits_of_the_integration():
+        t, g = graph(lambda x: 2 * x, "Lim")
+        box = M.app.findChildren(W.QTextEdit)
+        text = lambda: "\n".join(b.toPlainText() for b in box)
+
+        def area(a, b):
+            """What is written for these limits (None: nothing), and what the fields hold afterwards."""
+            def work(d):
+                e = d.findChildren(W.QLineEdit)
+                e = [x for x in e if not isinstance(x.parentWidget(), (W.QComboBox, W.QAbstractSpinBox))]
+                e[0].setText(a); e[1].setText(b)
+                old = text()
+                messages.clear()
+                button(d, "Integrate").click()
+                QtTest.QTest.qWait(200 if len(text()) == len(old) else 20)
+                new = text()[len(old):] if text().startswith(old) else text()
+                return new, [x.text() for x in e]
+            return with_dialog(lambda: call("showIntegrationDialog"), work)
+        for a, b, want in (("0", "2", "Area=4"), ("1+1", "2*2", "Area=12"), ("sqrt(4)", "4", "Area=12"), ("min", "max", "Area=39.69"), ("MIN", "2", "Area=4"), ("2", "100", "Area=35.69")):
+            got = area(a, b)[0]
+            check("the area from %s to %s" % (a, b), want in got.replace(" ", "") and not messages, (got[-250:], messages))
+        for a, b, part in (("-5", "2", "larger"), ("50", "60", "smaller"), ("1", "-3", "larger"), ("abc", "2", ""), ("1", "2+", "")):
+            got, texts = area(a, b)
+            check("from %s to %s: a message, nothing is written" % (a, b), len(messages) == 1 and part in messages[0] and "Area" not in got, (messages, got[-100:]))
+            check("the wrong limit is cleared, the other one stays", sorted(texts)[0] == "" and sorted(texts)[1] != "", texts)
+
+    @case
+    def wrong_settings_of_filters():
+        t, g = graph(math.sin, "Wrg")
+        l = g.activeLayer()
+
+        def told(work):
+            """The messages of this work."""
+            messages.clear()
+            c = QtCore.QTimer()
+
+            def look():
+                m = W.QApplication.activeModalWidget()
+                if isinstance(m, W.QMessageBox):
+                    messages.append(m.text()); m.close()
+            c.timeout.connect(look); c.start(20)
+            work(); c.stop()
+            return list(messages)
+        n = l.numCurves()
+        new = lambda: M.SmoothFilter(l, "Wrg_2")
+        for name, method, set_, part in (("method 7", None, lambda s: s.setMethod(7), "Unknown smooth filter"), ("negative points", 3, lambda s: s.setSmoothPoints(-1), "must be positive"),
+                                         ("the order of a moving average", 3, lambda s: s.setPolynomOrder(3), "only available for Savitzky-Golay"),
+                                         ("a polynomial through too few points", 1, lambda s: s.setPolynomOrder(9), "must be lower"), ("fewer points than the order", 1, lambda s: s.setSmoothPoints(1, 0), "must be lower")):
+            def work():
+                s = new()
+                if method:
+                    s.setMethod(method)
+                set_(s)
+            got = told(work)
+            check(name + ": a message", len(got) == 1 and part in got[0], got)
+
+        def many():
+            s = new(); s.setMethod(1); s.setSmoothPoints(100, 100); s.run()
+        got = told(many)
+        check("more points than there are: a message", len(got) == 1 and "more points" in got[0], got)
+        got = told(lambda: M.SmoothFilter(l, "").run())
+        check("no name of a curve: a message", len(got) == 1 and "valid curve name" in got[0], got)
+        for color, want in (("green", 0), ("darkYellow", 0), ("red", 0), ("#123456", 1)):
+            got = told(lambda: new().setColor(color))
+            check("the colour " + color, len(got) == want, got)
+
+    @case
     def smoothing():
         for slot in ("showSmoothSavGolDialog", "showSmoothFFTDialog", "showSmoothAverageDialog"):
             graph(lambda x: math.sin(x) + .2 * (-1) ** round(x * 10), slot[10:14])

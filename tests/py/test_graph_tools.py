@@ -4,7 +4,7 @@ import os, sys
 sys.path.insert(0, os.environ["SCIDAVIS_TESTS_DIR"])
 from harness import *
 from context_menu import menu, right_click
-from dialog_fields import W, QtCore, QtTest, DIRECT, with_dialog
+from dialog_fields import W, QtCore, QtTest, DIRECT, show_page, with_dialog
 from PyQt6 import QtGui
 
 Q = QtTest.QTest
@@ -222,6 +222,39 @@ def tests():
         Q.keyClick(g.activeLayer().canvas(), KEY.Key_Right)
         check("the data reader names the row of a vector", status("V_2[2]: x=5"), shown())
         call("pickPointerCursor")
+
+    @case
+    def arrows_of_vectors():
+        """Angle and length: the point is the beginning, the middle or the end of the arrow."""
+        t = table([[5, 5], [5, 5], [0, 0], [2, 2]], "W")
+        select_columns(t, [1, 2, 3, 4])
+        call("plotVectXYAM")
+        w = [w for w in M.app.windows() if w.metaObject().className() == "MultiLayer"][-1]
+        w.resize(700, 560)
+        g = w.activeLayer()
+        w.show(); w.setFocus()
+
+        def drawn():
+            """From where to where the row of the arrow is dark, on the axis."""
+            g.enableAutoscaling(False); g.setScale(X, 0, 10); g.setScale(Y, 0, 10); g.replot(); Q.qWait(20)
+            c = g.canvas(); r = c.contentsRect()
+            img = c.grab().toImage(); k = img.devicePixelRatio()
+            y = r.top() + round(.5 * (r.height() - 1))
+            dark = lambda c: QtGui.QColor(c).lightness() < 100             # not the lines of the grid
+            xs = [x for x in range(r.left() + 12, r.right() - 12) if any(dark(img.pixel(int(x * k), int((y + d) * k))) for d in (-1, 0, 1))]
+            return [(x - r.left()) / (r.width() - 1) * 10 for x in (xs[0], xs[-1])] if xs else []
+        for row, want in ((0, (5, 7)), (1, (4, 6)), (2, (3, 5)), (0, (5, 7))):
+            def work(d):
+                tree = d.findChildren(W.QTreeWidget)[0]
+                item = [i for i in tree.findItems("W: ", QtCore.Qt.MatchFlag.MatchContains | QtCore.Qt.MatchFlag.MatchRecursive)][0]
+                tree.setCurrentItem(item)
+                box = [b for b in d.findChildren(W.QComboBox) if b.findText("Tail") >= 0][0]
+                show_page(box)
+                box.setCurrentIndex(row)
+                [b for b in d.findChildren(W.QPushButton) if b.text().replace("&", "") == "Apply"][0].click()
+                return box.currentText()
+            name = with_dialog(lambda: call("showGeneralPlotDialog"), work)
+            check("position %s of the arrow" % name, near_list(drawn(), want, .25), (drawn(), want))
 
     @case
     def ranges():

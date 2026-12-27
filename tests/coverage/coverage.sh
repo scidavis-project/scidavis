@@ -24,7 +24,7 @@ part() {    # part number, platform of Qt, tests
     done > "$d/result.txt" 2>&1
 }
 screen=; rest=
-for t in $all; do case $t in 3d*|main_menu|menu_commands_graphs) screen="$screen $t";; *) rest="$rest $t";; esac; done
+for t in $all; do case $t in 3d*|plot_wizard|main_menu|menu_commands_graphs) screen="$screen $t";; *) rest="$rest $t";; esac; done
 i=0; for t in $rest; do n=$((i % 3)); eval "p$n=\"\$p$n $t\""; i=$((i + 1)); done
 part 0 offscreen $p0 & part 1 offscreen $p1 & part 2 offscreen $p2 & part 3 windows $screen & wait
 cat "$RUN"/?/result.txt | grep -E "TIMEOUT|NO RESULT|[1-9][0-9]* failed|^  "
