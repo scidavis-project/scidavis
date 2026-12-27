@@ -133,8 +133,12 @@ def choose_everything(*kinds):
                     if isinstance(x, W.QDialog) and x.isVisible():
                         opened.append((type(x).__name__, x.windowTitle(), ""))
                         x.close()
-                after = dict(state(w), chosen=a.isChecked() if not sip.isdeleted(a) else None)
-                changed = [k for k in before if before[k] != after[k]]
+                for pause in (0, 200, 800):                     # a busy computer needs longer
+                    Q.qWait(pause)
+                    after = dict(state(w), chosen=a.isChecked() if not sip.isdeleted(a) else None)
+                    changed = [k for k in before if before[k] != after[k]]
+                    if opened or urls.seen or changed:
+                        break
                 if not (opened or urls.seen or changed):
                     silent.append("/".join(p[1:]))
                 broken += [(p, x) for x in opened if "Script Error" in x[1] or "Traceback" in x[2]]

@@ -32,7 +32,7 @@ def follows(name, dark):
     check(name + ": the text can be read on it",
           abs(p.color(P.WindowText).lightness() - p.color(P.Window).lightness()) > 100)
     bars = M.app.findChildren(W.QToolBar)
-    odd = [b.objectName() or b.windowTitle() for b in bars if bool(b.styleSheet()) != dark]
+    odd = [b.objectName() or b.windowTitle() for b in bars if ("#3d4046" in b.styleSheet()) != dark]     # the colour under the mouse of the dark sheet; Windows 11 has a light one
     check(name + ": all tool bars, also those of the notes", bars and not odd, odd)
     for w in M.app.windows():               # everything is painted once: a deleted style would be used here
         w.show()

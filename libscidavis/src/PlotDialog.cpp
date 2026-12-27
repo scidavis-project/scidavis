@@ -2061,10 +2061,6 @@ bool PlotDialog::acceptParams()
         if (!h)
             return false;
 
-        QString text = item->text(0);
-        QStringList t = text.split(": ", Qt::SkipEmptyParts);
-        QStringList list = t[1].split(",", Qt::SkipEmptyParts);
-        text = t[0] + "_" + list[1].remove("(Y)");
         bool accept = validInput();
         if (accept) {
             if (h->autoBinning() == automaticBox->isChecked()
@@ -2099,24 +2095,7 @@ bool PlotDialog::acceptParams()
                                    filledHeadBox->isChecked(), vectPosBox->currentIndex(), xEndCol,
                                    yEndCol);
 
-        QString text = item->text(0);
-        QStringList t = text.split(": ", Qt::SkipEmptyParts);
-        QString table = t[0];
-
-        QStringList cols = t[1].split(",", Qt::SkipEmptyParts);
-        if (graph->curveType(index) == Graph::VectXYXY) {
-            xEndCol = xEndCol.remove(table + "_") + "(X)";
-            yEndCol = yEndCol.remove(table + "_") + "(Y)";
-        } else {
-            xEndCol = xEndCol.remove(table + "_") + "(A)";
-            yEndCol = yEndCol.remove(table + "_") + "(M)";
-        }
-
-        if (cols[2] != xEndCol || cols[3] != yEndCol) {
-            cols[2] = xEndCol;
-            cols[3] = yEndCol;
-            item->setText(0, table + ": " + cols.join(","));
-        }
+        item->setText(0, ((DataCurve *)plotItem)->shownAssociation());
         return true;
     } else if (privateTabWidget->currentWidget() == errorsPage) {
         graph->updateErrorBars((QwtErrorPlotCurve *)item->plotItem(), xBox->isChecked(),
