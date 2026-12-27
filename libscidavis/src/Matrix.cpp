@@ -449,6 +449,9 @@ void Matrix::forgetSavedCells()
 
 bool Matrix::recalculate()
 {
+    if (formula().trimmed().isEmpty()) // nothing to calculate with
+        return false;
+
     QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
     std::unique_ptr<Script> script(scriptEnv->newScript(formula(), this, QString("<%1>").arg(name())));
     connect(script.get(), SIGNAL(error(const QString &, const QString &, int)), scriptEnv,

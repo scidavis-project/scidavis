@@ -180,8 +180,11 @@ def tests():
         check("graph", "Depends on" in got, got)
         for w, kind in ((t, "Table"), (m, "Matrix"), (g, "Graph")):
             title_menu(w, "Properties...")
-            Q.qWait(20)
-            b = [x for x in M.app.findChildren(W.QMessageBox) if x.isVisible()]
+            for i in range(100):                                # the computer may be busy
+                Q.qWait(20)
+                b = [x for x in M.app.findChildren(W.QMessageBox) if x.isVisible()]
+                if b:
+                    break
             text = b[-1].text() if b else ""
             check("Properties of the window of the menu: " + kind, text.startswith(w.name() + "\n") and "Type: " + kind in text, text)
             for x in b:

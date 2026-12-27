@@ -32,6 +32,9 @@
 #include "MyWidget.h"
 #include "Folder.h"
 
+#include <QAction>
+#include <QKeySequence>
+#include <QMenu>
 #include <QMessageBox>
 #include <QEvent>
 #include <QCloseEvent>
@@ -48,6 +51,16 @@ MyWidget::MyWidget(const QString &label, QWidget *parent, const QString name, Qt
     askOnClose = true;
     w_status = Normal;
     setObjectName(QString(name));
+
+    // Qt gives Ctrl+W to "Close" in the menu of the title too. Two owners of a key: neither gets it.
+    // The key belongs to the command "Close Window" of the program, Ctrl+F4 stays here.
+    const QKeySequence ctrlW(Qt::CTRL | Qt::Key_W);
+    if (QMenu *menu = systemMenu())
+        for (QAction *a : menu->actions()) {
+            QList<QKeySequence> keys = a->shortcuts();
+            if (keys.removeAll(ctrlW))
+                a->setShortcuts(keys);
+        }
 }
 
 // a window label is often a file path: tabs and captions show just the file name
@@ -106,8 +119,8 @@ void MyWidget::closeEvent(QCloseEvent *e)
             emit hiddenWindow(this);
             break;
 
-        case 2:
-            e->ignore();
+        default: // the question was closed in another way: the window stays, or it would be deleted
+            e->ignore(); // while the project still knows it
             break;
         }
     } else {

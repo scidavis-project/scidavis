@@ -411,7 +411,7 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="652"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="784"/>
         <source>Plot</source>
-        <translation>Графік</translation>
+        <translation>Побудова графіків</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="662"/>
@@ -528,7 +528,7 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="805"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1061"/>
         <source>&amp;Windows</source>
-        <translation>&amp;Вікна</translation>
+        <translation>Ві&amp;кна</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="806"/>
@@ -2473,7 +2473,7 @@ Are you sure you want to continue?</source>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11724"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12329"/>
         <source>Vectors &amp;XYXY</source>
-        <translation>Vectors &amp;XYXY</translation>
+        <translation>Вектори &amp;XYXY</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11727"/>

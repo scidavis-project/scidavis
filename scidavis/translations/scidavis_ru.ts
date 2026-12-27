@@ -411,7 +411,7 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="652"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="784"/>
         <source>Plot</source>
-        <translation>График</translation>
+        <translation>Построение графиков</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="662"/>
@@ -536,7 +536,7 @@
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="11854"/>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="12401"/>
         <source>&amp;Help</source>
-        <translation>&amp;Помощь</translation>
+        <translation>Помо&amp;щь</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="808"/>

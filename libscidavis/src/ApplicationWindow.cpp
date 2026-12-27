@@ -944,6 +944,8 @@ void ApplicationWindow::insertTranslatedStrings()
     recent->setTitle(tr("&Recent Projects"));
     if (recentData)
         recentData->setTitle(tr("Recent &Data Files"));
+    updateRecentProjectsList(); // their entries "Clear list" and "Reopen last project at startup"
+    updateRecentDataList();
     exportPlot->setTitle(tr("&Export Graph"));
 
     specialPlot->setTitle(tr("Special Line/Symb&ol"));
@@ -1005,9 +1007,12 @@ void ApplicationWindow::initMainMenu()
     exportPlot->addAction(actionExportGraph);
     exportPlot->addAction(actionExportAllGraphs);
     exportPlot->addSeparator();
-    exportPlot->addAction(tr("To &pgfplots (.tex)..."), this, SLOT(exportPgfplots()));
-    exportPlot->addAction(tr("To &gnuplot script..."), this, SLOT(exportGnuplot()));
-    exportPlot->addAction(tr("&Open in gnuplot"), this, SLOT(openInGnuplot()));
+    exportPlot->addAction(tr("To &pgfplots (.tex)..."), this, SLOT(exportPgfplots()))
+            ->setObjectName("menuPgf");
+    exportPlot->addAction(tr("To &gnuplot script..."), this, SLOT(exportGnuplot()))
+            ->setObjectName("menuGnuplot");
+    exportPlot->addAction(tr("&Open in gnuplot"), this, SLOT(openInGnuplot()))
+            ->setObjectName("menuOpenGnuplot");
 
     file->addAction(actionPrint);
     file->addAction(actionPrintAllPlots);
@@ -1181,8 +1186,6 @@ void ApplicationWindow::initMainMenu()
     multiPeakMenu->addAction(actionMultiPeakGauss);
     multiPeakMenu->addAction(actionMultiPeakLorentz);
 
-    d_quick_fit_menu->addSeparator();
-
     calcul->addMenu(d_quick_fit_menu);
     calcul->addAction(actionShowFitDialog);
 
@@ -1350,6 +1353,9 @@ void ApplicationWindow::customMenu(MyWidget *w)
         actionPasteSelection->setEnabled(true);
         actionClearSelection->setEnabled(true);
         actionSaveTemplate->setEnabled(true);
+        // for tables and for graphs only: nothing happened when they were chosen from another window
+        actionShowExportASCIIDialog->setEnabled(false);
+        exportPlot->setEnabled(false);
 
         if (w->inherits("MultiLayer")) {
             menuBar()->addMenu(graph);
@@ -1358,7 +1364,6 @@ void ApplicationWindow::customMenu(MyWidget *w)
             menuBar()->addMenu(format);
 
             exportPlot->setEnabled(true);
-            actionShowExportASCIIDialog->setEnabled(false);
             // file->setItemEnabled (closeID,true);
 
             format->clear();
@@ -1392,7 +1397,6 @@ void ApplicationWindow::customMenu(MyWidget *w)
             menuBar()->addMenu(dataMenu);
 
             actionShowExportASCIIDialog->setEnabled(true);
-            exportPlot->setEnabled(false);
             // file->setItemEnabled (closeID,true);
 
             tableMenu->clear();
@@ -1433,8 +1437,11 @@ void ApplicationWindow::customMenu(MyWidget *w)
             disableActions();
 
         menuBar()->addMenu(windowsMenu);
-    } else
+    } else {
         disableActions();
+        if (!d_workspace.subWindowList().isEmpty()) // hidden ones: they are chosen there
+            menuBar()->addMenu(windowsMenu);
+    }
 
     menuBar()->addMenu(help);
 }
@@ -3331,6 +3338,32 @@ void ApplicationWindow::updateMainTitle()
     setWindowTitle(t);
 }
 
+//! Nothing is open here (an empty folder, the last window was closed or hidden): the menus and the
+//! toolbars of the window before must not stay, their commands changed a table nobody saw.
+void ApplicationWindow::menusWithoutWindow()
+{
+    // QMdiArea has no active window also while another program is used: then a window is still shown
+    QMdiSubWindow *top = nullptr;
+    bool shown = false;
+    for (QMdiSubWindow *sw : d_workspace.subWindowList(QMdiArea::StackingOrder))
+        if (!sw->isHidden()) {
+            shown = true;
+            if (!sw->isMinimized())
+                top = sw;
+        }
+    if (shown) {
+        // a floating window was hidden and QMdiArea still calls it the active one: the next one is
+        if (top && d_workspace.activeSubWindow() && !currentWindow())
+            d_workspace.setActiveSubWindow(top);
+        return;
+    }
+    customToolBars(nullptr);
+    customMenu(nullptr);
+    if (propertyPanel)
+        propertyPanel->setPlot(nullptr);
+    updateMainTitle();
+}
+
 void ApplicationWindow::windowActivated(QMdiSubWindow *w)
 {
     if (isPluginWindow(w)) {
@@ -3339,6 +3372,8 @@ void ApplicationWindow::windowActivated(QMdiSubWindow *w)
             w->showMaximized(); // like every other tab
         return;
     }
+    if (!w && !d_changingFolder)
+        QTimer::singleShot(0, this, SLOT(menusWithoutWindow()));
     if (!w || !w->inherits("MyWidget") || d_changingFolder)
         return;
     QTimer::singleShot(0, this, SLOT(updateMainTitle()));
@@ -8714,6 +8749,7 @@ void ApplicationWindow::hideWindow(MyWidget *w)
     if (!hiddenWindows.contains(w)) // twice in the list it would stay hidden after it is shown
         hiddenWindows.append(w);
     w->setHidden();
+    QTimer::singleShot(0, this, SLOT(menusWithoutWindow()));
     emit modified();
 }
 
@@ -8878,6 +8914,7 @@ void ApplicationWindow::closeWindow(MyWidget *window)
         window->putAway();
     else
         window->deleteLater();
+    QTimer::singleShot(0, this, SLOT(menusWithoutWindow()));
     emit modified();
 }
 
@@ -8894,52 +8931,52 @@ void ApplicationWindow::windowsMenuAboutToShow()
         return;
 
     windowsMenu->clear();
-    // Cascade and Tile arrange floating windows; tabs fill the whole area, so they do nothing there
-    QAction *cascadeAction = windowsMenu->addAction(tr("&Cascade"), this, SLOT(cascade()));
-    QAction *tileAction = windowsMenu->addAction(tr("&Tile"), &d_workspace, SLOT(tileSubWindows()));
-    cascadeAction->setEnabled(!tabbedWindows);
-    tileAction->setEnabled(!tabbedWindows);
-    if (tabbedWindows) {
-        const QString hint = tr("Not available while windows are shown as tabs");
-        cascadeAction->setToolTip(hint);
-        tileAction->setToolTip(hint);
-    }
-    // position and size of a tab are fixed by the tab view
-    actionResizeActiveWindow->setEnabled(!tabbedWindows);
-    actionResizeActiveWindow->setToolTip(
-            tabbedWindows ? tr("Not available while windows are shown as tabs") : QString());
-    windowsMenu->addSeparator();
-    windowsMenu->addAction(actionNextWindow);
-    windowsMenu->addAction(actionPrevWindow);
-    windowsMenu->addSeparator();
-    windowsMenu->addAction(actionRename);
-    windowsMenu->addAction(actionCopyWindow);
-    windowsMenu->addSeparator();
-    windowsMenu->addAction(actionResizeActiveWindow);
-    windowsMenu->addAction(tr("&Hide Window"), this, SLOT(hideActiveWindow()));
-    windowsMenu->addAction(themeIcon("close", ":/close.xpm"), tr("Close &Window"), this,
-                           SLOT(closeActiveWindow()), Qt::CTRL + Qt::Key_W);
-
-    if (n > 0 && n < 10) {
+    if (currentWindow()) { // else only the list of the windows
+        // Cascade and Tile arrange floating windows; tabs fill the whole area, so they do nothing there
+        QAction *cascadeAction = windowsMenu->addAction(tr("&Cascade"), this, SLOT(cascade()));
+        QAction *tileAction = windowsMenu->addAction(tr("&Tile"), &d_workspace, SLOT(tileSubWindows()));
+        cascadeAction->setEnabled(!tabbedWindows);
+        tileAction->setEnabled(!tabbedWindows);
+        if (tabbedWindows) {
+            const QString hint = tr("Not available while windows are shown as tabs");
+            cascadeAction->setToolTip(hint);
+            tileAction->setToolTip(hint);
+        }
+        // position and size of a tab are fixed by the tab view
+        actionResizeActiveWindow->setEnabled(!tabbedWindows);
+        actionResizeActiveWindow->setToolTip(
+                tabbedWindows ? tr("Not available while windows are shown as tabs") : QString());
         windowsMenu->addSeparator();
+        windowsMenu->addAction(actionNextWindow);
+        windowsMenu->addAction(actionPrevWindow);
+        windowsMenu->addSeparator();
+        windowsMenu->addAction(actionRename);
+        windowsMenu->addAction(actionCopyWindow);
+        windowsMenu->addSeparator();
+        windowsMenu->addAction(actionResizeActiveWindow);
+        windowsMenu->addAction(tr("&Hide Window"), this, SLOT(hideActiveWindow()));
+        windowsMenu->addAction(actionCloseWindow);
+        windowsMenu->addSeparator();
+    }
+
+    if (n < 10) {
         for (int i = 0; i < n; ++i) {
             MyWidget *widget = qobject_cast<MyWidget *>(windows.at(i));
             if (!widget)
                 continue;
             QAction *actId =
-                    windowsMenu->addAction(widget->name(), this, SLOT(windowsMenuActivated(bool)));
+                    windowsMenu->addAction(widget->name().replace("&", "&&"), this, SLOT(windowsMenuActivated(bool)));
             actId->setData(i);
             actId->setCheckable(true);
             actId->setChecked(currentWindow() == windows.at(i));
         }
-    } else if (n >= 10) {
-        windowsMenu->addSeparator();
+    } else {
         for (int i = 0; i < 9; ++i) {
             MyWidget *widget = qobject_cast<MyWidget *>(windows.at(i));
             if (!widget)
                 continue;
             QAction *actId =
-                    windowsMenu->addAction(widget->name(), this, SLOT(windowsMenuActivated(bool)));
+                    windowsMenu->addAction(widget->name().replace("&", "&&"), this, SLOT(windowsMenuActivated(bool)));
             actId->setData(i);
             actId->setCheckable(true);
             actId->setChecked(currentWindow() == windows.at(i));
@@ -9159,12 +9196,12 @@ void ApplicationWindow::closeEvent(QCloseEvent *ce)
             break;
 
         case 1:
-        default:
             saveSettings(); // the recent projects must be saved
             ce->accept();
             break;
 
         case 2:
+        default: // closed in another way: nothing is lost
             ce->ignore();
             break;
         }
@@ -12163,11 +12200,18 @@ void ApplicationWindow::markInList(QMdiSubWindow *w)
 
 QMdiSubWindow *ApplicationWindow::currentWindow() const
 {
+    // Floating windows that are hidden (by the user, or with another folder) can still be the active one
+    // for QMdiArea: in an empty folder Ctrl+W deleted a table nobody saw.
+    auto unseen = [this](QMdiSubWindow *sw) {
+        auto *mw = qobject_cast<MyWidget *>(sw);
+        return mw && mw->isHidden()
+                && (hiddenWindows.contains(mw) || (mw->folder() && mw->folder() != current_folder));
+    };
     QMdiSubWindow *w = d_workspace.activeSubWindow();
     if (w || !d_started)
-        return w;
+        return d_started && unseen(w) ? nullptr : w;
     if ((w = d_workspace.currentSubWindow()))
-        return w;
+        return unseen(w) ? nullptr : w;
     if (tabbedWindows) {
         if (QTabBar *tb = d_workspace.findChild<QTabBar *>()) {
             const int i = tb->currentIndex();
@@ -12187,7 +12231,7 @@ QMdiSubWindow *ApplicationWindow::currentWindow() const
                 }
                 if (i < visible.size())
                     return visible.at(i);
-                if (i < list.size())
+                if (i < list.size() && !unseen(list.at(i)))
                     return list.at(i);
             }
         }
@@ -12812,6 +12856,7 @@ void ApplicationWindow::createActions()
 
     actionCloseWindow = new QAction(themeIcon("close", ":/close.xpm"), tr("Close &Window"), this);
     actionCloseWindow->setShortcut(tr("Ctrl+W"));
+    addAction(actionCloseWindow); // the keys work before the menu "Windows" is opened for the first time
     connect(actionCloseWindow, SIGNAL(triggered()), this, SLOT(closeActiveWindow()));
 
     actionDeleteLayer = new QAction(themeIcon("erase", ":/erase.xpm"), tr("&Remove Layer"), this);
@@ -13148,6 +13193,14 @@ void ApplicationWindow::translateActionsStrings()
         a->setText(tr("To &pgfplots (.tex)..."));
     if (auto *a = findChild<QAction *>("expGnuplot"))
         a->setText(tr("To &gnuplot script..."));
+    if (auto *a = findChild<QAction *>("menuPgf"))
+        a->setText(tr("To &pgfplots (.tex)..."));
+    if (auto *a = findChild<QAction *>("menuGnuplot"))
+        a->setText(tr("To &gnuplot script..."));
+    if (auto *a = findChild<QAction *>("menuOpenGnuplot"))
+        a->setText(tr("&Open in gnuplot"));
+    locktoolbar->setText(tr("&Lock Toolbars"));
+    actionShowHistory->setText(tr("Undo/Redo &History"));
 
     // FIXME: "..." should be added before translating, but this would break translations
     actionExportGraph->setText(tr("&Current") + "...");

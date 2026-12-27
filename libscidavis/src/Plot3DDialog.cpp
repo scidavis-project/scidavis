@@ -782,6 +782,8 @@ void Plot3DDialog::applyScaling()
         return qAbs(v - old) < 0.00006 ? old : v; // two decimals of a percent
     };
     if (d_plot)
+        emit updateZoom(scale(boxZoom, d_plot->zoom()));
+    if (d_plot)
         emit updateScaling(scale(boxXScale, d_plot->xScale()), scale(boxYScale, d_plot->yScale()),
                            scale(boxZScale, d_plot->zScale()));
 }
@@ -791,7 +793,6 @@ void Plot3DDialog::changeZoom(double)
     if (generalDialog->currentWidget() != (QWidget *)general)
         return;
 
-    emit updateZoom(boxZoom->value() * 0.01);
     applyScaling();
 }
 
@@ -838,7 +839,6 @@ bool Plot3DDialog::updatePlot()
         emit updateResolution(boxResolution->value());
         emit showColorLegend(boxLegend->isChecked());
         emit setNumbersFont(numbersFont);
-        emit updateZoom(boxZoom->value() * 0.01);
         applyScaling();
     }
 

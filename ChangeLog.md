@@ -1,6 +1,12 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- Fixes: Ctrl+W closes the window again: Qt has the same key in the menu of the title, and with two owners nothing happened
+- Fixes: in an empty folder, or when the last window was hidden, the menus of the window before stayed; their commands and Ctrl+W changed or deleted a window nobody saw
+- Fixes: after a floating window is hidden the next one becomes the current one
+- Fixes: a crash when the question "hide or delete" went away without an answer; the question about saving keeps the program open then
+- Fixes: after a change of the language "Lock Toolbars", "Undo/Redo History", the export to pgfplots and gnuplot and the entries of the recent files are translated; no two menus of the bar with the same Alt letter; the toolbars Graph and Plot have different names
+- Fixes: "&" in the names of windows in the menu Windows; "Recalculate" of a matrix without a formula; exports that do not fit the window cannot be chosen; the zoom of a 3D plot is not rounded by Apply
 - Fixes: Fit plugins: Rational0 had a wrong derivative and stopped far from the right parameters; Rational1 calculated with the square root of PI instead of PI^2 of its formula: parameters t found with it before were wrong.
 - Fixes: Fit dialog: limits set with the range selectors while the dialog is open were read wrongly in languages with a decimal comma; error bars are not offered as a curve after a curve is lost.
 - Fixes: 3D plots: limits were saved with six digits, so points at the edge were lost after opening; an empty title of an axis or an empty plot closed the program when the project was opened; a surface of a matrix whose coordinates go down was mirrored after opening; limits between the points of a matrix no longer stretch the surface; a logarithmic axis, the opacity of a colour map and colours chosen after a map are kept in the project.
