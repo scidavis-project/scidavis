@@ -1,3 +1,6 @@
+=== Release 3.6.1 ===
+Filter of rows and excluded points; import of Excel, HDF5 and NumPy; groups and joined tables; errors as a filled band; zoom inset; units and roles of columns in the header of a table; the command palette finds commands by key; the IPython console in another Python (venv, uv, conda), notes run in it; many fixes in fits, FFT, statistics, matrices, projects, 3D plots and windows. See ChangeLog.md.
+
 === Release 3.6.0 ===
 Plugins (fit workbench, error propagation, peak fitting, batch fit, figure style, symbolic regression), find a command (Ctrl+Shift+P), start page, graph properties panel, import preview, reload from the source file, journal of steps, Jupyter notebooks (.ipynb), find and replace; Python errors in scripts and plugins no longer close the program. See ChangeLog.md.
 
