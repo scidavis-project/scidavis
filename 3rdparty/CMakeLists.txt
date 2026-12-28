@@ -57,4 +57,4 @@ else()
 endif()
 
 # MicroTeX: LaTeX in plot labels
-add_subdirectory( microtex )
+add_subdirectory( microtex-build )

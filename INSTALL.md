@@ -4,6 +4,19 @@ SciDAVis 3.5 and later is built with CMake against **Qt 6** and **Qwt 6.3**. (Th
 lives on the branch `qt5`.) The ready-made Windows build is a portable zip on the
 [releases page](https://github.com/scidavis-project/scidavis/releases).
 
+## Getting the source
+
+Three libraries in `3rdparty/` (liborigin, QwtPlot3D, MicroTeX) are git submodules:
+
+    git clone --recurse-submodules https://github.com/scidavis-project/scidavis
+
+In a copy cloned without them, and after a change of branch or a pull:
+
+    git submodule update --init
+
+The "Source code" archives that GitHub adds to a release do not contain submodules; use the
+`...-source.tar.gz` of the release (made by `tools/source_archive.sh`).
+
 ## Requirements
 - CMake 3.16+, a C++17 compiler (GCC / MinGW-w64, or MSVC)
 - Qt 6 (Base, SVG, Tools, OpenGL widgets; Qt 6.5 or newer)

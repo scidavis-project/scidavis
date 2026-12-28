@@ -9,6 +9,7 @@ DIST=${DIST:-dist-qt6}
 PREFIX=/ucrt64
 mkdir -p "$DIST" "$DIST/translations" "$DIST/fitPlugins"
 cp -ru 3rdparty/microtex/res "$DIST/"
+rm -f "$DIST/res/SAMPLES.tex"
 cp -f "$BUILD"/scidavis/scidavis_*.qm "$DIST/translations/" 2>/dev/null
 cp -ruf "$BUILD"/scidavis/{scidavis.exe,*.dll,iconengines,imageformats,platforms,styles,generic,tls,networkinformation} "$DIST/" 2>/dev/null
 # scripts without a window: QT_QPA_PLATFORM=offscreen scidavis.exe -x script.py
