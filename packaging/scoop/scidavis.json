@@ -9,6 +9,7 @@
             "hash": "a8ef9e74afaef5f8bd7a0ef1976d0ece7ba47c991c2f5d9514258cb2f33ddc5e"
         }
     },
+    "pre_install": "if (!(Test-Path \"$persist_dir\\scidavis.ini\")) { New-Item \"$dir\\scidavis.ini\" -ItemType File | Out-Null }",
     "bin": "scidavis.exe",
     "shortcuts": [
         [
