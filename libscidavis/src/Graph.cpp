@@ -1833,6 +1833,8 @@ void Graph::updateCurvesData(Table *w, const QString &colName)
         updated_curves++;
     }
     if (updated_curves) {
+        if (d_range_selector && !d_range_selector->curvesChanged())
+            delete d_range_selector;
         if (isPiePlot())
             updatePlot();
         else {
@@ -3086,7 +3088,7 @@ void Graph::plotPie(Table *w, const QString &name, int startRow, int endRow)
 
     QVarLengthArray<double> Y(abs(endRow - startRow) + 1);
     for (int row = startRow; row <= endRow && row < y_col_ptr->rowCount(); row++) {
-        if (!y_col_ptr->isInvalid(row)) {
+        if (!y_col_ptr->isSkipped(row)) {
             if (yColType == SciDAVis::ColumnMode::Text) {
                 QString yval = y_col_ptr->textAt(row);
                 bool valid_data = true;

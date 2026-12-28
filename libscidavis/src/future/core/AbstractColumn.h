@@ -186,6 +186,8 @@ public:
         Q_UNUSED(row);
         return false;
     }
+    //! Whether graphs and the analysis leave the row out: it is empty or excluded (masked)
+    bool isSkipped(int row) const { return isInvalid(row) || isMasked(row); }
     //! Return whether a certain interval of rows rows is fully masked
     virtual bool isMasked(Interval<int> i) const
     {

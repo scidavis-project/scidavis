@@ -992,6 +992,13 @@ void Column::Private::replaceMasking(IntervalAttribute<bool> masking)
     emit d_owner->maskingChanged(d_owner);
 }
 
+void Column::Private::replaceValidity(const IntervalAttribute<bool> &invalid)
+{
+    emit d_owner->dataAboutToChange(d_owner);
+    d_validity = invalid;
+    emit d_owner->dataChanged(d_owner);
+}
+
 void Column::Private::replaceFormulas(IntervalAttribute<QString> formulas)
 {
     d_formulas = formulas;

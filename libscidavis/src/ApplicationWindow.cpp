@@ -125,6 +125,8 @@
 #include "core/column/Column.h"
 #include "lib/XmlStreamReader.h"
 #include "table/future_Table.h"
+#include "table/RowFilter.h"
+#include "matrix/future_Matrix.h"
 
 // TODO: move tool-specific code to an extension manager
 #include "ScreenPickerTool.h"
@@ -1021,6 +1023,7 @@ void ApplicationWindow::initMainMenu()
 
     file->addAction(actionShowExportASCIIDialog);
     file->addAction(actionLoad);
+    addPluginPlace(file, "file");
 
     file->addSeparator();
 
@@ -1207,6 +1210,7 @@ void ApplicationWindow::initMainMenu()
     help->setTitle(tr("&Help"));
 
     help->addAction(actionShowHelp);
+    help->addAction(actionShortcuts);
 #ifdef DYNAMIC_MANUAL_PATH
     help->addAction(actionChooseHelpFolder);
 #endif
@@ -3538,7 +3542,7 @@ void ApplicationWindow::defineErrorBars(const QString &name, int type, const QSt
     int n = 0;
     double average = 0.0, dev = 0.0;
     for (int i = 0; i < rows; i++)
-        if (!data->isInvalid(i)) {
+        if (!data->isSkipped(i)) {
             const double diff = data->valueAt(i) - average;
             average += diff / ++n;
             dev += diff * (data->valueAt(i) - average);
@@ -3547,7 +3551,7 @@ void ApplicationWindow::defineErrorBars(const QString &name, int type, const QSt
     for (int i = 0; i < rows; i++)
         if (!data->isInvalid(i))
             errors->setValueAt(i, type == 0 ? fabs(data->valueAt(i)) * fraction : dev);
-    w->d_future_table->addChild(errors);
+    w->d_future_table->appendColumns({ errors });
     g->addErrorBars(xColName, name, w, errors->name(), direction);
 }
 
@@ -3923,8 +3927,15 @@ void ApplicationWindow::importASCII(const QStringList &files, int import_mode,
                                     bool local_simplify_spaces, bool local_convert_to_numeric,
                                     QLocale local_numeric_locale)
 {
-    if (files.isEmpty())
+    QStringList text = files;
+    openWithPlugin(text); // a workbook of Excel is not a text
+    if (text.isEmpty())
         return;
+    if (text.size() < files.size()) {
+        importASCII(text, import_mode, local_column_separator, local_ignored_lines, local_rename_columns,
+                    local_strip_spaces, local_simplify_spaces, local_convert_to_numeric, local_numeric_locale);
+        return;
+    }
     addRecentData(files);
 
     // this is very much a special case, and thus is handled completely in its own block
@@ -4163,6 +4174,8 @@ ApplicationWindow *ApplicationWindow::open(const QString &fn, const QStringList 
              || fn.endsWith(".qti~", Qt::CaseInsensitive)
              || fn.endsWith(".qti.gz~", Qt::CaseInsensitive))
         return openProject(fn);
+    else if (QStringList one(fn); openWithPlugin(one))
+        return this;
     else
         return plotFile(fn);
 }
@@ -4999,7 +5012,7 @@ void ApplicationWindow::loadPlugins()
             n->setConsoleAvailable(hasPluginHook("run_code"));
 }
 
-//! The View menu ("view"), the Graph menu ("graph") and the toolbar ("toolbar"), where plugins can have entries at the end
+//! The File menu ("file"), the View menu ("view"), the Graph menu ("graph") and the toolbar ("toolbar"), where plugins can have entries at the end
 void ApplicationWindow::addPluginPlace(QWidget *place, const QString &kind)
 {
     place->setProperty("pluginPlace", kind);
@@ -5014,10 +5027,14 @@ void ApplicationWindow::placePluginActions()
             continue;
         const QString kind = place->property("pluginPlace").toString();
         const bool bar = kind == "toolbar";
+        // in the File menu after the import of text, in the others at the end
+        const QList<QAction *> there = place->actions();
+        const qsizetype import = kind == "file" ? there.indexOf(actionLoad) : -1;
+        QAction *before = import >= 0 ? there.value(import + 1) : nullptr;
         for (QAction *a : std::as_const(d_pluginActions))
             if ((bar ? a->property("pluginToolBar").toBool() : a->property("pluginMenu").toString() == kind)
                 && !place->actions().contains(a))
-                place->addAction(a);
+                place->insertAction(before, a);
     }
 }
 
@@ -5070,6 +5087,30 @@ void ApplicationWindow::runPluginHook(const QString &hook, const QStringList &ar
         }
 }
 
+bool ApplicationWindow::openWithPlugin(QStringList &files)
+{
+    bool found = false;
+    for (const PluginInfo &p : std::as_const(d_plugins)) {
+        QStringList own;
+        for (const QString &f : std::as_const(files))
+            if (p.hooks.contains("open_files") && p.fileTypes.contains(QFileInfo(f).suffix().toLower()))
+                own << f;
+        if (own.isEmpty())
+            continue;
+        QStringList quoted;
+        for (const QString &f : std::as_const(own)) {
+            files.removeAll(f);
+            quoted << pythonQuoted(QFileInfo(f).absoluteFilePath());
+        }
+        found = true;
+        // later: the drop is not finished, and the dialog must not block the program the files come from
+        QTimer::singleShot(0, this, [this, id = p.id, call = p.hooks.value("open_files"), quoted]() {
+            runPluginCode(id, call, { "[" + quoted.join(", ") + "]" });
+        });
+    }
+    return found;
+}
+
 void ApplicationWindow::runPluginCode(const QString &id, const QString &call, const QStringList &args, QString *error)
 {
     QStringList all { pythonQuoted(id), pythonQuoted(call) };
@@ -5113,6 +5154,8 @@ void ApplicationWindow::createExtras()
     connect(actionCommandPalette, &QAction::triggered, this, &ApplicationWindow::showCommandPalette);
     actionCommandPalette->setVisible(commandPaletteEnabled());
     actionCommandPalette->setEnabled(commandPaletteEnabled());
+    actionShortcuts = new QAction(this);
+    connect(actionShortcuts, &QAction::triggered, this, &ApplicationWindow::showKeyboardShortcuts);
     actionStartPage = new QAction(this);
     connect(actionStartPage, &QAction::triggered, this, &ApplicationWindow::showStartPage);
     actionPropertyPanel = new QAction(this);
@@ -5136,6 +5179,7 @@ void ApplicationWindow::createExtras()
 void ApplicationWindow::translateExtras()
 {
     actionCommandPalette->setText(tr("&Find a command..."));
+    actionShortcuts->setText(tr("&Keyboard shortcuts..."));
     actionStartPage->setText(tr("&Start page"));
     actionPropertyPanel->setText(tr("Graph &properties panel"));
     actionReloadFile->setText(tr("&Reload from the source file"));
@@ -5162,9 +5206,105 @@ void ApplicationWindow::setCommandPaletteEnabled(bool on)
 
 void ApplicationWindow::showCommandPalette()
 {
-    if (!commandPaletteEnabled())
-        return;
-    CommandPalette dlg(menuBar(), getSettings().value("/General/RecentCommands").toStringList(), this);
+    if (commandPaletteEnabled())
+        searchCommands(false);
+}
+
+void ApplicationWindow::showKeyboardShortcuts()
+{
+    searchCommands(true);
+}
+
+void ApplicationWindow::searchCommands(bool onlyKeys)
+{
+    // Commands of the other kinds of windows are shown too, with what they need. When there is no table,
+    // matrix or note yet, one that is never shown tells its commands. They outlive the dialog.
+    std::unique_ptr<::future::Table> noTable;
+    std::unique_ptr<::future::Matrix> noMatrix;
+    std::unique_ptr<CodeEdit> noNote;
+
+    CommandPalette dlg(onlyKeys ? CommandPalette::OnlyKeys : CommandPalette::AllCommands,
+                       getSettings().value("/General/RecentCommands").toStringList(), this);
+    dlg.addMenuBar(menuBar(), edit);
+
+    QMdiSubWindow *const current = currentWindow();
+    Table *table = qobject_cast<Table *>(current);
+    Matrix *matrix = qobject_cast<Matrix *>(current);
+    Note *note = qobject_cast<Note *>(current);
+    const bool isGraph = qobject_cast<MultiLayer *>(current);
+    const QString needsTable = table ? QString() : tr("needs a table");
+    const QString needsMatrix = matrix ? QString() : tr("needs a matrix");
+    const QString needsNote = note ? QString() : tr("needs a note");
+    for (MyWidget *w : windowsList()) {
+        if (!table && !qobject_cast<TableStatistics *>(w)) // its commands are switched off
+            table = qobject_cast<Table *>(w);
+        if (!matrix)
+            matrix = qobject_cast<Matrix *>(w);
+        if (!note)
+            note = qobject_cast<Note *>(w);
+    }
+
+    // what is only in the context menus stands among the actions of the part; Cut, Copy and Paste of
+    // the Edit menu work in it as well
+    auto addPart = [&dlg](auto *part, QMenu *menu, const QString &needs) {
+        dlg.addMenu(menu, needs);
+        dlg.addActions(part->commands(), menu->title().remove('&'), needs);
+    };
+    if (!isGraph)
+        for (QMenu *m : { graph, plotDataMenu, calcul })
+            dlg.addMenu(m, tr("needs a graph"));
+    if (!isGraph) {
+        auto *m = new QMenu(format->title(), &dlg);
+        m->addActions({ actionShowPlotDialog, actionShowScaleDialog, actionShowAxisDialog, actionShowGridDialog,
+                        actionShowTitleDialog });
+        dlg.addMenu(m, tr("needs a graph"));
+    }
+
+    ::future::Table *t = table ? table->d_future_table : nullptr;
+    if (!t) {
+        noTable.reset(new ::future::Table(0, 0, QString()));
+        t = noTable.get();
+    }
+    if (!needsTable.isEmpty()) {
+        dlg.addMenu(plot2D, needsTable);
+        dlg.addMenu(dataMenu, needsTable);
+    }
+    auto *tables = new QMenu(&dlg);
+    t->fillProjectMenu(tables);
+    tables->addActions({ actionReloadFile, actionShowExportASCIIDialog, actionConvertTable });
+    addPart(t, tables, needsTable);
+
+    ::future::Matrix *x = matrix ? matrix->d_future_matrix : nullptr;
+    if (!x) {
+        noMatrix.reset(new ::future::Matrix(nullptr, 0, 0, QString()));
+        x = noMatrix.get();
+    }
+    if (!needsMatrix.isEmpty())
+        dlg.addMenu(plot3DMenu, needsMatrix);
+    auto *matrices = new QMenu(&dlg);
+    x->fillProjectMenu(matrices);
+    matrices->addActions({ actionInvertMatrix, actionMatrixDeterminant, actionConvertMatrix });
+    addPart(x, matrices, needsMatrix);
+
+    if (!note)
+        noNote.reset(new CodeEdit(scriptEnv));
+    auto *notes = new QMenu(tr("Note"), &dlg);
+    (note ? note->textWidget() : noNote.get())->fillMenu(*notes);
+    dlg.addMenu(notes, needsNote);
+
+    const QString layers = graph->title().remove('&'), explorer = tr("Project Explorer");
+    dlg.addKey(::future::Table::tr("Select All"), tables->title().remove('&'), "Ctrl+A"); // of the views
+    dlg.addKey(::future::Matrix::tr("Select All"), matrices->title().remove('&'), "Ctrl+A");
+    dlg.addKey(tr("Next layer"), layers, "F12");
+    dlg.addKey(tr("Previous layer"), layers, "F10");
+    dlg.addKey(tr("Menu of the window"), layers, "F11");
+    dlg.addKey(tr("Rename"), explorer, "F2");
+    dlg.addKey(tr("New folder"), explorer, "F7");
+    dlg.addKey(tr("Delete"), explorer, "F8, Del");
+    dlg.addKey(tr("Find the next one"), tr("Note"), "F3");
+    dlg.addKey(tr("Find the previous one"), tr("Note"), "Shift+F3");
+
+    dlg.prepare(menuBar());
     if (dlg.exec() == QDialog::Accepted && dlg.chosen()) {
         getSettings().setValue("/General/RecentCommands", dlg.recent());
         dlg.chosen()->trigger();
@@ -5251,7 +5391,7 @@ void ApplicationWindow::showSelectionStatistics()
             if (!col || col->columnMode() != SciDAVis::ColumnMode::Numeric)
                 continue;
             for (int i = r.top(); i <= r.bottom() && i < col->rowCount(); ++i) {
-                if (col->isInvalid(i))
+                if (col->isSkipped(i))
                     continue;
                 const double v = col->valueAt(i);
                 if (!std::isfinite(v))
@@ -5377,6 +5517,9 @@ bool ApplicationWindow::reloadTable(Table *t, QString *error)
         }
         t->recalculate(c, false);
     }
+    // other rows may meet the conditions now
+    if (const QString filter = t->d_future_table->rowFilter(); !filter.isEmpty())
+        t->d_future_table->applyRowFilter(RowFilter::fromJson(filter), error);
     t->d_future_table->endMacro();
     for (int c = 0; c < t->columnCount(); ++c)
         updateCurves(t, t->colName(c));
@@ -7515,6 +7658,28 @@ QMenu *ApplicationWindow::showCurveContextMenuImpl(int curveKey, int point)
     if (row >= 0)
         curveMenu->addAction(tr("&Go to Row %1").arg(row + 1), this,
                              [this, c, row]() { showTableRow(c, row); });
+    // the point goes from the graph and the fits, its value stays in the table
+    if (Column *y = row >= 0 ? c->table()->column(c->title().text()) : nullptr) {
+        curveMenu->addAction(tr("E&xclude Point of Row %1").arg(row + 1), this, [column = QPointer<Column>(y), row]() {
+            if (column)
+                column->setMasked(row);
+        });
+    }
+    if (c->type() != Graph::Function && c->table()) {
+        const auto excluded = [](DataCurve *curve) {
+            QList<QPointer<Column>> columns;
+            for (const QString &name : { curve->xColumnName(), curve->title().text() })
+                if (Column *col = curve->table()->column(name); col && !col->maskedIntervals().isEmpty())
+                    columns << col;
+            return columns;
+        }(c);
+        if (!excluded.isEmpty())
+            curveMenu->addAction(tr("&Include All Points"), this, [excluded]() {
+                for (const QPointer<Column> &col : excluded)
+                    if (col)
+                        col->setMaskedIntervals({});
+            });
+    }
 
     curveMenu->addAction(actionShowCurvePlotDialog);
     actionShowCurvePlotDialog->setData(curveKey);
@@ -9286,6 +9451,9 @@ void ApplicationWindow::dropEvent(QDropEvent *e)
                        || ext == "svgz" || ext == "tif" || ext == "tiff" || ext == "webp"
                        || ext == "xbm" || ext == "xpm" || ext == "xv") {
                 loadImage(fileName);
+            } else {
+                QStringList other(fileName);
+                openWithPlugin(other);
             }
         }
         if (!asciiFiles.isEmpty()) {
@@ -12021,6 +12189,11 @@ void ApplicationWindow::connectTable(Table *w)
     connect(w->d_future_table, SIGNAL(requestRowStatistics()), this, SLOT(showRowStatistics()));
     connect(w->d_future_table, SIGNAL(requestColumnStatistics()), this, SLOT(showColStatistics()));
 #endif
+    connect(w->d_future_table, &::future::Table::requestTable, this,
+            [this](const QString &name, const QString &comment, const QList<Column *> &columns) {
+                newTable(generateUniqueName(name, false), comment, columns);
+                modifiedProject();
+            });
     w->askOnCloseEvent(confirmCloseTable);
     for (QTableView *v : w->findChildren<QTableView *>())
         if (v->selectionModel())

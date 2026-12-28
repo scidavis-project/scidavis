@@ -33,6 +33,8 @@
 #include "table/TableModel.h"
 #include <QString>
 #include <QBrush>
+#include <QGuiApplication>
+#include <QPalette>
 #include <QIcon>
 #include <QPixmap>
 
@@ -97,7 +99,7 @@ QVariant TableModel::data(const QModelIndex &index, int role) const
     switch (role) {
     case Qt::ToolTipRole:
         if (col_ptr->isMasked(row))
-            postfix = " " + tr("(masked)");
+            postfix = " " + tr("(excluded from graphs and analysis)");
         if (col_ptr->isInvalid(row))
             return QVariant(tr("invalid cell (ignored in all operations)",
                                "tooltip string for invalid rows")
@@ -116,6 +118,8 @@ QVariant TableModel::data(const QModelIndex &index, int role) const
         return QVariant(col_ptr->asStringColumn()->textAt(row) + postfix);
     }
     case Qt::ForegroundRole: {
+        if (col_ptr->isMasked(row))
+            return QGuiApplication::palette().color(QPalette::Disabled, QPalette::Text);
         return QVariant(); // use the table palette (the text colour follows the theme)
     }
     case MaskingRole:

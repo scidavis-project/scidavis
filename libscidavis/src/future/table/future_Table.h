@@ -36,6 +36,8 @@
 #include "AbstractScriptingEngine.h"
 #endif
 #include "globals.h"
+#include <QBitArray>
+#include "lib/Interval.h"
 #include <QList>
 #include <QStringList>
 #include <QPointer>
@@ -51,6 +53,7 @@ class ActionManager;
 class TableStatistics;
 class TeXTableSettings;
 class Table;
+class RowFilter;
 
 namespace future {
 
@@ -250,9 +253,27 @@ public:
     QString importSource() const { return d_import_source; }
     void setImportSource(const QString &json) { d_import_source = json; }
 
+    //! \name rows that are left out of graphs and the analysis (masked in all columns)
+    //@{
+    QList<Interval<int>> excludedRows() const;
+    //! Excludes the rows that do not meet the conditions, and remembers them; false: *error tells why not
+    bool applyRowFilter(const RowFilter &filter, QString *error);
+    //! The conditions applied last (JSON, see RowFilter), empty: none
+    QString rowFilter() const { return d_row_filter; }
+    void setRowFilter(const QString &json) { d_row_filter = json; }
+    //! A column of the filter got another name
+    void renameInRowFilter(const QString &before, const QString &now);
+    //! New columns with the contents of these rows
+    QList<Column *> copyOfRows(const QBitArray &rows) const;
+    static QBitArray rowBits(const QList<Interval<int>> &intervals, int rows);
+    static QList<Interval<int>> rowIntervals(const QBitArray &bits);
+    //@}
+
 private:
     bool d_undoable = true;
     QString d_import_source;
+    QString d_row_filter;
+    bool d_loading = false; //!< the columns come from a file, with their own masks
     static ActionManager *action_manager;
     // TODO: the default sizes are to be controlled by the global Table settings
     static int default_column_width;
@@ -262,10 +283,8 @@ private:
 public slots:
     //! Clear the whole table
     void clear();
-#ifndef LEGACY_CODE_0_2_x
     //! Clear all mask in the table
     void clearMasks();
-#endif
 
     //! Append one column
     void addColumn();
@@ -279,10 +298,10 @@ public slots:
     void pasteIntoSelectionTransposed();
     void clearSelectedCells();
     void goToCell();
-#ifndef LEGACY_CODE_0_2_x
     void maskSelection();
     void unmaskSelection();
-#endif
+    //! Opens the dialog of the row filter
+    void filterRows();
     void setFormulaForSelection();
     void recalculateSelectedCells();
     void fillSelectedCellsWithRowNumbers();
@@ -404,10 +423,13 @@ signals:
 #ifdef LEGACY_CODE_0_2_x
     void recalculate();
     void requestRowStatistics();
+    //! Table > Filter rows > Copy to a new table
+    void requestTable(const QString &name, const QString &comment, const QList<Column *> &columns);
     void requestColumnStatistics();
 #endif
 
 private:
+    void setSelectionMasked(bool masked);
     void createActions();
     void connectActions();
     void addActionsToView();
@@ -415,16 +437,20 @@ private:
     QMenu *d_plot_menu;
     static bool d_default_comment_visibility;
 
+public:
+    //! All commands of the menus, for the search of commands; without Cut, Copy and Paste, which are
+    //! in the Edit menu of the program
+    QList<QAction *> commands() const;
+
+private:
     //! \name selection related actions
     //@{
     QAction *action_cut_selection;
     QAction *action_copy_selection;
     QAction *action_paste_into_selection;
     QAction *action_paste_into_selection_transposed;
-#ifndef LEGACY_CODE_0_2_x
     QAction *action_mask_selection;
     QAction *action_unmask_selection;
-#endif
     QAction *action_set_formula;
     QAction *action_clear_selection;
     QAction *action_recalculate;
@@ -440,9 +466,8 @@ private:
     QAction *action_add_column;
     QAction *action_clear_table;
     QAction *action_export_to_TeX;
-#ifndef LEGACY_CODE_0_2_x
     QAction *action_clear_masks;
-#endif
+    QAction *action_filter_rows;
     QAction *action_sort_table;
     QAction *action_go_to_cell;
     QAction *action_dimensions_dialog;

@@ -327,11 +327,11 @@ bool VectorCurve::loadData()
     auto number = [this](int row, int col, double *value) {
         if (d_table->columnType(col) == SciDAVis::ColumnMode::Numeric) {
             *value = d_table->column(col)->valueAt(row);
-            return !d_table->column(col)->isInvalid(row);
+            return !d_table->column(col)->isSkipped(row);
         }
         bool ok = false;
         *value = QLocale().toDouble(d_table->text(row, col), &ok);
-        return ok;
+        return ok && !d_table->column(col)->isMasked(row);
     };
     d_index_to_row.clear();
     for (int i = d_start_row; i <= d_end_row && i < d_table->numRows(); i++)
@@ -341,7 +341,9 @@ bool VectorCurve::loadData()
             size++;
         }
 
-    if (!size)
+    if (!size
+        && !allExcluded({ d_table->column(xcol), d_table->column(ycol), d_table->column(endXCol),
+                          d_table->column(endYCol) }, d_start_row, d_end_row))
         return false;
 
     X.resize(size);

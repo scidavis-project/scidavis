@@ -886,8 +886,8 @@ class SymRegDialog(QtWidgets.QDialog):
         if not (0 <= t_idx < len(self._tables)):
             raise ValueError("No project table selected.")
         t = self._tables[t_idx]
-        x = np.asarray(t.col(self.cb_x.currentIndex() + 1), dtype=np.float64)
-        y = np.asarray(t.col(self.cb_y.currentIndex() + 1), dtype=np.float64)
+        x = np.asarray(sp.used_values(t, self.cb_x.currentIndex() + 1), dtype=np.float64)
+        y = np.asarray(sp.used_values(t, self.cb_y.currentIndex() + 1), dtype=np.float64)
         valid = np.isfinite(x) & np.isfinite(y)
         e_idx = self.cb_e.currentIndex()
         sigma = None

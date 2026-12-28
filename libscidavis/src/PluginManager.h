@@ -46,6 +46,7 @@ struct PluginInfo
     QList<PluginActionInfo> actions;
     QString submenu, submenuTip;
     QHash<QString, QString> hooks; //!< event of the program -> function, see plugins/README.md
+    QStringList fileTypes; //!< suffixes of the files for the hook "open_files"
     QString startIf; //!< setting that asks for the hook "start" when the program starts
 };
 

@@ -264,8 +264,8 @@ def _tables():
 
 
 def _col(table, j):
-	"""Column j (0-based) of the table as a float array."""
-	return table.col(j + 1)
+	"""Column j (0-based) of the table as a float array; empty and excluded cells are NaN."""
+	return sp.used_values(table, j + 1)
 
 
 def _add_column(table, name, values):

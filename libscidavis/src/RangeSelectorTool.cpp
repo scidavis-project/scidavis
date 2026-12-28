@@ -167,6 +167,21 @@ void RangeSelectorTool::setSelectedCurve(QwtPlotCurve *curve)
     emit changed();
 }
 
+bool RangeSelectorTool::curvesChanged()
+{
+    if (!d_selected_curve)
+        return false;
+    const int n = int(d_selected_curve->dataSize());
+    if (n <= 0)
+        return false;
+    d_active_point = qBound(0, d_active_point, n - 1);
+    d_inactive_point = qBound(0, d_inactive_point, n - 1);
+    d_active_marker.setValue(curveX(d_selected_curve, d_active_point), curveY(d_selected_curve, d_active_point));
+    d_inactive_marker.setValue(curveX(d_selected_curve, d_inactive_point),
+                               curveY(d_selected_curve, d_inactive_point));
+    return true;
+}
+
 void RangeSelectorTool::setActivePoint(int point)
 {
     if (point == d_active_point)

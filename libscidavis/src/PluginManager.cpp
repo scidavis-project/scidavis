@@ -213,6 +213,8 @@ PluginInfo PluginManager::read(const QString &dir, const QString &lang)
     const QJsonObject hooks = o.value("hooks").toObject();
     for (auto it = hooks.begin(); it != hooks.end(); ++it)
         p.hooks.insert(it.key(), it.value().toString());
+    for (const QJsonValue &v : o.value("files").toArray())
+        p.fileTypes << v.toString().toLower();
     p.startIf = o.value("start_if").toString();
     if (!p.minVersion.isEmpty()
         && QVersionNumber(SciDAVis::version() >> 16, (SciDAVis::version() >> 8) & 0xff, SciDAVis::version() & 0xff)

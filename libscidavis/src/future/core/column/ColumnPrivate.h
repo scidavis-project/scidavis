@@ -167,6 +167,8 @@ public:
     IntervalAttribute<bool> maskingAttribute() { return d_masking; }
     //! Replace the list of intervals of masked rows
     void replaceMasking(IntervalAttribute<bool> masking);
+    //! Replace the list of the rows without a value
+    void replaceValidity(const IntervalAttribute<bool> &invalid);
     //! Return the interval attribute representing the formula strings
     IntervalAttribute<QString> formulaAttribute() { return d_formulas; }
     //! Replace the interval attribute for the formula strings

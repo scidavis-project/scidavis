@@ -1,0 +1,27 @@
+{
+  "id": "tabletools",
+  "name": "Groups and joined tables",
+  "version": "1.0.0",
+  "scidavis": "3.6",
+  "author": "SciDAVis project",
+  "license": "GPL-2.0-or-later",
+  "module": "scidavisTableTools",
+  "order": -1,
+  "description": "Mean values with errors for groups of rows; two tables joined by a common column",
+  "actions": [
+    {
+      "id": "group",
+      "menu": "analysis",
+      "call": "show_group",
+      "text": "&Group Rows...",
+      "tooltip": "Mean, error, median, number ... of the rows that have the same value in a column"
+    },
+    {
+      "id": "join",
+      "menu": "analysis",
+      "call": "show_join",
+      "text": "&Join Two Tables...",
+      "tooltip": "A new table from two tables, row to row by the values of a common column"
+    }
+  ]
+}

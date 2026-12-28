@@ -876,9 +876,8 @@ void CodeEdit::keyPressEvent(QKeyEvent *e)
 }
 
 // ---- the context menu: only what fits the kind of the note ---------------------------------------------
-void CodeEdit::contextMenuEvent(QContextMenuEvent *e)
+void CodeEdit::fillMenu(QMenu &menu)
 {
-    QMenu menu(this);
     auto act = [&](QMenu &m, const QString &t, auto slot, bool enabled = true) {
         QAction *a = m.addAction(t, this, slot);
         a->setEnabled(enabled);
@@ -962,10 +961,16 @@ void CodeEdit::contextMenuEvent(QContextMenuEvent *e)
     act(menu, tr("&Print"), [this]() { print(); });
     act(menu, tr("&Import"), [this]() { importASCII(); });
     act(menu, tr("&Export"), [this]() { exportASCII(); });
+}
+
+void CodeEdit::contextMenuEvent(QContextMenuEvent *e)
+{
+    QMenu menu(this);
+    fillMenu(menu);
 
     // the math functions of the scripting language: for muParser notes, not for Python code
     const bool pythonCode = (d_kind == Python) || isPythonEnv();
-    if (code && !pythonCode) {
+    if (d_kind != Markdown && !pythonCode) {
         qDeleteAll(functionsMenu->findChildren<QMenu *>(Qt::FindDirectChildrenOnly)); // clear() keeps them
         functionsMenu->clear();
         const QStringList flist = scriptEnv->mathFunctions();

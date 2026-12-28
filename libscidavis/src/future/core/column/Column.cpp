@@ -199,6 +199,20 @@ void Column::setMasked(int row, bool mask)
     setMasked(Interval<int>(row, row), mask);
 }
 
+void Column::setInvalidIntervals(const QList<Interval<int>> &intervals)
+{
+    const IntervalAttribute<bool> invalid(intervals);
+    if (!(invalid.intervals() == invalidIntervals()))
+        exec(new ColumnReplaceValidityCmd(d_column_private, invalid));
+}
+
+void Column::setMaskedIntervals(const QList<Interval<int>> &intervals)
+{
+    const IntervalAttribute<bool> masks(intervals);
+    if (!(masks.intervals() == maskedIntervals()))
+        exec(new ColumnReplaceMaskingCmd(d_column_private, masks));
+}
+
 void Column::setFormula(Interval<int> i, QString formula)
 {
     exec(new ColumnSetFormulaCmd(d_column_private, i, formula));
@@ -520,7 +534,7 @@ bool Column::XmlReadMask(XmlStreamReader *reader)
         reader->raiseError(tr("invalid or missing start or end row"));
         return false;
     }
-    setMasked(Interval<int>(start, end));
+    d_column_private->setMasked(Interval<int>(start, end)); // no command: there may be thousands
     if (!reader->skipToEndElement())
         return false;
 

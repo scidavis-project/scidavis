@@ -261,7 +261,7 @@ void Graph3D::addData(Table *table, int xcol, int ycol)
     int r = table->numRows();
     int i, xmesh = 0, ymesh = 2;
     for (i = 0; i < r; i++) {
-        if (!table->column(xcol)->isInvalid(i) && !table->column(ycol)->isInvalid(i))
+        if (!table->column(xcol)->isSkipped(i) && !table->column(ycol)->isSkipped(i))
             xmesh++;
     }
 
@@ -275,7 +275,7 @@ void Graph3D::addData(Table *table, int xcol, int ycol)
     for (int j = 0; j < ymesh; j++) {
         int k = 0;
         for (i = 0; i < r; i++) {
-            if (!table->column(xcol)->isInvalid(i) && !table->column(ycol)->isInvalid(i)) {
+            if (!table->column(xcol)->isSkipped(i) && !table->column(ycol)->isSkipped(i)) {
                 gsl_vector_set(x, k, table->cell(i, xcol));
 
                 double yv = table->cell(i, ycol);
@@ -386,7 +386,7 @@ void Graph3D::addData(Table *table, const QString &xColName, const QString &yCol
     double xv, yv;
 
     for (i = 0; i < r; i++) {
-        if (!table->column(xcol)->isInvalid(i) && !table->column(ycol)->isInvalid(i)) {
+        if (!table->column(xcol)->isSkipped(i) && !table->column(ycol)->isSkipped(i)) {
             xv = table->cell(i, xcol);
             if (xv >= xl && xv <= xr)
                 xmesh++;
@@ -400,7 +400,7 @@ void Graph3D::addData(Table *table, const QString &xColName, const QString &yCol
     for (j = 0; j < ymesh; j++) {
         int k = 0;
         for (i = 0; i < r; i++) {
-            if (!table->column(xcol)->isInvalid(i) && !table->column(ycol)->isInvalid(i)) {
+            if (!table->column(xcol)->isSkipped(i) && !table->column(ycol)->isSkipped(i)) {
                 xv = table->cell(i, xcol);
                 if (xv >= xl && xv <= xr) {
                     yv = table->cell(i, ycol);
@@ -461,8 +461,8 @@ void Graph3D::addData(Table *table, int xCol, int yCol, int zCol, int type)
 
     int i, j, columns = 0;
     for (i = 0; i < r; i++) {
-        if (!table->column(xCol)->isInvalid(i) && !table->column(yCol)->isInvalid(i)
-            && !table->column(zCol)->isInvalid(i))
+        if (!table->column(xCol)->isSkipped(i) && !table->column(yCol)->isSkipped(i)
+            && !table->column(zCol)->isSkipped(i))
             columns++;
     }
 
@@ -473,8 +473,8 @@ void Graph3D::addData(Table *table, int xCol, int yCol, int zCol, int type)
     for (j = 0; j < tableRows; j++) {
         int k = 0;
         for (i = 0; i < r; i++) {
-            if (!table->column(xCol)->isInvalid(i) && !table->column(yCol)->isInvalid(i)
-                && !table->column(zCol)->isInvalid(i)) {
+            if (!table->column(xCol)->isSkipped(i) && !table->column(yCol)->isSkipped(i)
+                && !table->column(zCol)->isSkipped(i)) {
                 double xv = table->cell(i, xCol);
                 double yv = table->cell(i, yCol);
                 double zv = table->cell(i, zCol);
@@ -526,8 +526,8 @@ void Graph3D::addData(Table *table, int xCol, int yCol, int zCol, double xl, dou
     int i, j, columns = 0;
     double xv, yv;
     for (i = 0; i < r; i++) {
-        if (!table->column(xCol)->isInvalid(i) && !table->column(yCol)->isInvalid(i)
-            && !table->column(zCol)->isInvalid(i)) {
+        if (!table->column(xCol)->isSkipped(i) && !table->column(yCol)->isSkipped(i)
+            && !table->column(zCol)->isSkipped(i)) {
             xv = table->cell(i, xCol);
             yv = table->cell(i, yCol);
             if (xv >= xl && xv <= xr && yv >= yl && yv <= yr)
@@ -542,8 +542,8 @@ void Graph3D::addData(Table *table, int xCol, int yCol, int zCol, double xl, dou
     for (j = 0; j < tableRows; j++) {
         int k = 0;
         for (i = 0; i < r; i++) {
-            if (!table->column(xCol)->isInvalid(i) && !table->column(yCol)->isInvalid(i)
-                && !table->column(zCol)->isInvalid(i)) {
+            if (!table->column(xCol)->isSkipped(i) && !table->column(yCol)->isSkipped(i)
+                && !table->column(zCol)->isSkipped(i)) {
                 xv = table->cell(i, xCol);
                 yv = table->cell(i, yCol);
                 if (xv >= xl && xv <= xr && yv >= yl && yv <= yr) {
@@ -605,7 +605,7 @@ void Graph3D::updateDataXY(Table *table, int xCol, int yCol)
     int i, j, xmesh = 0, ymesh = 2;
 
     for (i = 0; i < r; i++) {
-        if (!table->column(xCol)->isInvalid(i) && !table->column(yCol)->isInvalid(i))
+        if (!table->column(xCol)->isSkipped(i) && !table->column(yCol)->isSkipped(i))
             xmesh++;
     }
 
@@ -622,7 +622,7 @@ void Graph3D::updateDataXY(Table *table, int xCol, int yCol)
     for (j = 0; j < ymesh; j++) {
         int k = 0;
         for (i = 0; i < r; i++) {
-            if (!table->column(xCol)->isInvalid(i) && !table->column(yCol)->isInvalid(i)) {
+            if (!table->column(xCol)->isSkipped(i) && !table->column(yCol)->isSkipped(i)) {
                 double xv = table->cell(i, xCol);
                 double yv = table->cell(i, yCol);
 
@@ -659,8 +659,8 @@ void Graph3D::updateDataXYZ(Table *table, int xCol, int yCol, int zCol)
     int i, j, columns = 0;
 
     for (i = 0; i < r; i++) {
-        if (!table->column(xCol)->isInvalid(i) && !table->column(yCol)->isInvalid(i)
-            && !table->column(zCol)->isInvalid(i))
+        if (!table->column(xCol)->isSkipped(i) && !table->column(yCol)->isSkipped(i)
+            && !table->column(zCol)->isSkipped(i))
             columns++;
     }
 
@@ -676,8 +676,8 @@ void Graph3D::updateDataXYZ(Table *table, int xCol, int yCol, int zCol)
     for (j = 0; j < tableRows; j++) {
         int k = 0;
         for (i = 0; i < r; i++) {
-            if (!table->column(xCol)->isInvalid(i) && !table->column(yCol)->isInvalid(i)
-                && !table->column(zCol)->isInvalid(i)) {
+            if (!table->column(xCol)->isSkipped(i) && !table->column(yCol)->isSkipped(i)
+                && !table->column(zCol)->isSkipped(i)) {
                 double xv = table->cell(i, xCol);
                 double yv = table->cell(i, yCol);
                 double zv = table->cell(i, zCol);
@@ -1392,7 +1392,7 @@ void Graph3D::updateScales(double xl, double xr, double yl, double yr, double zl
     double xv, yv;
 
     for (i = 0; i < r; i++) {
-        if (!worksheet->column(xcol)->isInvalid(i) && !worksheet->column(ycol)->isInvalid(i)) {
+        if (!worksheet->column(xcol)->isSkipped(i) && !worksheet->column(ycol)->isSkipped(i)) {
             xv = worksheet->cell(i, xcol);
             if (xv >= xl && xv <= xr)
                 xmesh++;
@@ -1407,7 +1407,7 @@ void Graph3D::updateScales(double xl, double xr, double yl, double yr, double zl
     for (j = 0; j < ymesh; j++) {
         int k = 0;
         for (i = 0; i < r; i++) {
-            if (!worksheet->column(xcol)->isInvalid(i) && !worksheet->column(ycol)->isInvalid(i)) {
+            if (!worksheet->column(xcol)->isSkipped(i) && !worksheet->column(ycol)->isSkipped(i)) {
                 xv = worksheet->cell(i, xcol);
                 if (xv >= xl && xv <= xr) {
                     yv = worksheet->cell(i, ycol);
@@ -1435,8 +1435,8 @@ void Graph3D::updateScales(double xl, double xr, double yl, double yr, double zl
     int i, j, columns = 0;
     double xv, yv, zv;
     for (i = 0; i < r; i++) {
-        if (!worksheet->column(xCol)->isInvalid(i) && !worksheet->column(yCol)->isInvalid(i)
-            && !worksheet->column(zCol)->isInvalid(i)) {
+        if (!worksheet->column(xCol)->isSkipped(i) && !worksheet->column(yCol)->isSkipped(i)
+            && !worksheet->column(zCol)->isSkipped(i)) {
             xv = worksheet->cell(i, xCol);
             yv = worksheet->cell(i, yCol);
             if (xv >= xl && xv <= xr && yv >= yl && yv <= yr)
@@ -1451,8 +1451,8 @@ void Graph3D::updateScales(double xl, double xr, double yl, double yr, double zl
     for (j = 0; j < tableRows; j++) {
         int k = 0;
         for (i = 0; i < r; i++) {
-            if (!worksheet->column(xCol)->isInvalid(i) && !worksheet->column(yCol)->isInvalid(i)
-                && !worksheet->column(zCol)->isInvalid(i)) {
+            if (!worksheet->column(xCol)->isSkipped(i) && !worksheet->column(yCol)->isSkipped(i)
+                && !worksheet->column(zCol)->isSkipped(i)) {
                 xv = worksheet->cell(i, xCol);
                 yv = worksheet->cell(i, yCol);
                 if (xv >= xl && xv <= xr && yv >= yl && yv <= yr) {

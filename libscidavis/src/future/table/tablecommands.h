@@ -151,4 +151,20 @@ private:
 // end of class TableMoveColumnCmd
 ///////////////////////////////////////////////////////////////////////////
 
+//! Remember the conditions of the row filter
+class TableSetRowFilterCmd : public QUndoCommand
+{
+public:
+    TableSetRowFilterCmd(future::Table *table, const QString &json)
+        : d_table(table), d_old(table->rowFilter()), d_new(json)
+    {
+    }
+    void redo() override { d_table->setRowFilter(d_new); }
+    void undo() override { d_table->setRowFilter(d_old); }
+
+private:
+    future::Table *d_table;
+    const QString d_old, d_new;
+};
+
 #endif // ifndef TABLE_COMMANDS_H

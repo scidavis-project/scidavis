@@ -471,6 +471,34 @@ private:
 // end of class ColumnSetMaskedCmd
 ///////////////////////////////////////////////////////////////////////////
 
+//! Replace the list of the rows without a value
+class ColumnReplaceValidityCmd : public QUndoCommand
+{
+public:
+    ColumnReplaceValidityCmd(Column::Private *col, const IntervalAttribute<bool> &invalid,
+                             QUndoCommand *parent = nullptr);
+    void redo() override;
+    void undo() override;
+
+private:
+    Column::Private *d_col;
+    IntervalAttribute<bool> d_old, d_new;
+};
+
+//! Replace all masks of a column
+class ColumnReplaceMaskingCmd : public QUndoCommand
+{
+public:
+    ColumnReplaceMaskingCmd(Column::Private *col, const IntervalAttribute<bool> &masking,
+                            QUndoCommand *parent = nullptr);
+    void redo() override;
+    void undo() override;
+
+private:
+    Column::Private *d_col;
+    IntervalAttribute<bool> d_old, d_new;
+};
+
 ///////////////////////////////////////////////////////////////////////////
 // class ColumnSetFormulaCmd
 ///////////////////////////////////////////////////////////////////////////

@@ -107,6 +107,58 @@
 <context>
     <name>ApplicationWindow</name>
     <message>
+        <source>&amp;Keyboard shortcuts...</source>
+        <translation>&amp;Гарячі клавіші...</translation>
+    </message>
+    <message>
+        <source>needs a table</source>
+        <translation>потрібна таблиця</translation>
+    </message>
+    <message>
+        <source>needs a matrix</source>
+        <translation>потрібна матриця</translation>
+    </message>
+    <message>
+        <source>needs a note</source>
+        <translation>потрібна нотатка</translation>
+    </message>
+    <message>
+        <source>needs a graph</source>
+        <translation>потрібен графік</translation>
+    </message>
+    <message>
+        <source>Next layer</source>
+        <translation>Наступний шар</translation>
+    </message>
+    <message>
+        <source>Previous layer</source>
+        <translation>Попередній шар</translation>
+    </message>
+    <message>
+        <source>Menu of the window</source>
+        <translation>Меню вікна</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Перейменувати</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Нова тека</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Find the next one</source>
+        <translation>Знайти наступне</translation>
+    </message>
+    <message>
+        <source>Find the previous one</source>
+        <translation>Знайти попереднє</translation>
+    </message>
+    <message>
         <source>The IPython console is not available: it is a plugin (Scripting &gt; Plugins &gt; Manage plugins).</source>
         <translation>Консоль IPython недоступна: це плагін (Скрипти &gt; Плагіни &gt; Керування плагінами).</translation>
     </message>
@@ -4309,6 +4361,14 @@ Are you sure you want to continue?</source>
     <message>
         <source>There is no column %1 in table %2.</source>
         <translation>У таблиці %2 немає стовпця %1.</translation>
+    </message>
+    <message>
+        <source>E&amp;xclude Point of Row %1</source>
+        <translation>&amp;Виключити точку рядка %1</translation>
+    </message>
+    <message>
+        <source>&amp;Include All Points</source>
+        <translation>&amp;Повернути всі точки</translation>
     </message>
 </context>
 <context>
@@ -13316,6 +13376,18 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
         <source>Some files of the plugin are in use; restart SciDAVis and delete the folder %1.</source>
         <translation>Деякі файли плагіна використовуються; перезапустіть SciDAVis і видаліть теку %1.</translation>
     </message>
+    <message>
+        <source>%1: filter rows</source>
+        <translation>%1: фільтр рядків</translation>
+    </message>
+    <message>
+        <source>%1: include all data</source>
+        <translation>%1: повернути всі дані</translation>
+    </message>
+    <message>
+        <source>%1: set cells invalid</source>
+        <translation>%1: очистити комірки</translation>
+    </message>
 </context>
 <context>
     <name>RangeSelectorTool</name>
@@ -14057,7 +14129,7 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     </message>
 </context>
 <context>
-    <name>TableModel</name>
+    <name>future::TableModel</name>
     <message>
         <location filename="../../libscidavis/src/future/table/TableModel.cpp" line="99"/>
         <source>(masked)</source>
@@ -14073,6 +14145,10 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
         <source>-</source>
         <comment>string for invalid rows</comment>
         <translation type="vanished">-</translation>
+    </message>
+    <message>
+        <source>(excluded from graphs and analysis)</source>
+        <translation>(виключено з графіків та аналізу)</translation>
     </message>
 </context>
 <context>
@@ -15593,6 +15669,46 @@ floating point values
         <source>Table</source>
         <translation>Таблиця</translation>
     </message>
+    <message>
+        <source>E&amp;xclude from Analysis</source>
+        <translation>&amp;Виключити з аналізу</translation>
+    </message>
+    <message>
+        <source>&amp;Include in Analysis</source>
+        <translation>&amp;Повернути до аналізу</translation>
+    </message>
+    <message>
+        <source>Include All &amp;Data</source>
+        <translation>Повернути &amp;всі дані</translation>
+    </message>
+    <message>
+        <source>&amp;Filter Rows...</source>
+        <translation>&amp;Фільтр рядків...</translation>
+    </message>
+    <message>
+        <source>Leave out the rows that do not meet conditions, for example x &gt; 5</source>
+        <translation>Не враховувати рядки, що не задовольняють умов, наприклад x &gt; 5</translation>
+    </message>
+    <message>
+        <source>Nothing is excluded from the table any more, neither rows nor single cells</source>
+        <translation>У таблиці більше нічого не виключено: ні рядків, ні окремих комірок</translation>
+    </message>
+    <message>
+        <source>%1: exclude the selected cells</source>
+        <translation>%1: виключити вибрані комірки</translation>
+    </message>
+    <message>
+        <source>%1: include the selected cells</source>
+        <translation>%1: повернути вибрані комірки</translation>
+    </message>
+    <message>
+        <source>Rows of %1</source>
+        <translation>Рядки з %1</translation>
+    </message>
+    <message>
+        <source>The selected cells stay in the table, but graphs, fits and statistics leave them out</source>
+        <translation>Вибрані комірки лишаються в таблиці, але графіки, підгонки та статистика їх не враховують</translation>
+    </message>
 </context>
 <context>
     <name>CodeEdit</name>
@@ -15807,16 +15923,28 @@ floating point values
 <context>
     <name>CommandPalette</name>
     <message>
+        <source>Keyboard shortcuts</source>
+        <translation>Гарячі клавіші</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts: type a key (Ctrl+S, F12) or a part of a name</source>
+        <translation>Гарячі клавіші: введіть клавішу (Ctrl+S, F12) або частину назви</translation>
+    </message>
+    <message>
+        <source>Type a part of the name of a command, or a key: Ctrl+S</source>
+        <translation>Введіть частину назви команди або клавішу: Ctrl+S</translation>
+    </message>
+    <message>
+        <source>not available now</source>
+        <translation>зараз недоступно</translation>
+    </message>
+    <message>
         <source>No such command</source>
         <translation>Такої команди немає</translation>
     </message>
     <message>
         <source>Find a command</source>
         <translation>Пошук команди</translation>
-    </message>
-    <message>
-        <source>Type a part of the name of a command</source>
-        <translation>Введіть частину назви команди</translation>
     </message>
 </context>
 <context>
@@ -16199,6 +16327,110 @@ floating point values
     <message>
         <source>Could not write to file: %1</source>
         <translation>Не вдалося записати у файл: %1</translation>
+    </message>
+</context>
+<context>
+    <name>RowFilterDialog</name>
+    <message>
+        <source>Column &quot;%1&quot;: a value is missing.</source>
+        <translation>Стовпець «%1»: немає значення.</translation>
+    </message>
+    <message>
+        <source>Column &quot;%1&quot;: &quot;%2&quot; is not a date or a time.</source>
+        <translation>Стовпець «%1»: «%2» — не дата і не час.</translation>
+    </message>
+    <message>
+        <source>Column &quot;%1&quot;: &quot;%2&quot; is not a number.</source>
+        <translation>Стовпець «%1»: «%2» — не число.</translation>
+    </message>
+    <message>
+        <source>There is no column &quot;%1&quot;.</source>
+        <translation>Немає стовпця «%1».</translation>
+    </message>
+    <message>
+        <source>between</source>
+        <translation>між</translation>
+    </message>
+    <message>
+        <source>contains</source>
+        <translation>містить</translation>
+    </message>
+    <message>
+        <source>does not contain</source>
+        <translation>не містить</translation>
+    </message>
+    <message>
+        <source>starts with</source>
+        <translation>починається з</translation>
+    </message>
+    <message>
+        <source>is empty</source>
+        <translation>порожнє</translation>
+    </message>
+    <message>
+        <source>is not empty</source>
+        <translation>не порожнє</translation>
+    </message>
+    <message>
+        <source>Filter rows</source>
+        <translation>Фільтр рядків</translation>
+    </message>
+    <message>
+        <source>The other rows stay in the table, but graphs, fits and statistics leave them out.</source>
+        <translation>Решта рядків лишається в таблиці, але графіки, підгонки та статистика їх не враховують.</translation>
+    </message>
+    <message>
+        <source>all conditions hold</source>
+        <translation>виконуються всі умови</translation>
+    </message>
+    <message>
+        <source>at least one condition holds</source>
+        <translation>виконується хоча б одна умова</translation>
+    </message>
+    <message>
+        <source>Keep the rows where</source>
+        <translation>Залишити рядки, де</translation>
+    </message>
+    <message>
+        <source>&amp;Add a condition</source>
+        <translation>&amp;Додати умову</translation>
+    </message>
+    <message>
+        <source>&amp;Keep out what is excluded now</source>
+        <translation>Не повертати &amp;вже виключене</translation>
+    </message>
+    <message>
+        <source>&amp;Filter</source>
+        <translation>&amp;Фільтрувати</translation>
+    </message>
+    <message>
+        <source>&amp;Copy to a new table</source>
+        <translation>&amp;Копіювати в нову таблицю</translation>
+    </message>
+    <message>
+        <source>&amp;Include all</source>
+        <translation>&amp;Повернути все</translation>
+    </message>
+    <message>
+        <source>Nothing is excluded from the table any more, neither rows nor single cells</source>
+        <translation>У таблиці більше нічого не виключено: ні рядків, ні окремих комірок</translation>
+    </message>
+    <message>
+        <source>and</source>
+        <comment>between ... and ...</comment>
+        <translation>і</translation>
+    </message>
+    <message>
+        <source>Remove the condition</source>
+        <translation>Прибрати умову</translation>
+    </message>
+    <message>
+        <source>%1 of %2 rows stay</source>
+        <translation>Лишається рядків: %1 з %2</translation>
+    </message>
+    <message>
+        <source>Off: rows that were excluded as a whole are judged anew. Single cells that are excluded stay so in any case.</source>
+        <translation>Вимкнено: рядки, виключені повністю, перевіряються заново. Окремі виключені комірки лишаються виключеними в будь-якому разі.</translation>
     </message>
 </context>
 </TS>

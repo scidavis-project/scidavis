@@ -315,6 +315,12 @@ private:
 
     QMenu *d_plot_menu;
 
+public:
+    //! All commands of the menus, for the search of commands; without Cut, Copy and Paste, which are
+    //! in the Edit menu of the program
+    QList<QAction *> commands() const;
+
+private:
     //! \name selection related actions
     //@{
     QAction *action_cut_selection;

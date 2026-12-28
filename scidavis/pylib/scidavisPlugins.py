@@ -12,7 +12,7 @@ plugin.json (see plugins/README.md in the sources):
 The plugin folder is put on sys.path, so "module" is a package or a .py file inside it, and
 "call" is a function of that module ("dialog.open_dialog" = function open_dialog of the
 submodule dialog). Helpers for plugin code: lang(), tr(), main_window(), tables(), table(),
-column_values(), add_column(), message().
+column_values(), used_values(), add_column(), message().
 """
 import importlib
 import json
@@ -20,7 +20,7 @@ import os
 import sys
 
 __all__ = ["window", "data_dir", "plugins_dir", "plugin_dir", "info", "run", "lang", "tr", "main_window", "tables", "table",
-           "column_values", "add_column", "message"]
+           "column_values", "used_values", "add_column", "message"]
 
 
 def app_dir():
@@ -276,6 +276,16 @@ def table(name):
 def column_values(t, col):
     """numpy array of a column (1-based number or name); empty cells are NaN."""
     return t.col(col)
+
+
+def used_values(t, col):
+    """The same for an analysis: cells that the user excluded (Table > Filter rows ...) are NaN too."""
+    import numpy as np
+    v = np.array(t.col(col), dtype=float)
+    out = t.excluded(col)
+    n = min(len(v), len(out))
+    v[:n][out[:n]] = np.nan
+    return v
 
 
 def add_column(t, name, values):

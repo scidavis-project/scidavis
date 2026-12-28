@@ -299,7 +299,7 @@ class ColumnPicker(QtCore.QObject):
     def values(self, key):
         """The chosen column as a float array, None if nothing is chosen."""
         t, n = self.table(), self.name(key)
-        return sp.column_values(t, n) if t is not None and n else None
+        return sp.used_values(t, n) if t is not None and n else None
 
 
 _open = {}

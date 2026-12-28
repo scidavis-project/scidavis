@@ -255,7 +255,7 @@ class FitDialog(QtWidgets.QDialog):
             tb = sp.table(t)
             if tb is None:
                 raise ValueError(T("There is no table %s.") % t)
-            out.append((sp.column_values(tb, x), sp.column_values(tb, y), sp.column_values(tb, e) if e else None))
+            out.append((sp.used_values(tb, x), sp.used_values(tb, y), sp.column_values(tb, e) if e else None))
         if not out:
             raise ValueError(T("Choose the data."))
         return out

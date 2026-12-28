@@ -1,5 +1,7 @@
 {
  "Table": "Таблиця",
  "(none)": "(немає)",
- "An error in a script or a plugin. The program goes on and the project stays open.": "Помилка у скрипті або плагіні. Програма працює далі, проєкт відкритий."
+ "An error in a script or a plugin. The program goes on and the project stays open.": "Помилка у скрипті або плагіні. Програма працює далі, проєкт відкритий.",
+ "There is no column %s in table %s.": "Немає стовпця %s у таблиці %s.",
+ "There is no data in %s.": "У %s немає даних."
 }

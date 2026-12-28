@@ -38,6 +38,7 @@ jobs:
             mingw-w64-ucrt-x86_64-python
             mingw-w64-ucrt-x86_64-python-numpy
             mingw-w64-ucrt-x86_64-python-scipy
+            mingw-w64-ucrt-x86_64-python-h5py
             mingw-w64-ucrt-x86_64-python-ipython
             mingw-w64-ucrt-x86_64-python-ipykernel
             mingw-w64-ucrt-x86_64-python-qtconsole

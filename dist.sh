@@ -70,7 +70,7 @@ if [ "${WITH_PYTHON:-1}" = 1 ] && ldd $DIST/scidavis.exe | grep -qi libpython; t
            QtSensors QtSerialPort QtSpatialAudio QtSql QtStateMachine QtTextToSpeech QtWebChannel QtWebSockets; do
     PYQT_SKIP="$PYQT_SKIP --exclude=PyQt6/$m.pyd"
   done
-  for pkg in PyQt6 numpy scipy PyQt6_sip* numpy-* scipy-* $IPK; do
+  for pkg in PyQt6 numpy scipy h5py PyQt6_sip* numpy-* scipy-* h5py-* $IPK; do
     for d in $SP/$pkg; do
       [ -e "$d" ] && tar -C $SP --exclude='__pycache__' --exclude='tests' --exclude='test' \
           --exclude='*.pyi' --exclude='PyQt6/bindings' --exclude='PyQt6/lupdate' --exclude='PyQt6/uic' \

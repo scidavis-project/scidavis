@@ -302,7 +302,7 @@ bool QwtErrorPlotCurve::loadData()
                                                             : (QList<Column *>() << x << y << err),
             QList<int>() << xAxis() << yAxis() << (type == Horizontal ? xAxis() : yAxis()));
 
-    if (data.isEmpty() || data[0].size() == 0) {
+    if ((data.isEmpty() || data[0].size() == 0) && !allExcluded({ x, y, err }, d_start_row, d_end_row)) {
         remove();
         return false;
     }

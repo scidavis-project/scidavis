@@ -250,16 +250,62 @@ class Column: AbstractAspect
 %End
 		void clear();
 		bool isInvalid(int row) const;
-//		bool isMasked(int row) const;
+		// masked = excluded: the value stays, graphs, fits and statistics leave it out
+		bool isMasked(int row) const;
 		void clearValidity();
-//		void clearMasks();
+		void clearMasks();
+		SIP_PYOBJECT maskedRows() const;
+%MethodCode
+		const QBitArray bits = future::Table::rowBits(sipCpp->maskedIntervals(), qMax(sipCpp->rowCount(),
+				sipCpp->maskedIntervals().isEmpty() ? 0 : sipCpp->maskedIntervals().last().end() + 1));
+		sipRes = PyList_New(0);
+		for (int i = 0; sipRes && i < bits.size(); ++i)
+			if (bits.testBit(i)) {
+				PyObject *n = PyLong_FromLong(i);
+				PyList_Append(sipRes, n);
+				Py_XDECREF(n);
+			}
+%End
+		void setMaskedRows(const QList<int> &rows);
+%MethodCode
+		QList<Interval<int>> list;
+		for (int row : *a0) {
+			if ((sipIsErr = NO_COLUMN_ROWS(row, 0)))
+				break;
+			if (!list.isEmpty() && list.last().end() == row - 1)
+				list.last().setEnd(row);
+			else
+				list << Interval<int>(row, row);
+		}
+		if (!sipIsErr)
+			sipCpp->setMaskedIntervals(list);
+%End
+		void setInvalidRows(const QList<int> &rows);
+%MethodCode
+		QList<Interval<int>> list = sipCpp->invalidIntervals();
+		for (int row : *a0) {
+			if ((sipIsErr = NO_COLUMN_ROWS(row, 0)))
+				break;
+			if (!list.isEmpty() && list.last().end() == row - 1)
+				list.last().setEnd(row);
+			else
+				list << Interval<int>(row, row);
+		}
+		if (!sipIsErr)
+			sipCpp->setInvalidIntervals(list);
+%End
 		void setInvalid(int row, bool invalid = true);
 %MethodCode
 		sipIsErr = NO_COLUMN_ROWS(a0, 0);
 		if (!sipIsErr)
 			sipCpp->setInvalid(a0, a1);
 %End
-//		void setMasked(int row, bool mask = true);
+		void setMasked(int row, bool mask = true);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(a0, 0);
+		if (!sipIsErr)
+			sipCpp->setMasked(a0, a1);
+%End
 		QString formula(int row) const;
 		void setFormula(int row, QString formula);
 %MethodCode

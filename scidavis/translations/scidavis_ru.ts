@@ -107,6 +107,58 @@
 <context>
     <name>ApplicationWindow</name>
     <message>
+        <source>&amp;Keyboard shortcuts...</source>
+        <translation>&amp;Горячие клавиши...</translation>
+    </message>
+    <message>
+        <source>needs a table</source>
+        <translation>нужна таблица</translation>
+    </message>
+    <message>
+        <source>needs a matrix</source>
+        <translation>нужна матрица</translation>
+    </message>
+    <message>
+        <source>needs a note</source>
+        <translation>нужна заметка</translation>
+    </message>
+    <message>
+        <source>needs a graph</source>
+        <translation>нужен график</translation>
+    </message>
+    <message>
+        <source>Next layer</source>
+        <translation>Следующий слой</translation>
+    </message>
+    <message>
+        <source>Previous layer</source>
+        <translation>Предыдущий слой</translation>
+    </message>
+    <message>
+        <source>Menu of the window</source>
+        <translation>Меню окна</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Переименовать</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Новая папка</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Find the next one</source>
+        <translation>Найти следующее</translation>
+    </message>
+    <message>
+        <source>Find the previous one</source>
+        <translation>Найти предыдущее</translation>
+    </message>
+    <message>
         <source>The IPython console is not available: it is a plugin (Scripting &gt; Plugins &gt; Manage plugins).</source>
         <translation>Консоль IPython недоступна: это плагин (Скрипты &gt; Плагины &gt; Управление плагинами).</translation>
     </message>
@@ -4319,6 +4371,14 @@ Are you sure you want to continue?</source>
     <message>
         <source>There is no column %1 in table %2.</source>
         <translation>В таблице %2 нет столбца %1.</translation>
+    </message>
+    <message>
+        <source>E&amp;xclude Point of Row %1</source>
+        <translation>&amp;Исключить точку строки %1</translation>
+    </message>
+    <message>
+        <source>&amp;Include All Points</source>
+        <translation>&amp;Вернуть все точки</translation>
     </message>
 </context>
 <context>
@@ -13326,6 +13386,18 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
         <source>Some files of the plugin are in use; restart SciDAVis and delete the folder %1.</source>
         <translation>Некоторые файлы плагина используются; перезапустите SciDAVis и удалите папку %1.</translation>
     </message>
+    <message>
+        <source>%1: filter rows</source>
+        <translation>%1: фильтр строк</translation>
+    </message>
+    <message>
+        <source>%1: include all data</source>
+        <translation>%1: вернуть все данные</translation>
+    </message>
+    <message>
+        <source>%1: set cells invalid</source>
+        <translation>%1: очистить ячейки</translation>
+    </message>
 </context>
 <context>
     <name>RangeSelectorTool</name>
@@ -14067,7 +14139,7 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     </message>
 </context>
 <context>
-    <name>TableModel</name>
+    <name>future::TableModel</name>
     <message>
         <location filename="../../libscidavis/src/future/table/TableModel.cpp" line="99"/>
         <source>(masked)</source>
@@ -14083,6 +14155,10 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
         <source>-</source>
         <comment>string for invalid rows</comment>
         <translation type="vanished">-</translation>
+    </message>
+    <message>
+        <source>(excluded from graphs and analysis)</source>
+        <translation>(исключено из графиков и анализа)</translation>
     </message>
 </context>
 <context>
@@ -15603,6 +15679,46 @@ floating point values
         <source>Table</source>
         <translation>Таблица</translation>
     </message>
+    <message>
+        <source>E&amp;xclude from Analysis</source>
+        <translation>&amp;Исключить из анализа</translation>
+    </message>
+    <message>
+        <source>&amp;Include in Analysis</source>
+        <translation>&amp;Вернуть в анализ</translation>
+    </message>
+    <message>
+        <source>Include All &amp;Data</source>
+        <translation>Вернуть &amp;все данные</translation>
+    </message>
+    <message>
+        <source>&amp;Filter Rows...</source>
+        <translation>&amp;Фильтр строк...</translation>
+    </message>
+    <message>
+        <source>Leave out the rows that do not meet conditions, for example x &gt; 5</source>
+        <translation>Не учитывать строки, не удовлетворяющие условиям, например x &gt; 5</translation>
+    </message>
+    <message>
+        <source>Nothing is excluded from the table any more, neither rows nor single cells</source>
+        <translation>В таблице больше ничего не исключено: ни строк, ни отдельных ячеек</translation>
+    </message>
+    <message>
+        <source>%1: exclude the selected cells</source>
+        <translation>%1: исключить выбранные ячейки</translation>
+    </message>
+    <message>
+        <source>%1: include the selected cells</source>
+        <translation>%1: вернуть выбранные ячейки</translation>
+    </message>
+    <message>
+        <source>Rows of %1</source>
+        <translation>Строки из %1</translation>
+    </message>
+    <message>
+        <source>The selected cells stay in the table, but graphs, fits and statistics leave them out</source>
+        <translation>Выбранные ячейки остаются в таблице, но графики, подгонки и статистика их не учитывают</translation>
+    </message>
 </context>
 <context>
     <name>CodeEdit</name>
@@ -15817,16 +15933,28 @@ floating point values
 <context>
     <name>CommandPalette</name>
     <message>
+        <source>Keyboard shortcuts</source>
+        <translation>Горячие клавиши</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts: type a key (Ctrl+S, F12) or a part of a name</source>
+        <translation>Горячие клавиши: введите клавишу (Ctrl+S, F12) или часть названия</translation>
+    </message>
+    <message>
+        <source>Type a part of the name of a command, or a key: Ctrl+S</source>
+        <translation>Введите часть названия команды или клавишу: Ctrl+S</translation>
+    </message>
+    <message>
+        <source>not available now</source>
+        <translation>сейчас недоступно</translation>
+    </message>
+    <message>
         <source>No such command</source>
         <translation>Такой команды нет</translation>
     </message>
     <message>
         <source>Find a command</source>
         <translation>Поиск команды</translation>
-    </message>
-    <message>
-        <source>Type a part of the name of a command</source>
-        <translation>Введите часть названия команды</translation>
     </message>
 </context>
 <context>
@@ -16209,6 +16337,110 @@ floating point values
     <message>
         <source>Could not write to file: %1</source>
         <translation>Не удалось записать в файл: %1</translation>
+    </message>
+</context>
+<context>
+    <name>RowFilterDialog</name>
+    <message>
+        <source>Column &quot;%1&quot;: a value is missing.</source>
+        <translation>Столбец «%1»: нет значения.</translation>
+    </message>
+    <message>
+        <source>Column &quot;%1&quot;: &quot;%2&quot; is not a date or a time.</source>
+        <translation>Столбец «%1»: «%2» — не дата и не время.</translation>
+    </message>
+    <message>
+        <source>Column &quot;%1&quot;: &quot;%2&quot; is not a number.</source>
+        <translation>Столбец «%1»: «%2» — не число.</translation>
+    </message>
+    <message>
+        <source>There is no column &quot;%1&quot;.</source>
+        <translation>Нет столбца «%1».</translation>
+    </message>
+    <message>
+        <source>between</source>
+        <translation>между</translation>
+    </message>
+    <message>
+        <source>contains</source>
+        <translation>содержит</translation>
+    </message>
+    <message>
+        <source>does not contain</source>
+        <translation>не содержит</translation>
+    </message>
+    <message>
+        <source>starts with</source>
+        <translation>начинается с</translation>
+    </message>
+    <message>
+        <source>is empty</source>
+        <translation>пусто</translation>
+    </message>
+    <message>
+        <source>is not empty</source>
+        <translation>не пусто</translation>
+    </message>
+    <message>
+        <source>Filter rows</source>
+        <translation>Фильтр строк</translation>
+    </message>
+    <message>
+        <source>The other rows stay in the table, but graphs, fits and statistics leave them out.</source>
+        <translation>Остальные строки остаются в таблице, но графики, подгонки и статистика их не учитывают.</translation>
+    </message>
+    <message>
+        <source>all conditions hold</source>
+        <translation>выполняются все условия</translation>
+    </message>
+    <message>
+        <source>at least one condition holds</source>
+        <translation>выполняется хотя бы одно условие</translation>
+    </message>
+    <message>
+        <source>Keep the rows where</source>
+        <translation>Оставить строки, где</translation>
+    </message>
+    <message>
+        <source>&amp;Add a condition</source>
+        <translation>&amp;Добавить условие</translation>
+    </message>
+    <message>
+        <source>&amp;Keep out what is excluded now</source>
+        <translation>Не возвращать &amp;уже исключённое</translation>
+    </message>
+    <message>
+        <source>&amp;Filter</source>
+        <translation>&amp;Фильтровать</translation>
+    </message>
+    <message>
+        <source>&amp;Copy to a new table</source>
+        <translation>&amp;Копировать в новую таблицу</translation>
+    </message>
+    <message>
+        <source>&amp;Include all</source>
+        <translation>&amp;Вернуть всё</translation>
+    </message>
+    <message>
+        <source>Nothing is excluded from the table any more, neither rows nor single cells</source>
+        <translation>В таблице больше ничего не исключено: ни строк, ни отдельных ячеек</translation>
+    </message>
+    <message>
+        <source>and</source>
+        <comment>between ... and ...</comment>
+        <translation>и</translation>
+    </message>
+    <message>
+        <source>Remove the condition</source>
+        <translation>Убрать условие</translation>
+    </message>
+    <message>
+        <source>%1 of %2 rows stay</source>
+        <translation>Остаётся строк: %1 из %2</translation>
+    </message>
+    <message>
+        <source>Off: rows that were excluded as a whole are judged anew. Single cells that are excluded stay so in any case.</source>
+        <translation>Выключено: строки, исключённые целиком, проверяются заново. Отдельные исключённые ячейки остаются исключёнными в любом случае.</translation>
     </message>
 </context>
 </TS>

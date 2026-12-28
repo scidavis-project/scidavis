@@ -34,7 +34,6 @@
 
 TableItemDelegate::TableItemDelegate(QObject *parent) : QItemDelegate(parent)
 {
-    d_masking_color = QColor(0xff, 0, 0);
 }
 
 void TableItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option,
@@ -45,7 +44,9 @@ void TableItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
         return;
     painter->save();
     // masked cells are displayed as hatched
-    painter->fillRect(option.rect, QBrush(d_masking_color, Qt::BDiagPattern));
+    QColor lines = option.palette.color(QPalette::Text);
+    lines.setAlpha(60);
+    painter->fillRect(option.rect, QBrush(lines, Qt::BDiagPattern));
     painter->restore();
 }
 

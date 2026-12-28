@@ -526,6 +526,40 @@ void ColumnSetMaskedCmd::undo()
 // end of class ColumnSetMaskedCmd
 ///////////////////////////////////////////////////////////////////////////
 
+ColumnReplaceValidityCmd::ColumnReplaceValidityCmd(Column::Private *col, const IntervalAttribute<bool> &invalid,
+                                                   QUndoCommand *parent)
+    : QUndoCommand(parent), d_col(col), d_old(col->validityAttribute()), d_new(invalid)
+{
+    setText(QObject::tr("%1: set cells invalid").arg(col->name()));
+}
+
+void ColumnReplaceValidityCmd::redo()
+{
+    d_col->replaceValidity(d_new);
+}
+
+void ColumnReplaceValidityCmd::undo()
+{
+    d_col->replaceValidity(d_old);
+}
+
+ColumnReplaceMaskingCmd::ColumnReplaceMaskingCmd(Column::Private *col, const IntervalAttribute<bool> &masking,
+                                                 QUndoCommand *parent)
+    : QUndoCommand(parent), d_col(col), d_old(col->maskingAttribute()), d_new(masking)
+{
+    setText(QObject::tr("%1: mask cells").arg(col->name()));
+}
+
+void ColumnReplaceMaskingCmd::redo()
+{
+    d_col->replaceMasking(d_new);
+}
+
+void ColumnReplaceMaskingCmd::undo()
+{
+    d_col->replaceMasking(d_old);
+}
+
 ///////////////////////////////////////////////////////////////////////////
 // class ColumnSetFormulaCmd
 ///////////////////////////////////////////////////////////////////////////

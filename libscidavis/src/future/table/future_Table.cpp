@@ -59,6 +59,7 @@
 
 #include "table/TableModel.h"
 #include "table/TableView.h"
+#include "table/RowFilter.h"
 #include "table/tablecommands.h"
 #include "table/future_SortDialog.h"
 #include "core/column/Column.h"
@@ -181,8 +182,13 @@ void Table::insertColumns(int before, QList<Column *> new_cols)
     WAIT_CURSOR;
     beginMacro(QObject::tr("%1: insert %2 column(s)").arg(name()).arg(new_cols.size()));
     int pos = before;
-    foreach (Column *col, new_cols)
+    // a new column has no more rows than the others: what the filter leaves out is out here too
+    const QList<Interval<int>> out = d_loading ? QList<Interval<int>>() : excludedRows();
+    foreach (Column *col, new_cols) {
+        if (!out.isEmpty() && col->maskedIntervals().isEmpty())
+            col->setMaskedIntervals(out);
         insertChild(col, pos++);
+    }
     // remark: the TableInsertColumnsCmd will be created in completeAspectInsertion()
     endMacro();
     RESET_CURSOR;
@@ -315,18 +321,164 @@ void Table::clear()
     RESET_CURSOR;
 }
 
-#ifndef LEGACY_CODE_0_2_x
 void Table::clearMasks()
 {
     WAIT_CURSOR;
-    beginMacro(QObject::tr("%1: clear all masks").arg(name()));
-    int cols = columnCount();
-    for (int i = 0; i < cols; i++)
-        column(i)->clearMasks();
+    beginMacro(QObject::tr("%1: include all data").arg(name()));
+    for (int i = 0; i < columnCount(); i++)
+        column(i)->setMaskedIntervals({});
+    if (!d_row_filter.isEmpty())
+        exec(new TableSetRowFilterCmd(this, QString()));
     endMacro();
     RESET_CURSOR;
 }
-#endif
+
+QBitArray Table::rowBits(const QList<Interval<int>> &intervals, int rows)
+{
+    QBitArray bits(rows);
+    for (const Interval<int> &iv : intervals)
+        if (iv.start() < rows)
+            bits.fill(true, qMax(0, iv.start()), qMin(rows, iv.end() + 1));
+    return bits;
+}
+
+QList<Interval<int>> Table::rowIntervals(const QBitArray &bits)
+{
+    QList<Interval<int>> list;
+    for (int i = 0; i < bits.size(); ++i)
+        if (bits.testBit(i)) {
+            const int first = i;
+            while (i + 1 < bits.size() && bits.testBit(i + 1))
+                ++i;
+            list << Interval<int>(first, i);
+        }
+    return list;
+}
+
+QList<Interval<int>> Table::excludedRows() const
+{
+    QBitArray all(rowCount(), columnCount() > 0);
+    for (int i = 0; i < columnCount(); i++) {
+        const QList<Interval<int>> masks = column(i)->maskedIntervals();
+        if (masks.isEmpty())
+            return {};
+        all &= rowBits(masks, all.size());
+    }
+    return rowIntervals(all);
+}
+
+bool Table::applyRowFilter(const RowFilter &filter, QString *error)
+{
+    const QBitArray pass = filter.passing(this, error);
+    if (!error->isEmpty())
+        return false;
+    WAIT_CURSOR;
+    beginMacro(QObject::tr("%1: filter rows").arg(name()));
+    const QBitArray out = RowFilter::filled(this) & ~pass;
+    const QBitArray before = filter.keepExcluded ? QBitArray(out.size()) : rowBits(excludedRows(), out.size());
+    for (int i = 0; i < columnCount(); i++)
+        column(i)->setMaskedIntervals(rowIntervals((rowBits(column(i)->maskedIntervals(), out.size()) & ~before) | out));
+    if (filter.toJson() != d_row_filter)
+        exec(new TableSetRowFilterCmd(this, filter.toJson()));
+    endMacro();
+    RESET_CURSOR;
+    return true;
+}
+
+void Table::renameInRowFilter(const QString &before, const QString &now)
+{
+    if (d_row_filter.isEmpty())
+        return;
+    RowFilter f = RowFilter::fromJson(d_row_filter);
+    for (RowFilter::Condition &c : f.conditions)
+        if (c.column == before)
+            c.column = now;
+    d_row_filter = f.toJson();
+}
+
+// how the numbers and dates are shown
+static void copyFormat(const Column *src, Column *dst)
+{
+    if (auto *a = dynamic_cast<Double2StringFilter *>(src->outputFilter()))
+        if (auto *b = dynamic_cast<Double2StringFilter *>(dst->outputFilter())) {
+            b->setNumericFormat(a->numericFormat());
+            b->setNumDigits(a->numDigits());
+        }
+    if (auto *a = dynamic_cast<DateTime2StringFilter *>(src->outputFilter()))
+        if (auto *b = dynamic_cast<DateTime2StringFilter *>(dst->outputFilter()))
+            b->setFormat(a->format());
+}
+
+QList<Column *> Table::copyOfRows(const QBitArray &rows) const
+{
+    QList<int> from;
+    for (int i = 0; i < rows.size(); ++i)
+        if (rows.testBit(i))
+            from << i;
+    QList<Column *> result;
+    for (int k = 0; k < columnCount(); ++k) {
+        const Column *src = column(k);
+        Column *dst = new Column(src->name(), src->columnMode());
+        QBitArray invalid(from.size()), masked(from.size());
+        for (int i = 0; i < from.size(); ++i) {
+            invalid.setBit(i, from[i] >= src->rowCount() || src->isInvalid(from[i]));
+            masked.setBit(i, src->isMasked(from[i]));
+        }
+        switch (src->dataType()) {
+        case SciDAVis::TypeDouble: {
+            QVector<qreal> v(from.size());
+            for (int i = 0; i < from.size(); ++i)
+                v[i] = src->valueAt(from[i]);
+            dst->replaceValues(0, v);
+            break;
+        }
+        case SciDAVis::TypeQString: {
+            QStringList v;
+            for (int i : std::as_const(from))
+                v << src->textAt(i);
+            dst->replaceTexts(0, v);
+            break;
+        }
+        default: {
+            QList<QDateTime> v;
+            for (int i : std::as_const(from))
+                v << src->dateTimeAt(i);
+            dst->replaceDateTimes(0, v);
+        }
+        }
+        dst->setInvalidIntervals(rowIntervals(invalid));
+        dst->setMaskedIntervals(rowIntervals(masked));
+        dst->setPlotDesignation(src->plotDesignation());
+        dst->setComment(src->comment());
+        dst->setUnit(src->unit());
+        copyFormat(src, dst);
+        result << dst;
+    }
+    return result;
+}
+
+void Table::filterRows()
+{
+    QPointer<Table> alive(this);
+    RowFilterDialog dlg(this, d_view);
+    if (dlg.exec() != QDialog::Accepted || !alive)
+        return;
+    if (dlg.choice() == RowFilterDialog::IncludeAll) {
+        clearMasks();
+        return;
+    }
+    QString error;
+    const RowFilter f = dlg.filter();
+    if (dlg.choice() == RowFilterDialog::Apply) {
+        applyRowFilter(f, &error);
+        return;
+    }
+    QBitArray rows = f.passing(this, &error);
+    if (f.keepExcluded)
+        rows &= ~rowBits(excludedRows(), rows.size());
+    if (error.isEmpty())
+        emit requestTable(name(), tr("Rows of %1").arg(name()), copyOfRows(rows));
+}
 
 void Table::addColumn()
 {
@@ -570,51 +722,34 @@ void Table::pasteIntoSelectionTransposed()
     return pasteIntoSelection(true);
 }
 
-#ifndef LEGACY_CODE_0_2_x
 void Table::maskSelection()
 {
-    if (!d_view)
-        return;
-    int first = d_view->firstSelectedRow();
-    int last = d_view->lastSelectedRow();
-    if (first < 0)
-        return;
-
-    WAIT_CURSOR;
-    beginMacro(tr("%1: mask selected cell(s)").arg(name()));
-    QList<Column *> list = d_view->selectedColumns();
-    foreach (Column *col_ptr, list) {
-        int col = columnIndex(col_ptr);
-        for (int row = first; row <= last; row++)
-            if (d_view->isCellSelected(row, col))
-                col_ptr->setMasked(row);
-    }
-    endMacro();
-    RESET_CURSOR;
+    setSelectionMasked(true);
 }
 
 void Table::unmaskSelection()
 {
-    if (!d_view)
-        return;
-    int first = d_view->firstSelectedRow();
-    int last = d_view->lastSelectedRow();
-    if (first < 0)
-        return;
+    setSelectionMasked(false);
+}
 
+void Table::setSelectionMasked(bool masked)
+{
+    if (!d_view || d_view->firstSelectedRow() < 0)
+        return;
+    const int first = d_view->firstSelectedRow(), last = d_view->lastSelectedRow();
     WAIT_CURSOR;
-    beginMacro(tr("%1: unmask selected cell(s)").arg(name()));
-    QList<Column *> list = d_view->selectedColumns();
-    foreach (Column *col_ptr, list) {
-        int col = columnIndex(col_ptr);
+    beginMacro((masked ? tr("%1: exclude the selected cells") : tr("%1: include the selected cells")).arg(name()));
+    for (Column *col_ptr : d_view->selectedColumns()) {
+        const int col = columnIndex(col_ptr);
+        QBitArray bits = rowBits(col_ptr->maskedIntervals(), rowCount());
         for (int row = first; row <= last; row++)
             if (d_view->isCellSelected(row, col))
-                col_ptr->setMasked(row, false);
+                bits.setBit(row, masked);
+        col_ptr->setMaskedIntervals(rowIntervals(bits));
     }
     endMacro();
     RESET_CURSOR;
 }
-#endif
 
 void Table::setFormulaForSelection()
 {
@@ -1129,10 +1264,11 @@ bool Table::fillProjectMenu(QMenu *menu)
     menu->addAction(action_type_format);
     menu->addSeparator();
     menu->addAction(action_clear_table);
-#ifndef LEGACY_CODE_0_2_x
-    menu->addAction(action_clear_masks);
-#endif
     menu->addAction(action_sort_table);
+    menu->addAction(action_filter_rows);
+    menu->addAction(action_mask_selection);
+    menu->addAction(action_unmask_selection);
+    menu->addAction(action_clear_masks);
     menu->addSeparator();
     menu->addAction(action_set_formula);
     menu->addAction(action_recalculate);
@@ -1196,15 +1332,13 @@ void Table::createActions()
 	action_paste_into_selection_transposed =
             new QAction(themeIcon("paste", ":/paste.xpm"), tr("Paste transposed"), this);
     actionManager()->addAction(action_paste_into_selection_transposed, "paste_into_selection_transposed");
-#ifndef LEGACY_CODE_0_2_x
     action_mask_selection =
-            new QAction(themeIcon("mask", ":/mask.xpm"), tr("&Mask", "mask selection"), this);
+            new QAction(themeIcon("mask", ":/mask.xpm"), tr("E&xclude from Analysis"), this);
     actionManager()->addAction(action_mask_selection, "mask_selection");
 
     action_unmask_selection =
-            new QAction(themeIcon("unmask", ":/unmask.xpm"), tr("&Unmask", "unmask selection"), this);
+            new QAction(themeIcon("unmask", ":/unmask.xpm"), tr("&Include in Analysis"), this);
     actionManager()->addAction(action_unmask_selection, "unmask_selection");
-#endif
 
     icon_temp = new QIcon(themeIcon("fx", ":/32x32/fx.png"));
     action_set_formula = new QAction(*icon_temp, tr("Assign &Formula"), this);
@@ -1270,10 +1404,11 @@ void Table::createActions()
     actionManager()->addAction(action_export_to_TeX, "export_to_TeX");
     delete icon_temp;
 
-#ifndef LEGACY_CODE_0_2_x
-    action_clear_masks = new QAction(themeIcon("unmask", ":/unmask.xpm"), tr("Clear Masks"), this);
+    action_clear_masks = new QAction(themeIcon("unmask", ":/unmask.xpm"), tr("Include All &Data"), this);
     actionManager()->addAction(action_clear_masks, "clear_masks");
-#endif
+
+    action_filter_rows = new QAction(tr("&Filter Rows..."), this);
+    actionManager()->addAction(action_filter_rows, "filter_rows");
 
     icon_temp = new QIcon(themeIcon("sort", ":/32x32/sort.png"));
     action_sort_table = new QAction(*icon_temp, tr("&Sort Table"), this);
@@ -1398,10 +1533,8 @@ void Table::connectActions()
     connect(action_copy_selection, SIGNAL(triggered()), this, SLOT(copySelection()));
     connect(action_paste_into_selection, SIGNAL(triggered()), this, SLOT(pasteIntoSelection()));
     connect(action_paste_into_selection_transposed, SIGNAL(triggered()), this, SLOT(pasteIntoSelectionTransposed()));
-#ifndef LEGACY_CODE_0_2_x
     connect(action_mask_selection, SIGNAL(triggered()), this, SLOT(maskSelection()));
     connect(action_unmask_selection, SIGNAL(triggered()), this, SLOT(unmaskSelection()));
-#endif
     connect(action_set_formula, SIGNAL(triggered()), this, SLOT(setFormulaForSelection()));
     connect(action_clear_selection, SIGNAL(triggered()), this, SLOT(clearSelectedCells()));
     connect(action_recalculate, SIGNAL(triggered()), this, SLOT(recalculateSelectedCells()));
@@ -1416,9 +1549,8 @@ void Table::connectActions()
     // Export to TeX
     connect(action_export_to_TeX, SIGNAL(triggered()), this, SLOT(showTeXTableExportDialog()));
 
-#ifndef LEGACY_CODE_0_2_x
     connect(action_clear_masks, SIGNAL(triggered()), this, SLOT(clearMasks()));
-#endif
+    connect(action_filter_rows, SIGNAL(triggered()), this, SLOT(filterRows()));
     connect(action_sort_table, SIGNAL(triggered()), this, SLOT(sortTable()));
     connect(action_go_to_cell, SIGNAL(triggered()), this, SLOT(goToCell()));
     connect(action_dimensions_dialog, SIGNAL(triggered()), this, SLOT(dimensionsDialog()));
@@ -1448,6 +1580,14 @@ void Table::connectActions()
     connect(action_statistics_rows, SIGNAL(triggered()), this, SLOT(statisticsOnSelectedRows()));
 }
 
+QList<QAction *> Table::commands() const
+{
+    QList<QAction *> all = findChildren<QAction *>(Qt::FindDirectChildrenOnly);
+    for (QAction *a : { action_cut_selection, action_copy_selection, action_paste_into_selection })
+        all.removeAll(a);
+    return all;
+}
+
 void Table::addActionsToView()
 {
     connect(action_toggle_comments, SIGNAL(triggered()), d_view, SLOT(toggleComments()));
@@ -1458,10 +1598,8 @@ void Table::addActionsToView()
     d_view->addAction(action_copy_selection);
     d_view->addAction(action_paste_into_selection);
     d_view->addAction(action_paste_into_selection_transposed);
-#ifndef LEGACY_CODE_0_2_x
     d_view->addAction(action_mask_selection);
     d_view->addAction(action_unmask_selection);
-#endif
     d_view->addAction(action_set_formula);
     d_view->addAction(action_clear_selection);
     d_view->addAction(action_recalculate);
@@ -1474,9 +1612,8 @@ void Table::addActionsToView()
     d_view->addAction(action_add_column);
     d_view->addAction(action_clear_table);
     d_view->addAction(action_export_to_TeX);
-#ifndef LEGACY_CODE_0_2_x
     d_view->addAction(action_clear_masks);
-#endif
+    d_view->addAction(action_filter_rows);
     d_view->addAction(action_sort_table);
     d_view->addAction(action_go_to_cell);
     d_view->addAction(action_dimensions_dialog);
@@ -1509,11 +1646,14 @@ void Table::translateActionsStrings()
     action_copy_selection->setText(tr("&Copy"));
     action_paste_into_selection->setText(tr("Past&e"));
     action_paste_into_selection_transposed->setText(tr("Paste transposed"));
-#ifndef LEGACY_CODE_0_2_x
-    action_mask_selection->setText(tr("&Mask", "mask selection"));
-    action_unmask_selection->setText(tr("&Unmask", "unmask selection"));
-    action_clear_masks->setText(tr("Clear Masks"));
-#endif
+    action_mask_selection->setText(tr("E&xclude from Analysis"));
+    action_unmask_selection->setText(tr("&Include in Analysis"));
+    action_clear_masks->setText(tr("Include All &Data"));
+    action_clear_masks->setToolTip(tr("Nothing is excluded from the table any more, neither rows nor single cells"));
+    action_mask_selection->setToolTip(tr("The selected cells stay in the table, but graphs, fits and statistics "
+                                         "leave them out"));
+    action_filter_rows->setText(tr("&Filter Rows..."));
+    action_filter_rows->setToolTip(tr("Leave out the rows that do not meet conditions, for example x > 5"));
     action_set_formula->setText(tr("Assign &Formula"));
     action_clear_selection->setText(tr("Clea&r", "clear selection"));
     action_recalculate->setText(tr("Recalculate"));
@@ -1811,11 +1951,9 @@ QMenu *Table::createSelectionMenu(QMenu *append_to)
     menu->addAction(action_paste_into_selection_transposed);
     menu->addAction(action_clear_selection);
     menu->addSeparator();
-#ifndef LEGACY_CODE_0_2_x
     menu->addAction(action_mask_selection);
     menu->addAction(action_unmask_selection);
     menu->addSeparator();
-#endif
     menu->addAction(action_normalize_selection);
     menu->addSeparator();
     menu->addAction(action_set_formula);
@@ -1884,10 +2022,11 @@ QMenu *Table::createTableMenu(QMenu *append_to)
     menu->addAction(action_select_all);
     menu->addAction(action_clear_table);
     menu->addAction(action_export_to_TeX);
-#ifndef LEGACY_CODE_0_2_x
-    menu->addAction(action_clear_masks);
     menu->addAction(action_sort_table);
-#endif
+    menu->addAction(action_filter_rows);
+    menu->addAction(action_mask_selection);
+    menu->addAction(action_unmask_selection);
+    menu->addAction(action_clear_masks);
     menu->addSeparator();
     menu->addAction(action_add_column);
     menu->addSeparator();
@@ -1906,6 +2045,10 @@ QMenu *Table::createRowMenu(QMenu *append_to)
     menu->addAction(action_remove_rows);
     menu->addAction(action_clear_rows);
     menu->addAction(action_add_rows);
+    menu->addSeparator();
+    menu->addAction(action_mask_selection);
+    menu->addAction(action_unmask_selection);
+    menu->addAction(action_filter_rows);
     menu->addSeparator();
     QMenu *submenu = new QMenu(tr("Fi&ll Selection with"), menu);
     submenu->addAction(action_fill_row_numbers);
@@ -1978,15 +2121,14 @@ void Table::copy(Table *other)
         new_col->setPlotDesignation(src_col->plotDesignation());
         new_col->setComment(src_col->comment());
         new_col->setUnit(src_col->unit());
-        QList<Interval<int>> masks = src_col->maskedIntervals();
-        foreach (Interval<int> iv, masks)
-            new_col->setMasked(iv);
+        new_col->setMaskedIntervals(src_col->maskedIntervals());
         QList<Interval<int>> formulas = src_col->formulaIntervals();
         foreach (Interval<int> iv, formulas)
             new_col->setFormula(iv, src_col->formula(iv.start()));
         columns.append(new_col);
     }
     appendColumns(columns);
+    d_row_filter = other->d_row_filter;
     setCaptionSpec(other->captionSpec());
     setComment(other->comment());
     for (int i = 0; i < columnCount(); i++)
@@ -2389,6 +2531,8 @@ void Table::save(QXmlStreamWriter *writer) const
     // older versions skip this element with a warning
     if (!d_import_source.isEmpty())
         writer->writeTextElement("import_source", d_import_source);
+    if (!d_row_filter.isEmpty())
+        writer->writeTextElement("row_filter", d_row_filter);
     writer->writeEndElement(); // "table"
 }
 
@@ -2432,12 +2576,16 @@ bool Table::load(XmlStreamReader *reader)
                     }
                     QList<Column *> columns;
                     columns.append(column);
+                    d_loading = true;
                     appendColumns(columns);
+                    d_loading = false;
                 } else if (reader->name() == "column_width") {
                     if (!readColumnWidthElement(reader))
                         return false;
                 } else if (reader->name() == "import_source") {
                     d_import_source = reader->readElementText();
+                } else if (reader->name() == "row_filter") {
+                    d_row_filter = reader->readElementText();
                 } else // unknown element
                 {
                     reader->raiseWarning(tr("unknown element '%1'").arg(reader->name().toString()));

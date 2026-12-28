@@ -214,6 +214,10 @@ public:
     void setMasked(Interval<int> i, bool mask = true);
     //! Overloaded function for convenience
     void setMasked(int row, bool mask = true);
+    //! Mask exactly these rows, in one step
+    void setMaskedIntervals(const QList<Interval<int>> &intervals);
+    //! Exactly these rows have no value, in one step
+    void setInvalidIntervals(const QList<Interval<int>> &intervals);
     //@}
 
     //! \name Formula related functions

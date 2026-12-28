@@ -1344,6 +1344,8 @@ private:
     QString callPluginHook(const PluginInfo &p, const QString &hook);
     bool pluginEvent(const QString &hook);
     void runPluginHook(const QString &hook, const QStringList &args = {}, QString *error = nullptr);
+    //! Files that a plugin reads (Excel ...) are given to it and taken from the list; false: there are none
+    bool openWithPlugin(QStringList &files);
     void runPluginCode(const QString &id, const QString &call, const QStringList &args = {}, QString *error = nullptr);
     struct PluginAnchor
     {
@@ -1359,6 +1361,8 @@ private:
 public Q_SLOTS:
     void showPluginDialog();
     void showCommandPalette();
+    //! Help > Keyboard shortcuts
+    void showKeyboardShortcuts();
     void showStartPage();
     //! the start page, unless it is switched off or the last project is opened
     void showStartPageAtStart();
@@ -1376,6 +1380,9 @@ public Q_SLOTS:
     void reloadTableByName(const QString &table);
 
 private:
+    //! The search of commands, or the list of the keys
+    void searchCommands(bool onlyKeys);
+    QAction *actionShortcuts = nullptr;
     QAction *actionCommandPalette = nullptr, *actionStartPage = nullptr, *actionPropertyPanel = nullptr,
             *actionReloadFile = nullptr, *actionJournal = nullptr;
     QDockWidget *propertyDock = nullptr;

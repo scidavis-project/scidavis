@@ -37,7 +37,7 @@ plugins/symreg/
 
 - `id`: the folder name (Latin letters, digits, `_`, `-`); `scidavis`: the oldest program version it works with.
 - Texts are in English; the translations are in `lang/`, see below. (An object with languages, `{"en": "Hello", "de": "Hallo"}`, works too.)
-- `menu`: `analysis` (Analysis menus of tables and graphs), `plugins` (Scripting > Plugins), `view` (View menu), `graph` (Graph menu) or `submenu` (a submenu of the plugin in Scripting: `"submenu": {"text": "...", "tooltip": "..."}`; `"separator": true` draws a line above the entry).
+- `menu`: `analysis` (Analysis menus of tables and graphs), `plugins` (Scripting > Plugins), `file` (File menu, after the import of text), `view` (View menu), `graph` (Graph menu) or `submenu` (a submenu of the plugin in Scripting: `"submenu": {"text": "...", "tooltip": "..."}`; `"separator": true` draws a line above the entry).
 - `checkable`, `toolbar` (`true`: a button in the Edit toolbar too), `icon` (an `.svg` of the plugin; `currentColor` follows the theme) are optional. The action is `findChild(QAction, "plugin_<id>_<action id>")` of the window.
 - `call`: a function of the module without arguments; `dialog.open_dialog` is `open_dialog` in the submodule `dialog`.
 - `shortcut` is optional.
@@ -67,6 +67,7 @@ is not loaded for them, so it costs nothing. `scidavisPlugins.window()` is the w
 | `start` | after the start, if the setting named in `"start_if"` is `true`; loads the plugin |
 | `before_save` | the project is going to be saved |
 | `before_close` | a window is being closed; return `"cancel"` to stop it |
+| `open_files(list)` | files with a suffix from `"files": ["xlsx", ...]` are dropped on the window or opened; loads the plugin |
 | `theme` | light/dark theme or font was changed |
 | `unload` | the plugin was switched off or removed: close its windows |
 | `run_code(run, data)`, `stop_code()`, `send_code(data)`, `choose()` | a plugin that runs the code of notes (`data` is base64 of UTF-8); answers go to the slots `noteRunOutput(int, QString)` and `noteRunFinished(int, bool)` of the window |
@@ -99,7 +100,8 @@ texts of the program's own Python parts are translated in the same way in `scida
 The modules of the installed plugins can be imported in scripts, notes and the console: `import scidavisTools`.
 
 `scidavisPlugins` has `lang()`, `translator()`, `main_window()` (parent for dialogs), `tables()`, `table(name)`,
-`column_values(t, col)`, `add_column(t, name, values)` and `message()`. PyQt6, numpy and scipy are bundled.
+`column_values(t, col)`, `used_values(t, col)` (excluded cells are NaN), `add_column(t, name, values)` and `message()`. PyQt6, numpy, scipy and h5py are bundled.
+`scidavisTables` reads columns with their types, units and comments (`read_column()`) and makes new tables (`make_table()`).
 Keep a reference to a dialog that is not modal, or Python deletes it at once.
 
 ## Building and packing

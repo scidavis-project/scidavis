@@ -50,6 +50,24 @@ def tests():
         close(g, f)
 
     @case
+    def excluded_rows():
+        """Rows left out with Table > Filter Rows: the plot is the one of a table without them."""
+        rows = [(1, 2, 3), (2, 3, 5), (3, 1, 4), (4, 4, 20)]
+        a, b = xyz("Ex", rows), xyz("Ey", rows[:3])
+        for command in ("plot3DScatter", "plot3DBars"):
+            g, h = of_table(a, command), of_table(b, command)
+            full = picture(g)
+            a.exclude([4]); QtTest.QTest.qWait(30)
+            d = differ(picture(g), picture(h))
+            check(command + ": as without the row", d < .02 and full != picture(g), d)
+            a.exclude([1, 2, 3]); QtTest.QTest.qWait(30)
+            check(command + ": all rows excluded, the window stays", g in windows("Graph3D"))
+            a.include(); QtTest.QTest.qWait(30)
+            d = differ(picture(g), full)
+            check(command + ": all rows are back", d < .02, d)
+            close(g, h)
+
+    @case
     def similar_names():
         """A change in the table T is none for the plot of the table AT."""
         rows = [(1, 2, 3), (2, 3, 5), (3, 1, 4)]

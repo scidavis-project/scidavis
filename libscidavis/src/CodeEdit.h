@@ -88,6 +88,9 @@ public slots:
     void duplicateLines();
     void chooseFont();
 
+    //! The commands of the note, for the context menu and for the search of commands
+    void fillMenu(QMenu &menu);
+
 signals:
     //! Code that should be run in the IPython console (the application connects this).
     void ipythonRequested(const QString &code);

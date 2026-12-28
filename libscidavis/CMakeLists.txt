@@ -329,6 +329,7 @@ set( SRCS
   "src/future/table/tablecommands.cpp"
   "src/future/table/TableDoubleHeaderView.cpp"
   "src/future/table/TableItemDelegate.cpp"
+  "src/future/table/RowFilter.cpp"
   "src/future/table/TableCommentsHeaderModel.cpp"
   "src/future/table/future_SortDialog.cpp"
   "src/future/table/AsciiTableImportFilter.cpp"

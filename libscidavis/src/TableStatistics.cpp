@@ -228,7 +228,7 @@ void TableStatistics::updateRow(int destRow)
     for (int i = 0; i < d_base->numCols(); i++) {
         const Column *col = d_base->column(i);
         if (col->columnMode() == SciDAVis::ColumnMode::Numeric && srcRow < col->rowCount()
-            && !col->isInvalid(srcRow) && !std::isnan(col->valueAt(srcRow)))
+            && !col->isSkipped(srcRow) && !std::isnan(col->valueAt(srcRow)))
             data.push_back(col->valueAt(srcRow));
     }
     column(0)->setValueAt(destRow, srcRow + 1);
@@ -245,7 +245,7 @@ void TableStatistics::updateColumn(int destRow, Column *col)
     std::vector<int> rows;
     if (col->columnMode() == SciDAVis::ColumnMode::Numeric)
         for (int i = 0; i < col->rowCount(); i++)
-            if (!col->isInvalid(i) && !std::isnan(col->valueAt(i))) {
+            if (!col->isSkipped(i) && !std::isnan(col->valueAt(i))) {
                 data.push_back(col->valueAt(i));
                 rows.push_back(i + 1);
             }

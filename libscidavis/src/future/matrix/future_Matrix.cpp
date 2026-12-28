@@ -733,6 +733,14 @@ void Matrix::connectActions()
     connect(action_add_rows, SIGNAL(triggered()), this, SLOT(addRows()));
 }
 
+QList<QAction *> Matrix::commands() const
+{
+    QList<QAction *> all = findChildren<QAction *>(Qt::FindDirectChildrenOnly);
+    for (QAction *a : { action_cut_selection, action_copy_selection, action_paste_into_selection })
+        all.removeAll(a);
+    return all;
+}
+
 void Matrix::addActionsToView()
 {
     connect(action_toggle_tabbar, SIGNAL(triggered()), d_view, SLOT(toggleControlTabBar()));

@@ -1,6 +1,15 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- Table > Filter Rows...: conditions like `x > 5` and `group = A` leave rows out of graphs, fits and statistics; the values stay in the table, in grey. The rows can also be copied to a new table. The conditions are kept in the project, follow a new name of a column and are used again after "Reload from file". Undo works.
+- Exclude from Analysis, in the menus of a table for selected cells and rows, and Exclude Point in the menu of a curve; Include All brings everything back. A curve whose points are all excluded stays on the graph.
+- Python: `t.exclude(t.col("x") > 5)`, `t.exclude([3, 7])`, `t.include()`, `t.excluded()`.
+- File > Import Excel, HDF5, NumPy...: sheets of .xlsx workbooks with names, units, texts and dates, sets of HDF5 files, .npy and .npz arrays, with a preview; also by drag and drop. Two-dimensional sets can become matrices. In Python: `import scidavisImport`.
+- Analysis > Group Rows...: mean, standard deviation and error, median, number ... for the rows with the same value in one or more columns, with a graph with error bars. In Python: `scidavisTableTools.group()`.
+- Analysis > Join Two Tables...: a new table, row to row by the values of a common column, for numbers also with a tolerance. In Python: `scidavisTableTools.join()`.
+- Plugins can have entries in the File menu and open files of their own types ("files" and "open_files" in plugin.json).
+- The search of commands (Ctrl+Shift+P) also finds a command by its key: type `ctrl+s`, `f12`, or `ctrl+` for all commands with Ctrl. It has the commands of the context menus of tables, matrices and notes too. What cannot be used now stands at the end, in grey, with the reason: "needs a graph".
+- Help > Keyboard shortcuts: all keys of the program in groups, with a search; Enter runs the command.
 - Fixes: Undo and Redo after a column that a formula uses got another name, unit or comment: Undo went through steps that were not made, and Redo could close the program. `tablecol("Other", "x")` keeps its column when `x` of this table is renamed.
 - Fixes: a histogram has the name and the unit of its column on the X axis, where the values are, not on the axis of the numbers.
 - Fixes: renaming any column removed the empty lines of the legends of all graphs and drew all graphs again.

@@ -113,6 +113,8 @@ public:
 
     virtual bool updateData(Table *t, const QString &colName);
     virtual bool loadData();
+    //! There are values, but all of them are excluded: the curve stays, without points
+    static bool allExcluded(const QList<Column *> &columns, int from, int to);
     QList<QVector<double>> convertData(const QList<Column *> &cols, const QList<int> &axes) const;
 
     //! Returns the row index in the data source table corresponding to the data point index.

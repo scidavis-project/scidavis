@@ -36,6 +36,8 @@
 #include <qwt_painter.h>
 #include <qwt_scale_map.h>
 
+#include <algorithm>
+
 DataCurve::DataCurve(Table *t, const QString &xColName, const QString &name, int startRow,
                      int endRow)
     : PlotCurve(name), d_table(t), d_x_column(xColName), d_start_row(startRow), d_end_row(endRow)
@@ -143,7 +145,7 @@ QList<QVector<double>> DataCurve::convertData(const QList<Column *> &cols,
     for (int row = d_start_row; row <= end_row; row++) {
         bool all_valid = true;
         foreach (Column *col, cols)
-            if (col->isInvalid(row)) {
+            if (col->isSkipped(row)) {
                 all_valid = false;
                 break;
             }
@@ -228,6 +230,15 @@ QList<QVector<double>> DataCurve::convertData(const QList<Column *> &cols,
     return result;
 }
 
+bool DataCurve::allExcluded(const QList<Column *> &columns, int from, int to)
+{
+    for (int row = from; row <= to; row++)
+        if (std::all_of(columns.cbegin(), columns.cend(),
+                        [row](const Column *c) { return row < c->rowCount() && !c->isInvalid(row); }))
+            return true;
+    return false;
+}
+
 bool DataCurve::loadData()
 {
     Column *x_col_ptr = d_table->column(d_x_column);
@@ -242,7 +253,8 @@ bool DataCurve::loadData()
                                             : (QList<Column *>() << x_col_ptr << y_col_ptr),
             QList<int>() << xAxis() << yAxis());
 
-    if (points.isEmpty() || points[0].size() == 0) {
+    if ((points.isEmpty() || points[0].size() == 0)
+        && !allExcluded({ x_col_ptr, y_col_ptr }, d_start_row, d_end_row)) {
         remove();
         return false;
     }

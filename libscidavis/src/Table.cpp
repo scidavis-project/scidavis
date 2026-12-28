@@ -1469,6 +1469,7 @@ void Table::handleAspectDescriptionChange(const AbstractAspect *aspect)
                     column(i)->setFormula(interval, text);
             }
         d_future_table->setUndoable(undoable);
+        d_future_table->renameInRowFilter(old_name, new_name);
     }
 }
 

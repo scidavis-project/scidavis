@@ -373,8 +373,8 @@ def __table_setCol(self, c, values):
 	while last and math.isnan(values[last - 1]):
 		last -= 1
 	col.replaceValues(0, [0.0 if math.isnan(v) else v for v in values[:last]])
-	for i in empty:
-		col.setInvalid(i, True)
+	if empty:
+		col.setInvalidRows(empty)
 
 def __table_array(self):
 	"""The whole table as a 2-D numpy array (rows x columns)."""
@@ -403,6 +403,51 @@ def __table_setNames(self, names):
 		if i < self.numCols():
 			self.column(i).setName(str(name))
 
+def __table_excluded(self, c=None):
+	"""numpy array of True and False: which rows are left out of graphs, fits and statistics. For one
+	column, or without an argument the rows that are excluded in all columns."""
+	import numpy
+	if c is None:
+		rows = [self.excluded(j) for j in range(1, self.numCols() + 1)]
+		return numpy.logical_and.reduce(rows) if rows else numpy.zeros(self.numRows(), dtype=bool)
+	col = __table_column(self, c)
+	if col is None:
+		raise ValueError("No column %r in table %s" % (c, self.name()))
+	out = numpy.zeros(self.numRows(), dtype=bool)
+	rows = numpy.array(col.maskedRows(), dtype=int)
+	out[rows[rows < len(out)]] = True
+	return out
+
+def __table_exclude(self, rows, c=None):
+	"""Leave rows out of graphs, fits and statistics; the values stay. rows: True and False for each
+	row, t.exclude(t.col("x") > 5), or numbers of rows from 1, t.exclude([3, 7]). c: only this column.
+	What was excluded before stays excluded; t.include() takes everything back."""
+	import numpy
+	a = numpy.asarray(rows)
+	mask = numpy.zeros(self.numRows(), dtype=bool)
+	if a.dtype == bool:
+		if a.shape != mask.shape:
+			raise ValueError("%d values for %d rows" % (a.size, mask.size))
+		mask = a
+	elif a.size:
+		if a.min() < 1 or a.max() > mask.size:
+			raise ValueError("the rows of the table are 1 to %d" % mask.size)
+		mask[a.astype(int) - 1] = True
+	for j in range(1, self.numCols() + 1) if c is None else [c]:
+		out = self.excluded(j) | mask
+		__table_column(self, j).setMaskedRows(numpy.nonzero(out)[0].tolist())
+
+def __table_include(self, c=None):
+	"""Nothing is excluded any more (in one column, or in the table)."""
+	for j in range(1, self.numCols() + 1) if c is None else [c]:
+		col = __table_column(self, j)
+		if col is None:
+			raise ValueError("No column %r in table %s" % (c, self.name()))
+		col.setMaskedRows([])
+
+__main__.scidavis.Table.excluded = __table_excluded
+__main__.scidavis.Table.exclude = __table_exclude
+__main__.scidavis.Table.include = __table_include
 __main__.scidavis.Table.col = __table_col
 __main__.scidavis.Table.setCol = __table_setCol
 __main__.scidavis.Table.array = __table_array

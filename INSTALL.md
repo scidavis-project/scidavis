@@ -25,12 +25,13 @@ The "Source code" archives that GitHub adds to a release do not contain submodul
 
 For the optional Python scripting (`-DSCRIPTING_PYTHON=ON`):
 - Python 3, PyQt6, PyQt-builder and sip 6, numpy
+- for the import of HDF5 files: h5py
 - for the IPython console: IPython, ipykernel, qtconsole, pyzmq (scipy is used by several examples)
 
 ## Windows (MSYS2, the way the releases are built)
 1. Install [MSYS2](https://www.msys2.org) and open the **UCRT64** shell.
 2. Install the packages (all are `mingw-w64-ucrt-x86_64-*`): `cmake ninja gcc qt6-base qt6-svg qt6-tools
-   qt6-translations gsl muparser tinyxml2 pkgconf python python-numpy python-scipy python-pyqt6 pyqt-builder sip
+   qt6-translations gsl muparser tinyxml2 pkgconf python python-numpy python-scipy python-h5py python-pyqt6 pyqt-builder sip
    qwt-qt6 qscintilla-qt6 python-ipython python-ipykernel python-qtconsole`
 3. Build and assemble the portable folder:
    ```

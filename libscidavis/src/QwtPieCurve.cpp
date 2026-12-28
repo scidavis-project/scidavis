@@ -124,7 +124,7 @@ bool QwtPieCurve::loadData()
     auto yColType = d_table->columnType(ycol);
 
     for (int row = d_start_row; row <= d_end_row && row < y_col_ptr->rowCount(); row++) {
-        if (!y_col_ptr->isInvalid(row)) {
+        if (!y_col_ptr->isSkipped(row)) {
             if (yColType == SciDAVis::ColumnMode::Text) {
                 QString yval = y_col_ptr->textAt(row);
                 bool valid_data = true;

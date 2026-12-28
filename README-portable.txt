@@ -8,7 +8,7 @@ Settings and recent files are kept in scidavis.ini next to scidavis.exe (it is c
 first start). To move to a new computer copy the whole folder.
 
 Folders
-  python\    the bundled Python 3.14 with numpy, scipy, IPython and matplotlib. Delete it and the
+  python\    the bundled Python 3.14 with numpy, scipy, h5py, IPython and matplotlib. Delete it and the
              program works without Python scripting.
   pylib\     the Python files of the program itself
   plugins\   plugins: Scripting > Plugins > Manage plugins

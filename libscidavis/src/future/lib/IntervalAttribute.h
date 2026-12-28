@@ -33,6 +33,9 @@
 #include "Interval.h"
 #include <QList>
 
+#include <algorithm>
+#include <utility>
+
 //! A class representing an interval-based attribute
 template<class T>
 class IntervalAttribute
@@ -184,36 +187,40 @@ private:
 };
 
 //! A class representing an interval-based attribute (bool version)
+/**
+ * The intervals are sorted, and there is a gap between any two of them, so that a row is found by
+ * halving: a filter that takes every second row of a long table makes as many intervals.
+ */
 template<>
 class IntervalAttribute<bool>
 {
 public:
-    IntervalAttribute<bool>() { }
-    IntervalAttribute<bool>(QList<Interval<int>> intervals) : d_intervals(intervals) { }
-    IntervalAttribute<bool>(const IntervalAttribute<bool> &other)
-    {
-        d_intervals.clear();
-        foreach (Interval<int> iv, other.intervals())
-            d_intervals.append(iv);
-    }
-    IntervalAttribute<bool> &operator=(const IntervalAttribute<bool> &other)
-    {
-        d_intervals.clear();
-        foreach (Interval<int> iv, other.intervals())
-            d_intervals.append(iv);
-        return *this;
-    }
+    IntervalAttribute() { }
+    IntervalAttribute(const QList<Interval<int>> &intervals) : d_intervals(intervals) { normalize(); }
 
     void setValue(Interval<int> i, bool value = true)
     {
-        if (value) {
-            foreach (Interval<int> iv, d_intervals)
-                if (iv.contains(i))
-                    return;
-
-            Interval<int>::mergeIntervalIntoList(&d_intervals, i);
-        } else { // unset
-            Interval<int>::subtractIntervalFromList(&d_intervals, i);
+        if (i.end() < i.start())
+            return;
+        // everything that shares rows with i; to be merged also what only touches it
+        const int reach = value ? 1 : 0;
+        const auto first = endingFrom(qint64(i.start()) - reach);
+        auto last = first;
+        int start = i.start(), end = i.end();
+        while (last != d_intervals.cend() && last->start() <= qint64(i.end()) + reach) {
+            start = qMin(start, last->start());
+            end = qMax(end, last->end());
+            ++last;
+        }
+        const qsizetype at = first - d_intervals.cbegin();
+        d_intervals.remove(at, last - first);
+        if (value)
+            d_intervals.insert(at, Interval<int>(start, end));
+        else {
+            if (end > i.end())
+                d_intervals.insert(at, Interval<int>(i.end() + 1, end));
+            if (start < i.start())
+                d_intervals.insert(at, Interval<int>(start, i.start() - 1));
         }
     }
 
@@ -221,56 +228,39 @@ public:
 
     bool isSet(int row) const
     {
-        foreach (Interval<int> iv, d_intervals)
-            if (iv.contains(row))
-                return true;
-        return false;
+        const auto it = endingFrom(row);
+        return it != d_intervals.cend() && it->start() <= row;
     }
 
     bool isSet(Interval<int> i) const
     {
-        foreach (Interval<int> iv, d_intervals)
-            if (iv.contains(i))
-                return true;
-        return false;
+        const auto it = endingFrom(i.start());
+        return it != d_intervals.cend() && it->contains(i);
     }
 
     void insertRows(int before, int count)
     {
-        QList<Interval<int>> temp_list;
-        int c;
-        // first: split all intervals that contain 'before'
-        for (c = 0; c < d_intervals.size(); c++) {
-            if (d_intervals.at(c).contains(before)) {
-                temp_list = Interval<int>::split(d_intervals.at(c), before);
-                d_intervals.replace(c, temp_list.at(0));
-                if (temp_list.size() > 1)
-                    d_intervals.insert(c++, temp_list.at(1));
+        QList<Interval<int>> moved;
+        for (const Interval<int> &iv : std::as_const(d_intervals)) {
+            if (iv.end() < before)
+                moved << iv;
+            else {
+                if (iv.start() < before) // the new rows are not set
+                    moved << Interval<int>(iv.start(), before - 1);
+                moved << Interval<int>(qMax(iv.start(), before) + count, iv.end() + count);
             }
         }
-        // second: translate all intervals that start at 'before' or later
-        for (c = 0; c < d_intervals.size(); c++) {
-            if (d_intervals.at(c).start() >= before)
-                d_intervals[c].translate(count);
-        }
+        d_intervals = moved;
+        normalize();
     }
 
     void removeRows(int first, int count)
     {
-        int c;
-        // first: remove the relevant rows from all intervals
-        Interval<int>::subtractIntervalFromList(&d_intervals,
-                                                Interval<int>(first, first + count - 1));
-        // second: translate all intervals that start at 'first+count' or later
-        for (c = 0; c < d_intervals.size(); c++) {
-            if (d_intervals.at(c).start() >= first + count)
-                d_intervals[c].translate(-count);
-        }
-        // third: merge as many intervals as possible
-        QList<Interval<int>> intervals_copy = d_intervals;
-        d_intervals.clear();
-        for (const Interval<int> &iv : intervals_copy)
-            Interval<int>::mergeIntervalIntoList(&d_intervals, iv);
+        setValue(Interval<int>(first, first + count - 1), false);
+        for (Interval<int> &iv : d_intervals)
+            if (iv.start() >= first + count)
+                iv.translate(-count);
+        normalize();
     }
 
     QList<Interval<int>> intervals() const { return d_intervals; }
@@ -278,6 +268,28 @@ public:
     void clear() { d_intervals.clear(); }
 
 private:
+    //! The first interval that ends at the row or after it
+    QList<Interval<int>>::const_iterator endingFrom(qint64 row) const
+    {
+        return std::lower_bound(d_intervals.cbegin(), d_intervals.cend(), row,
+                                [](const Interval<int> &iv, qint64 r) { return iv.end() < r; });
+    }
+    void normalize()
+    {
+        std::sort(d_intervals.begin(), d_intervals.end(),
+                  [](const Interval<int> &a, const Interval<int> &b) { return a.start() < b.start(); });
+        QList<Interval<int>> merged;
+        for (const Interval<int> &iv : std::as_const(d_intervals)) {
+            if (iv.end() < iv.start())
+                continue;
+            if (!merged.isEmpty() && iv.start() <= qint64(merged.last().end()) + 1)
+                merged.last().setEnd(qMax(merged.last().end(), iv.end()));
+            else
+                merged << iv;
+        }
+        d_intervals = merged;
+    }
+
     QList<Interval<int>> d_intervals;
 };
 

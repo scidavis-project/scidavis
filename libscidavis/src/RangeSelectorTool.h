@@ -69,6 +69,8 @@ public:
     QwtPlotCurve *selectedCurve() const { return d_selected_curve; }
     //! Caller is responsible for replot.
     void setSelectedCurve(QwtPlotCurve *curve);
+    //! The points of the curves changed, there may be less of them; false: none are left
+    bool curvesChanged();
 
 public slots:
     virtual void pointSelected(const QPoint &point);
