@@ -244,6 +244,11 @@ def tests():
         now = described(t)
         call("saveProject")
         check("saving again changes nothing", described(t) == now, described(t))
+        select(t, (1, 1))
+        Q.keyClicks(box, "for_the_folder_")
+        g = tmpfile("typed-folder.sciprj")
+        drive(lambda: call("saveAsProject"), choose_files(g))
+        check("a folder saved as a project has it too", "for_the_folder_" in open(g, encoding="utf-8").read(), described(t))
 
     @case
     def column_or_table_goes():
@@ -292,6 +297,55 @@ def tests():
         check("the curve still follows the column", l.curve(0).y(0) == 77, l.curve(0).y(0))
         call("undo"); call("undo"); Q.qWait(50)
         check("Undo: the old name in the curve and the formula", l.curve("Un_old") is not None and t.column(2).formula(0) == 'col("old")*2', t.column(2).formula(0))
+
+    @case
+    def undo_and_redo_with_a_formula():
+        # the formulas follow the name of a column: this was a command of its own, also in the middle of
+        # Undo and Redo, and the next Redo crashed the program
+        t = named("Uf", ("a", "", A), ("f", "", B), ("g", "", C))
+        other = named("Uf2", ("a", "", A))
+        set_formula(t, 2, 'col("a")*2')
+        set_formula(t, 3, 'tablecol("Uf2","a")+tablecol("Uf","a")')
+        activate(t)
+        look = lambda: (t.colName(1), t.column(0).unit(), t.column(0).comment(), t.column(1).formula(0), t.column(2).formula(0))
+        states = [look()]
+        for step in (lambda: t.column(0).setUnit("s"), lambda: t.column(0).setComment("c"), lambda: t.column(0).setName("time"), lambda: t.column(0).setName("t2")):
+            step(); Q.qWait(10)
+            states.append(look())
+        check("the formulas follow the name", states[-1] == ("t2", "s", "c", 'col("t2")*2', 'tablecol("Uf2","a")+tablecol("Uf","t2")'), states[-1])
+        for walk in range(3):
+            back, again = [], []
+            for k in range(4):
+                call("undo"); Q.qWait(10)
+                back.append(look())
+            for k in range(4):
+                call("redo"); Q.qWait(10)
+                again.append(look())
+            check("Undo step by step, round %d" % walk, back == states[-2::-1], back)
+            check("Redo step by step, round %d" % walk, again == states[1:], again)
+
+    @case
+    def histogram():
+        t = named("Uh", ("a", "", A), ("speed", "m/s", B))
+        l = M.plot(t, "speed", 9).activeLayer()
+        check("the values and their unit are on the X axis", l.axisTitle(2) == "speed (m/s)" and "speed" not in l.axisTitle(0), (l.axisTitle(0), l.axisTitle(2)))
+
+    @case
+    def legend_of_another_graph():
+        t = named("Ul1", ("a", "", A), ("b", "", B))
+        l = M.plot(t, "b", 1).activeLayer()
+        l.setLegend("first\n\nUl1_b")
+
+        def legend():
+            """The lines of the legend as they are in the project file."""
+            f = tmpfile("legend.sciprj")
+            M.app.rootFolder().save(f)
+            return [x for x in open(f, encoding="utf-8").read().split("\n") if x.startswith("<legend>") and "\tfirst" in x][0].split("</legend>")[0].split("\t")[-3:]
+        u = named("Ul2", ("c", "", C))
+        u.column(0).setName("d")
+        check("a renamed column leaves other legends alone", legend() == ["first", "", "Ul1_b"], legend())
+        t.column(1).setName("e")
+        check("an empty line of the legend stays", legend() == ["first", "", "Ul1_e"], legend())
 
 
 start(tests)

@@ -2555,13 +2555,19 @@ void ApplicationWindow::polishGraph(Graph *g, int style)
         if (!y.isEmpty() && !ys.contains(y))
             ys << y;
     }
-    if (!xName.isEmpty() && style != Graph::Pie && style != Graph::Box && style != Graph::Histogram)
+    if (style == Graph::Pie || style == Graph::Box)
+        return;
+    QString yName = ys.size() > 4 ? ys.mid(0, 4).join(", ") + ", ..." : ys.join(", ");
+    if (oneUnit)
+        yName = yName.isEmpty() ? yUnits.first() : yName + " (" + yUnits.first() + ")";
+    if (style == Graph::Histogram) { // the values are on the X axis, their number on the Y axis
+        xName = yName;
+        yName.clear();
+    }
+    if (!xName.isEmpty())
         g->setXAxisTitle(xName);
-    if (!ys.isEmpty() && style != Graph::Pie && style != Graph::Box)
-        g->setYAxisTitle((ys.size() > 4 ? ys.mid(0, 4).join(", ") + ", ..." : ys.join(", "))
-                         + (oneUnit ? " (" + yUnits.first() + ")" : QString()));
-    else if (oneUnit && style != Graph::Pie && style != Graph::Box)
-        g->setYAxisTitle(yUnits.first());
+    if (!yName.isEmpty())
+        g->setYAxisTitle(yName);
 }
 
 MultiLayer *ApplicationWindow::multilayerPlot(const QString &caption)
@@ -14909,6 +14915,8 @@ void ApplicationWindow::saveAsProject()
 
 void ApplicationWindow::saveFolderAsProject(Folder *f)
 {
+    applyTypedDescriptions();
+
     QString filter = tr("SciDAVis project") + " (*.sciprj);;";
     filter += tr("Compressed SciDAVis project") + " (*.sciprj.gz)";
 

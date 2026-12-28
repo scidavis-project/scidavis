@@ -1,6 +1,12 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- Fixes: Undo and Redo after a column that a formula uses got another name, unit or comment: Undo went through steps that were not made, and Redo could close the program. `tablecol("Other", "x")` keeps its column when `x` of this table is renamed.
+- Fixes: a histogram has the name and the unit of its column on the X axis, where the values are, not on the axis of the numbers.
+- Fixes: renaming any column removed the empty lines of the legends of all graphs and drew all graphs again.
+- Fixes: Python: writing to row -1 of a column, or `replaceTexts()`, `replaceDateTimes()` and `replaceValues()` with a column of another type, could close the program; a wrong row is an error now. `layer(n)` is None when there is no such layer.
+- Python: `t.setCol()` and `t.setArray()` are about 20 times faster and one step of Undo for each column.
+- What is typed for a column but not applied also goes into a folder saved with "Save As Project".
 - The role of a column (X, Y, Z, errors) can be chosen on the Description page, and with a click on its letter in the header of the table, for all selected columns at once.
 - Columns of a table have a unit (Description page, or `column.setUnit("m/s")` in Python). It has its own line in the header, between the name and the comment, as soon as one column has a unit, and new graphs show it in the titles of the axes: "speed (m/s)". Older versions open such projects and leave the units out.
 - A name, unit or comment that is typed but not yet applied goes into the project when it is saved.

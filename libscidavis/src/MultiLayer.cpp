@@ -158,7 +158,7 @@ MultiLayer::MultiLayer(const QString &label, QWidget *parent, const QString name
 
 Graph *MultiLayer::layer(int num)
 {
-    return (Graph *)graphsList.at(num - 1);
+    return (Graph *)graphsList.value(num - 1); // null: there is no such layer
 }
 
 LayerButton *MultiLayer::addLayerButton()

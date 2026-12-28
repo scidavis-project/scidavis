@@ -100,6 +100,7 @@ public:
     //! Changes made while this is off do not go into the undo history: values that follow
     //! from other data come back by themselves (statistics of a table).
     void setUndoable(bool on) { d_undoable = on; }
+    bool isUndoable() const { return d_undoable; }
     QUndoStack *undoStack() const override { return d_undoable ? AbstractPart::undoStack() : nullptr; }
 
     /// set's the view attribute. Ownership not passed to this

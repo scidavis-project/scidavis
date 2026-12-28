@@ -219,9 +219,11 @@ void Column::setTextAt(int row, const QString &new_value)
     exec(new ColumnSetTextCmd(d_column_private, row, new_value));
 }
 
+// The commands of replace...() keep the old data as a list of the same type: with a column of another
+// type (possible from a script) they would read foreign memory.
 void Column::replaceTexts(int first, const QStringList &new_values)
 {
-    if (!new_values.isEmpty())
+    if (!new_values.isEmpty() && dataType() == SciDAVis::TypeQString)
         exec(new ColumnReplaceTextsCmd(d_column_private, first, new_values));
 }
 
@@ -242,7 +244,7 @@ void Column::setDateTimeAt(int row, const QDateTime &new_value)
 
 void Column::replaceDateTimes(int first, const QList<QDateTime> &new_values)
 {
-    if (!new_values.isEmpty())
+    if (!new_values.isEmpty() && dataType() == SciDAVis::TypeQDateTime)
         exec(new ColumnReplaceDateTimesCmd(d_column_private, first, new_values));
 }
 
@@ -253,7 +255,7 @@ void Column::setValueAt(int row, double new_value)
 
 void Column::replaceValues(int first, const QVector<qreal> &new_values)
 {
-    if (!new_values.isEmpty())
+    if (!new_values.isEmpty() && dataType() == SciDAVis::TypeDouble)
         exec(new ColumnReplaceValuesCmd(d_column_private, first, new_values));
 }
 

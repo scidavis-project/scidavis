@@ -5195,15 +5195,17 @@ void Graph::updateCurveNames(const QString &oldName, const QString &newName, boo
     if (legendMarkerID >= 0) { // update legend
         Legend *mrk = (Legend *)d_plot->marker(legendMarkerID);
         if (mrk) {
-            QStringList lst = mrk->text().split("\n", Qt::SkipEmptyParts);
             // names of columns, not other words that contain the old name
             const QRegularExpression re("(?<![\\w-])" + QRegularExpression::escape(oldName)
                                                 + (updateTableName ? "(?=_)" : "(?![\\w-])"),
                                         QRegularExpression::UseUnicodePropertiesOption);
             QString name = newName;
-            lst.replaceInStrings(re, name.replace("\\", "\\\\"));
-            mrk->setText(lst.join("\n"));
-            d_plot->replot();
+            const QString before = mrk->text();
+            const QString text = QString(before).replace(re, name.replace("\\", "\\\\"));
+            if (text != before) {
+                mrk->setText(text);
+                d_plot->replot();
+            }
         }
     }
 }

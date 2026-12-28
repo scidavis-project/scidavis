@@ -138,5 +138,65 @@ def tests():
         check("special signs of TeX are written so that TeX accepts them, formulas are left", "50 \\% \\& more\\_x" in text and "$a_1$" in text and "speed\\_1" in text and "\\caption{Tex}" in text, text)
         check("an empty cell is empty", "\n  & $a_1$" in text, text)
 
+    @case
+    def many_values_of_another_type():
+        # the old values were taken as a list of the wrong type: the program crashed
+        t = M.newTable("ManyTypes", 3, 3)
+        num, txt, dt = (t.column(k) for k in range(3))
+        txt.setColumnMode("Text"); dt.setColumnMode("DateTime")
+        for r in range(3):
+            num.setValueAt(r, r + 1.5); txt.setTextAt(r, "t%d" % r)
+        now = D.currentDateTime()
+        look = lambda: [[c.textAt(r) for r in range(3)] for c in (num, txt)] + [dt.dateTimeAt(r).isValid() for r in range(3)]
+        before = look()
+        for c in (num, txt, dt):
+            if c is not num: c.replaceValues(0, [7.0, 8.0])
+            if c is not txt: c.replaceTexts(0, ["x", "y"])
+            if c is not dt: c.replaceDateTimes(0, [now, now])
+        check("values of another type are not written", look() == before, look())
+
+    @case
+    def row_minus_one():
+        # as the last element of a list: it was written outside of the data, or the program crashed
+        t = M.newTable("MinusOne", 3, 3)
+        num, txt, dt = (t.column(k) for k in range(3))
+        txt.setColumnMode("Text"); dt.setColumnMode("DateTime")
+        now = D.currentDateTime()
+        num.setValueAt(0, 1.5); txt.setTextAt(0, "t"); dt.setDateTimeAt(0, now)
+        look = lambda: (t.numRows(), num.valueAt(0), txt.textAt(0), dt.dateTimeAt(0) == now)
+        before = look()
+        allowed = []
+        for name, f in (("setValueAt", lambda: num.setValueAt(-1, 1.0)), ("replaceValues", lambda: num.replaceValues(-1, [1.0, 2.0])),
+                        ("setTextAt", lambda: txt.setTextAt(-1, "q")), ("replaceTexts", lambda: txt.replaceTexts(-1, ["q", "r"])),
+                        ("setDateTimeAt", lambda: dt.setDateTimeAt(-1, now)), ("setDateAt", lambda: dt.setDateAt(-1, now.date())), ("setTimeAt", lambda: dt.setTimeAt(-1, now.time())),
+                        ("replaceDateTimes", lambda: dt.replaceDateTimes(-1, [now, now])), ("setInvalid", lambda: num.setInvalid(-1, True)), ("setFormula", lambda: num.setFormula(-1, "i")),
+                        ("removeRows", lambda: txt.removeRows(-1, 2)), ("removeRows, count", lambda: txt.removeRows(0, -2)), ("insertRows", lambda: txt.insertRows(-1, 2)), ("copy", lambda: num.copy(num, 0, -1, 2))):
+            try:
+                f()
+                allowed.append(name)
+            except ValueError as x:
+                if "MinusOne" not in str(x) and "in column" not in str(x):
+                    allowed.append((name, str(x)))
+        check("writing to row -1 is an error", not allowed, allowed)
+        check("and changes nothing", look() == before, look())
+        g = M.plot(t, ("2",), 0)
+        check("a layer that does not exist", g.layer(0) is None and g.layer(-1) is None and g.layer(9) is None and g.layer(1) is not None)
+
+    @case
+    def whole_column():
+        t = M.newTable("WholeCol", 2, 2)
+        nan = float("nan")
+        t.setCol(1, [1, 2])
+        t.setCol(1, [5, nan, 7, 8, nan])
+        got = [str(v) for v in t.col(1)]
+        check("setCol with empty cells in the middle and at the end", got == ["5.0", "nan", "7.0", "8.0", "nan"] and t.numRows() == 5, got)
+        t.setCol(1, [nan] * 5)
+        check("setCol with empty cells only", all(v != v for v in t.col(1)), list(t.col(1)))
+        t.setCol(2, [1, 2, 3, 4, 5])
+        t.setCol(2, [9, 8, 7])
+        check("a shorter list leaves the other rows", list(t.col(2)) == [9, 8, 7, 4, 5], list(t.col(2)))
+        call("undo")
+        check("setCol is one step of Undo", list(t.col(2)) == [1, 2, 3, 4, 5], list(t.col(2)))
+
 
 start(tests, lang="en")

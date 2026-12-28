@@ -53,6 +53,7 @@
 #include <QLayout>
 #include "PrinterChoice.h"
 #include <QLocale>
+#include <QRegularExpression>
 #include <QShortcut>
 #include <QProgressDialog>
 #include <QFile>
@@ -1435,21 +1436,39 @@ void Table::handleAspectDescriptionChange(const AbstractAspect *aspect)
         && d_stored_column_labels.contains(col)) {
         QString old_name = d_stored_column_labels.value(col);
         QString new_name = col->name();
+        if (old_name == new_name) // the comment, the unit or the type
+            return;
         emit changedColHeader(name() + "_" + old_name, name() + "_" + new_name);
-        if (old_name != new_name)
-            Journal::record(QString("sp.rename_column(%1, %2, %3)")
-                                    .arg(Journal::quoted(name()), Journal::quoted(old_name), Journal::quoted(new_name)));
+        Journal::record(QString("sp.rename_column(%1, %2, %3)")
+                                .arg(Journal::quoted(name()), Journal::quoted(old_name), Journal::quoted(new_name)));
 
-        for (int i = 0; i < d_future_table->columnCount(); i++) {
-            QList<Interval<int>> formula_intervals = column(i)->formulaIntervals();
-            foreach (Interval<int> interval, formula_intervals) {
-                QString formula = column(i)->formula(interval.start());
-                if (formula.contains("\"" + old_name + "\"")) {
-                    formula.replace("\"" + old_name + "\"", "\"" + new_name + "\"");
-                    column(i)->setFormula(interval, formula);
-                }
+        // The formulas follow the name, also when Undo or Redo changes it. This must not be a command of
+        // its own: a push in the middle of a redo deletes the command that is being carried out.
+        // tablecol("Other", "x") means the column of another table.
+        const QRegularExpression reference("(tablecol\\s*\\(\\s*\"([^\"]*)\"\\s*,\\s*)?\""
+                                           + QRegularExpression::escape(old_name) + "\"");
+        auto renamed = [&](const QString &formula) {
+            QString s;
+            int end = 0;
+            for (auto it = reference.globalMatch(formula); it.hasNext();) {
+                const QRegularExpressionMatch m = it.next();
+                s += formula.mid(end, m.capturedStart() - end);
+                const bool other = !m.captured(1).isEmpty() && m.captured(2) != name();
+                s += other ? m.captured() : m.captured(1) + "\"" + new_name + "\"";
+                end = m.capturedEnd();
             }
-        }
+            return s + formula.mid(end);
+        };
+        const bool undoable = d_future_table->isUndoable();
+        d_future_table->setUndoable(false);
+        for (int i = 0; i < d_future_table->columnCount(); i++)
+            for (const Interval<int> &interval : column(i)->formulaIntervals()) {
+                const QString formula = column(i)->formula(interval.start());
+                const QString text = renamed(formula);
+                if (text != formula)
+                    column(i)->setFormula(interval, text);
+            }
+        d_future_table->setUndoable(undoable);
     }
 }
 

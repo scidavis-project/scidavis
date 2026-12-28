@@ -367,11 +367,14 @@ def __table_setCol(self, c, values):
 	col = __table_column(self, c)
 	if col is None:
 		raise ValueError("No column %r in table %s" % (c, self.name()))
-	for i, v in enumerate(values):
-		if math.isnan(v):
-			col.setInvalid(i, True)
-		else:
-			col.setValueAt(i, v)
+	# all values in one step (one step of Undo, one redraw of the graphs), then the empty cells
+	empty = [i for i, v in enumerate(values) if math.isnan(v)]
+	last = len(values)
+	while last and math.isnan(values[last - 1]):
+		last -= 1
+	col.replaceValues(0, [0.0 if math.isnan(v) else v for v in values[:last]])
+	for i in empty:
+		col.setInvalid(i, True)
 
 def __table_array(self):
 	"""The whole table as a 2-D numpy array (rows x columns)."""

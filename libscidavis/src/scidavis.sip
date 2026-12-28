@@ -174,6 +174,11 @@ class Column: AbstractAspect
 #include "core/column/Column.h"
 #include "table/future_Table.h"
 #include "core/datatypes/DateTime2StringFilter.h"
+
+// Rows of a Column count from 0; writing to row -1 would write outside of the data.
+#define NO_COLUMN_ROWS(row, count)\
+	(row < 0 || count < 0 ? (PyErr_Format(PyExc_ValueError, "There's no row %d in column %s!",\
+		row < 0 ? row : row + count, sipCpp->name().toUtf8().constData()), 1) : 0)
 %End
 	public:
 /* will be removed in favour of columMode() - don't encourage anyone to start using it
@@ -196,9 +201,24 @@ class Column: AbstractAspect
 %End
 		bool copy(const Column * other);
 		bool copy(const Column * source, int source_start, int dest_start, int num_rows);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(qMin(a1, a2), a3);
+		if (!sipIsErr)
+			sipRes = sipCpp->copy(a0, a1, a2, a3);
+%End
 		int rowCount() const;
 		void insertRows(int before, int count);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(a0, a1);
+		if (!sipIsErr)
+			sipCpp->insertRows(a0, a1);
+%End
 		void removeRows(int first, int count);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(a0, a1);
+		if (!sipIsErr)
+			sipCpp->removeRows(a0, a1);
+%End
 		SIP_PYOBJECT columnFormat() const;
 %MethodCode
 		QString filterformat=QString();
@@ -234,23 +254,73 @@ class Column: AbstractAspect
 		void clearValidity();
 //		void clearMasks();
 		void setInvalid(int row, bool invalid = true);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(a0, 0);
+		if (!sipIsErr)
+			sipCpp->setInvalid(a0, a1);
+%End
 //		void setMasked(int row, bool mask = true);
 		QString formula(int row) const;
 		void setFormula(int row, QString formula);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(a0, 0);
+		if (!sipIsErr)
+			sipCpp->setFormula(a0, *a1);
+%End
 		void clearFormulas();
 		QString textAt(int row) const;
 		void setTextAt(int row, const QString& new_value);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(a0, 0);
+		if (!sipIsErr)
+			sipCpp->setTextAt(a0, *a1);
+%End
 		void replaceTexts(int first, const QStringList& new_values);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(a0, 0);
+		if (!sipIsErr)
+			sipCpp->replaceTexts(a0, *a1);
+%End
 		QDate dateAt(int row) const;
 		void setDateAt(int row, const QDate& new_value);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(a0, 0);
+		if (!sipIsErr)
+			sipCpp->setDateAt(a0, *a1);
+%End
 		QTime timeAt(int row) const;
 		void setTimeAt(int row, const QTime& new_value);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(a0, 0);
+		if (!sipIsErr)
+			sipCpp->setTimeAt(a0, *a1);
+%End
 		QDateTime dateTimeAt(int row) const;
 		void setDateTimeAt(int row, const QDateTime& new_value);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(a0, 0);
+		if (!sipIsErr)
+			sipCpp->setDateTimeAt(a0, *a1);
+%End
 		void replaceDateTimes(int first, const QList<QDateTime>& new_values);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(a0, 0);
+		if (!sipIsErr)
+			sipCpp->replaceDateTimes(a0, *a1);
+%End
 		double valueAt(int row) const;
 		void setValueAt(int row, double new_value);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(a0, 0);
+		if (!sipIsErr)
+			sipCpp->setValueAt(a0, a1);
+%End
 		void replaceValues(int first, const QVector<qreal>& new_values);
+%MethodCode
+		sipIsErr = NO_COLUMN_ROWS(a0, 0);
+		if (!sipIsErr)
+			sipCpp->replaceValues(a0, *a1);
+%End
 
   Column * x() const;
 %MethodCode
