@@ -57,6 +57,59 @@ def tests():
         drive(lambda: field(t, "button_set_description").click())
         check("two columns do not get the same name", len(set(names(t))) == 3, (names(t), boxes))
 
+    @case
+    def widths():
+        # the header once stretched its last column to lay itself out again, and a selected column kept that width
+        t = table("Tw", A, B)
+        activate(t)
+        h = view(t).horizontalHeader()
+        sizes = lambda: [h.sectionSize(k) for k in range(t.numCols())]
+        for col in (1, 2):
+            select(t, (col, 1, col, 4))
+            page(t, 0)
+            was = sizes()
+            field(t, "comment_box").setPlainText("c%d" % col)
+            field(t, "name_edit").setText("n%d" % col)
+            field(t, "button_set_description").click()
+            Q.qWait(30)
+            check("apply keeps the widths, column %d" % col, sizes() == was, (was, sizes()))
+        # "Show/Hide comments" still makes the header taller and lower again
+        heights = [h.height()]
+        for _ in range(2):
+            entry(t, "Show/Hide comments")
+            Q.qWait(30)
+            heights.append(h.height())
+        check("the header follows the comment line", heights[0] == heights[2] != heights[1], heights)
+        check("toggling keeps the widths", sizes() == was, (was, sizes()))
+
+    @case
+    def comment_line():
+        t = table("Tl", A, B)
+        activate(t)
+        h = view(t).horizontalHeader()
+
+        def toggle():
+            entry(t, "Show/Hide comments")
+            Q.qWait(30)
+            return h.height()
+
+        def describe(col, name, comment):
+            select(t, (col, 1, col, 4))
+            page(t, 0)
+            field(t, "name_edit").setText(name)
+            field(t, "comment_box").setPlainText(comment)
+            field(t, "button_set_description").click()
+            Q.qWait(30)
+            return h.height()
+        low, high = sorted((toggle(), toggle()))
+        if h.height() == high:
+            toggle()
+        check("a new name alone does not show the comment line", low < high and describe(1, "a", "") == low, (low, high, h.height()))
+        check("a new comment shows the comment line", describe(1, "a", "first") == high, (low, high, h.height()))
+        toggle()
+        check("hidden again, it stays hidden when the comment is edited", describe(1, "a", "second") == low, (low, high, h.height()))
+        check("the first comment of another column shows it", describe(2, "b", "third") == high, (low, high, h.height()))
+
     def set_type(t, kind, format=None, digits=None):
         page(t, 1)
         choose(field(t, "type_box"), kind)

@@ -1,6 +1,8 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- The first comment of a column shows the line of comments in the header of the table when it was hidden.
+- Fixes: a change of the name or the comment of the last column, when it was selected, made it as wide as the window.
 - A right click on a point of a graph: "Go to Row N" opens the table at the row of this point.
 - Python notes (`x.py`): the output and the errors appear in a page under the code, which is no longer changed, so a script can be run again and again; a click on an error goes to its line. Notes without a suffix show the results under the lines as before.
 - Fixes: a note with a name like `x.py` is run by Python also when the language of the program (for the formulas of tables) is muParser; before, muParser tried to read it: "Strings must only be used as function arguments!".

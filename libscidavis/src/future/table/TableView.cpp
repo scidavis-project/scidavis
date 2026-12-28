@@ -669,10 +669,15 @@ void TableView::applyDescription()
         Column *col = d_table->column(index);
         if (name == col->name() && comment == col->comment())
             return;
+        const bool first_comment = col->comment().isEmpty() && !comment.isEmpty();
         d_table->beginMacro(tr("%1: change the description of a column").arg(d_table->name()));
         col->setName(name);
         col->setComment(comment);
         d_table->endMacro();
+        // with the comment line hidden a new comment seemed to be lost; who hides the line again
+        // keeps it hidden while the comment is only edited
+        if (first_comment && !areCommentsShown())
+            showComments(true);
     }
 }
 
@@ -1041,10 +1046,7 @@ void TableViewWidget::updateHeaderGeometry(Qt::Orientation o, int first, int las
     Q_UNUSED(last)
     if (o != Qt::Horizontal)
         return;
-    horizontalHeader()->setStretchLastSection(
-            true); // ugly hack (flaw in Qt? Does anyone know a better way?)
-    horizontalHeader()->updateGeometry();
-    horizontalHeader()->setStretchLastSection(false); // ugly hack part 2
+    emit horizontalHeader()->geometriesChanged(); // the height of the header may have changed
 }
 
 void TableViewWidget::keyPressEvent(QKeyEvent *event)
