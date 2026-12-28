@@ -80,6 +80,9 @@ public:
     Graph *layer(int num);
     QWidgetList layerWidgets() const { return graphsList; }
     LayerButton *addLayerButton();
+    //! A small layer with the curves of `source`, over the corner of its canvas with the fewest points,
+    //! with the axes from `region` (units of the bottom and the left axis). Null: nothing to show there.
+    Graph *addInset(ApplicationWindow *app, Graph *source, const QRectF &region);
     void copy(ApplicationWindow *parent, MultiLayer *ml);
 
     enum HorAlignement { HCenter, Left, Right };
@@ -229,6 +232,10 @@ signals:
     void setPointerCursor();
 
 private:
+    //! Insets lie over the canvas of their layer and must not disappear behind it
+    void raiseLayer(Graph *g);
+    bool isInset(Graph *g) const { return g->insetOf() && graphsList.contains(g->insetOf()); }
+    QWidgetList gridLayers() const; //!< all but the insets
     void resizeLayers(const QResizeEvent *re);
     void resizeLayers(const QSize &size, const QSize &oldSize, bool scaleFonts,
                       bool modified = true);

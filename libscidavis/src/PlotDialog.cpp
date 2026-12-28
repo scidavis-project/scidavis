@@ -1066,7 +1066,15 @@ void PlotDialog::initErrorsPage()
 
     throughBox = new QCheckBox(tr("Through Symbol"));
     gl->addWidget(throughBox, 3, 0);
-    gl->setRowStretch(4, 1);
+
+    bandBox = new QCheckBox(tr("Filled band"));
+    gl->addWidget(bandBox, 4, 0, 1, 2);
+    gl->addWidget(new QLabel(tr("Opacity")), 5, 0);
+    opacityBox = new QSpinBox();
+    opacityBox->setRange(1, 100);
+    opacityBox->setSuffix(" %");
+    gl->addWidget(opacityBox, 5, 1);
+    gl->setRowStretch(6, 1);
 
     errorsPage = new QWidget();
     QHBoxLayout *hl = new QHBoxLayout(errorsPage);
@@ -1074,11 +1082,10 @@ void PlotDialog::initErrorsPage()
     hl->addWidget(gb2);
     privateTabWidget->addTab(errorsPage, tr("Error Bars"));
 
-    connect(xBox, SIGNAL(clicked()), this, SLOT(changeErrorBarsType()));
-    connect(plusBox, SIGNAL(clicked()), this, SLOT(changeErrorBarsPlus()));
-    connect(minusBox, SIGNAL(clicked()), this, SLOT(changeErrorBarsMinus()));
-    connect(throughBox, SIGNAL(clicked()), this, SLOT(changeErrorBarsThrough()));
-    connect(colorBox, SIGNAL(changed(QColor)), this, SLOT(pickErrorBarsColor(QColor)));
+    for (QCheckBox *box : { xBox, plusBox, minusBox, throughBox, bandBox })
+        connect(box, SIGNAL(clicked()), this, SLOT(changeErrorBars()));
+    connect(colorBox, SIGNAL(changed(QColor)), this, SLOT(changeErrorBars()));
+    connect(opacityBox, SIGNAL(editingFinished()), this, SLOT(changeErrorBars()));
 }
 
 void PlotDialog::initHistogramPage()
@@ -1356,93 +1363,28 @@ void PlotDialog::dropRemovedCurves()
     qDeleteAll(gone);
 }
 
-void PlotDialog::changeErrorBarsPlus()
+void PlotDialog::changeErrorBars()
 {
-    CurveTreeItem *item = (CurveTreeItem *)listBox->currentItem();
-    if (!item)
+    auto *item = static_cast<CurveTreeItem *>(listBox->currentItem());
+    if (!item || item->type() != CurveTreeItem::PlotCurveTreeItem || !item->graph())
         return;
-    if (item->type() != CurveTreeItem::PlotCurveTreeItem)
+    auto *er = const_cast<QwtErrorPlotCurve *>(dynamic_cast<const QwtErrorPlotCurve *>(item->plotItem()));
+    if (!er)
         return;
-
-    Graph *graph = item->graph();
-    if (!graph)
-        return;
-
-    graph->updateErrorBars((QwtErrorPlotCurve *)item->plotItem(), xBox->isChecked(),
-                           widthBox->currentText().toInt(), capBox->currentText().toInt(),
-                           colorBox->color(), plusBox->isChecked(), minusBox->isChecked(),
-                           throughBox->isChecked());
+    enableErrorBarsStyle();
+    item->graph()->updateErrorBars(er, xBox->isChecked(), widthBox->currentText().toInt(),
+                                   capBox->currentText().toInt(), colorBox->color(),
+                                   plusBox->isChecked(), minusBox->isChecked(),
+                                   throughBox->isChecked(), bandBox->isChecked(), opacityBox->value());
 }
 
-void PlotDialog::changeErrorBarsMinus()
+void PlotDialog::enableErrorBarsStyle()
 {
-    CurveTreeItem *item = (CurveTreeItem *)listBox->currentItem();
-    if (!item)
-        return;
-    if (item->type() != CurveTreeItem::PlotCurveTreeItem)
-        return;
-
-    Graph *graph = item->graph();
-    if (!graph)
-        return;
-
-    graph->updateErrorBars((QwtErrorPlotCurve *)item->plotItem(), xBox->isChecked(),
-                           widthBox->currentText().toInt(), capBox->currentText().toInt(),
-                           colorBox->color(), plusBox->isChecked(), minusBox->isChecked(),
-                           throughBox->isChecked());
-}
-
-void PlotDialog::changeErrorBarsThrough()
-{
-    CurveTreeItem *item = (CurveTreeItem *)listBox->currentItem();
-    if (!item)
-        return;
-    if (item->type() != CurveTreeItem::PlotCurveTreeItem)
-        return;
-
-    Graph *graph = item->graph();
-    if (!graph)
-        return;
-
-    graph->updateErrorBars((QwtErrorPlotCurve *)item->plotItem(), xBox->isChecked(),
-                           widthBox->currentText().toInt(), capBox->currentText().toInt(),
-                           colorBox->color(), plusBox->isChecked(), minusBox->isChecked(),
-                           throughBox->isChecked());
-}
-
-void PlotDialog::changeErrorBarsType()
-{
-    CurveTreeItem *item = (CurveTreeItem *)listBox->currentItem();
-    if (!item)
-        return;
-    if (item->type() != CurveTreeItem::PlotCurveTreeItem)
-        return;
-
-    Graph *graph = item->graph();
-    if (!graph)
-        return;
-
-    graph->updateErrorBars((QwtErrorPlotCurve *)item->plotItem(), xBox->isChecked(),
-                           widthBox->currentText().toInt(), capBox->currentText().toInt(),
-                           colorBox->color(), plusBox->isChecked(), minusBox->isChecked(),
-                           throughBox->isChecked());
-}
-
-void PlotDialog::pickErrorBarsColor(QColor color)
-{
-    CurveTreeItem *item = (CurveTreeItem *)listBox->currentItem();
-    if (!item)
-        return;
-    if (item->type() != CurveTreeItem::PlotCurveTreeItem)
-        return;
-
-    Graph *graph = item->graph();
-    if (!graph)
-        return;
-
-    graph->updateErrorBars((QwtErrorPlotCurve *)item->plotItem(), xBox->isChecked(),
-                           widthBox->currentText().toInt(), capBox->currentText().toInt(), color,
-                           plusBox->isChecked(), minusBox->isChecked(), throughBox->isChecked());
+    const bool band = bandBox->isChecked(); // it has no lines and no caps
+    widthBox->setEnabled(!band);
+    capBox->setEnabled(!band);
+    throughBox->setEnabled(!band);
+    opacityBox->setEnabled(band);
 }
 
 void PlotDialog::showAreaColor(bool show)
@@ -1873,7 +1815,10 @@ void PlotDialog::setActiveCurve(CurveTreeItem *item)
             throughBox->setChecked(err->throughSymbol());
             plusBox->setChecked(err->plusSide());
             minusBox->setChecked(err->minusSide());
-            colorBox->setColor(err->color());
+            bandBox->setChecked(err->isBand());
+            opacityBox->setValue(err->bandOpacity());
+            enableErrorBarsStyle();
+            colorBox->setColor(err->color()); // last: it applies the page
         }
     }
 
@@ -2097,10 +2042,7 @@ bool PlotDialog::acceptParams()
         item->setText(0, ((DataCurve *)plotItem)->shownAssociation());
         return true;
     } else if (privateTabWidget->currentWidget() == errorsPage) {
-        graph->updateErrorBars((QwtErrorPlotCurve *)item->plotItem(), xBox->isChecked(),
-                               widthBox->currentText().toInt(), capBox->currentText().toInt(),
-                               colorBox->color(), plusBox->isChecked(), minusBox->isChecked(),
-                               throughBox->isChecked());
+        changeErrorBars();
         return true;
     } else if (privateTabWidget->currentWidget() == piePage) {
         QwtPieCurve *pie = (QwtPieCurve *)plotItem;

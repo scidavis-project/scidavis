@@ -25,12 +25,14 @@ struct ExportCurve
         Bars, //!< x is the middle of the bar, see barWidth
         HorizontalBars,
         YErrors, //!< low and high are the ends of the bars
-        XErrors
+        XErrors,
+        Band //!< filled errors: x and y are the closed outline
     };
     Kind kind = Line;
     QString title;
     QVector<double> x, y, low, high;
     double barWidth = 0;
+    double opacity = 1; //!< of a band
     QPen pen;
     QBrush brush;
     Symbol symbol;

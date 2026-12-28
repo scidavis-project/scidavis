@@ -37,6 +37,7 @@
 #include <QLabel>
 #include <QComboBox>
 #include <QRadioButton>
+#include <QCheckBox>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QGroupBox>
@@ -111,6 +112,9 @@ ErrDialog::ErrDialog(QWidget *parent, Qt::WindowFlags fl) : QDialog(parent, fl)
     hbox2->addWidget(yErrBox);
     yErrBox->setChecked(true);
 
+    bandBox = new QCheckBox();
+    vbox1->addWidget(bandBox);
+
     QVBoxLayout *vbox2 = new QVBoxLayout();
     buttonAdd = new QPushButton();
     buttonAdd->setDefault(true);
@@ -173,7 +177,8 @@ void ErrDialog::add()
 
     if (columnBox->isChecked())
         emit options(nameLabel->currentText(),
-                     tableNamesBox->currentText() + "_" + colNamesBox->currentText(), direction);
+                     tableNamesBox->currentText() + "_" + colNamesBox->currentText(), direction,
+                     bandBox->isChecked());
     else {
         int type;
         if (percentBox->isChecked())
@@ -181,7 +186,7 @@ void ErrDialog::add()
         else
             type = 1;
 
-        emit options(nameLabel->currentText(), type, valueBox->text(), direction);
+        emit options(nameLabel->currentText(), type, valueBox->text(), direction, bandBox->isChecked());
     }
 }
 
@@ -200,4 +205,5 @@ void ErrDialog::languageChange()
     yErrBox->setText(tr("&Y Error Bars"));
     buttonCancel->setText(tr("&Close"));
     columnBox->setText(tr("Existing column"));
+    bandBox->setText(tr("Draw as a filled &band"));
 }

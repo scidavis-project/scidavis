@@ -30,11 +30,14 @@
 #include "QwtBarCurve.h"
 #include "core/column/Column.h"
 
+#include <qwt_clipper.h>
 #include <qwt_painter.h>
 #include <qwt_symbol.h>
 
 #include <QPainter>
 #include <QLocale>
+#include <algorithm>
+#include <cmath>
 
 QwtErrorPlotCurve::QwtErrorPlotCurve(int orientation, Table *t, const QString &name)
     : DataCurve(t, QString(), name), d_master_curve(NULL)
@@ -67,6 +70,74 @@ void QwtErrorPlotCurve::copy(const QwtErrorPlotCurve *e)
     through = e->through;
     setPen(e->pen());
     err = e->err;
+    setBand(e->d_band, e->d_band_opacity);
+}
+
+void QwtErrorPlotCurve::setBand(bool on, int opacity)
+{
+    d_band = on;
+    d_band_opacity = qBound(1, opacity, 100);
+    setZ(on ? 19 : 20); // under the curves (Qwt gives them 20), above the grid
+}
+
+QPointF QwtErrorPlotCurve::masterOffset() const
+{
+    if (d_master_curve && d_master_curve->type() == Graph::VerticalBars)
+        return QPointF(static_cast<QwtBarCurve *>(d_master_curve)->dataOffset(), 0);
+    if (d_master_curve && d_master_curve->type() == Graph::HorizontalBars)
+        return QPointF(0, static_cast<QwtBarCurve *>(d_master_curve)->dataOffset());
+    return QPointF();
+}
+
+QPolygonF QwtErrorPlotCurve::bandOutline() const
+{
+    const bool vertical = type == Vertical;
+    const QPointF offset = masterOffset();
+    struct Slice
+    {
+        double at, low, high;
+    };
+    QVector<Slice> slices;
+    const int size = qMin(int(dataSize()), int(err.size()));
+    slices.reserve(size);
+    for (int i = 0; i < size; i++) {
+        const double at = vertical ? x(i) + offset.x() : y(i) + offset.y();
+        const double value = vertical ? y(i) + offset.y() : x(i) + offset.x();
+        const double e = std::fabs(err[i]);
+        if (std::isfinite(at) && std::isfinite(value) && std::isfinite(e))
+            slices << Slice { at, minus ? value - e : value, plus ? value + e : value };
+    }
+    // the rows of a table need not be in order; a band that runs back and forth would have holes
+    std::stable_sort(slices.begin(), slices.end(), [](const Slice &a, const Slice &b) { return a.at < b.at; });
+    QPolygonF outline;
+    outline.reserve(2 * slices.size());
+    for (const Slice &s : std::as_const(slices))
+        outline << (vertical ? QPointF(s.at, s.high) : QPointF(s.high, s.at));
+    for (auto s = slices.crbegin(); s != slices.crend(); ++s)
+        outline << (vertical ? QPointF(s->at, s->low) : QPointF(s->low, s->at));
+    return outline;
+}
+
+void QwtErrorPlotCurve::drawBand(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
+                                 const QRectF &canvasRect) const
+{
+    // on a logarithmic axis an end at zero or below goes to the edge of the canvas
+    auto place = [](const QwtScaleMap &map, double v) {
+        if (isLogMap(map) && v <= 0)
+            v = qMin(map.s1(), map.s2()) * 1e-3;
+        return map.transform(v);
+    };
+    QPolygonF shape;
+    const QPolygonF outline = bandOutline();
+    shape.reserve(outline.size());
+    for (const QPointF &p : outline)
+        shape << QPointF(place(xMap, p.x()), place(yMap, p.y()));
+    shape = QwtClipper::clippedPolygonF(canvasRect.adjusted(-2, -2, 2, 2), shape, true);
+    QColor fill = pen().color();
+    fill.setAlpha(qRound(fill.alpha() * d_band_opacity / 100.0));
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(fill);
+    QwtPainter::drawPolygon(painter, shape);
 }
 
 void QwtErrorPlotCurve::drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, const QRectF &canvasRect, int from, int to) const
@@ -80,8 +151,12 @@ void QwtErrorPlotCurve::drawSeries(QPainter *painter, const QwtScaleMap &xMap, c
         to = dataSize() - 1;
 
     painter->save();
-    painter->setPen(pen());
-    drawErrorBars(painter, xMap, yMap, canvasRect, from, to);
+    if (d_band)
+        drawBand(painter, xMap, yMap, canvasRect);
+    else {
+        painter->setPen(pen());
+        drawErrorBars(painter, xMap, yMap, canvasRect, from, to);
+    }
     painter->restore();
 }
 
@@ -97,14 +172,7 @@ void QwtErrorPlotCurve::drawErrorBars(QPainter *painter, const QwtScaleMap &xMap
         // sw = symbol.size().width();
     }
 
-    double d_xOffset = 0.0;
-    double d_yOffset = 0.0;
-    if (d_master_curve) {
-        if (d_master_curve->type() == Graph::VerticalBars)
-            d_xOffset = ((QwtBarCurve *)d_master_curve)->dataOffset();
-        else if (d_master_curve->type() == Graph::HorizontalBars)
-            d_yOffset = ((QwtBarCurve *)d_master_curve)->dataOffset();
-    }
+    const double d_xOffset = masterOffset().x(), d_yOffset = masterOffset().y();
 
     const int maxIdx = qMin(to, qMin(int(dataSize()), int(err.size())) - 1);
     for (int i = from; i <= maxIdx; i++) {

@@ -221,6 +221,13 @@ bool write(Graph *g, const QString &pltPath, QString *err)
         if (df.error() != QFileDevice::NoError)
             return fail(df.errorString());
 
+        if (c.kind == ExportCurve::Band) {
+            plots << QString("%1 using 1:2 axes x%2y%3 with filledcurves closed lc rgb %4 fs transparent solid %5 noborder notitle")
+                             .arg(q(QFileInfo(dat).fileName())).arg(c.top ? 2 : 1).arg(c.right ? 2 : 1)
+                             .arg(rgb(c.pen.color()), QString::number(c.opacity, 'g', 3));
+            continue;
+        }
+
         QString with, columns = "1:2";
         switch (c.kind) {
         case ExportCurve::Line:
@@ -233,6 +240,7 @@ bool write(Graph *g, const QString &pltPath, QString *err)
         case ExportCurve::HorizontalBars: with = "boxxyerror"; columns = "1:2:3:4:5:6"; break;
         case ExportCurve::YErrors: with = "yerrorbars"; columns = "1:2:3:4"; break;
         case ExportCurve::XErrors: with = "xerrorbars"; columns = "1:2:3:4"; break;
+        case ExportCurve::Band: break; // above
         }
         const QString file = q(QFileInfo(dat).fileName());
         const QString axes = QString("axes x%1y%2").arg(c.top ? 2 : 1).arg(c.right ? 2 : 1);

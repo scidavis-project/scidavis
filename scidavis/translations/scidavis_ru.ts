@@ -4380,6 +4380,24 @@ Are you sure you want to continue?</source>
         <source>&amp;Include All Points</source>
         <translation>&amp;Вернуть все точки</translation>
     </message>
+    <message>
+        <source>Zoom &amp;Inset</source>
+        <translation>&amp;Врезка с увеличением</translation>
+    </message>
+    <message>
+        <source>Zoom inset: draw a frame around a part of the graph,
+a small layer shows it enlarged</source>
+        <translation>Врезка: обведите рамкой часть графика,
+маленький слой покажет её увеличенной</translation>
+    </message>
+    <message>
+        <source>Draw a frame around the part of the graph to enlarge</source>
+        <translation>Обведите рамкой часть графика, которую нужно увеличить</translation>
+    </message>
+    <message>
+        <source>There are no curves to enlarge on this graph.</source>
+        <translation>На этом графике нет кривых, которые можно увеличить.</translation>
+    </message>
 </context>
 <context>
     <name>AsciiTableImportFilter</name>
@@ -6700,6 +6718,10 @@ It holds the program version and the function names, no data from your project. 
         <location filename="../../libscidavis/src/ErrDialog.cpp" line="205"/>
         <source>&amp;Close</source>
         <translation>&amp;Закрыть</translation>
+    </message>
+    <message>
+        <source>Draw as a filled &amp;band</source>
+        <translation>Рисовать сплошной закрашенной &amp;полосой</translation>
     </message>
 </context>
 <context>
@@ -12527,6 +12549,10 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/PlotDialog.cpp" line="2354"/>
         <source>Magnitude</source>
         <translation>Величина</translation>
+    </message>
+    <message>
+        <source>Filled band</source>
+        <translation>Сплошная закрашенная полоса</translation>
     </message>
 </context>
 <context>

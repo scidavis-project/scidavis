@@ -159,7 +159,8 @@ bool write(Graph *g, const QString &texPath, QString *err)
             return fail(df.errorString());
         df.close();
 
-        const QColor col = c.hasLine || errors ? c.pen.color() : c.symbol.pen().color();
+        const bool band = c.kind == ExportCurve::Band;
+        const QColor col = c.hasLine || errors || band ? c.pen.color() : c.symbol.pen().color();
         colorDefs << QString("\\definecolor{%1}{HTML}{%2}").arg(colorName(n), col.name().mid(1).toUpper());
         tables << QString("\\pgfplotstableread{%1}%2").arg(datName, tableName(n));
         const bool filled = c.brush.style() != Qt::NoBrush && !errors;
@@ -169,6 +170,12 @@ bool write(Graph *g, const QString &texPath, QString *err)
         QStringList opt;
         opt << "color=" + colorName(n);
         const QString width = QString("line width=%1pt").arg(num(qMax(0.3, c.pen.widthF() * 0.75)));
+        if (band) {
+            plots[pair(c)] << QString("\\addplot[draw=none, mark=none, forget plot, fill=%1, fill opacity=%2] table[x=x, y=y] {%3} \\closedcycle;")
+                                     .arg(colorName(n), num(c.opacity), tableName(n));
+            ++n;
+            continue;
+        }
         if (errors) {
             const char *dir = c.kind == ExportCurve::XErrors ? "x" : "y";
             opt << "only marks" << "mark=none" << "forget plot"

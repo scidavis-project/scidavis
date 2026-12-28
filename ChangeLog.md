@@ -1,6 +1,8 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- Errors can be drawn as a filled band instead of bars: "Draw as a filled band" when they are added, or "Filled band" and "Opacity" on the Error Bars page of Plot Details. The band lies under its curve and is exported to gnuplot and pgfplots too. Older versions open such projects and show bars. In Python: `layer.addErrorBars("T_y", t, "err", band=True, opacity=25)`.
+- Zoom Inset, in the toolbar of graphs and the Tools menu: draw a frame around a part of the graph, and a small layer with the same curves shows it enlarged, in the emptiest corner. The frame on the graph follows the axes of the inset; the inset keeps its axes when the data change and its place when layers are arranged. In Python: `graph.addInset(layer, x1, x2, y1, y2)`.
 - Table > Filter Rows...: conditions like `x > 5` and `group = A` leave rows out of graphs, fits and statistics; the values stay in the table, in grey. The rows can also be copied to a new table. The conditions are kept in the project, follow a new name of a column and are used again after "Reload from file". Undo works.
 - Exclude from Analysis, in the menus of a table for selected cells and rows, and Exclude Point in the menu of a curve; Include All brings everything back. A curve whose points are all excluded stays on the graph.
 - Python: `t.exclude(t.col("x") > 5)`, `t.exclude([3, 7])`, `t.include()`, `t.excluded()`.

@@ -34,6 +34,7 @@
 #include "Graph.h"
 #include "Grid.h"
 #include "CanvasPicker.h"
+#include "Inset.h"
 #include "QwtErrorPlotCurve.h"
 #include "Legend.h"
 #include "ArrowMarker.h"
@@ -2394,7 +2395,10 @@ QString Graph::saveCurves()
                 s += COLORNAME(er->color()) + "\t";
                 s += QString::number(er->throughSymbol()) + "\t";
                 s += QString::number(er->plusSide()) + "\t";
-                s += QString::number(er->minusSide()) + "\n";
+                s += QString::number(er->minusSide());
+                if (er->isBand()) // older versions do not read it and draw bars
+                    s += "\tband\t" + QString::number(er->bandOpacity());
+                s += "\n";
             }
         }
     }
@@ -2976,13 +2980,14 @@ void Graph::updateCurveLayout(int index, const CurveLayout *cL)
 }
 
 void Graph::updateErrorBars(QwtErrorPlotCurve *er, bool xErr, int width, int cap, const QColor &c,
-                            bool plus, bool minus, bool through)
+                            bool plus, bool minus, bool through, bool band, int opacity)
 {
     if (!er)
         return;
 
     if (er->width() == width && er->capLength() == cap && er->color() == c && er->plusSide() == plus
-        && er->minusSide() == minus && er->throughSymbol() == through && er->xErrors() == xErr)
+        && er->minusSide() == minus && er->throughSymbol() == through && er->xErrors() == xErr
+        && er->isBand() == band && er->bandOpacity() == opacity)
         return;
 
     er->setWidth(width);
@@ -2992,6 +2997,7 @@ void Graph::updateErrorBars(QwtErrorPlotCurve *er, bool xErr, int width, int cap
     er->drawThroughSymbol(through);
     er->drawPlusSide(plus);
     er->drawMinusSide(minus);
+    er->setBand(band, opacity);
 
     d_plot->replot();
     emit modifiedGraph();
@@ -2999,14 +3005,14 @@ void Graph::updateErrorBars(QwtErrorPlotCurve *er, bool xErr, int width, int cap
 
 bool Graph::addErrorBars(const QString &yColName, Table *errTable, const QString &errColName,
                          int type, int width, int cap, const QColor &color, bool through,
-                         bool minus, bool plus)
+                         bool minus, bool plus, bool band, int opacity)
 {
     QList<int> keys = d_plot->curveKeys();
     for (int i = 0; i < n_curves; i++) {
         DataCurve *c = (DataCurve *)d_plot->curve(keys[i]);
         if (c && c->title().text() == yColName && c_type[i] != ErrorBars) {
             return addErrorBars(c->xColumnName(), yColName, errTable, errColName, type, width, cap,
-                                color, through, minus, plus);
+                                color, through, minus, plus, band, opacity);
         }
     }
     return false;
@@ -3014,7 +3020,7 @@ bool Graph::addErrorBars(const QString &yColName, Table *errTable, const QString
 
 bool Graph::addErrorBars(const QString &xColName, const QString &yColName, Table *errTable,
                          const QString &errColName, int type, int width, int cap,
-                         const QColor &color, bool through, bool minus, bool plus)
+                         const QColor &color, bool through, bool minus, bool plus, bool band, int opacity)
 {
     DataCurve *master_curve = masterCurve(xColName, yColName);
     if (!master_curve)
@@ -3034,6 +3040,7 @@ bool Graph::addErrorBars(const QString &xColName, const QString &yColName, Table
     er->drawPlusSide(plus);
     er->drawMinusSide(minus);
     er->drawThroughSymbol(through);
+    er->setBand(band, opacity);
 
     c_type.resize(++n_curves);
     c_type[n_curves - 1] = ErrorBars;
@@ -4448,7 +4455,22 @@ void Graph::showGrid(int axis)
     emit modifiedGraph();
 }
 
-void Graph::copy(ApplicationWindow *parent, Graph *g)
+void Graph::setInsetOf(Graph *source)
+{
+    if (d_inset_frame) {
+        QMetaObject::invokeMethod(d_inset_frame->plot(), "replot", Qt::QueuedConnection);
+        delete d_inset_frame;
+    }
+    d_inset_of = source;
+    if (!source)
+        return;
+    enableAutoscaling(false);
+    d_inset_frame = new InsetFrame(this);
+    d_inset_frame->attach(source->plotWidget());
+    source->plotWidget()->replot();
+}
+
+void Graph::copy(ApplicationWindow *parent, Graph *g, bool markers)
 {
     int i;
     Plot *plot = g->plotWidget();
@@ -4674,11 +4696,11 @@ void Graph::copy(ApplicationWindow *parent, Graph *g)
     setAxisLabelRotation(QwtPlot::xBottom, g->labelsRotation(QwtPlot::xBottom));
     setAxisLabelRotation(QwtPlot::xTop, g->labelsRotation(QwtPlot::xTop));
 
-    QVector<int> imag = g->imageMarkerKeys();
+    const QVector<int> imag = markers ? g->imageMarkerKeys() : QVector<int>();
     for (i = 0; i < (int)imag.size(); i++)
         addImage((ImageMarker *)g->imageMarker(imag[i]));
 
-    QVector<int> txtMrkKeys = g->textMarkerKeys();
+    const QVector<int> txtMrkKeys = markers ? g->textMarkerKeys() : QVector<int>();
     for (i = 0; i < (int)txtMrkKeys.size(); i++) {
         Legend *mrk = (Legend *)g->textMarker(txtMrkKeys[i]);
         if (!mrk)
@@ -4692,7 +4714,7 @@ void Graph::copy(ApplicationWindow *parent, Graph *g)
 
     selectedMarker = -1; // insertTextMarker() selects, but nothing was selected by the user in the copy
 
-    QVector<int> l = g->lineMarkerKeys();
+    const QVector<int> l = markers ? g->lineMarkerKeys() : QVector<int>();
     for (i = 0; i < (int)l.size(); i++) {
         ArrowMarker *lmrk = (ArrowMarker *)g->arrow(l[i]);
         if (lmrk)
@@ -5114,6 +5136,7 @@ Graph::~Graph()
     delete titlePicker;
     delete scalePicker;
     delete cp;
+    setInsetOf(nullptr);
     delete d_plot;
 }
 

@@ -130,6 +130,7 @@
 
 // TODO: move tool-specific code to an extension manager
 #include "ScreenPickerTool.h"
+#include "Inset.h"
 #include "DataPickerTool.h"
 #include "TranslateCurveTool.h"
 #include "MultiPeakFitTool.h"
@@ -727,6 +728,12 @@ void ApplicationWindow::initToolBars()
 
     graph_tools->addAction(actionUnzoom);
 
+    btnInset = new QAction(tr("Zoom &Inset"), this);
+    btnInset->setActionGroup(dataTools);
+    btnInset->setCheckable(true);
+    btnInset->setIcon(themeIcon("inset", ":/inset.xpm"));
+    graph_tools->addAction(btnInset);
+
     graph_tools->addSeparator();
 
     btnPicker = new QAction(tr("S&creen Reader"), this);
@@ -1241,6 +1248,7 @@ void ApplicationWindow::initPlotDataMenu()
     plotDataMenu->addAction(btnZoomIn);
     plotDataMenu->addAction(btnZoomOut);
     plotDataMenu->addAction(actionUnzoom);
+    plotDataMenu->addAction(btnInset);
     plotDataMenu->addSeparator();
 
     plotDataMenu->addAction(btnPicker);
@@ -1518,6 +1526,9 @@ void ApplicationWindow::customToolBars(MyWidget *w)
                         break;
                     case PlotToolInterface::ScreenPicker:
                         btnPicker->setChecked(true);
+                        break;
+                    case PlotToolInterface::Inset:
+                        btnInset->setChecked(true);
                         break;
                     default:
                         btnPointer->setChecked(true);
@@ -3476,18 +3487,29 @@ void ApplicationWindow::addErrorBars()
 
     ErrDialog *ed = new ErrDialog(this);
     ed->setAttribute(Qt::WA_DeleteOnClose);
-    connect(ed, SIGNAL(options(const QString &, int, const QString &, int)), this,
-            SLOT(defineErrorBars(const QString &, int, const QString &, int)));
-    connect(ed, SIGNAL(options(const QString &, const QString &, int)), this,
-            SLOT(defineErrorBars(const QString &, const QString &, int)));
+    connect(ed, SIGNAL(options(const QString &, int, const QString &, int, bool)), this,
+            SLOT(defineErrorBars(const QString &, int, const QString &, int, bool)));
+    connect(ed, SIGNAL(options(const QString &, const QString &, int, bool)), this,
+            SLOT(defineErrorBars(const QString &, const QString &, int, bool)));
 
     ed->setCurveNames(g->analysableCurvesList());
     ed->setSrcTables(tableList());
     ed->exec();
 }
 
+//! Bars are black; a band has the colour of its curve, of its symbols when it has no line
+static QColor bandColor(Graph *g, const QString &curve, bool band)
+{
+    const QwtPlotCurve *c = band ? g->curve(curve) : nullptr;
+    if (!c)
+        return Qt::black;
+    if (c->style() != QwtPlotCurve::NoCurve)
+        return c->pen().color();
+    return curveSymbol(c).pen().color();
+}
+
 void ApplicationWindow::defineErrorBars(const QString &name, int type, const QString &percent,
-                                        int direction)
+                                        int direction, bool band)
 {
     if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
         return;
@@ -3552,11 +3574,12 @@ void ApplicationWindow::defineErrorBars(const QString &name, int type, const QSt
         if (!data->isInvalid(i))
             errors->setValueAt(i, type == 0 ? fabs(data->valueAt(i)) * fraction : dev);
     w->d_future_table->appendColumns({ errors });
-    g->addErrorBars(xColName, name, w, errors->name(), direction);
+    g->addErrorBars(xColName, name, w, errors->name(), direction, 1, 8, bandColor(g, name, band), false, true, true,
+                    band);
 }
 
 void ApplicationWindow::defineErrorBars(const QString &curveName, const QString &errColumnName,
-                                        int direction)
+                                        int direction, bool band)
 {
     Table *w = table(curveName);
     if (!w) { // user defined function --> no worksheet available
@@ -3589,7 +3612,8 @@ void ApplicationWindow::defineErrorBars(const QString &curveName, const QString 
     if (!g)
         return;
 
-    g->addErrorBars(curveName, errTable, errColumnName, direction);
+    g->addErrorBars(curveName, errTable, errColumnName, direction, 1, 8, bandColor(g, curveName, band), false, true,
+                    true, band);
     emit modified();
 }
 
@@ -8321,6 +8345,38 @@ void ApplicationWindow::showScreenReader()
                                                      SLOT(setText(const QString &))));
 }
 
+void ApplicationWindow::selectInset()
+{
+    auto *plot = qobject_cast<MultiLayer *>(currentWindow());
+    if (!plot)
+        return;
+    bool ready = false;
+    const QWidgetList layers = plot->graphPtrs();
+    for (QWidget *w : layers) {
+        auto *g = static_cast<Graph *>(w);
+        if (g->isPiePlot() || g->curves() == 0)
+            continue;
+        auto *tool = new InsetTool(g);
+        g->setActiveTool(tool);
+        ready = true;
+        // queued: the tool cannot be deleted while it sends its signal
+        connect(tool, &InsetTool::framed, g, [this, plot, g](const QRectF &region) {
+            const QWidgetList layers = plot->graphPtrs();
+            for (QWidget *w : layers)
+                static_cast<Graph *>(w)->setActiveTool(nullptr);
+            btnPointer->setChecked(true);
+            d_status_info->setText(QString());
+            plot->addInset(this, g, region);
+        }, Qt::QueuedConnection);
+    }
+    if (ready) {
+        d_status_info->setText(tr("Draw a frame around the part of the graph to enlarge"));
+        return;
+    }
+    QMessageBox::warning(this, tr("Warning"), tr("There are no curves to enlarge on this graph."));
+    btnPointer->setChecked(true);
+}
+
 void ApplicationWindow::showRangeSelectors()
 {
     if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
@@ -11318,7 +11374,11 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
     int curveID = 0;
     for (int j = 0; j < (int)list.count() - 1; j++) {
         QString s = list[j];
-        if (s.contains("ggeometry")) {
+        if (s.startsWith("InsetOf\t")) {
+            Graph *source = plot->layer(s.section('\t', 1, 1).toInt());
+            if (source && source != ag)
+                ag->setInsetOf(source);
+        } else if (s.contains("ggeometry")) {
             QStringList fList = s.split("\t");
             ag = (Graph *)plot->addLayer(fList[1].toInt(), fList[2].toInt(), fList[3].toInt(),
                                          fList[4].toInt());
@@ -11650,7 +11710,8 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
                 && ag->addErrorBars(curve[2], curve[3], errTable, curve[4], curve[1].toInt(),
                                     curve[5].toInt(), curve[6].toInt(),
                                     QColor(COLORVALUE(curve[7])), curve[8].toInt(),
-                                    curve[10].toInt(), curve[9].toInt()))
+                                    curve[10].toInt(), curve[9].toInt(), curve.value(11) == "band",
+                                    curve.value(12, "25").toInt()))
                 curveID++;
         } else if (s == "<spectrogram>") {
             curveID++;
@@ -12095,6 +12156,10 @@ void ApplicationWindow::pickDataTool(QAction *action)
         return;
 
     g->disableTools();
+    const QWidgetList layers = m->graphPtrs();
+    for (QWidget *w : layers) // the tool of insets waits on all layers
+        if (auto *tool = static_cast<Graph *>(w)->activeTool(); tool && tool->rtti() == PlotToolInterface::Inset)
+            static_cast<Graph *>(w)->setActiveTool(nullptr);
 
     if (action == btnCursor)
         showCursor();
@@ -12110,6 +12175,8 @@ void ApplicationWindow::pickDataTool(QAction *action)
         zoomIn();
     else if (action == btnZoomOut)
         zoomOut();
+    else if (action == btnInset)
+        selectInset();
     else if (action == btnArrow)
         drawArrow();
     else if (action == btnLine)
@@ -13822,6 +13889,9 @@ void ApplicationWindow::translateActionsStrings()
     btnZoomOut->setText(tr("Zoom &Out"));
     btnZoomOut->setShortcut(tr("Ctrl+-"));
     btnZoomOut->setToolTip(tr("Zoom Out"));
+
+    btnInset->setText(tr("Zoom &Inset"));
+    btnInset->setToolTip(tr("Zoom inset: draw a frame around a part of the graph,\na small layer shows it enlarged"));
 
     btnCursor->setText(tr("&Data Reader"));
     btnCursor->setShortcut(tr("CTRL+D"));

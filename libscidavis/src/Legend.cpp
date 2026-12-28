@@ -27,6 +27,7 @@
  *                                                                         *
  ***************************************************************************/
 #include "Legend.h"
+#include "QwtErrorPlotCurve.h"
 #include "QwtPieCurve.h"
 #include "VectorCurve.h"
 
@@ -288,7 +289,12 @@ void Legend::drawSymbols(QPainter *p, const QRect &rect, QVector<long> height,
 
                     p->save();
 
-                    if (curve->style() != QwtPlotCurve::NoCurve) {
+                    const auto *errors = dynamic_cast<const QwtErrorPlotCurve *>(curve);
+                    if (errors && errors->isBand()) {
+                        QColor fill = pen.color();
+                        fill.setAlpha(qRound(fill.alpha() * errors->bandOpacity() / 100.0));
+                        p->fillRect(QRect(w, height[i] - 4, l, 10), fill);
+                    } else if (curve->style() != QwtPlotCurve::NoCurve) {
                         p->setPen(pen);
                         if (br.style() != Qt::NoBrush || g->curveType(cv) == Graph::Box) {
                             QRect lr = QRect(w, height[i] - 4, l, 10);

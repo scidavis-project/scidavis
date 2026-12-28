@@ -155,6 +155,7 @@
 	<file alias="trajectory.svg">icons/svg/trajectory.svg</file>
 	<file alias="unlock.svg">icons/svg/unlock.svg</file>
 	<file alias="unmask.svg">icons/svg/unmask.svg</file>
+	<file alias="inset.svg">icons/svg/inset.svg</file>
 	<file alias="unzoom.svg">icons/svg/unzoom.svg</file>
 	<file alias="vectXYAM.svg">icons/svg/vectXYAM.svg</file>
 	<file alias="vectXYXY.svg">icons/svg/vectXYXY.svg</file>

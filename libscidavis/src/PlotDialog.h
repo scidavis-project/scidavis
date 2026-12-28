@@ -97,11 +97,8 @@ private slots:
     void removeSelectedCurve();
 
     /******* error bars options **************/
-    void pickErrorBarsColor(QColor);
-    void changeErrorBarsType();
-    void changeErrorBarsPlus();
-    void changeErrorBarsMinus();
-    void changeErrorBarsThrough();
+    void changeErrorBars();
+    void enableErrorBarsStyle();
 
     void setAutomaticBinning();
     bool validInput();
@@ -217,6 +214,8 @@ private:
     QComboBox *widthBox;
     QComboBox *capBox;
     QCheckBox *throughBox;
+    QCheckBox *bandBox;
+    QSpinBox *opacityBox;
     QLabel *labelPosition, *labelXEnd, *labelYEnd;
     QGroupBox *GroupBoxH;
     QWidget *histogramPage, *spacingPage;

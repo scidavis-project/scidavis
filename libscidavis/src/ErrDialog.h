@@ -35,6 +35,7 @@
 class QLabel;
 class QComboBox;
 class QRadioButton;
+class QCheckBox;
 class QLineEdit;
 class QPushButton;
 class QGroupBox;
@@ -67,6 +68,7 @@ private:
     QLineEdit *valueBox;
     QRadioButton *xErrBox;
     QRadioButton *yErrBox;
+    QCheckBox *bandBox;
     QPushButton *buttonAdd;
     QPushButton *buttonCancel;
     QList<MyWidget *> *srcTables;
@@ -87,9 +89,9 @@ public slots:
 
 signals:
     //! This is usually connected to the main window's defineErrorBars() slot
-    void options(const QString &curveName, int type, const QString &percent, int direction);
+    void options(const QString &curveName, int type, const QString &percent, int direction, bool band);
     //! This is usually connected to the main window's defineErrorBars() slot
-    void options(const QString &curveName, const QString &errColumnName, int direction);
+    void options(const QString &curveName, const QString &errColumnName, int direction, bool band);
 };
 
 #endif // ERRDIALOG_H

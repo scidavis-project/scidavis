@@ -58,6 +58,7 @@
 #include <qwt_text_label.h>
 
 #include "MultiLayer.h"
+#include "Spectrogram.h"
 #include "Plot.h"
 #include "Legend.h"
 #include "SelectionMoveResizer.h"
@@ -198,6 +199,125 @@ Graph *MultiLayer::addLayer(int x, int y, int width, int height)
     return g;
 }
 
+void MultiLayer::raiseLayer(Graph *g)
+{
+    g->raise();
+    for (QWidget *w : std::as_const(graphsList))
+        if (static_cast<Graph *>(w)->insetOf() == g && w != g)
+            raiseLayer(static_cast<Graph *>(w));
+}
+
+QWidgetList MultiLayer::gridLayers() const
+{
+    QWidgetList layers;
+    for (QWidget *w : graphsList)
+        if (!isInset(static_cast<Graph *>(w)))
+            layers << w;
+    return layers;
+}
+
+//! The place for a layer of `size` on the canvas of g: the corner with the fewest points of the curves,
+//! away from the part that is enlarged and from the legend. All in pixels of the canvas.
+static QPointF insetPlace(Graph *g, const QSizeF &size, const QRectF &region)
+{
+    Plot *plot = g->plotWidget();
+    const QRectF canvas = plot->canvas()->rect().adjusted(8, 8, -8, -8);
+    QRectF corners[4];
+    for (QRectF &r : corners)
+        r.setSize(size);
+    corners[0].moveTopRight(canvas.topRight());
+    corners[1].moveTopLeft(canvas.topLeft());
+    corners[2].moveBottomRight(canvas.bottomRight());
+    corners[3].moveBottomLeft(canvas.bottomLeft());
+
+    double cost[4] = { 0, 0, 0, 0 };
+    for (int i = 0; i < g->curves(); i++) {
+        const auto *c = dynamic_cast<const QwtPlotCurve *>(g->plotItem(i));
+        if (!c || c->dataSize() == 0)
+            continue;
+        const QwtScaleMap x = plot->canvasMap(c->xAxis()), y = plot->canvasMap(c->yAxis());
+        const int n = int(c->dataSize()), step = n / 1000 + 1;
+        const int between = qMax(1, 200 / n); // a line of two points crosses the corners too
+        int hits[4] = { 0, 0, 0, 0 }, all = 0;
+        QPointF last;
+        for (int j = 0; j < n; j += step) {
+            const QPointF p(x.transform(c->sample(j).x()), y.transform(c->sample(j).y()));
+            for (int k = j ? 1 : between; k <= between; k++) {
+                const QPointF at = last + (p - last) * k / between;
+                for (int m = 0; m < 4; m++)
+                    hits[m] += corners[m].contains(at);
+                all++;
+            }
+            last = p;
+        }
+        for (int m = 0; m < 4; m++)
+            cost[m] += double(hits[m]) / all;
+    }
+    int best = 0;
+    for (int m = 0; m < 4; m++) {
+        const QRectF common = corners[m] & region;
+        cost[m] += common.width() * common.height() / qMax(1.0, region.width() * region.height());
+        if (g->legend() && corners[m].intersects(g->legend()->rect()))
+            cost[m] += 0.1;
+        if (cost[m] < cost[best])
+            best = m;
+    }
+    return corners[best].topLeft();
+}
+
+Graph *MultiLayer::addInset(ApplicationWindow *app, Graph *source, const QRectF &region)
+{
+    if (!source || !graphsList.contains(source) || source->isPiePlot())
+        return nullptr;
+    Plot *plot = source->plotWidget();
+    if (plot->canvas()->width() < 50 || plot->canvas()->height() < 50)
+        plot->updateLayout(); // not shown yet
+    const QRectF part = region.normalized();
+    const QwtScaleMap xMap = plot->canvasMap(QwtPlot::xBottom), yMap = plot->canvasMap(QwtPlot::yLeft);
+    const QRectF pixels = QRectF(QPointF(xMap.transform(part.left()), yMap.transform(part.top())),
+                                 QPointF(xMap.transform(part.right()), yMap.transform(part.bottom())))
+                                  .normalized();
+    if (part.isEmpty() || !qIsFinite(pixels.left()) || !qIsFinite(pixels.right())
+        || !qIsFinite(pixels.top()) || !qIsFinite(pixels.bottom()) || pixels.isEmpty())
+        return nullptr;
+
+    // the axes of colours show no place on the graph
+    QList<int> colorAxes;
+    for (int i = 0; i < source->curves(); i++)
+        if (auto *s = dynamic_cast<Spectrogram *>(source->plotItem(i)))
+            colorAxes << s->colorScaleAxis();
+
+    const QSizeF size = QSizeF(plot->canvas()->size()) * 0.45;
+    const QPoint place = plot->canvas()->mapTo(source, insetPlace(source, size, pixels).toPoint());
+    Graph *g = addLayer(source->x() + place.x(), source->y() + place.y(), int(size.width()),
+                        int(size.height()));
+    app->setPreferences(g);
+    g->copy(app, source, false);
+    g->setTitle(QString());
+    for (int i = 0; i < 4; i++)
+        g->setAxisTitle(i, QString());
+    g->scaleFonts(0.75);
+    for (int axis = 0; axis < QwtPlot::axisCnt; axis++) {
+        if (colorAxes.contains(axis))
+            continue;
+        const bool x = axis == QwtPlot::xBottom || axis == QwtPlot::xTop;
+        double from = x ? part.left() : part.top(), to = x ? part.right() : part.bottom();
+        if (axis == QwtPlot::xTop || axis == QwtPlot::yRight) { // the same place in its own units
+            const QwtScaleMap map = plot->canvasMap(axis);
+            from = map.invTransform(x ? pixels.left() : pixels.top());
+            to = map.invTransform(x ? pixels.right() : pixels.bottom());
+        }
+        const QwtScaleEngine *engine = plot->axisScaleEngine(axis);
+        g->setScale(axis, qMin(from, to), qMax(from, to), 0, 4, plot->axisMaxMinor(axis),
+                    isLogEngine(engine) ? 1 : 0, engine->testAttribute(QwtScaleEngine::Inverted));
+    }
+    g->setIgnoreResizeEvents(source->ignoresResizeEvents());
+    g->setInsetOf(source);
+    raiseLayer(source);
+    emit modifiedPlot();
+    return g;
+}
+
 void MultiLayer::activateGraph(LayerButton *button)
 {
     for (int i = 0; i < buttonsList.count(); i++) {
@@ -208,7 +328,7 @@ void MultiLayer::activateGraph(LayerButton *button)
         if (btn == button) {
             active_graph = (Graph *)graphsList.at(i);
             active_graph->setFocus();
-            active_graph->raise(); // raise layer on top of the layers stack
+            raiseLayer(active_graph); // raise layer on top of the layers stack
             button->setChecked(true);
         }
     }
@@ -225,7 +345,7 @@ void MultiLayer::setActiveGraph(Graph *g)
     if (d_layers_selector)
         delete d_layers_selector;
 
-    active_graph->raise(); // raise layer on top of the layers stack
+    raiseLayer(active_graph); // raise layer on top of the layers stack
 
     for (int i = 0; i < (int)graphsList.count(); i++) {
         Graph *gr = (Graph *)graphsList.at(i);
@@ -327,7 +447,7 @@ void MultiLayer::resizeLayers(const QSize &size, const QSize &oldSize, bool scal
 
 void MultiLayer::confirmRemoveLayer()
 {
-    if (graphs > 1) {
+    if (gridLayers().size() > 1 && active_graph && !isInset(active_graph)) {
         switch (QMessageBox::information(
                 this, tr("Guess best layout?"),
                 tr("Do you want SciDAVis to rearrange the remaining layers?"), tr("&Yes"),
@@ -417,6 +537,8 @@ void MultiLayer::setGraphGeometry(int x, int y, int w, int h)
 QSize MultiLayer::arrangeLayers(bool userSize)
 {
     const QRect rect = canvas->geometry();
+    const QWidgetList layers = gridLayers();
+    const int graphs = layers.size();
 
     gsl_vector *xTopR =
             gsl_vector_calloc(graphs); // ratio between top axis + title and canvas height
@@ -433,7 +555,7 @@ QSize MultiLayer::arrangeLayers(bool userSize)
     int i;
     for (i = 0; i < graphs; i++) { // calculate scales/canvas dimensions reports for each layer and
                                    // stores them in the above vectors
-        Graph *gr = (Graph *)graphsList.at(i);
+        Graph *gr = (Graph *)layers.at(i);
         QwtPlot *plot = gr->plotWidget();
         QwtPlotLayout *plotLayout = plot->plotLayout();
         QRect cRect = plotLayout->canvasRect().toRect();
@@ -561,7 +683,7 @@ QSize MultiLayer::arrangeLayers(bool userSize)
                         - gsl_vector_get(xBottomR, i)));
 
         // resizes and moves layers
-        Graph *gr = (Graph *)graphsList.at(i);
+        Graph *gr = (Graph *)layers.at(i);
         bool autoscaleFonts = false;
         if (!userSize) { // When the user specifies the layer canvas size, the window is resized
             // and the fonts must be scaled accordingly. If the size is calculated
@@ -595,7 +717,7 @@ QSize MultiLayer::arrangeLayers(bool userSize)
 
 void MultiLayer::findBestLayout(int &rows, int &cols)
 {
-    int NumGraph = graphs;
+    int NumGraph = gridLayers().size();
     if (NumGraph % 2 == 0) // NumGraph is an even number
     {
         if (NumGraph <= 2)
@@ -636,6 +758,15 @@ void MultiLayer::arrangeLayers(bool fit, bool userSize)
     if (fit)
         findBestLayout(rows, cols);
 
+    // an inset keeps its place on its layer
+    QList<QPair<Graph *, QRectF>> insets;
+    for (QWidget *w : std::as_const(graphsList))
+        if (Graph *g = static_cast<Graph *>(w); isInset(g)) {
+            const QRectF on = g->insetOf()->geometry();
+            insets << qMakePair(g, QRectF((g->x() - on.x()) / on.width(), (g->y() - on.y()) / on.height(),
+                                          g->width() / on.width(), g->height() / on.height()));
+        }
+
     // the canvas sizes of all layers become equal only after several
     // resize iterations, due to the way Qwt handles the plot layout
     int iterations = 0;
@@ -645,6 +776,17 @@ void MultiLayer::arrangeLayers(bool fit, bool userSize)
         iterations++;
         canvas_size = size;
         size = arrangeLayers(userSize);
+    }
+
+    for (const auto &[g, part] : std::as_const(insets)) { // a layer is before its insets in the list
+        const QRectF on = g->insetOf()->geometry();
+        const bool autoscaleFonts = g->autoscaleFonts();
+        g->setAutoscaleFonts(userSize && autoscaleFonts);
+        g->setGeometry(QRectF(on.x() + part.x() * on.width(), on.y() + part.y() * on.height(),
+                              part.width() * on.width(), part.height() * on.height())
+                               .toRect());
+        g->plotWidget()->resize(g->size());
+        g->setAutoscaleFonts(autoscaleFonts);
     }
 
     if (userSize) { // resize window
@@ -1228,7 +1370,10 @@ QString MultiLayer::saveToString(const QString &geometry)
 
     for (int i = 0; i < (int)graphsList.count(); i++) {
         Graph *ag = (Graph *)graphsList.at(i);
-        s += ag->saveToString();
+        QString layer = ag->saveToString();
+        if (const int of = graphsList.indexOf(ag->insetOf()); of >= 0) // older versions leave it out
+            layer.insert(layer.lastIndexOf("</graph>"), "InsetOf\t" + QString::number(of + 1) + "\n");
+        s += layer;
     }
     return s + "</multiLayer>\n";
 }
@@ -1248,7 +1393,10 @@ QString MultiLayer::saveAsTemplate(const QString &geometryInfo)
 
     for (int i = 0; i < (int)graphsList.count(); i++) {
         Graph *ag = (Graph *)graphsList.at(i);
-        s += ag->saveToString(true);
+        QString layer = ag->saveToString(true);
+        if (const int of = graphsList.indexOf(ag->insetOf()); of >= 0)
+            layer.insert(layer.lastIndexOf("</graph>"), "InsetOf\t" + QString::number(of + 1) + "\n");
+        s += layer;
     }
     return s + "</multiLayer>\n";
 }
@@ -1283,7 +1431,7 @@ void MultiLayer::mousePressEvent(QMouseEvent *e)
                 }
             } else {
                 setActiveGraph((Graph *)(*i));
-                active_graph->raise();
+                raiseLayer(active_graph);
                 if (!d_layers_selector) {
                     d_layers_selector = new SelectionMoveResizer(*i);
                     connect(d_layers_selector, SIGNAL(targetsChanged()), this,
@@ -1399,6 +1547,8 @@ void MultiLayer::copy(ApplicationWindow *parent, MultiLayer *ml)
         g2->copy(parent, g);
         g2->setIgnoreResizeEvents(g->ignoresResizeEvents());
         g2->setAutoscaleFonts(g->autoscaleFonts());
+        if (const int of = graphsList.indexOf(g->insetOf()); of >= 0)
+            g2->setInsetOf(layer(of + 1));
     }
     show();
 }

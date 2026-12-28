@@ -649,6 +649,7 @@ public slots:
     void showRangeSelectors();
     void showCursor();
     void showScreenReader();
+    void selectInset();
     void pickPointerCursor();
     void pickDataTool(QAction *action);
 
@@ -676,8 +677,8 @@ public slots:
     //@}
 
     void addErrorBars();
-    void defineErrorBars(const QString &name, int type, const QString &percent, int direction);
-    void defineErrorBars(const QString &curveName, const QString &errColumnName, int direction);
+    void defineErrorBars(const QString &name, int type, const QString &percent, int direction, bool band = false);
+    void defineErrorBars(const QString &curveName, const QString &errColumnName, int direction, bool band = false);
     void movePoints();
     void removePoints();
 
@@ -1404,7 +1405,7 @@ private:
 
     QActionGroup *dataTools;
     QAction *btnCursor, *btnSelect, *btnPicker, *btnRemovePoints, *btnMovePoints;
-    QAction *btnZoomIn, *btnZoomOut, *btnPointer, *btnLine, *btnArrow;
+    QAction *btnZoomIn, *btnZoomOut, *btnInset, *btnPointer, *btnLine, *btnArrow;
 
     QActionGroup *coord;
     QAction *Box;

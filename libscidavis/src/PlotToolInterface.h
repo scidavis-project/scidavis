@@ -58,7 +58,7 @@ class Graph;
 class PlotToolInterface
 {
 public:
-    enum RTTI { DataPicker, ScreenPicker, LineProfile, MultiPeak, RangeSelector, TranslateCurve };
+    enum RTTI { DataPicker, ScreenPicker, LineProfile, MultiPeak, RangeSelector, TranslateCurve, Inset };
     virtual RTTI rtti() const = 0;
 
     PlotToolInterface(Graph *graph) { d_graph = graph; }

@@ -1213,9 +1213,10 @@ public:
   QwtPlotCurve* curve(int index);
   QwtPlotCurve* curve(const QString &title);
 
-  void addErrorBars(const QString&, Table *, const QString&,
+  void addErrorBars(const QString& curve, Table *table, const QString& column,
 		  int type = 1, int width = 1, int cap = 8, const QColor& color = QColor(Qt::black),
-		  bool through = false, bool minus = true, bool plus = true);
+		  bool through = false, bool minus = true, bool plus = true,
+		  bool band = false, int opacity = 25) /KeywordArgs="Optional"/;
 
   void addArrow(ArrowMarker*);
 
@@ -1361,6 +1362,12 @@ public:
 	sipRes = sipCpp->addLayer(a0, a1, a2, a3);
 	ApplicationWindow *app = sipscidavis_app();
 	if (app) app->setPreferences(sipRes);
+%End
+  // a small layer that shows x1..x2, y1..y2 of a layer enlarged; None when there is nothing to show
+  Graph* addInset(Graph* layer, double x1, double x2, double y1, double y2);
+%MethodCode
+	ApplicationWindow *app = sipscidavis_app();
+	sipRes = app ? sipCpp->addInset(app, a0, QRectF(QPointF(a1, a3), QPointF(a2, a4))) : nullptr;
 %End
 
   void setCols(int);

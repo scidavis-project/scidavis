@@ -74,6 +74,15 @@ public:
     bool minusSide() { return minus; };
     void drawMinusSide(bool yes) { minus = yes; };
 
+    //! A filled band between the ends of the errors instead of bars
+    bool isBand() const { return d_band; }
+    //! How dense the band is, in percent
+    int bandOpacity() const { return d_band_opacity; }
+    void setBand(bool on, int opacity = DefaultOpacity);
+    enum { DefaultOpacity = 25 };
+    //! The outline of the band, closed, in rising order of X (of Y for errors of X)
+    QPolygonF bandOutline() const;
+
     //! Returns the master curve to which this error bars curve is attached.
     DataCurve *masterCurve() { return d_master_curve; };
     void setMasterCurve(DataCurve *c);
@@ -92,6 +101,10 @@ private:
     void drawErrorBars(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
                        const QRectF &canvasRect, int from, int to) const;
 
+    void drawBand(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, const QRectF &canvasRect) const;
+    //! Where bars that are moved aside have their errors
+    QPointF masterOffset() const;
+
     //! Stores the error bar values
     QVector<double> err;
 
@@ -102,6 +115,8 @@ private:
     int cap;
 
     bool plus, minus, through;
+    bool d_band = false;
+    int d_band_opacity = DefaultOpacity;
 
     //! Reference to the master curve to which this error bars curve is attached.
     DataCurve *d_master_curve;

@@ -98,6 +98,7 @@
 	<file alias="legend.xpm">icons/legend.xpm</file>
 	<file alias="select.xpm">icons/select.xpm</file>
 	<file alias="cursor_16.xpm">icons/cursor_16.xpm</file>
+	<file alias="inset.xpm">icons/inset.xpm</file>
 	<file alias="unzoom.xpm">icons/unzoom.xpm</file>
 	<file alias="paste.xpm">icons/paste.xpm</file>
 	<file alias="cut.xpm">icons/cut.xpm</file>

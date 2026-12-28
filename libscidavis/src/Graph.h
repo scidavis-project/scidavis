@@ -63,6 +63,7 @@ class RangeSelectorTool;
 class DataCurve;
 class PlotCurve;
 class QwtErrorPlotCurve;
+class InsetFrame;
 
 //! Structure containing curve layout parameters
 typedef struct CurveLayout_struct
@@ -185,7 +186,12 @@ public:
 public slots:
     //! Accessor method for #d_plot.
     Plot *plotWidget() const { return d_plot; };
-    void copy(ApplicationWindow *parent, Graph *g);
+    //! Everything of g; without markers no texts, legend, images and arrows
+    void copy(ApplicationWindow *parent, Graph *g, bool markers = true);
+    //! This layer shows a part of `source` enlarged: it keeps its axes when the data change, and `source`
+    //! has a frame around this part.
+    void setInsetOf(Graph *source);
+    Graph *insetOf() const { return d_inset_of; }
 
     //! \name Pie Curves
     //@{
@@ -290,15 +296,15 @@ public slots:
     bool addErrorBars(const QString &xColName, const QString &yColName, Table *errTable,
                       const QString &errColName, int type = 1, int width = 1, int cap = 8,
                       const QColor &color = QColor(Qt::black), bool through = false,
-                      bool minus = true, bool plus = true);
+                      bool minus = true, bool plus = true, bool band = false, int opacity = 25);
 
     bool addErrorBars(const QString &yColName, Table *errTable, const QString &errColName,
                       int type = 1, int width = 1, int cap = 8,
                       const QColor &color = QColor(Qt::black), bool through = false,
-                      bool minus = true, bool plus = true);
+                      bool minus = true, bool plus = true, bool band = false, int opacity = 25);
 
     void updateErrorBars(QwtErrorPlotCurve *er, bool xErr, int width, int cap, const QColor &c,
-                         bool plus, bool minus, bool through);
+                         bool plus, bool minus, bool through, bool band = false, int opacity = 25);
 
     //! Returns a valid master curve for the error bars curve.
     DataCurve *masterCurve(QwtErrorPlotCurve *er);
@@ -827,6 +833,8 @@ private:
 
     bool auxFilledArrowHead, ignoreResize;
     bool drawAxesBackbone, m_autoscale;
+    QPointer<Graph> d_inset_of;
+    QPointer<InsetFrame> d_inset_frame; //!< belongs to the plot of d_inset_of
 
     QColor defaultArrowColor;
     int defaultArrowLineWidth, defaultArrowHeadLength, defaultArrowHeadAngle;

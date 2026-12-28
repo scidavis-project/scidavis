@@ -14,6 +14,7 @@
 #include <qwt_scale_div.h>
 #include <qwt_scale_draw.h>
 
+#include <algorithm>
 #include <cmath>
 
 // the least distance of two neighbours, as the program draws the bars
@@ -68,7 +69,25 @@ QList<ExportCurve> exportCurves(Graph *g, QStringList *skipped)
             return std::fabs(div.upperBound() - div.lowerBound());
         };
 
-        if (auto *err = dynamic_cast<QwtErrorPlotCurve *>(c)) {
+        auto *band = dynamic_cast<QwtErrorPlotCurve *>(c);
+        if (band && band->isBand()) {
+            e.kind = ExportCurve::Band;
+            e.opacity = band->bandOpacity() / 100.0 * c->pen().color().alphaF();
+            const QPolygonF outline = band->bandOutline();
+            // on a logarithmic axis an end at zero or below goes under the edge
+            auto least = [&](int axis) {
+                const QwtScaleDiv d = g->plotWidget()->axisScaleDiv(axis);
+                return isLogEngine(g->plotWidget()->axisScaleEngine(axis))
+                        ? qMin(d.lowerBound(), d.upperBound()) * 1e-3 : -HUGE_VAL;
+            };
+            const double leastX = least(c->xAxis()), leastY = least(c->yAxis());
+            e.x.clear();
+            e.y.clear();
+            for (const QPointF &p : outline) {
+                e.x << (p.x() > 0 ? p.x() : qMax(p.x(), leastX));
+                e.y << (p.y() > 0 ? p.y() : qMax(p.y(), leastY));
+            }
+        } else if (auto *err = dynamic_cast<QwtErrorPlotCurve *>(c)) {
             const bool horizontal = err->xErrors();
             e.kind = horizontal ? ExportCurve::XErrors : ExportCurve::YErrors;
             double dx = 0, dy = 0; // on bars that are moved aside
@@ -104,6 +123,8 @@ QList<ExportCurve> exportCurves(Graph *g, QStringList *skipped)
             e.kind = ExportCurve::Sticks;
         result << e;
     }
+    // as on the graph: bands are under the curves
+    std::stable_partition(result.begin(), result.end(), [](const ExportCurve &e) { return e.kind == ExportCurve::Band; });
     return result;
 }
 
