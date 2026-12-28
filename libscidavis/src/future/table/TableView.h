@@ -185,6 +185,10 @@ public:
     int columnWidth(int col) const;
     bool formulaModeActive() const;
 
+signals:
+    //! The user has shown or hidden the comments with the menu
+    void commentsToggled(bool on);
+
 public slots:
     void activateFormulaMode(bool on);
     void goToCell(int row, int col);
@@ -205,6 +209,8 @@ protected slots:
     void advanceCell();
     void handleHorizontalSectionMoved(int index, int from, int to);
     void handleHorizontalHeaderDoubleClicked(int index);
+    //! Make the column, and all selected ones with it, as wide as their contents
+    void fitColumns(int index);
     void handleFormatLineEditChange();
     void handleAspectDescriptionChanged(const AbstractAspect *aspect);
     void handleAspectAdded(const AbstractAspect *aspect);
@@ -226,6 +232,12 @@ protected:
     virtual void changeEvent(QEvent *event);
     void retranslateStrings();
     void setColumnForControlTabs(int col);
+    //! Change name and comment of a column in one step of Undo
+    void describeColumn(Column *col, const QString &name, const QString &comment);
+    //! Apply what was typed in the description tab and not applied before another column is shown there
+    void keepTypedDescription();
+    //! Edit the name or the comment of a column in the header
+    void editInHeader(int col, bool comment);
 
     bool eventFilter(QObject *watched, QEvent *event);
 
@@ -240,6 +252,10 @@ protected:
     QHBoxLayout *d_main_layout;
     TableDoubleHeaderView *d_horizontal_header;
     QPointer<future::Table> d_table;
+    //! The column shown in the control tabs
+    QPointer<Column> d_tabs_column;
+    //! Where the header was double-clicked
+    int d_header_click_y = 0;
 
     //! Initialization
     void init();

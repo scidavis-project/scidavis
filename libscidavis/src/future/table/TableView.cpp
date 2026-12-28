@@ -44,6 +44,9 @@
 #include "core/datatypes/Double2DateTimeFilter.h"
 
 #include <QAbstractItemView>
+#include <QLineEdit>
+#include <QScrollBar>
+#include <functional>
 #include <QComboBox>
 #include <QEvent>
 #include <QKeyEvent>
@@ -64,6 +67,56 @@
 #include <QScrollArea>
 #include <QMenu>
 #include "ApplicationWindow.h"
+
+namespace {
+//! Field over a section of the header: Enter or a click elsewhere keeps the text, Esc drops it.
+class HeaderEdit : public QLineEdit
+{
+public:
+    HeaderEdit(const QString &text, QWidget *parent) : QLineEdit(text, parent) { }
+    std::function<void(bool keep)> finish;
+
+protected:
+    bool event(QEvent *e) override
+    {
+        // Esc and Enter belong to the field, not to a shortcut of the window
+        if (e->type() == QEvent::ShortcutOverride && isEnd(static_cast<QKeyEvent *>(e)->key())) {
+            e->accept();
+            return true;
+        }
+        return QLineEdit::event(e);
+    }
+    void keyPressEvent(QKeyEvent *e) override
+    {
+        if (!isEnd(e->key())) {
+            QLineEdit::keyPressEvent(e);
+            return;
+        }
+        e->accept(); // the table would go to the next cell
+        end(e->key() != Qt::Key_Escape);
+    }
+    void focusOutEvent(QFocusEvent *e) override
+    {
+        QLineEdit::focusOutEvent(e);
+        if (e->reason() != Qt::PopupFocusReason) // its own context menu
+            end(true);
+    }
+
+private:
+    static bool isEnd(int key)
+    {
+        return key == Qt::Key_Escape || key == Qt::Key_Return || key == Qt::Key_Enter;
+    }
+    void end(bool keep)
+    {
+        if (d_ended) // hiding takes the focus away once more
+            return;
+        d_ended = true;
+        finish(keep);
+    }
+    bool d_ended = false;
+};
+}
 
 #ifndef LEGACY_CODE_0_2_x
 TableView::TableView(future::Table *table) : d_table(table)
@@ -161,6 +214,8 @@ void TableView::init()
             SLOT(handleHorizontalSectionMoved(int, int, int)));
     connect(d_horizontal_header, SIGNAL(sectionDoubleClicked(int)), this,
             SLOT(handleHorizontalHeaderDoubleClicked(int)));
+    connect(d_horizontal_header, SIGNAL(sectionHandleDoubleClicked(int)), this,
+            SLOT(fitColumns(int)));
 
     d_horizontal_header->setDefaultSectionSize(future::Table::defaultColumnWidth());
 
@@ -350,8 +405,75 @@ void TableView::handleHorizontalSectionMoved(int, int from, int to)
 
 void TableView::handleHorizontalHeaderDoubleClicked(int index)
 {
-    Q_UNUSED(index);
-    showControlDescriptionTab();
+    editInHeader(index, areCommentsShown() && d_header_click_y >= d_horizontal_header->nameHeight());
+}
+
+void TableView::editInHeader(int col, bool comment)
+{
+    if (!d_table || col < 0 || col >= d_table->columnCount())
+        return;
+    const QPointer<Column> column = d_table->column(col);
+    if (comment && column->comment().contains('\n')) { // does not fit into one line
+        setColumnForControlTabs(col);
+        showControlDescriptionTab();
+        return;
+    }
+
+    auto *edit = new HeaderEdit(comment ? column->comment() : column->name(),
+                                d_horizontal_header->viewport());
+    edit->setObjectName("headerEdit");
+    edit->setFrame(false);
+    edit->setFont(d_horizontal_header->font());
+    const QPointer<TableView> self = this; // the focus is also lost while the window is deleted
+    edit->finish = [self, edit, column, comment](bool keep) {
+        const QString text = edit->text();
+        const bool had_focus = edit->hasFocus();
+        edit->hide();
+        edit->deleteLater();
+        if (!self)
+            return;
+        if (had_focus)
+            self->d_view_widget->setFocus();
+        if (keep && column && self->d_table && self->d_table->columnIndex(column) >= 0)
+            self->describeColumn(column, comment ? column->name() : text,
+                                 comment ? text : column->comment());
+    };
+    // the field follows its column when the table is scrolled or a column gets another width
+    auto place = [this, edit, column, comment]() {
+        const int c = column && d_table ? d_table->columnIndex(column) : -1;
+        if (c < 0)
+            return;
+        const int top = comment ? d_horizontal_header->nameHeight() : 0;
+        const int bottom = comment ? d_horizontal_header->height() : d_horizontal_header->nameHeight();
+        edit->setGeometry(d_horizontal_header->sectionViewportPosition(c), top,
+                          qMax(60, d_horizontal_header->sectionSize(c)), bottom - top);
+    };
+    connect(d_horizontal_header, &QHeaderView::sectionResized, edit, place);
+    connect(d_horizontal_header, &QHeaderView::geometriesChanged, edit, place, Qt::QueuedConnection);
+    connect(d_view_widget->horizontalScrollBar(), &QScrollBar::valueChanged, edit, place);
+    place();
+    edit->selectAll();
+    edit->show();
+    edit->setFocus();
+}
+
+void TableView::fitColumns(int index)
+{
+    if (!d_table)
+        return;
+    QList<int> cols { index };
+    if (isColumnSelected(index, true)) // the selected ones together, each with its own width
+        for (int i = 0; i < d_table->columnCount(); i++)
+            if (i != index && isColumnSelected(i, true))
+                cols << i;
+    disconnect(d_horizontal_header, SIGNAL(sectionResized(int, int, int)), this,
+               SLOT(handleHorizontalSectionResized(int, int, int)));
+    for (int i : cols) {
+        d_view_widget->resizeColumnToContents(i);
+        d_table->setColumnWidth(i, d_horizontal_header->sectionSize(i));
+    }
+    connect(d_horizontal_header, SIGNAL(sectionResized(int, int, int)), this,
+            SLOT(handleHorizontalSectionResized(int, int, int)));
 }
 
 bool TableView::areCommentsShown() const
@@ -362,6 +484,7 @@ bool TableView::areCommentsShown() const
 void TableView::toggleComments()
 {
     showComments(!areCommentsShown());
+    emit commentsToggled(areCommentsShown());
 }
 
 void TableView::showComments(bool on)
@@ -376,6 +499,7 @@ void TableView::currentColumnChanged(const QModelIndex &current, const QModelInd
     int col = current.column();
     if (col < 0 || (d_table && col >= d_table->columnCount()))
         return;
+    keepTypedDescription();
     setColumnForControlTabs(col);
     d_table->setCurrentColumn(col);
 }
@@ -390,8 +514,10 @@ void TableView::setColumnForControlTabs(int col)
         QString str =
                 tr("Current column:\nName: %1\nPosition: %2").arg(col_ptr->name()).arg(col + 1);
 
+        d_tabs_column = col_ptr;
         ui.name_edit->setText(col_ptr->name());
         ui.comment_box->document()->setPlainText(col_ptr->comment());
+        ui.comment_box->document()->setModified(false);
         ui.type_box->setCurrentIndex(ui.type_box->findData((int)col_ptr->columnMode()));
         switch (col_ptr->columnMode()) {
         case SciDAVis::ColumnMode::Numeric: {
@@ -662,23 +788,45 @@ void TableView::applyDescription()
     QItemSelectionModel *sel_model = d_view_widget->selectionModel();
     int index = sel_model->currentIndex().column();
     if (d_table && index >= 0) {
-        // changing the name triggers an update of the UI, which also resets the content of the
-        // comment box => need to cache it so name and comment can be changed simultaneously
-        QString comment = ui.comment_box->document()->toPlainText();
         const QString name = ui.name_edit->text();
-        Column *col = d_table->column(index);
-        if (name == col->name() && comment == col->comment())
-            return;
-        const bool first_comment = col->comment().isEmpty() && !comment.isEmpty();
-        d_table->beginMacro(tr("%1: change the description of a column").arg(d_table->name()));
-        col->setName(name);
-        col->setComment(comment);
-        d_table->endMacro();
-        // with the comment line hidden a new comment seemed to be lost; who hides the line again
-        // keeps it hidden while the comment is only edited
-        if (first_comment && !areCommentsShown())
-            showComments(true);
+        const QString comment = ui.comment_box->document()->toPlainText();
+        ui.name_edit->setModified(false);
+        ui.comment_box->document()->setModified(false);
+        describeColumn(d_table->column(index), name, comment);
     }
+}
+
+void TableView::describeColumn(Column *col, const QString &new_name, const QString &comment)
+{
+    const QString name = new_name.trimmed().isEmpty() ? col->name() : new_name;
+    if (name == col->name() && comment == col->comment())
+        return;
+    const bool first_comment = col->comment().isEmpty() && !comment.isEmpty();
+    d_table->beginMacro(tr("%1: change the description of a column").arg(d_table->name()));
+    col->setName(name);
+    col->setComment(comment);
+    d_table->endMacro();
+    // with the comment line hidden a new comment seemed to be lost; who hides the line again
+    // keeps it hidden while the comment is only edited
+    if (first_comment && !areCommentsShown())
+        showComments(true);
+}
+
+void TableView::keepTypedDescription()
+{
+    if (!d_tabs_column
+        || !(ui.name_edit->isModified() || ui.comment_box->document()->isModified()))
+        return;
+    const QPointer<Column> column = d_tabs_column;
+    const QString name = ui.name_edit->text();
+    const QString comment = ui.comment_box->document()->toPlainText();
+    ui.name_edit->setModified(false);
+    ui.comment_box->document()->setModified(false);
+    // later: the current column also changes in the middle of removing or inserting columns
+    QTimer::singleShot(0, this, [this, column, name, comment]() {
+        if (column && d_table && d_table->columnIndex(column) >= 0)
+            describeColumn(column, name, comment);
+    });
 }
 
 void TableView::applyType()
@@ -965,6 +1113,9 @@ bool TableView::eventFilter(QObject *watched, QEvent *event)
         d_horizontal_header->setSectionsMovable(alt);
         return false;
     }
+
+    if (watched == d_horizontal_header->viewport() && event->type() == QEvent::MouseButtonDblClick)
+        d_header_click_y = qRound(static_cast<QMouseEvent *>(event)->position().y());
 
     if (d_table && event->type() == QEvent::ContextMenu) {
         QContextMenuEvent *cm_event = static_cast<QContextMenuEvent *>(event);

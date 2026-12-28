@@ -161,6 +161,22 @@ bool TableDoubleHeaderView::areCommentsShown() const
     return d_show_comments;
 }
 
+int TableDoubleHeaderView::nameHeight() const
+{
+    return d_show_comments ? qMin(height(), QHeaderView::sizeHint().height()) : height();
+}
+
+QSize TableDoubleHeaderView::sectionSizeFromContents(int logicalIndex) const
+{
+    QSize size = QHeaderView::sectionSizeFromContents(logicalIndex);
+    // only the width: the height of one line is needed by sizeHint() and paintSection().
+    // A long remark does not make the column wider than 300.
+    if (d_show_comments)
+        size.setWidth(qMax(size.width(),
+                           qMin(300, d_slave->sectionSizeFromContents(logicalIndex).width())));
+    return size;
+}
+
 void TableDoubleHeaderView::showComments(bool on)
 {
     d_show_comments = on;

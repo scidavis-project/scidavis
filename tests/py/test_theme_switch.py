@@ -56,6 +56,55 @@ def tests():
     QtTest.QTest.qWait(200)
 
     @case
+    def table_header():
+        """The comment line and the widths of the columns are not a matter of the theme."""
+        def look(w):
+            h = [v for v in w.findChildren(W.QTableView)][0].horizontalHeader()
+            return [h.sectionSize(k) for k in range(h.count())]
+
+        def lines(w):
+            h = [v for v in w.findChildren(W.QTableView)][0].horizontalHeader()
+            return round(h.height() / (QtGui.QFontMetrics(h.font()).height() + 4))
+
+        def toggle(w):
+            [a for a in w.actions() if a.text().replace("&", "") in ("Show/Hide comments", "Show Comments", "Hide Comments")][0].trigger()
+            QtTest.QTest.qWait(30)
+        a, b = t, M.newTable("Other", 2, 5)
+        a.column(0).setComment("first")
+        [v for v in a.findChildren(W.QTableView)][0].horizontalHeader().resizeSection(1, 77)
+        QtTest.QTest.qWait(30)
+        toggle(b)                           # one table with the line of comments, one without it
+        QtTest.QTest.qWait(30)
+        was = [(lines(w), look(w)) for w in (a, b)]
+        check("the two tables differ", was[0][0] != was[1][0], was)
+        for i in (DARK, 0, DARK, 0):
+            set_theme(i)
+            got = [(lines(w), look(w)) for w in (a, b)]
+            check("theme %d: comments and widths of the tables stay" % i, got == was, (was, got))
+            for w in (a, b):
+                w.grab()
+        check("theme: the comment itself stays", a.column(0).comment() == "first", a.column(0).comment())
+        toggle(b)
+
+    @case
+    def header_field_open():
+        """The theme changes while a name is being edited in the header: the text is kept, the field goes away."""
+        for i in (DARK, 0):
+            t.show()
+            M.app.findChild(W.QMdiArea).setActiveSubWindow(t)
+            h = [v for v in t.findChildren(W.QTableView)][0].horizontalHeader()
+            pos = QtCore.QPoint(h.sectionViewportPosition(2) + 20, 5)
+            left = QtCore.Qt.MouseButton.LeftButton
+            QtTest.QTest.mouseClick(h.viewport(), left, pos=pos)
+            QtTest.QTest.mouseDClick(h.viewport(), left, pos=pos)
+            opened = [e for e in h.viewport().findChildren(W.QLineEdit, "headerEdit") if e.isVisible()]
+            check("theme %d: a field is open in the header" % i, len(opened) == 1, len(opened))
+            QtTest.QTest.keyClicks(opened[0], "theme%d" % i)
+            set_theme(i)
+            open_now = [e for e in h.viewport().findChildren(W.QLineEdit, "headerEdit") if e.isVisible()]
+            check("theme %d: the typed name is kept and the field is closed" % i, t.colName(3) == "theme%d" % i and not open_now, (t.colName(3), len(open_now)))
+
+    @case
     def there_and_back():
         for n in range(4):
             set_theme(DARK)

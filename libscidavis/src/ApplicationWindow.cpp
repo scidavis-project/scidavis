@@ -2776,12 +2776,17 @@ void ApplicationWindow::customizeTables(const QColor &bgColor, const QColor &tex
     tableHeaderColor = headerColor;
     tableTextFont = textFont;
     tableHeaderFont = headerFont;
+    // a table with the comments shown or hidden by hand keeps them so, unless the option is changed
+    const bool commentsChanged = showComments != d_show_table_comments;
     d_show_table_comments = showComments;
 
     QList<MyWidget *> windows = windowsList();
     foreach (MyWidget *w, windows) {
-        if (w->inherits("Table"))
+        if (w->inherits("Table")) {
             customTable((Table *)w);
+            if (commentsChanged)
+                ((Table *)w)->showComments(showComments);
+        }
     }
 }
 
@@ -2829,7 +2834,6 @@ void ApplicationWindow::customTable(Table *w)
     w->setHeaderColor(tableHeaderColor);
     w->setTextFont(tableTextFont);
     w->setHeaderFont(tableHeaderFont);
-    w->showComments(d_show_table_comments);
 }
 
 void ApplicationWindow::setPreferences(Graph *g)
@@ -3013,6 +3017,7 @@ void ApplicationWindow::initTable(Table *w)
 
     connectTable(w);
     customTable(w);
+    w->showComments(d_show_table_comments);
 
     w->d_future_table->setPlotMenu(plot2D);
 
@@ -11966,6 +11971,8 @@ void ApplicationWindow::connectTable(Table *w)
     connect(w, SIGNAL(modifiedWindow(MyWidget *)), this, SLOT(modifiedProject(MyWidget *)));
     connect(w, SIGNAL(changedColHeader(const QString &, const QString &)), this,
             SLOT(updateColNames(const QString &, const QString &)));
+    // the choice in the menu of a table is also the one for new tables and the next start
+    connect(w, &TableView::commentsToggled, this, [this](bool on) { d_show_table_comments = on; });
 
 #ifdef LEGACY_CODE_0_2_x
     connect(w->d_future_table, SIGNAL(requestRowStatistics()), this, SLOT(showRowStatistics()));

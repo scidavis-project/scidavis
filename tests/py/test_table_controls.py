@@ -110,6 +110,158 @@ def tests():
         check("hidden again, it stays hidden when the comment is edited", describe(1, "a", "second") == low, (low, high, h.height()))
         check("the first comment of another column shows it", describe(2, "b", "third") == high, (low, high, h.height()))
 
+    def header(t):
+        return view(t).horizontalHeader()
+
+    def shown(t):
+        return field_height(t) > 1.5 * low_height(t)
+
+    def low_height(t):
+        h = header(t)
+        return QtGui.QFontMetrics(h.font()).height() + 4
+
+    def field_height(t):
+        return header(t).height()
+
+    def show_comments(t, on):
+        if shown(t) != on:
+            entry(t, "Show/Hide comments")
+            Q.qWait(30)
+
+    def double_click(t, col, comment=False):
+        h = header(t)
+        y = h.height() * 3 // 4 if comment else 5
+        pos = P(h.sectionViewportPosition(col - 1) + 20, y)
+        Q.mouseClick(h.viewport(), BTN.LeftButton, pos=pos)
+        Q.mouseDClick(h.viewport(), BTN.LeftButton, pos=pos)
+        Q.qWait(30)
+        found = [e for e in h.viewport().findChildren(W.QLineEdit, "headerEdit") if e.isVisible()]
+        return found[0] if found else None
+
+    def described(t):
+        return [(t.colName(k + 1), t.column(k).comment()) for k in range(t.numCols())]
+
+    @case
+    def comments_remembered():
+        t = table("Tc", A)
+        activate(t)
+        was = shown(t)
+        for on in (not was, was):
+            entry(t, "Show/Hide comments")
+            Q.qWait(30)
+            check("comments %s by the menu" % on, shown(t) == on, header(t).height())
+            call("saveSettings")
+            ini = os.path.join(os.path.dirname(W.QApplication.applicationFilePath()), "scidavis.ini")
+            s = QtCore.QSettings(ini, QtCore.QSettings.Format.IniFormat)
+            s.sync()
+            check("comments %s for the next start" % on, str(s.value("Tables/DisplayComments")).lower() == str(on).lower(), s.value("Tables/DisplayComments"))
+            n = table("Tc%d" % on, A)
+            activate(n)
+            Q.qWait(30)
+            check("a new table has the comments %s too" % on, shown(n) == on, header(n).height())
+            activate(t)
+
+    @case
+    def edit_in_header():
+        t = table("Te", A, B)
+        activate(t)
+        Q.qWait(30)
+        first = shown(t)
+        show_comments(t, True)
+        was = described(t)
+        e = double_click(t, 1)
+        check("a double click on the name opens a field with it", e and e.text() == was[0][0] and e.hasSelectedText(), e and e.text())
+        row = view(t).currentIndex().row()
+        Q.keyClicks(e, "speed")
+        Q.keyClick(e, KEY.Key_Return)
+        Q.qWait(30)
+        check("Enter keeps the name", described(t) == [("speed", "")] + was[1:], described(t))
+        check("Enter does not go to the next row", view(t).currentIndex().row() == row, view(t).currentIndex().row())
+        undone("the name in the header", t, described, was)
+        e = double_click(t, 2, True)
+        Q.keyClicks(e, "metres")
+        Q.keyClick(e, KEY.Key_Return)
+        Q.qWait(30)
+        check("the comment is edited in its line", described(t)[1] == (was[1][0], "metres"), described(t))
+        now = described(t)
+        e = double_click(t, 2)
+        Q.keyClicks(e, "wrong")
+        Q.keyClick(e, KEY.Key_Escape)
+        Q.qWait(30)
+        check("Esc drops the text", described(t) == now, described(t))
+        e = double_click(t, 2)
+        e.clear()
+        Q.keyClick(e, KEY.Key_Return)
+        Q.qWait(30)
+        check("an empty name is not taken", described(t) == now, described(t))
+        e = double_click(t, 1)
+        Q.keyClicks(e, "left")
+        view(t).setFocus()
+        Q.qWait(30)
+        check("leaving the field keeps the text", described(t)[0][0] == "left", described(t))
+        t.column(0).setComment("one\ntwo")
+        page(t, 1)
+        check("a comment of two lines is edited on its page", double_click(t, 1, True) is None and field(t, "tab_widget").currentIndex() == 0, field(t, "tab_widget").currentIndex())
+        show_comments(t, first)
+
+    @case
+    def not_applied():
+        t = table("Tn", A, B, C)
+        select(t, (1, 1))
+        page(t, 0)
+        was = described(t)
+        name, comment = field(t, "name_edit"), field(t, "comment_box")
+        name.selectAll()
+        Q.keyClicks(name, "time")
+        Q.keyClicks(comment, "sec")
+        select(t, (2, 1))
+        Q.qWait(30)
+        check("typed text is kept when another column is chosen", described(t) == [("time", "sec")] + was[1:], described(t))
+        check("the fields show the other column", (name.text(), comment.toPlainText()) == was[1], name.text())
+        undone("typed text, one step", t, described, was)
+        now = described(t)
+        select(t, (3, 1))
+        Q.qWait(30)
+        check("nothing typed, nothing changed", described(t) == now, described(t))
+        Q.keyClicks(comment, "gone")
+        entry(t, "Remove Columns")
+        Q.qWait(30)
+        check("text for a removed column changes no other", described(t) == now[:2], described(t))
+
+    @case
+    def fit_to_contents():
+        t = table("Tf", ["a long text in this cell " * 2, "b"], ["c", "d"], ["e", "f"])
+        activate(t)
+        first = shown(t)
+        show_comments(t, True)
+        h = header(t)
+        sizes = lambda: [h.sectionSize(k) for k in range(3)]
+        was = sizes()
+
+        def border(col):
+            pos = P(h.sectionViewportPosition(col - 1) + h.sectionSize(col - 1) - 2, 5)
+            Q.mouseClick(h.viewport(), BTN.LeftButton, pos=pos)
+            Q.mouseDClick(h.viewport(), BTN.LeftButton, pos=pos)
+            Q.qWait(30)
+        view(t).selectionModel().clear()
+        border(1)
+        long = sizes()
+        check("a double click on the border fits the width", long[0] > was[0] and long[1:] == was[1:], (was, long))
+        border(2)
+        short = sizes()
+        check("a column of short texts gets narrow", short[1] < was[1], short)
+        t.column(1).setComment("a comment that is longer than the cells")
+        border(2)
+        check("the comment fits too", short[1] < sizes()[1] <= 300, sizes())
+        t.column(1).setComment("")
+        for k in range(3):
+            h.resizeSection(k, was[k])
+        select(t, (1, 1, 2, 2))
+        border(1)
+        got = sizes()
+        check("selected columns get each its own width", got[0] == long[0] and got[1] == short[1] and got[2] == was[2], got)
+        show_comments(t, first)
+
     def set_type(t, kind, format=None, digits=None):
         page(t, 1)
         choose(field(t, "type_box"), kind)

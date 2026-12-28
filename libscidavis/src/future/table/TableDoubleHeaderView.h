@@ -84,6 +84,8 @@ public:
     void showComments(bool on = true);
     //! Return whether comments are show currently
     bool areCommentsShown() const;
+    //! Height of the line with the names, above the comments
+    int nameHeight() const;
 
 public slots:
     // adjust geometry and repaint header
@@ -96,6 +98,8 @@ protected slots:
 
 protected:
     virtual void paintSection(QPainter *painter, const QRect &rect, int logicalIndex) const;
+    //! The width takes the shown comment into account
+    virtual QSize sectionSizeFromContents(int logicalIndex) const;
 
     //! Flag: show/high column comments
     bool d_show_comments;

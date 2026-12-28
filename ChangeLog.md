@@ -1,6 +1,11 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- A double click on the name or the comment of a column in the header of a table edits it there (Enter keeps, Esc drops the text); a comment of several lines opens the Description page.
+- A name or a comment typed on the Description page is no longer lost when another column is chosen without "Apply".
+- Showing or hiding the comments in the menu of a table is remembered for new tables and the next start.
+- A double click on the border of a column fits its width to the contents, now also to the comment; selected columns get each its own width.
+- Fixes: a change of the theme, or "Apply" in Preferences, showed or hid the comments of all tables again.
 - The first comment of a column shows the line of comments in the header of the table when it was hidden.
 - Fixes: a change of the name or the comment of the last column, when it was selected, made it as wide as the window.
 - A right click on a point of a graph: "Go to Row N" opens the table at the row of this point.
