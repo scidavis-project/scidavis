@@ -176,13 +176,18 @@ def tests():
         Q.keyClick(e, KEY.Key_Return)
         Q.qWait(30)
         check("Enter keeps the name", described(t) == [("speed", "")] + was[1:], described(t))
-        check("Enter does not go to the next row", view(t).currentIndex().row() == row, view(t).currentIndex().row())
+        check("Enter lands on the first cell of the same column",
+              (view(t).currentIndex().row(), view(t).currentIndex().column()) == (0, 0),
+              (view(t).currentIndex().row(), view(t).currentIndex().column()))
         undone("the name in the header", t, described, was)
         e = double_click(t, 2, True)
         Q.keyClicks(e, "metres")
         Q.keyClick(e, KEY.Key_Return)
         Q.qWait(30)
         check("the comment is edited in its line", described(t)[1] == (was[1][0], "metres"), described(t))
+        check("Enter on the last column header lands on its first cell, not next row",
+              (view(t).currentIndex().row(), view(t).currentIndex().column()) == (0, 1),
+              (view(t).currentIndex().row(), view(t).currentIndex().column()))
         now = described(t)
         e = double_click(t, 2)
         Q.keyClicks(e, "wrong")

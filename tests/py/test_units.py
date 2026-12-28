@@ -347,5 +347,76 @@ def tests():
         t.column(1).setName("e")
         check("an empty line of the legend stays", legend() == ["first", "", "Ul1_e"], legend())
 
+    @case
+    def multi_column_description():
+        t = named("Um", ("a", "s", A), ("b", "m", B), ("c", "m", C))
+        t.column(0).setComment("c1")
+        t.column(2).setComment("c3")
+        role = lambda: [str(t.column(k).plotDesignation()).split(".")[-1] for k in range(t.numCols())]
+        select(t, (1, 1))
+        page(t)
+        Q.qWait(30)
+        lbl = field(t, "column_label")
+        name_e, unit_e, role_b, comm_b, apply_b = (
+            field(t, "name_edit"), field(t, "unit_edit"), field(t, "role_box"),
+            field(t, "comment_box"), field(t, "button_set_description"))
+        check("single column indicator and Apply disabled until edited",
+              lbl.text() == "Column 1" and name_e.isEnabled() and not apply_b.isEnabled(),
+              (lbl.text(), name_e.isEnabled(), apply_b.isEnabled()))
+        unit_e.setFocus()
+        unit_e.selectAll()
+        Q.keyClicks(unit_e, "ms")
+        check("Apply enabled when unit edited", apply_b.isEnabled())
+        Q.keyClick(unit_e, KEY.Key_Return)
+        Q.qWait(30)
+        check("Enter in unit field applies and disables Apply",
+              described(t)[0] == ("a", "ms", "c1") and not apply_b.isEnabled(),
+              (described(t)[0], apply_b.isEnabled()))
+
+        # Select columns 1 and 2 (different units, roles, comments)
+        select(t, (1, 1, 2, 3))
+        Q.qWait(30)
+        check("multi-column mode disables name and marks mixed fields",
+              lbl.text() == "2 columns selected" and not name_e.isEnabled()
+              and unit_e.text() == "" and unit_e.placeholderText() == "(varies)"
+              and role_b.currentIndex() == -1 and comm_b.toPlainText() == ""
+              and not apply_b.isEnabled(),
+              (lbl.text(), name_e.isEnabled(), unit_e.text(), unit_e.placeholderText(),
+               role_b.currentIndex(), apply_b.isEnabled()))
+
+        was_desc, was_role = described(t), role()
+        unit_e.setText("km")
+        check("Apply enabled for multi-column unit edit", apply_b.isEnabled())
+        apply_b.click()
+        Q.qWait(30)
+        check("unit applied to both selected columns, names/comments/roles preserved",
+              described(t) == [("a", "km", "c1"), ("b", "km", ""), ("c", "m", "c3")]
+              and role() == was_role and not apply_b.isEnabled(),
+              (described(t), role(), apply_b.isEnabled()))
+        call("undo"); Q.qWait(30)
+        check("Undo reverts both columns in one step", described(t) == was_desc, described(t))
+        call("redo"); Q.qWait(30)
+        check("Redo restores both columns", [d[1] for d in described(t)] == ["km", "km", "m"], described(t))
+
+        # Select columns 2 and 3 (both Y) and change role together
+        select(t, (2, 1, 3, 3))
+        Q.qWait(30)
+        check("shared role shown for multi-column selection", role_b.currentIndex() == 1, role_b.currentIndex())
+        role_b.setCurrentIndex(2)  # Z
+        apply_b.click()
+        Q.qWait(30)
+        check("role applied to all selected columns", role() == ["X", "Z", "Z"], role())
+        call("undo"); Q.qWait(30)
+        check("Undo reverts multi-column role in one step", role() == ["X", "Y", "Y"], role())
+
+        # Unapplied multi-column comment edit is kept when switching selection
+        select(t, (1, 1, 2, 3))
+        Q.qWait(30)
+        comm_b.setPlainText("shared")
+        select(t, (3, 1))
+        Q.qWait(30)
+        check("typed multi-column comment kept on selection change",
+              [d[2] for d in described(t)] == ["shared", "shared", "c3"], described(t))
+
 
 start(tests)

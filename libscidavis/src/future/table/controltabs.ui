@@ -84,6 +84,9 @@
          </item>
          <item>
           <widget class="QPushButton" name="button_set_description">
+           <property name="toolTip">
+            <string>Apply description changes to the selected column(s)</string>
+           </property>
            <property name="text">
             <string>Appl&amp;y</string>
            </property>
@@ -93,6 +96,16 @@
           </widget>
          </item>
         </layout>
+       </item>
+       <item>
+        <widget class="QLabel" name="column_label">
+         <property name="text">
+          <string/>
+         </property>
+         <property name="textFormat">
+          <enum>Qt::PlainText</enum>
+         </property>
+        </widget>
        </item>
        <item>
         <widget class="QWidget" name="widget" native="true">

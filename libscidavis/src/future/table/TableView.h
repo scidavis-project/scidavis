@@ -234,17 +234,30 @@ protected:
     virtual void changeEvent(QEvent *event);
     void retranslateStrings();
     void setColumnForControlTabs(int col);
+    void setColumnsForControlTabs(const QList<Column *> &cols);
+    QList<Column *> descriptionTargetColumns() const;
+    void updateDescriptionControls();
+    bool hasPendingDescriptionChanges() const;
     //! What the description page shows of a column
     struct Description
     {
         QString name, unit, comment;
         SciDAVis::PlotDesignation role;
     };
+    //! Subset of Description fields actually edited on the Description page
+    struct DescriptionPatch
+    {
+        bool has_name = false, has_unit = false, has_role = false, has_comment = false;
+        QString name, unit, comment;
+        SciDAVis::PlotDesignation role = SciDAVis::noDesignation;
+        bool any() const { return has_name || has_unit || has_role || has_comment; }
+    };
     static Description descriptionOf(const Column *col);
-    //! What is on the page now; it does not count as "typed" any more
-    Description takeDescription();
+    //! What was edited on the page now; resets the dirty state
+    DescriptionPatch takeDescriptionPatch();
     //! Change what is different, in one step of Undo
     void describeColumn(Column *col, Description d);
+    void describeColumns(const QList<Column *> &cols, const DescriptionPatch &patch);
     //! Apply what was typed in the description tab and not applied before another column is shown there
     void keepTypedDescription(bool now = false);
     //! Edit the name, the unit or the comment (see TableDoubleHeaderView::Line) of a column in the header
@@ -263,15 +276,20 @@ protected:
     QHBoxLayout *d_main_layout;
     TableDoubleHeaderView *d_horizontal_header;
     QPointer<future::Table> d_table;
-    //! The column shown in the control tabs
-    QPointer<Column> d_tabs_column;
+    //! The column(s) currently shown in the control tabs
+    QList<QPointer<Column>> d_tabs_columns;
     //! Where the header was double-clicked
     int d_header_click_y = 0;
     //! The column whose letter of the role was pressed in the header, and where; -1: none
     int d_role_pressed = -1;
     QPoint d_role_press_pos;
-    //! The role was chosen on the description page and is not applied yet
-    bool d_role_chosen = false;
+    //! Guard against marking fields dirty while populating the control tabs programmatically
+    bool d_updating_tabs = false;
+    bool d_applying_description = false;
+    bool d_name_dirty = false;
+    bool d_unit_dirty = false;
+    bool d_role_dirty = false;
+    bool d_comment_dirty = false;
     //! The field that is open in the header
     QPointer<QLineEdit> d_header_edit;
 

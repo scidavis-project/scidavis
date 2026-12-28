@@ -182,14 +182,64 @@ void TableDoubleHeaderView::paintSection(QPainter *painter, const QRect &rect,
                           Qt::AlignRight | Qt::AlignVCenter, tag);
         painter->restore();
     }
+    const bool dark = palette().color(QPalette::Window).lightness() < 128;
     int top = rect.top() + QHeaderView::sizeHint().height();
     if (const int height = unitsHeight(); height > 0 && top < rect.bottom()) {
-        d_units->paintSection(painter, QRect(rect.left(), top, rect.width(), height), logicalIndex);
+        const QRect unit_rect(rect.left(), top, rect.width(), height);
+        QStyleOptionHeader opt;
+        initStyleOptionForIndex(&opt, logicalIndex);
+        opt.rect = unit_rect;
+        opt.text.clear();
+        opt.icon = QIcon();
+        style()->drawControl(QStyle::CE_HeaderSection, &opt, painter, this);
+
+        painter->save();
+        // subtle tinted band so the Unit row stands out from Name and Comment (as in Origin)
+        painter->fillRect(unit_rect.adjusted(0, 0, -1, -1),
+                          dark ? QColor(100, 170, 255, 22) : QColor(46, 117, 204, 18));
+        const QString unit =
+                model()->headerData(logicalIndex, Qt::Horizontal, TableModel::UnitRole).toString();
+        if (!unit.isEmpty()) {
+            QFont uf = painter->font();
+            uf.setItalic(true);
+            painter->setFont(uf);
+            painter->setPen(dark ? QColor(140, 195, 255) : QColor(36, 92, 165));
+            const QRect text_rect = unit_rect.adjusted(6, 0, -4, 0);
+            const QString shown_unit =
+                    QFontMetrics(uf).elidedText("[" + unit + "]", Qt::ElideRight, text_rect.width());
+            painter->drawText(text_rect, Qt::AlignLeft | Qt::AlignVCenter, shown_unit);
+        }
+        painter->restore();
         top += height;
     }
-    if (d_show_comments && top < rect.bottom())
-        d_slave->paintSection(painter, QRect(QPoint(rect.left(), top), rect.bottomRight()),
-                              logicalIndex);
+    if (d_show_comments && top < rect.bottom()) {
+        const QRect comment_rect(QPoint(rect.left(), top), rect.bottomRight());
+        QStyleOptionHeader opt;
+        initStyleOptionForIndex(&opt, logicalIndex);
+        opt.rect = comment_rect;
+        opt.text.clear();
+        opt.icon = QIcon();
+        style()->drawControl(QStyle::CE_HeaderSection, &opt, painter, this);
+
+        const QString comment =
+                model()->headerData(logicalIndex, Qt::Horizontal, TableModel::CommentRole)
+                        .toString();
+        if (!comment.isEmpty()) {
+            painter->save();
+            const QColor fg = palette().color(QPalette::ButtonText);
+            const QColor bg = palette().color(QPalette::Window);
+            const QColor muted((fg.red() * 3 + bg.red()) / 4, (fg.green() * 3 + bg.green()) / 4,
+                               (fg.blue() * 3 + bg.blue()) / 4);
+            painter->setPen(muted);
+            const QRect text_rect = comment_rect.adjusted(6, 0, -4, 0);
+            const QString first_line = comment.section('\n', 0, 0);
+            const QString shown_comment = QFontMetrics(painter->font())
+                                                  .elidedText(first_line, Qt::ElideRight,
+                                                              text_rect.width());
+            painter->drawText(text_rect, Qt::AlignLeft | Qt::AlignVCenter, shown_comment);
+            painter->restore();
+        }
+    }
 }
 
 bool TableDoubleHeaderView::areCommentsShown() const
@@ -250,8 +300,15 @@ QSize TableDoubleHeaderView::sectionSizeFromContents(int logicalIndex) const
     if (d_show_comments)
         size.setWidth(qMax(size.width(),
                            qMin(300, d_slave->sectionSizeFromContents(logicalIndex).width())));
-    if (areUnitsShown())
-        size.setWidth(qMax(size.width(), d_units->sectionSizeFromContents(logicalIndex).width()));
+    if (areUnitsShown()) {
+        const QString unit =
+                model()->headerData(logicalIndex, Qt::Horizontal, TableModel::UnitRole).toString();
+        if (!unit.isEmpty()) {
+            QFont uf = font();
+            uf.setItalic(true);
+            size.setWidth(qMax(size.width(), QFontMetrics(uf).horizontalAdvance("[" + unit + "]") + 14));
+        }
+    }
     return size;
 }
 

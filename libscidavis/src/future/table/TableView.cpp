@@ -259,9 +259,40 @@ void TableView::init()
             SLOT(currentColumnChanged(const QModelIndex &, const QModelIndex &)));
     connect(sel_model, SIGNAL(selectionChanged(const QItemSelection &, const QItemSelection &)),
             this, SLOT(selectionChanged(const QItemSelection &, const QItemSelection &)));
-    connect(ui.button_set_description, SIGNAL(pressed()), this, SLOT(applyDescription()));
-    connect(ui.role_box, &QComboBox::activated, this, [this]() { d_role_chosen = true; });
+    connect(ui.button_set_description, SIGNAL(clicked()), this, SLOT(applyDescription()));
+    connect(ui.name_edit, SIGNAL(returnPressed()), this, SLOT(applyDescription()));
+    connect(ui.unit_edit, SIGNAL(returnPressed()), this, SLOT(applyDescription()));
+    connect(ui.name_edit, &QLineEdit::textChanged, this, [this]() {
+        if (!d_updating_tabs) {
+            d_name_dirty = true;
+            updateDescriptionControls();
+        }
+    });
+    connect(ui.unit_edit, &QLineEdit::textChanged, this, [this]() {
+        if (!d_updating_tabs) {
+            d_unit_dirty = true;
+            updateDescriptionControls();
+        }
+    });
+    connect(ui.role_box, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this](int idx) {
+                if (!d_updating_tabs && idx >= 0) {
+                    d_role_dirty = true;
+                    updateDescriptionControls();
+                }
+            });
+    connect(ui.comment_box, &QTextEdit::textChanged, this, [this]() {
+        if (!d_updating_tabs) {
+            d_comment_dirty = true;
+            updateDescriptionControls();
+        }
+    });
     connect(ui.button_set_type, SIGNAL(pressed()), this, SLOT(applyType()));
+
+    QFont colLabelFont = ui.column_label->font();
+    colLabelFont.setBold(true);
+    ui.column_label->setFont(colLabelFont);
+    updateDescriptionControls();
 }
 
 void TableView::rereadSectionSizes()
@@ -320,12 +351,15 @@ void TableView::retranslateStrings()
     d_hide_button->setToolTip(tr("Show/hide control tabs"));
     ui.retranslateUi(d_control_tabs);
 
+    const bool prev_updating = d_updating_tabs;
+    d_updating_tabs = true;
     const int role = ui.role_box->currentIndex();
     ui.role_box->clear();
     for (auto pd : { SciDAVis::X, SciDAVis::Y, SciDAVis::Z, SciDAVis::xErr, SciDAVis::yErr,
                      SciDAVis::noDesignation })
         ui.role_box->addItem(future::Table::roleText(pd), int(pd));
     ui.role_box->setCurrentIndex(role);
+    d_updating_tabs = prev_updating;
 
     // prevent losing current selection on retranslate
     auto index = ui.type_box->currentIndex();
@@ -359,6 +393,10 @@ void TableView::retranslateStrings()
 
     // TODO: implement formula stuff
     // ui.formula_info->document()->setPlainText("not implemented yet");
+    if (d_table && !d_tabs_columns.isEmpty() && !hasPendingDescriptionChanges())
+        setColumnsForControlTabs(descriptionTargetColumns());
+    else
+        updateDescriptionControls();
 }
 
 void TableView::advanceCell()
@@ -442,16 +480,27 @@ void TableView::editInHeader(int col, int line_number)
     edit->finish = [self, edit, column, line](bool keep) {
         const QString text = edit->text();
         const bool had_focus = edit->hasFocus();
+        // Move focus away BEFORE hiding the focused line edit: hiding a focused child of
+        // QAbstractItemView makes Qt call focusNextPrevChild(true), which jumps to the next cell
+        // (or next row, column 0 on the last column).
+        if (self && had_focus)
+            self->d_view_widget->setFocus();
         edit->hide();
         edit->deleteLater();
         if (!self)
             return;
-        if (had_focus)
-            self->d_view_widget->setFocus();
-        if (keep && column && self->d_table && self->d_table->columnIndex(column) >= 0) {
+        const int col_idx =
+                (column && self->d_table) ? self->d_table->columnIndex(column) : -1;
+        if (keep && col_idx >= 0) {
             Description d = descriptionOf(column);
             (line == Line::Name ? d.name : line == Line::Unit ? d.unit : d.comment) = text;
             self->describeColumn(column, d);
+        }
+        if (had_focus && col_idx >= 0 && self->d_table && self->d_table->rowCount() > 0) {
+            const QModelIndex first_cell = self->d_model->index(0, col_idx);
+            self->d_view_widget->selectionModel()->setCurrentIndex(
+                    first_cell,
+                    QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Current);
         }
     };
     // the field follows its column when the table is scrolled or a column gets another width
@@ -508,69 +557,173 @@ void TableView::showComments(bool on)
     update();
 }
 
+static bool sameColumnList(const QList<QPointer<Column>> &a, const QList<Column *> &b)
+{
+    if (a.size() != b.size())
+        return false;
+    for (int i = 0; i < a.size(); i++)
+        if (a.at(i).data() != b.at(i))
+            return false;
+    return true;
+}
+
+QList<Column *> TableView::descriptionTargetColumns() const
+{
+    QList<Column *> cols;
+    if (!d_table)
+        return cols;
+    if (QItemSelectionModel *sel_model = d_view_widget->selectionModel()) {
+        const int n = d_table->columnCount();
+        for (int i = 0; i < n; i++)
+            if (sel_model->columnIntersectsSelection(i, QModelIndex()))
+                cols << d_table->column(i);
+        if (cols.isEmpty()) {
+            const int cur = sel_model->currentIndex().column();
+            if (cur >= 0 && cur < n)
+                cols << d_table->column(cur);
+        }
+    }
+    if (cols.isEmpty() && d_table->currentColumn())
+        cols << d_table->currentColumn();
+    return cols;
+}
+
 void TableView::currentColumnChanged(const QModelIndex &current, const QModelIndex &previous)
 {
     Q_UNUSED(previous);
     int col = current.column();
     if (col < 0 || (d_table && col >= d_table->columnCount()))
         return;
-    keepTypedDescription();
-    setColumnForControlTabs(col);
+    const QList<Column *> targets = descriptionTargetColumns();
+    if (!sameColumnList(d_tabs_columns, targets)) {
+        keepTypedDescription();
+        setColumnsForControlTabs(targets);
+    }
     d_table->setCurrentColumn(col);
 }
 
 void TableView::setColumnForControlTabs(int col)
 {
-    if (d_table) {
-        if (col < 0 || col >= d_table->columnCount())
-            return;
-        Column *col_ptr = d_table->column(col);
+    if (!d_table || col < 0 || col >= d_table->columnCount())
+        return;
+    setColumnsForControlTabs({ d_table->column(col) });
+}
 
-        QString str =
-                tr("Current column:\nName: %1\nPosition: %2").arg(col_ptr->name()).arg(col + 1);
+void TableView::setColumnsForControlTabs(const QList<Column *> &cols)
+{
+    if (!d_table || cols.isEmpty())
+        return;
 
-        d_tabs_column = col_ptr;
-        ui.name_edit->setText(col_ptr->name());
-        ui.unit_edit->setText(col_ptr->unit());
-        ui.role_box->setCurrentIndex(ui.role_box->findData(int(col_ptr->plotDesignation())));
-        d_role_chosen = false;
-        ui.comment_box->document()->setPlainText(col_ptr->comment());
+    d_tabs_columns.clear();
+    for (Column *c : cols)
+        if (c && d_table->columnIndex(c) >= 0)
+            d_tabs_columns << c;
+    if (d_tabs_columns.isEmpty())
+        return;
+
+    const bool prev_updating = d_updating_tabs;
+    d_updating_tabs = true;
+
+    Column *first = d_tabs_columns.first();
+    const bool multi = d_tabs_columns.size() > 1;
+
+    if (!multi) {
+        ui.name_edit->setEnabled(true);
+        ui.name_edit->setPlaceholderText(QString());
+        ui.name_edit->setText(first->name());
+        ui.name_edit->setModified(false);
+
+        ui.unit_edit->setPlaceholderText(QString());
+        ui.unit_edit->setText(first->unit());
+        ui.unit_edit->setModified(false);
+
+        ui.role_box->setPlaceholderText(QString());
+        ui.role_box->setCurrentIndex(ui.role_box->findData(int(first->plotDesignation())));
+
+        ui.comment_box->setPlaceholderText(QString());
+        ui.comment_box->document()->setPlainText(first->comment());
         ui.comment_box->document()->setModified(false);
-        ui.type_box->setCurrentIndex(ui.type_box->findData((int)col_ptr->columnMode()));
-        switch (col_ptr->columnMode()) {
-        case SciDAVis::ColumnMode::Numeric: {
-            Double2StringFilter *filter =
-                    static_cast<Double2StringFilter *>(col_ptr->outputFilter());
-            ui.format_box->setCurrentIndex(ui.format_box->findData(filter->numericFormat()));
-            ui.digits_box->setValue(filter->numDigits());
-            ui.date_time_interval->setVisible(false);
-            ui.date_time_interval_label->setVisible(false);
-            ui.date_time_0->setVisible(false);
-            ui.date_time_0_label->setVisible(false);
-            break;
+    } else {
+        ui.name_edit->setEnabled(false);
+        ui.name_edit->clear();
+        ui.name_edit->setPlaceholderText(tr("(multiple columns)"));
+        ui.name_edit->setModified(false);
+
+        bool same_unit = true, same_role = true, same_comment = true;
+        for (int i = 1; i < d_tabs_columns.size(); i++) {
+            const Column *c = d_tabs_columns.at(i);
+            if (c->unit() != first->unit())
+                same_unit = false;
+            if (c->plotDesignation() != first->plotDesignation())
+                same_role = false;
+            if (c->comment() != first->comment())
+                same_comment = false;
         }
-        case SciDAVis::ColumnMode::Month:
-        case SciDAVis::ColumnMode::Day:
-        case SciDAVis::ColumnMode::DateTime: {
-            DateTime2StringFilter *filter =
-                    static_cast<DateTime2StringFilter *>(col_ptr->outputFilter());
-            ui.formatLineEdit->setText(filter->format());
-            ui.format_box->setCurrentIndex(ui.format_box->findData(filter->format()));
-            auto num_filter = col_ptr->numericDateTimeBaseFilter();
-            ui.date_time_0->setDateTime(num_filter->getBaseDateTime());
-            auto unit = static_cast<int>(num_filter->getUnitInterval());
-            ui.date_time_interval->setCurrentIndex(ui.date_time_interval->findData(unit));
-            break;
-        }
-        default:
-            ui.date_time_interval->setVisible(false);
-            ui.date_time_interval_label->setVisible(false);
-            ui.date_time_0->setVisible(false);
-            ui.date_time_0_label->setVisible(false);
-            break;
-        }
-        ui.formula_box->setPlainText(col_ptr->formula(0));
+
+        ui.unit_edit->setPlaceholderText(same_unit ? QString() : tr("(varies)"));
+        ui.unit_edit->setText(same_unit ? first->unit() : QString());
+        ui.unit_edit->setModified(false);
+
+        ui.role_box->setPlaceholderText(same_role ? QString() : tr("(varies)"));
+        ui.role_box->setCurrentIndex(
+                same_role ? ui.role_box->findData(int(first->plotDesignation())) : -1);
+
+        ui.comment_box->setPlaceholderText(same_comment ? QString() : tr("(varies)"));
+        ui.comment_box->document()->setPlainText(same_comment ? first->comment() : QString());
+        ui.comment_box->document()->setModified(false);
     }
+
+    d_name_dirty = false;
+    d_unit_dirty = false;
+    d_role_dirty = false;
+    d_comment_dirty = false;
+
+    Column *col_ptr = first;
+    if (QItemSelectionModel *sel_model = d_view_widget->selectionModel()) {
+        const int cur = sel_model->currentIndex().column();
+        if (cur >= 0 && cur < d_table->columnCount()) {
+            Column *cur_col = d_table->column(cur);
+            if (d_tabs_columns.contains(cur_col))
+                col_ptr = cur_col;
+        }
+    }
+
+    ui.type_box->setCurrentIndex(ui.type_box->findData((int)col_ptr->columnMode()));
+    switch (col_ptr->columnMode()) {
+    case SciDAVis::ColumnMode::Numeric: {
+        Double2StringFilter *filter = static_cast<Double2StringFilter *>(col_ptr->outputFilter());
+        ui.format_box->setCurrentIndex(ui.format_box->findData(filter->numericFormat()));
+        ui.digits_box->setValue(filter->numDigits());
+        ui.date_time_interval->setVisible(false);
+        ui.date_time_interval_label->setVisible(false);
+        ui.date_time_0->setVisible(false);
+        ui.date_time_0_label->setVisible(false);
+        break;
+    }
+    case SciDAVis::ColumnMode::Month:
+    case SciDAVis::ColumnMode::Day:
+    case SciDAVis::ColumnMode::DateTime: {
+        DateTime2StringFilter *filter =
+                static_cast<DateTime2StringFilter *>(col_ptr->outputFilter());
+        ui.formatLineEdit->setText(filter->format());
+        ui.format_box->setCurrentIndex(ui.format_box->findData(filter->format()));
+        auto num_filter = col_ptr->numericDateTimeBaseFilter();
+        ui.date_time_0->setDateTime(num_filter->getBaseDateTime());
+        auto unit = static_cast<int>(num_filter->getUnitInterval());
+        ui.date_time_interval->setCurrentIndex(ui.date_time_interval->findData(unit));
+        break;
+    }
+    default:
+        ui.date_time_interval->setVisible(false);
+        ui.date_time_interval_label->setVisible(false);
+        ui.date_time_0->setVisible(false);
+        ui.date_time_0_label->setVisible(false);
+        break;
+    }
+    ui.formula_box->setPlainText(col_ptr->formula(0));
+
+    d_updating_tabs = prev_updating;
+    updateDescriptionControls();
 }
 
 void TableView::handleAspectDescriptionChanged(const AbstractAspect *aspect)
@@ -606,6 +759,11 @@ void TableView::selectionChanged(const QItemSelection &selected, const QItemSele
 {
     Q_UNUSED(selected);
     Q_UNUSED(deselected);
+    const QList<Column *> targets = descriptionTargetColumns();
+    if (!sameColumnList(d_tabs_columns, targets)) {
+        keepTypedDescription();
+        setColumnsForControlTabs(targets);
+    }
 }
 
 void TableView::updateFormatBox()
@@ -801,13 +959,74 @@ void TableView::showControlFormulaTab()
     ui.tab_widget->setFocus();
 }
 
+bool TableView::hasPendingDescriptionChanges() const
+{
+    if (!d_table)
+        return false;
+    QList<Column *> live;
+    for (const QPointer<Column> &p : d_tabs_columns)
+        if (p && d_table->columnIndex(p) >= 0)
+            live << p;
+    if (live.isEmpty())
+        return false;
+
+    const bool multi = live.size() > 1;
+    if (!multi && d_name_dirty) {
+        const QString n = ui.name_edit->text();
+        if (!n.trimmed().isEmpty() && n != live.first()->name())
+            return true;
+    }
+    if (d_unit_dirty) {
+        const QString u = ui.unit_edit->text().simplified();
+        for (Column *c : live)
+            if (c->unit() != u)
+                return true;
+    }
+    if (d_role_dirty && ui.role_box->currentIndex() >= 0) {
+        const auto r = SciDAVis::PlotDesignation(ui.role_box->currentData().toInt());
+        for (Column *c : live)
+            if (c->plotDesignation() != r)
+                return true;
+    }
+    if (d_comment_dirty) {
+        const QString cm = ui.comment_box->document()->toPlainText();
+        for (Column *c : live)
+            if (c->comment() != cm)
+                return true;
+    }
+    return false;
+}
+
+void TableView::updateDescriptionControls()
+{
+    QList<Column *> live;
+    if (d_table) {
+        for (const QPointer<Column> &p : d_tabs_columns)
+            if (p && d_table->columnIndex(p) >= 0)
+                live << p;
+    }
+    if (live.size() > 1) {
+        ui.column_label->setText(tr("%1 columns selected").arg(live.size()));
+    } else if (live.size() == 1) {
+        const int idx = d_table->columnIndex(live.first());
+        ui.column_label->setText(tr("Column %1").arg(idx + 1));
+    } else {
+        ui.column_label->clear();
+    }
+    ui.button_set_description->setEnabled(hasPendingDescriptionChanges());
+}
+
 void TableView::applyDescription()
 {
-    QItemSelectionModel *sel_model = d_view_widget->selectionModel();
-    int index = sel_model->currentIndex().column();
-    if (d_table && index >= 0) {
-        describeColumn(d_table->column(index), takeDescription());
-    }
+    if (!d_table)
+        return;
+    QList<Column *> cols = descriptionTargetColumns();
+    if (cols.isEmpty())
+        return;
+    const DescriptionPatch patch = takeDescriptionPatch();
+    describeColumns(cols, patch);
+    if (!hasPendingDescriptionChanges())
+        setColumnsForControlTabs(descriptionTargetColumns());
 }
 
 TableView::Description TableView::descriptionOf(const Column *col)
@@ -815,47 +1034,127 @@ TableView::Description TableView::descriptionOf(const Column *col)
     return { col->name(), col->unit(), col->comment(), col->plotDesignation() };
 }
 
-TableView::Description TableView::takeDescription()
+TableView::DescriptionPatch TableView::takeDescriptionPatch()
 {
+    DescriptionPatch p;
+    const bool multi = d_tabs_columns.size() > 1;
+    if (!multi && d_name_dirty) {
+        p.has_name = true;
+        p.name = ui.name_edit->text();
+    }
+    if (d_unit_dirty) {
+        p.has_unit = true;
+        p.unit = ui.unit_edit->text().simplified();
+    }
+    if (d_role_dirty && ui.role_box->currentIndex() >= 0) {
+        p.has_role = true;
+        p.role = SciDAVis::PlotDesignation(ui.role_box->currentData().toInt());
+    }
+    if (d_comment_dirty) {
+        p.has_comment = true;
+        p.comment = ui.comment_box->document()->toPlainText();
+    }
     ui.name_edit->setModified(false);
     ui.unit_edit->setModified(false);
     ui.comment_box->document()->setModified(false);
-    d_role_chosen = false;
-    return { ui.name_edit->text(), ui.unit_edit->text(),
-             ui.comment_box->document()->toPlainText(),
-             SciDAVis::PlotDesignation(ui.role_box->currentData().toInt()) };
+    d_name_dirty = d_unit_dirty = d_role_dirty = d_comment_dirty = false;
+    return p;
 }
 
 void TableView::describeColumn(Column *col, Description d)
 {
-    d.unit = d.unit.simplified();
-    if (d.name.trimmed().isEmpty())
-        d.name = col->name();
-    const Description old = descriptionOf(col);
-    if (d.name == old.name && d.unit == old.unit && d.comment == old.comment && d.role == old.role)
+    DescriptionPatch patch;
+    patch.has_name = true;
+    patch.name = d.name;
+    patch.has_unit = true;
+    patch.unit = d.unit.simplified();
+    patch.has_role = true;
+    patch.role = d.role;
+    patch.has_comment = true;
+    patch.comment = d.comment;
+    describeColumns({ col }, patch);
+}
+
+void TableView::describeColumns(const QList<Column *> &cols, const DescriptionPatch &patch)
+{
+    if (!d_table || cols.isEmpty() || !patch.any())
         return;
-    d_table->beginMacro(tr("%1: change the description of a column").arg(d_table->name()));
-    col->setName(d.name);
-    col->setUnit(d.unit);
-    col->setPlotDesignation(d.role);
-    col->setComment(d.comment);
+
+    QList<Column *> live;
+    bool any_change = false;
+    bool show_comments_after = false;
+    for (Column *col : cols) {
+        if (!col || d_table->columnIndex(col) < 0)
+            continue;
+        live << col;
+        const Description old = descriptionOf(col);
+        const QString new_name =
+                (patch.has_name && cols.size() == 1 && !patch.name.trimmed().isEmpty())
+                        ? patch.name
+                        : old.name;
+        const QString new_unit = patch.has_unit ? patch.unit : old.unit;
+        const SciDAVis::PlotDesignation new_role = patch.has_role ? patch.role : old.role;
+        const QString new_comment = patch.has_comment ? patch.comment : old.comment;
+        if (new_name != old.name || new_unit != old.unit || new_role != old.role
+            || new_comment != old.comment) {
+            any_change = true;
+            if (old.comment.isEmpty() && !new_comment.isEmpty() && !areCommentsShown())
+                show_comments_after = true;
+        }
+    }
+    if (!any_change) {
+        updateDescriptionControls();
+        return;
+    }
+
+    const QString macro_name = live.size() > 1
+            ? tr("%1: change the description of columns").arg(d_table->name())
+            : tr("%1: change the description of a column").arg(d_table->name());
+    d_applying_description = true;
+    d_table->beginMacro(macro_name);
+    for (Column *col : live) {
+        if (patch.has_name && live.size() == 1 && !patch.name.trimmed().isEmpty())
+            col->setName(patch.name);
+        if (patch.has_unit)
+            col->setUnit(patch.unit);
+        if (patch.has_role)
+            col->setPlotDesignation(patch.role);
+        if (patch.has_comment)
+            col->setComment(patch.comment);
+    }
     d_table->endMacro();
+    d_applying_description = false;
     // with the comment line hidden a new comment seemed to be lost; who hides the line again
     // keeps it hidden while the comment is only edited
-    if (old.comment.isEmpty() && !d.comment.isEmpty() && !areCommentsShown())
+    if (show_comments_after)
         showComments(true);
+    const QList<Column *> targets = descriptionTargetColumns();
+    for (Column *c : targets) {
+        if (live.contains(c) && !hasPendingDescriptionChanges()) {
+            setColumnsForControlTabs(targets);
+            break;
+        }
+    }
 }
 
 void TableView::keepTypedDescription(bool now)
 {
-    if (!d_tabs_column
-        || !(ui.name_edit->isModified() || ui.unit_edit->isModified() || d_role_chosen
-             || ui.comment_box->document()->isModified()))
+    if (d_tabs_columns.isEmpty()
+        || !(d_name_dirty || d_unit_dirty || d_role_dirty || d_comment_dirty))
         return;
-    const QPointer<Column> column = d_tabs_column;
-    auto apply = [this, column, d = takeDescription()]() {
-        if (column && d_table && d_table->columnIndex(column) >= 0)
-            describeColumn(column, d);
+    const QList<QPointer<Column>> columns = d_tabs_columns;
+    const DescriptionPatch patch = takeDescriptionPatch();
+    if (!patch.any())
+        return;
+    auto apply = [this, columns, patch]() {
+        if (!d_table)
+            return;
+        QList<Column *> live;
+        for (const QPointer<Column> &c : columns)
+            if (c && d_table->columnIndex(c) >= 0)
+                live << c;
+        if (!live.isEmpty())
+            describeColumns(live, patch);
     };
     if (now)
         apply();
@@ -951,15 +1250,21 @@ void TableView::applyType()
 
 void TableView::handleHeaderDataChanged(Qt::Orientation orientation, int first, int last)
 {
-    if (orientation != Qt::Horizontal)
+    if (orientation != Qt::Horizontal || !d_table || d_applying_description)
         return;
 
-    QItemSelectionModel *sel_model = d_view_widget->selectionModel();
-
-    int col = sel_model->currentIndex().column();
-    if (col < first || col > last)
+    const QList<Column *> targets = descriptionTargetColumns();
+    bool affected = false;
+    for (Column *c : targets) {
+        const int idx = d_table->columnIndex(c);
+        if (idx >= first && idx <= last) {
+            affected = true;
+            break;
+        }
+    }
+    if (!affected)
         return;
-    setColumnForControlTabs(col);
+    setColumnsForControlTabs(targets);
 }
 
 int TableView::selectedColumnCount(bool full)

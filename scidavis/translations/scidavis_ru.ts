@@ -5963,6 +5963,10 @@ The following special codes can be used:
 <context>
     <name>ControlTabs</name>
     <message>
+        <source>Apply description changes to the selected column(s)</source>
+        <translation>Применить изменения описания к выбранному столбцу (столбцам)</translation>
+    </message>
+    <message>
         <source>Role:</source>
         <translation>Роль:</translation>
     </message>
@@ -14286,6 +14290,26 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <source>%1: change the description of a column</source>
         <translation>%1: изменить описание столбца</translation>
+    </message>
+    <message>
+        <source>%1: change the description of columns</source>
+        <translation>%1: изменить описание столбцов</translation>
+    </message>
+    <message>
+        <source>(multiple columns)</source>
+        <translation>(несколько столбцов)</translation>
+    </message>
+    <message>
+        <source>(varies)</source>
+        <translation>(разные значения)</translation>
+    </message>
+    <message>
+        <source>%1 columns selected</source>
+        <translation>Выбрано столбцов: %1</translation>
+    </message>
+    <message>
+        <source>Column %1</source>
+        <translation>Столбец %1</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/future/table/TableView.cpp" line="193"/>
