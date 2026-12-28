@@ -107,6 +107,8 @@ public:
     void showComments(bool on = true);
     //! Return whether comments are show currently
     bool areCommentsShown() const;
+    //! Apply what is typed in the header or on the description page, before the project is saved
+    void applyTypedDescription();
 
     //! \name selection related functions
     //@{
@@ -232,12 +234,21 @@ protected:
     virtual void changeEvent(QEvent *event);
     void retranslateStrings();
     void setColumnForControlTabs(int col);
-    //! Change name and comment of a column in one step of Undo
-    void describeColumn(Column *col, const QString &name, const QString &comment);
+    //! What the description page shows of a column
+    struct Description
+    {
+        QString name, unit, comment;
+        SciDAVis::PlotDesignation role;
+    };
+    static Description descriptionOf(const Column *col);
+    //! What is on the page now; it does not count as "typed" any more
+    Description takeDescription();
+    //! Change what is different, in one step of Undo
+    void describeColumn(Column *col, Description d);
     //! Apply what was typed in the description tab and not applied before another column is shown there
-    void keepTypedDescription();
-    //! Edit the name or the comment of a column in the header
-    void editInHeader(int col, bool comment);
+    void keepTypedDescription(bool now = false);
+    //! Edit the name, the unit or the comment (see TableDoubleHeaderView::Line) of a column in the header
+    void editInHeader(int col, int line);
 
     bool eventFilter(QObject *watched, QEvent *event);
 
@@ -256,6 +267,13 @@ protected:
     QPointer<Column> d_tabs_column;
     //! Where the header was double-clicked
     int d_header_click_y = 0;
+    //! The column whose letter of the role was pressed in the header, and where; -1: none
+    int d_role_pressed = -1;
+    QPoint d_role_press_pos;
+    //! The role was chosen on the description page and is not applied yet
+    bool d_role_chosen = false;
+    //! The field that is open in the header
+    QPointer<QLineEdit> d_header_edit;
 
     //! Initialization
     void init();

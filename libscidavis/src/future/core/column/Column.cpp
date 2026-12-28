@@ -147,6 +147,18 @@ void Column::setPlotDesignation(SciDAVis::PlotDesignation pd)
         exec(new ColumnSetPlotDesignationCmd(d_column_private, pd));
 }
 
+QString Column::unit() const
+{
+    return d_column_private->unit();
+}
+
+void Column::setUnit(const QString &value)
+{
+    const QString unit = value.simplified(); // one line
+    if (unit != d_column_private->unit())
+        exec(new ColumnSetUnitCmd(d_column_private, unit));
+}
+
 void Column::clear()
 {
     exec(new ColumnClearCmd(d_column_private));
@@ -291,6 +303,9 @@ void Column::save(QXmlStreamWriter *writer) const
     writer->writeAttribute("mode", SciDAVis::enumValueToString(static_cast<int>(columnMode()), "ColumnMode"));
     writer->writeAttribute("plot_designation",
                            SciDAVis::enumValueToString(plotDesignation(), "PlotDesignation"));
+    // an attribute: versions that do not know it skip it without a warning
+    if (!unit().isEmpty())
+        writer->writeAttribute("unit", unit());
     writeCommentElement(writer);
     writer->writeStartElement("input_filter");
     d_column_private->inputFilter()->save(writer);
@@ -406,6 +421,7 @@ bool Column::load(XmlStreamReader *reader)
         } else
             setPlotDesignation((SciDAVis::PlotDesignation)pd_code);
 
+        setUnit(attribs.value(reader->namespaceUri().toString(), "unit").toString());
         setComment("");
         if (rowCount() > 0)
             removeRows(0, rowCount());

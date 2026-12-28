@@ -48,12 +48,16 @@ class TableCommentsHeaderView : public QHeaderView
     Q_OBJECT
 
 public:
-    TableCommentsHeaderView(QWidget *parent = 0);
+    //! role: what is shown, TableModel::CommentRole or TableModel::UnitRole
+    TableCommentsHeaderView(QWidget *parent = 0, int role = TableModel::CommentRole);
     virtual ~TableCommentsHeaderView();
 
     virtual void setModel(QAbstractItemModel *model);
 
     friend class TableDoubleHeaderView; // access to paintSection (protected)
+
+private:
+    int d_role;
 };
 
 //! Horizontal header for TableView displaying comments in a second header
@@ -73,8 +77,15 @@ class TableDoubleHeaderView : public QHeaderView
 
 private:
     TableCommentsHeaderView *d_slave;
+    TableCommentsHeaderView *d_units;
+
+    int unitsHeight() const;
+    int commentsHeight() const;
 
 public:
+    //! The lines of the header, from the top
+    enum class Line { Name, Unit, Comment };
+
     TableDoubleHeaderView(QWidget *parent = 0);
     ~TableDoubleHeaderView();
 
@@ -84,8 +95,14 @@ public:
     void showComments(bool on = true);
     //! Return whether comments are show currently
     bool areCommentsShown() const;
-    //! Height of the line with the names, above the comments
-    int nameHeight() const;
+    //! The line of the units is there as soon as one column has a unit
+    bool areUnitsShown() const;
+    //! The line at the height y
+    Line lineAt(int y) const;
+    //! Where the letter of the role (X, Y, ...) can be clicked; empty for a column without a role
+    QRect roleRect(int logicalIndex) const;
+    //! Top and height of a line; empty when it is not shown
+    QRect lineRect(Line line) const;
 
 public slots:
     // adjust geometry and repaint header

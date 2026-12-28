@@ -2518,26 +2518,50 @@ void ApplicationWindow::polishGraph(Graph *g, int style)
     }
     // as in Origin, the axes are named after the columns plotted (the placeholders stay when there are
     // no data curves); a curve is called "Table1_Y"
-    QStringList ys;
+    QStringList ys, yUnits, seen;
     QString xName;
+    bool xFound = false;
+    // columns that still have their default name (1, 2, ...) say nothing: only their unit is shown,
+    // and without one the placeholder stays
+    static const QRegularExpression isNumber(QRegularExpression::anchoredPattern("\\d+"));
+    auto unitOf = [](Table *t, const QString &column) {
+        Column *c = t->column(column);
+        return c ? c->unit() : QString();
+    };
+    auto titleOf = [](const QString &name, const QString &unit) {
+        if (isNumber.match(name).hasMatch())
+            return unit;
+        return unit.isEmpty() ? name : name + " (" + unit + ")";
+    };
     for (int i = 0; i < g->curves(); ++i) {
         if (auto *dc = dynamic_cast<DataCurve *>(g->curve(i))) {
-            if (xName.isEmpty())
-                xName = dc->xColumnName().mid(dc->table()->name().length() + 1);
-            const QString y = dc->title().text().mid(dc->table()->name().length() + 1);
-            if (!y.isEmpty() && !ys.contains(y))
-                ys << y;
+            Table *t = dc->table();
+            if (!xFound) {
+                const QString x = dc->xColumnName().mid(t->name().length() + 1);
+                xName = titleOf(x, unitOf(t, x));
+                xFound = !x.isEmpty();
+            }
+            const QString y = dc->title().text().mid(t->name().length() + 1);
+            if (!y.isEmpty() && !seen.contains(y)) {
+                seen << y;
+                yUnits << unitOf(t, y);
+            }
         }
     }
-    // columns that still have their default name (1, 2, ...) say nothing: the placeholder stays
-    static const QRegularExpression isNumber(QRegularExpression::anchoredPattern("\\d+"));
-    if (isNumber.match(xName).hasMatch())
-        xName.clear();
-    ys = ys.filter(QRegularExpression("^(?!\\d+$).*"));
+    const bool oneUnit = yUnits.size() > 1 && !yUnits.first().isEmpty()
+            && yUnits.count(yUnits.first()) == yUnits.size();
+    for (int i = 0; i < seen.size(); ++i) {
+        const QString y = titleOf(seen.at(i), oneUnit ? QString() : yUnits.at(i));
+        if (!y.isEmpty() && !ys.contains(y))
+            ys << y;
+    }
     if (!xName.isEmpty() && style != Graph::Pie && style != Graph::Box && style != Graph::Histogram)
         g->setXAxisTitle(xName);
     if (!ys.isEmpty() && style != Graph::Pie && style != Graph::Box)
-        g->setYAxisTitle(ys.size() > 4 ? ys.mid(0, 4).join(", ") + ", ..." : ys.join(", "));
+        g->setYAxisTitle((ys.size() > 4 ? ys.mid(0, 4).join(", ") + ", ..." : ys.join(", "))
+                         + (oneUnit ? " (" + yUnits.first() + ")" : QString()));
+    else if (oneUnit && style != Graph::Pie && style != Graph::Box)
+        g->setYAxisTitle(yUnits.first());
 }
 
 MultiLayer *ApplicationWindow::multilayerPlot(const QString &caption)
@@ -6527,8 +6551,18 @@ Folder *ApplicationWindow::projectFolder()
     return ((FolderListItem *)folders.topLevelItem(0))->folder();
 }
 
+void ApplicationWindow::applyTypedDescriptions()
+{
+    for (MyWidget *w : windowsList())
+        if (auto *t = qobject_cast<Table *>(w))
+            t->applyTypedDescription();
+}
+
 bool ApplicationWindow::saveProject()
 {
+    if (!d_auto_saving) // who is typing is not interrupted
+        applyTypedDescriptions();
+
     if (projectname == "untitled" || projectname.endsWith(".opj", Qt::CaseInsensitive)
         || projectname.endsWith(".ogm", Qt::CaseInsensitive)
         || projectname.endsWith(".ogw", Qt::CaseInsensitive)
@@ -9201,9 +9235,11 @@ void ApplicationWindow::modifiedProject(MyWidget *w)
 
 void ApplicationWindow::timerEvent(QTimerEvent *e)
 {
-    if (e->timerId() == savingTimerId)
+    if (e->timerId() == savingTimerId) {
+        d_auto_saving = true;
         saveProject();
-    else
+        d_auto_saving = false;
+    } else
         QWidget::timerEvent(e);
 }
 
@@ -9277,6 +9313,7 @@ void ApplicationWindow::closeEvent(QCloseEvent *ce)
         return;
     }
 #endif
+    applyTypedDescriptions();
     if (!saved) {
         QString s = tr("Save changes to project: <p><b> %1 </b> ?")
                            .arg(projectname == "untitled" ? tr("untitled") : projectname);

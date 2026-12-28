@@ -140,6 +140,10 @@ public:
     SciDAVis::PlotDesignation plotDesignation() const { return d_plot_designation; };
     //! Set the column plot designation
     void setPlotDesignation(SciDAVis::PlotDesignation pd);
+    //! Return the unit of the values
+    QString unit() const { return d_unit; }
+    //! Set the unit of the values
+    void setUnit(const QString &unit);
     //! Clear the whole column
     void clear();
     //! Return the data pointer
@@ -334,6 +338,8 @@ private:
     IntervalAttribute<QString> d_formulas;
     //! The plot designation
     SciDAVis::PlotDesignation d_plot_designation;
+    //! The unit of the values
+    QString d_unit;
     //! The owner column
     Column *d_owner;
     //@}

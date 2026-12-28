@@ -36,8 +36,8 @@
 #include <QRegularExpression>
 #include <QStyleOptionHeader>
 
-TableCommentsHeaderView::TableCommentsHeaderView(QWidget *parent)
-    : QHeaderView(Qt::Horizontal, parent)
+TableCommentsHeaderView::TableCommentsHeaderView(QWidget *parent, int role)
+    : QHeaderView(Qt::Horizontal, parent), d_role(role)
 {
 }
 
@@ -51,7 +51,7 @@ void TableCommentsHeaderView::setModel(QAbstractItemModel *model)
     Q_ASSERT(model->inherits("TableModel"));
     QAbstractItemModel *old_model = QHeaderView::model();
     TableCommentsHeaderModel *new_model =
-            new TableCommentsHeaderModel(static_cast<TableModel *>(model));
+            new TableCommentsHeaderModel(static_cast<TableModel *>(model), d_role);
     QHeaderView::setModel(new_model);
     QObject::disconnect(
             new_model, SIGNAL(columnsInserted(QModelIndex, int, int)), this,
@@ -67,45 +67,78 @@ TableDoubleHeaderView::TableDoubleHeaderView(QWidget *parent) : QHeaderView(Qt::
     d_slave = new TableCommentsHeaderView(this);
     d_slave->setDefaultAlignment(Qt::AlignLeft | Qt::AlignTop);
     d_slave->hide(); // painted directly by TableDoubleHeaderView::paintSection
+    d_units = new TableCommentsHeaderView(this, TableModel::UnitRole);
+    d_units->setDefaultAlignment(Qt::AlignLeft | Qt::AlignTop);
+    d_units->hide();
     d_show_comments = true;
+    // the only column with a unit may be removed
+    connect(this, &QHeaderView::sectionCountChanged, this, &TableDoubleHeaderView::refresh,
+            Qt::QueuedConnection);
 }
 
 TableDoubleHeaderView::~TableDoubleHeaderView()
 {
+    delete d_units;
     delete d_slave;
 }
 
 QSize TableDoubleHeaderView::sizeHint() const
 {
-    QSize master_size, slave_size;
-    master_size = QHeaderView::sizeHint();
-    slave_size = d_slave->sizeHint();
-    if (d_show_comments)
-        master_size.setHeight(master_size.height() + slave_size.height());
-    return master_size;
+    QSize size = QHeaderView::sizeHint();
+    size.setHeight(size.height() + unitsHeight() + commentsHeight());
+    return size;
 }
 
 void TableDoubleHeaderView::setModel(QAbstractItemModel *model)
 {
     Q_ASSERT(model->inherits("TableModel"));
     d_slave->setModel(model);
+    d_units->setModel(model);
     QHeaderView::setModel(model);
     connect(model, SIGNAL(headerDataChanged(Qt::Orientation, int, int)), this,
             SLOT(headerDataChanged(Qt::Orientation, int, int)));
 }
 
+// "name[X2]": the name, the role and its number
+static QRegularExpressionMatch splitRole(const QString &shown)
+{
+    static const QRegularExpression tagged(QStringLiteral("^(.*)\\[(X|Y|Z|xEr|yEr)(\\d*)\\]$"),
+                                           QRegularExpression::DotMatchesEverythingOption);
+    return tagged.match(shown);
+}
+
+static int roleWidth(QFont font, const QString &tag)
+{
+    font.setBold(true);
+    return QFontMetrics(font).horizontalAdvance(tag) + 8;
+}
+
+QRect TableDoubleHeaderView::roleRect(int logicalIndex) const
+{
+    if (!model() || logicalIndex < 0 || logicalIndex >= count())
+        return QRect();
+    const QRegularExpressionMatch m = splitRole(
+            model()->headerData(logicalIndex, Qt::Horizontal, Qt::DisplayRole).toString());
+    if (!m.hasMatch())
+        return QRect();
+    // the last pixels are the border that changes the width of the column
+    const int grip = style()->pixelMetric(QStyle::PM_HeaderGripMargin, nullptr, this);
+    const int width = roleWidth(font(), m.captured(2) + m.captured(3));
+    const int right = sectionViewportPosition(logicalIndex) + sectionSize(logicalIndex);
+    if (sectionSize(logicalIndex) < 2 * (width + grip))
+        return QRect(); // a narrow column: hardly any room is left for the click that selects it
+    const QRect line = lineRect(Line::Name);
+    return QRect(right - width - 2, line.top(), width + 2 - grip, line.height());
+}
+
 void TableDoubleHeaderView::paintSection(QPainter *painter, const QRect &rect,
                                          int logicalIndex) const
 {
-    QRect master_rect = rect;
-    if (d_show_comments)
-        master_rect = rect.adjusted(0, 0, 0, -d_slave->sizeHint().height());
+    const QRect master_rect = rect.adjusted(0, 0, 0, -unitsHeight() - commentsHeight());
     // "name[X]" is drawn as the name with a coloured tag for the role (X, Y, Z, error) on the right,
     // like the column header of Origin; the comment (long name) sits in the second line
-    static const QRegularExpression tagged(QStringLiteral("^(.*)\\[(X|Y|Z|xEr|yEr)(\\d*)\\]$"),
-                                           QRegularExpression::DotMatchesEverythingOption);
     const QString shown = model()->headerData(logicalIndex, Qt::Horizontal, Qt::DisplayRole).toString();
-    const QRegularExpressionMatch m = tagged.match(shown);
+    const QRegularExpressionMatch m = splitRole(shown);
     if (!m.hasMatch()) {
         QHeaderView::paintSection(painter, master_rect, logicalIndex);
     } else {
@@ -118,8 +151,7 @@ void TableDoubleHeaderView::paintSection(QPainter *painter, const QRect &rect,
 
         QFont f = painter->font();
         f.setBold(true);
-        const QFontMetrics fm(f);
-        const int tw = fm.horizontalAdvance(tag) + 8;
+        const int tw = roleWidth(f, tag);
 
         QStyleOptionHeader label = opt;
         if (master_rect.width() > tw + 8)
@@ -150,10 +182,14 @@ void TableDoubleHeaderView::paintSection(QPainter *painter, const QRect &rect,
                           Qt::AlignRight | Qt::AlignVCenter, tag);
         painter->restore();
     }
-    if (d_show_comments && rect.height() > QHeaderView::sizeHint().height()) {
-        QRect slave_rect = rect.adjusted(0, QHeaderView::sizeHint().height(), 0, 0);
-        d_slave->paintSection(painter, slave_rect, logicalIndex);
+    int top = rect.top() + QHeaderView::sizeHint().height();
+    if (const int height = unitsHeight(); height > 0 && top < rect.bottom()) {
+        d_units->paintSection(painter, QRect(rect.left(), top, rect.width(), height), logicalIndex);
+        top += height;
     }
+    if (d_show_comments && top < rect.bottom())
+        d_slave->paintSection(painter, QRect(QPoint(rect.left(), top), rect.bottomRight()),
+                              logicalIndex);
 }
 
 bool TableDoubleHeaderView::areCommentsShown() const
@@ -161,9 +197,49 @@ bool TableDoubleHeaderView::areCommentsShown() const
     return d_show_comments;
 }
 
-int TableDoubleHeaderView::nameHeight() const
+bool TableDoubleHeaderView::areUnitsShown() const
 {
-    return d_show_comments ? qMin(height(), QHeaderView::sizeHint().height()) : height();
+    if (!model())
+        return false;
+    for (int i = 0; i < model()->columnCount(); i++)
+        if (!model()->headerData(i, Qt::Horizontal, TableModel::UnitRole).toString().isEmpty())
+            return true;
+    return false;
+}
+
+int TableDoubleHeaderView::unitsHeight() const
+{
+    return areUnitsShown() ? d_units->sizeHint().height() : 0;
+}
+
+int TableDoubleHeaderView::commentsHeight() const
+{
+    return d_show_comments ? d_slave->sizeHint().height() : 0;
+}
+
+QRect TableDoubleHeaderView::lineRect(Line line) const
+{
+    const int units = unitsHeight();
+    const int below = units + commentsHeight();
+    const int name = below > 0 ? qMin(height(), QHeaderView::sizeHint().height()) : height();
+    switch (line) {
+    case Line::Unit:
+        return QRect(0, name, width(), units);
+    case Line::Comment:
+        return QRect(0, name + units, width(), d_show_comments ? height() - name - units : 0);
+    default:
+        return QRect(0, 0, width(), name);
+    }
+}
+
+TableDoubleHeaderView::Line TableDoubleHeaderView::lineAt(int y) const
+{
+    for (Line line : { Line::Unit, Line::Comment }) {
+        const QRect r = lineRect(line);
+        if (r.height() > 0 && y >= r.top() && y <= r.bottom())
+            return line;
+    }
+    return Line::Name;
 }
 
 QSize TableDoubleHeaderView::sectionSizeFromContents(int logicalIndex) const
@@ -174,6 +250,8 @@ QSize TableDoubleHeaderView::sectionSizeFromContents(int logicalIndex) const
     if (d_show_comments)
         size.setWidth(qMax(size.width(),
                            qMin(300, d_slave->sectionSizeFromContents(logicalIndex).width())));
+    if (areUnitsShown())
+        size.setWidth(qMax(size.width(), d_units->sectionSizeFromContents(logicalIndex).width()));
     return size;
 }
 
@@ -204,6 +282,7 @@ void TableDoubleHeaderView::sectionsInserted(const QModelIndex &parent, int logi
                                              int logicalLast)
 {
     d_slave->sectionsInserted(parent, logicalFirst, logicalLast);
+    d_units->sectionsInserted(parent, logicalFirst, logicalLast);
     QHeaderView::sectionsInserted(parent, logicalFirst, logicalLast);
     Q_ASSERT(d_slave->count() == QHeaderView::count());
 }

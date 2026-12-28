@@ -41,7 +41,8 @@ class TableCommentsHeaderModel : public QAbstractTableModel
 
 public:
     //! Constructor
-    explicit TableCommentsHeaderModel(TableModel *table_model, QObject *parent = 0);
+    explicit TableCommentsHeaderModel(TableModel *table_model, int role = TableModel::CommentRole,
+                                      QObject *parent = 0);
     //! Destructor
     virtual ~TableCommentsHeaderModel();
 
@@ -56,6 +57,8 @@ public:
 
 private:
     TableModel *d_table_model;
+    //! What is shown: TableModel::CommentRole or TableModel::UnitRole
+    int d_role;
 };
 
 #endif

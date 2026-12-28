@@ -1200,6 +1200,13 @@ QString Table::saveAsTemplate(const QString &geometryInfo)
     s += saveCommands();
     s += saveColumnTypes();
     s += saveComments();
+    if (d_future_table) { // the last line: older versions do not read it
+        QStringList units;
+        for (int i = 0; i < numCols(); i++)
+            units << column(i)->unit();
+        if (!units.join("").isEmpty())
+            s += "Units\t" + units.join("\t") + "\n";
+    }
     s += "</table>\n";
     return s;
 }
@@ -1244,6 +1251,13 @@ void Table::restore(const QStringList &list_in)
     temp_list = (*iterator++).split("\t");
     temp_list.removeFirst();
     setColComments(temp_list);
+
+    if (iterator != list_in.end() && (*iterator).startsWith("Units\t")) {
+        temp_list = (*iterator).split("\t");
+        temp_list.removeFirst();
+        for (int i = 0; i < qMin(numCols(), int(temp_list.size())); i++)
+            column(i)->setUnit(temp_list.at(i));
+    }
 }
 
 void Table::clear()

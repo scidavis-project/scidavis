@@ -5875,6 +5875,22 @@ The following special codes can be used:
 <context>
     <name>ControlTabs</name>
     <message>
+        <source>Role:</source>
+        <translation>Роль:</translation>
+    </message>
+    <message>
+        <source>What the column is in new graphs; graphs that are already there do not change</source>
+        <translation>Чим стовпець буде на нових графіках; уже побудовані графіки не змінюються</translation>
+    </message>
+    <message>
+        <source>Unit:</source>
+        <translation>Одиниця:</translation>
+    </message>
+    <message>
+        <source>Unit of the values, for example m/s; new graphs show it in the titles of the axes</source>
+        <translation>Одиниця вимірювання значень, наприклад м/с; нові графіки показують її в підписах осей</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="26"/>
         <source>Control Tabs</source>
         <translation>Вкладки керування</translation>
@@ -12769,6 +12785,10 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>QObject</name>
     <message>
+        <source>%1: set the unit</source>
+        <translation>%1: задати одиницю</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1700"/>
         <source>IPython session</source>
         <translation>Сесія IPython</translation>
@@ -15076,6 +15096,38 @@ floating point values
 </context>
 <context>
     <name>future::Table</name>
+    <message>
+        <source>X (independent variable)</source>
+        <translation>X (незалежна змінна)</translation>
+    </message>
+    <message>
+        <source>Y (dependent variable)</source>
+        <translation>Y (залежна змінна)</translation>
+    </message>
+    <message>
+        <source>Z</source>
+        <translation>Z</translation>
+    </message>
+    <message>
+        <source>X error</source>
+        <translation>Похибка X</translation>
+    </message>
+    <message>
+        <source>Y error</source>
+        <translation>Похибка Y</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>немає</translation>
+    </message>
+    <message>
+        <source>Role: %1</source>
+        <translation>Роль: %1</translation>
+    </message>
+    <message>
+        <source>A click on the letter changes it</source>
+        <translation>Клацніть на літері, щоб змінити</translation>
+    </message>
     <message>
         <source>Show/Hide Controls</source>
         <translation>Показати/сховати панель керування</translation>

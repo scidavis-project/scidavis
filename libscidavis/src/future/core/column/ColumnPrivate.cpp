@@ -755,6 +755,14 @@ void Column::Private::setPlotDesignation(SciDAVis::PlotDesignation pd)
     emit d_owner->plotDesignationChanged(d_owner);
 }
 
+void Column::Private::setUnit(const QString &unit)
+{
+    // a part of the description, like name and comment
+    emit d_owner->aspectDescriptionAboutToChange(d_owner);
+    d_unit = unit;
+    emit d_owner->aspectDescriptionChanged(d_owner);
+}
+
 void Column::Private::clear()
 {
     removeRows(0, rowCount());

@@ -123,6 +123,76 @@
         </widget>
        </item>
        <item>
+        <widget class="QWidget" name="unit_widget" native="true">
+         <layout class="QHBoxLayout">
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="unit_label">
+            <property name="text">
+             <string>Unit:</string>
+            </property>
+            <property name="textFormat">
+             <enum>Qt::PlainText</enum>
+            </property>
+            <property name="buddy">
+             <cstring>unit_edit</cstring>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="unit_edit">
+            <property name="toolTip">
+             <string>Unit of the values, for example m/s; new graphs show it in the titles of the axes</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QWidget" name="role_widget" native="true">
+         <layout class="QHBoxLayout" stretch="0,1">
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="role_label">
+            <property name="text">
+             <string>Role:</string>
+            </property>
+            <property name="textFormat">
+             <enum>Qt::PlainText</enum>
+            </property>
+            <property name="buddy">
+             <cstring>role_box</cstring>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QComboBox" name="role_box">
+            <property name="toolTip">
+             <string>What the column is in new graphs; graphs that are already there do not change</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
         <widget class="QLabel" name="comment_label">
          <property name="text">
           <string>Comment:</string>

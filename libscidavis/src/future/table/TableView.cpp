@@ -44,6 +44,7 @@
 #include "core/datatypes/Double2DateTimeFilter.h"
 
 #include <QAbstractItemView>
+#include <QApplication>
 #include <QLineEdit>
 #include <QScrollBar>
 #include <functional>
@@ -75,6 +76,13 @@ class HeaderEdit : public QLineEdit
 public:
     HeaderEdit(const QString &text, QWidget *parent) : QLineEdit(text, parent) { }
     std::function<void(bool keep)> finish;
+    void end(bool keep)
+    {
+        if (d_ended) // hiding takes the focus away once more
+            return;
+        d_ended = true;
+        finish(keep);
+    }
 
 protected:
     bool event(QEvent *e) override
@@ -106,13 +114,6 @@ private:
     static bool isEnd(int key)
     {
         return key == Qt::Key_Escape || key == Qt::Key_Return || key == Qt::Key_Enter;
-    }
-    void end(bool keep)
-    {
-        if (d_ended) // hiding takes the focus away once more
-            return;
-        d_ended = true;
-        finish(keep);
     }
     bool d_ended = false;
 };
@@ -259,6 +260,7 @@ void TableView::init()
     connect(sel_model, SIGNAL(selectionChanged(const QItemSelection &, const QItemSelection &)),
             this, SLOT(selectionChanged(const QItemSelection &, const QItemSelection &)));
     connect(ui.button_set_description, SIGNAL(pressed()), this, SLOT(applyDescription()));
+    connect(ui.role_box, &QComboBox::activated, this, [this]() { d_role_chosen = true; });
     connect(ui.button_set_type, SIGNAL(pressed()), this, SLOT(applyType()));
 }
 
@@ -317,6 +319,13 @@ void TableView::retranslateStrings()
 {
     d_hide_button->setToolTip(tr("Show/hide control tabs"));
     ui.retranslateUi(d_control_tabs);
+
+    const int role = ui.role_box->currentIndex();
+    ui.role_box->clear();
+    for (auto pd : { SciDAVis::X, SciDAVis::Y, SciDAVis::Z, SciDAVis::xErr, SciDAVis::yErr,
+                     SciDAVis::noDesignation })
+        ui.role_box->addItem(future::Table::roleText(pd), int(pd));
+    ui.role_box->setCurrentIndex(role);
 
     // prevent losing current selection on retranslate
     auto index = ui.type_box->currentIndex();
@@ -405,27 +414,32 @@ void TableView::handleHorizontalSectionMoved(int, int from, int to)
 
 void TableView::handleHorizontalHeaderDoubleClicked(int index)
 {
-    editInHeader(index, areCommentsShown() && d_header_click_y >= d_horizontal_header->nameHeight());
+    editInHeader(index, int(d_horizontal_header->lineAt(d_header_click_y)));
 }
 
-void TableView::editInHeader(int col, bool comment)
+void TableView::editInHeader(int col, int line_number)
 {
     if (!d_table || col < 0 || col >= d_table->columnCount())
         return;
+    using Line = TableDoubleHeaderView::Line;
+    const Line line = Line(line_number);
     const QPointer<Column> column = d_table->column(col);
-    if (comment && column->comment().contains('\n')) { // does not fit into one line
+    if (line == Line::Comment && column->comment().contains('\n')) { // does not fit into one line
         setColumnForControlTabs(col);
         showControlDescriptionTab();
         return;
     }
 
-    auto *edit = new HeaderEdit(comment ? column->comment() : column->name(),
+    auto *edit = new HeaderEdit(line == Line::Comment ? column->comment()
+                                        : line == Line::Unit ? column->unit()
+                                                             : column->name(),
                                 d_horizontal_header->viewport());
+    d_header_edit = edit;
     edit->setObjectName("headerEdit");
     edit->setFrame(false);
     edit->setFont(d_horizontal_header->font());
     const QPointer<TableView> self = this; // the focus is also lost while the window is deleted
-    edit->finish = [self, edit, column, comment](bool keep) {
+    edit->finish = [self, edit, column, line](bool keep) {
         const QString text = edit->text();
         const bool had_focus = edit->hasFocus();
         edit->hide();
@@ -434,19 +448,20 @@ void TableView::editInHeader(int col, bool comment)
             return;
         if (had_focus)
             self->d_view_widget->setFocus();
-        if (keep && column && self->d_table && self->d_table->columnIndex(column) >= 0)
-            self->describeColumn(column, comment ? column->name() : text,
-                                 comment ? text : column->comment());
+        if (keep && column && self->d_table && self->d_table->columnIndex(column) >= 0) {
+            Description d = descriptionOf(column);
+            (line == Line::Name ? d.name : line == Line::Unit ? d.unit : d.comment) = text;
+            self->describeColumn(column, d);
+        }
     };
     // the field follows its column when the table is scrolled or a column gets another width
-    auto place = [this, edit, column, comment]() {
+    auto place = [this, edit, column, line]() {
         const int c = column && d_table ? d_table->columnIndex(column) : -1;
         if (c < 0)
             return;
-        const int top = comment ? d_horizontal_header->nameHeight() : 0;
-        const int bottom = comment ? d_horizontal_header->height() : d_horizontal_header->nameHeight();
-        edit->setGeometry(d_horizontal_header->sectionViewportPosition(c), top,
-                          qMax(60, d_horizontal_header->sectionSize(c)), bottom - top);
+        const QRect r = d_horizontal_header->lineRect(line);
+        edit->setGeometry(d_horizontal_header->sectionViewportPosition(c), r.top(),
+                          qMax(60, d_horizontal_header->sectionSize(c)), r.height());
     };
     connect(d_horizontal_header, &QHeaderView::sectionResized, edit, place);
     connect(d_horizontal_header, &QHeaderView::geometriesChanged, edit, place, Qt::QueuedConnection);
@@ -516,6 +531,9 @@ void TableView::setColumnForControlTabs(int col)
 
         d_tabs_column = col_ptr;
         ui.name_edit->setText(col_ptr->name());
+        ui.unit_edit->setText(col_ptr->unit());
+        ui.role_box->setCurrentIndex(ui.role_box->findData(int(col_ptr->plotDesignation())));
+        d_role_chosen = false;
         ui.comment_box->document()->setPlainText(col_ptr->comment());
         ui.comment_box->document()->setModified(false);
         ui.type_box->setCurrentIndex(ui.type_box->findData((int)col_ptr->columnMode()));
@@ -788,45 +806,68 @@ void TableView::applyDescription()
     QItemSelectionModel *sel_model = d_view_widget->selectionModel();
     int index = sel_model->currentIndex().column();
     if (d_table && index >= 0) {
-        const QString name = ui.name_edit->text();
-        const QString comment = ui.comment_box->document()->toPlainText();
-        ui.name_edit->setModified(false);
-        ui.comment_box->document()->setModified(false);
-        describeColumn(d_table->column(index), name, comment);
+        describeColumn(d_table->column(index), takeDescription());
     }
 }
 
-void TableView::describeColumn(Column *col, const QString &new_name, const QString &comment)
+TableView::Description TableView::descriptionOf(const Column *col)
 {
-    const QString name = new_name.trimmed().isEmpty() ? col->name() : new_name;
-    if (name == col->name() && comment == col->comment())
+    return { col->name(), col->unit(), col->comment(), col->plotDesignation() };
+}
+
+TableView::Description TableView::takeDescription()
+{
+    ui.name_edit->setModified(false);
+    ui.unit_edit->setModified(false);
+    ui.comment_box->document()->setModified(false);
+    d_role_chosen = false;
+    return { ui.name_edit->text(), ui.unit_edit->text(),
+             ui.comment_box->document()->toPlainText(),
+             SciDAVis::PlotDesignation(ui.role_box->currentData().toInt()) };
+}
+
+void TableView::describeColumn(Column *col, Description d)
+{
+    d.unit = d.unit.simplified();
+    if (d.name.trimmed().isEmpty())
+        d.name = col->name();
+    const Description old = descriptionOf(col);
+    if (d.name == old.name && d.unit == old.unit && d.comment == old.comment && d.role == old.role)
         return;
-    const bool first_comment = col->comment().isEmpty() && !comment.isEmpty();
     d_table->beginMacro(tr("%1: change the description of a column").arg(d_table->name()));
-    col->setName(name);
-    col->setComment(comment);
+    col->setName(d.name);
+    col->setUnit(d.unit);
+    col->setPlotDesignation(d.role);
+    col->setComment(d.comment);
     d_table->endMacro();
     // with the comment line hidden a new comment seemed to be lost; who hides the line again
     // keeps it hidden while the comment is only edited
-    if (first_comment && !areCommentsShown())
+    if (old.comment.isEmpty() && !d.comment.isEmpty() && !areCommentsShown())
         showComments(true);
 }
 
-void TableView::keepTypedDescription()
+void TableView::keepTypedDescription(bool now)
 {
     if (!d_tabs_column
-        || !(ui.name_edit->isModified() || ui.comment_box->document()->isModified()))
+        || !(ui.name_edit->isModified() || ui.unit_edit->isModified() || d_role_chosen
+             || ui.comment_box->document()->isModified()))
         return;
     const QPointer<Column> column = d_tabs_column;
-    const QString name = ui.name_edit->text();
-    const QString comment = ui.comment_box->document()->toPlainText();
-    ui.name_edit->setModified(false);
-    ui.comment_box->document()->setModified(false);
-    // later: the current column also changes in the middle of removing or inserting columns
-    QTimer::singleShot(0, this, [this, column, name, comment]() {
+    auto apply = [this, column, d = takeDescription()]() {
         if (column && d_table && d_table->columnIndex(column) >= 0)
-            describeColumn(column, name, comment);
-    });
+            describeColumn(column, d);
+    };
+    if (now)
+        apply();
+    else // the current column also changes in the middle of removing or inserting columns
+        QTimer::singleShot(0, this, apply);
+}
+
+void TableView::applyTypedDescription()
+{
+    if (d_header_edit)
+        static_cast<HeaderEdit *>(d_header_edit.data())->end(true);
+    keepTypedDescription(true);
 }
 
 void TableView::applyType()
@@ -1109,8 +1150,34 @@ bool TableView::eventFilter(QObject *watched, QEvent *event)
     // As in Origin and Excel: a plain click or drag on a column header selects columns; a column is
     // moved only by dragging its header with Alt held down.
     if (watched == d_horizontal_header->viewport() && event->type() == QEvent::MouseButtonPress) {
-        const bool alt = static_cast<QMouseEvent *>(event)->modifiers() & Qt::AltModifier;
+        auto *press = static_cast<QMouseEvent *>(event);
+        const bool alt = press->modifiers() & Qt::AltModifier;
         d_horizontal_header->setSectionsMovable(alt);
+        // a click on the letter of the role opens the menu of the roles when the button is released
+        d_role_pressed = -1;
+        d_role_press_pos = press->position().toPoint();
+        const int col = d_horizontal_header->logicalIndexAt(d_role_press_pos);
+        if (press->button() == Qt::LeftButton && press->modifiers() == Qt::NoModifier
+            && d_horizontal_header->roleRect(col).contains(d_role_press_pos)) {
+            d_role_pressed = col;
+            return isColumnSelected(col, true); // several selected columns stay selected
+        }
+        return false;
+    }
+    if (watched == d_horizontal_header->viewport() && event->type() == QEvent::MouseButtonRelease
+        && d_role_pressed >= 0) {
+        const int col = d_role_pressed;
+        d_role_pressed = -1;
+        const QPoint pos = static_cast<QMouseEvent *>(event)->position().toPoint();
+        if (d_horizontal_header->logicalIndexAt(pos) == col // not the end of a selection by dragging
+            && (pos - d_role_press_pos).manhattanLength() < QApplication::startDragDistance())
+            QTimer::singleShot(0, this, [this, col]() { // the header has to see the release first
+                if (!d_table || col >= d_table->columnCount())
+                    return;
+                const QRect r = d_horizontal_header->roleRect(col);
+                d_table->showRoleMenu(d_horizontal_header->viewport()->mapToGlobal(r.bottomLeft()),
+                                      col);
+            });
         return false;
     }
 

@@ -5885,6 +5885,22 @@ The following special codes can be used:
 <context>
     <name>ControlTabs</name>
     <message>
+        <source>Role:</source>
+        <translation>Роль:</translation>
+    </message>
+    <message>
+        <source>What the column is in new graphs; graphs that are already there do not change</source>
+        <translation>Чем столбец будет на новых графиках; уже построенные графики не меняются</translation>
+    </message>
+    <message>
+        <source>Unit:</source>
+        <translation>Единица:</translation>
+    </message>
+    <message>
+        <source>Unit of the values, for example m/s; new graphs show it in the titles of the axes</source>
+        <translation>Единица измерения значений, например м/с; новые графики показывают её в подписях осей</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/future/table/controltabs.ui" line="26"/>
         <source>Control Tabs</source>
         <translation>Вкладки управления</translation>
@@ -12779,6 +12795,10 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>QObject</name>
     <message>
+        <source>%1: set the unit</source>
+        <translation>%1: задать единицу</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1700"/>
         <source>IPython session</source>
         <translation>Сессия IPython</translation>
@@ -15086,6 +15106,38 @@ floating point values
 </context>
 <context>
     <name>future::Table</name>
+    <message>
+        <source>X (independent variable)</source>
+        <translation>X (независимая переменная)</translation>
+    </message>
+    <message>
+        <source>Y (dependent variable)</source>
+        <translation>Y (зависимая переменная)</translation>
+    </message>
+    <message>
+        <source>Z</source>
+        <translation>Z</translation>
+    </message>
+    <message>
+        <source>X error</source>
+        <translation>Погрешность X</translation>
+    </message>
+    <message>
+        <source>Y error</source>
+        <translation>Погрешность Y</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>нет</translation>
+    </message>
+    <message>
+        <source>Role: %1</source>
+        <translation>Роль: %1</translation>
+    </message>
+    <message>
+        <source>A click on the letter changes it</source>
+        <translation>Щёлкните по букве, чтобы изменить</translation>
+    </message>
     <message>
         <source>Show/Hide Controls</source>
         <translation>Показать/скрыть панель управления</translation>

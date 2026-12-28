@@ -30,8 +30,9 @@
 
 #include "TableCommentsHeaderModel.h"
 
-TableCommentsHeaderModel::TableCommentsHeaderModel(TableModel *table_model, QObject *parent)
-    : QAbstractTableModel(parent), d_table_model(table_model)
+TableCommentsHeaderModel::TableCommentsHeaderModel(TableModel *table_model, int role,
+                                                   QObject *parent)
+    : QAbstractTableModel(parent), d_table_model(table_model), d_role(role)
 {
     connect(d_table_model, SIGNAL(headerDataChanged(Qt::Orientation, int, int)), this,
             SIGNAL(headerDataChanged(Qt::Orientation, int, int)));
@@ -71,7 +72,7 @@ QVariant TableCommentsHeaderModel::headerData(int section, Qt::Orientation orien
         || section >= columnCount())
         return QVariant();
 
-    return QVariant(d_table_model->headerData(section, Qt::Horizontal, TableModel::CommentRole));
+    return QVariant(d_table_model->headerData(section, Qt::Horizontal, d_role));
 }
 
 int TableCommentsHeaderModel::rowCount(const QModelIndex &parent) const

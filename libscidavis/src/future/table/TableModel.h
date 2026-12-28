@@ -67,6 +67,7 @@ public:
         MaskingRole = Qt::UserRole, //!< bool determining whether the cell is masked
         FormulaRole = Qt::UserRole + 1, //!< the cells formula
         CommentRole = Qt::UserRole + 2, //!< the column comment (for headerData())
+        UnitRole = Qt::UserRole + 3, //!< the unit of the column (for headerData())
     };
 
     //! \name Overloaded functions from QAbstractItemModel

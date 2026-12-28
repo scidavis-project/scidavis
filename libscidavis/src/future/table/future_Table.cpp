@@ -1572,6 +1572,42 @@ void Table::showTableViewContextMenu(const QPoint &pos)
     context_menu.exec(pos);
 }
 
+QString Table::roleText(SciDAVis::PlotDesignation pd)
+{
+    switch (pd) {
+    case SciDAVis::X:
+        return tr("X (independent variable)");
+    case SciDAVis::Y:
+        return tr("Y (dependent variable)");
+    case SciDAVis::Z:
+        return tr("Z");
+    case SciDAVis::xErr:
+        return tr("X error");
+    case SciDAVis::yErr:
+        return tr("Y error");
+    default:
+        return tr("none");
+    }
+}
+
+void Table::showRoleMenu(const QPoint &pos, int col)
+{
+    if (!d_view || col < 0 || col >= columnCount())
+        return;
+    const QList<QPair<SciDAVis::PlotDesignation, QAction *>> roles {
+        { SciDAVis::X, action_set_as_x },       { SciDAVis::Y, action_set_as_y },
+        { SciDAVis::Z, action_set_as_z },       { SciDAVis::xErr, action_set_as_xerr },
+        { SciDAVis::yErr, action_set_as_yerr }, { SciDAVis::noDesignation, action_set_as_none }
+    };
+    QMenu menu;
+    for (const auto &role : roles) {
+        menu.addAction(role.second);
+        if (role.first == column(col)->plotDesignation())
+            menu.setDefaultAction(role.second); // in bold
+    }
+    menu.exec(pos);
+}
+
 void Table::showTableViewColumnContextMenu(const QPoint &pos)
 {
     if (!d_view)
@@ -1940,6 +1976,8 @@ void Table::copy(Table *other)
         Column *new_col = new Column(src_col->name(), src_col->columnMode());
         new_col->copy(src_col);
         new_col->setPlotDesignation(src_col->plotDesignation());
+        new_col->setComment(src_col->comment());
+        new_col->setUnit(src_col->unit());
         QList<Interval<int>> masks = src_col->maskedIntervals();
         foreach (Interval<int> iv, masks)
             new_col->setMasked(iv);
@@ -2729,19 +2767,14 @@ QVariant Table::Private::headerData(int section, Qt::Orientation orientation, in
             return d_horizontal_header_data.at(section);
         case Qt::ToolTipRole: {
             Column *c = d_columns.at(section);
-            QString role;
-            switch (c->plotDesignation()) {
-            case SciDAVis::X: role = Table::tr("X (independent variable)"); break;
-            case SciDAVis::Y: role = Table::tr("Y (dependent variable)"); break;
-            case SciDAVis::Z: role = Table::tr("Z"); break;
-            case SciDAVis::xErr: role = Table::tr("X error"); break;
-            case SciDAVis::yErr: role = Table::tr("Y error"); break;
-            default: role = Table::tr("none"); break;
-            }
             QString tip = "<b>" + c->name().toHtmlEscaped() + "</b>";
+            if (!c->unit().isEmpty())
+                tip += " (" + c->unit().toHtmlEscaped() + ")";
             if (!c->comment().isEmpty())
                 tip += " - " + c->comment().toHtmlEscaped();
-            tip += "<br>" + Table::tr("Role: %1").arg(role);
+            tip += "<br>" + Table::tr("Role: %1").arg(Table::roleText(c->plotDesignation()));
+            if (c->plotDesignation() != SciDAVis::noDesignation)
+                tip += "<br>" + Table::tr("A click on the letter changes it");
             return tip;
         }
         case Qt::DecorationRole:
@@ -2752,6 +2785,8 @@ QVariant Table::Private::headerData(int section, Qt::Orientation orientation, in
             return d_columns.at(section)->icon();
         case TableModel::CommentRole:
             return d_columns.at(section)->comment();
+        case TableModel::UnitRole:
+            return d_columns.at(section)->unit();
         }
         break;
     case Qt::Vertical:

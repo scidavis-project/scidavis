@@ -153,6 +153,10 @@ public:
     SciDAVis::PlotDesignation plotDesignation() const override;
     //! Set the column plot designation
     void setPlotDesignation(SciDAVis::PlotDesignation pd);
+    //! Return the unit of the values, e.g. "m/s"; empty if none was given
+    QString unit() const;
+    //! Set the unit of the values
+    void setUnit(const QString &unit);
     //! Clear the whole column
     void clear() override;
     //! This must be called before the column is replaced by another

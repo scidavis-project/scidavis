@@ -1063,6 +1063,10 @@ public:
     bool d_show_current_folder;
     bool d_scale_plots_on_print, d_print_cropmarks;
     bool d_show_table_comments;
+    //! The project is being saved by the timer
+    bool d_auto_saving = false;
+    //! Names, units and comments of columns that are typed but not applied go into the project
+    void applyTypedDescriptions();
     bool d_extended_plot_dialog;
     bool d_extended_import_ASCII_dialog;
     bool d_extended_export_dialog;

@@ -1,6 +1,10 @@
 # SciDAVis changelog (main changes)
 
 === Unreleased ===
+- The role of a column (X, Y, Z, errors) can be chosen on the Description page, and with a click on its letter in the header of the table, for all selected columns at once.
+- Columns of a table have a unit (Description page, or `column.setUnit("m/s")` in Python). It has its own line in the header, between the name and the comment, as soon as one column has a unit, and new graphs show it in the titles of the axes: "speed (m/s)". Older versions open such projects and leave the units out.
+- A name, unit or comment that is typed but not yet applied goes into the project when it is saved.
+- Fixes: a copy of a table lost the comments of its columns.
 - A double click on the name or the comment of a column in the header of a table edits it there (Enter keeps, Esc drops the text); a comment of several lines opens the Description page.
 - A name or a comment typed on the Description page is no longer lost when another column is chosen without "Apply".
 - Showing or hiding the comments in the menu of a table is remembered for new tables and the next start.

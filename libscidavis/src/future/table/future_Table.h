@@ -225,6 +225,8 @@ public:
     //! Return the text displayed in the given cell
     QString text(int row, int col);
     void setSelectionAs(SciDAVis::PlotDesignation pd);
+    //! The role of a column in words
+    static QString roleText(SciDAVis::PlotDesignation pd);
     using AbstractPart::copy;
     void copy(Table *other);
 
@@ -325,6 +327,8 @@ public slots:
      * \param pos global position of the event
      */
     void showTableViewColumnContextMenu(const QPoint &pos);
+    //! The roles for the selected columns; the one of column 'col' is marked
+    void showRoleMenu(const QPoint &pos, int col);
     //! Show a context menu for the selected rows
     /**
      * \param pos global position of the event

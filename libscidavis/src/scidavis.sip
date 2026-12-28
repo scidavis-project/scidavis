@@ -220,6 +220,8 @@ class Column: AbstractAspect
 		int pd = sipCpp->plotDesignation();
 		sipRes = PYUNICODE_FromString(SciDAVis::enumValueToString(pd, "PlotDesignation").toUtf8().constData());
 %End
+		QString unit() const;
+		void setUnit(const QString &unit);
 		void setPlotDesignation(QString pd);
 %MethodCode
 		int mode_code = SciDAVis::enumStringToValue(*a0, "PlotDesignation");
