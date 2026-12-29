@@ -283,6 +283,8 @@ public slots:
     QStringList colComments();
     void setColComments(const QStringList &lst);
     bool commentsEnabled();
+    void showSparklines(bool on = true);
+    bool areSparklinesShown() const;
 
     QString saveAsTemplate(const QString &geometryInfo);
     void restore(const QStringList &lst);

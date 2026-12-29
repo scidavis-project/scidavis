@@ -1258,6 +1258,7 @@ bool Table::fillProjectMenu(QMenu *menu)
 
     connect(menu, SIGNAL(aboutToShow()), this, SLOT(adjustActionNames()));
     menu->addAction(action_toggle_comments);
+    menu->addAction(action_toggle_sparklines);
     menu->addAction(action_toggle_tabbar);
     menu->addAction(action_formula_mode);
     menu->addAction(action_edit_description);
@@ -1371,6 +1372,9 @@ void Table::createActions()
                                          this); // show/hide column comments
     actionManager()->addAction(action_toggle_comments, "toggle_comments");
     delete icon_temp;
+
+    action_toggle_sparklines = new QAction(tr("Show/Hide Sparklines"), this);
+    actionManager()->addAction(action_toggle_sparklines, "toggle_sparklines");
 
     icon_temp = new QIcon(themeIcon("table_options", ":/32x32/table_options.png"));
     action_toggle_tabbar =
@@ -1591,6 +1595,7 @@ QList<QAction *> Table::commands() const
 void Table::addActionsToView()
 {
     connect(action_toggle_comments, SIGNAL(triggered()), d_view, SLOT(toggleComments()));
+    connect(action_toggle_sparklines, SIGNAL(triggered()), d_view, SLOT(toggleSparklines()));
     connect(action_toggle_tabbar, SIGNAL(triggered()), d_view, SLOT(toggleControlTabBar()));
     connect(action_formula_mode, SIGNAL(toggled(bool)), d_view, SLOT(activateFormulaMode(bool)));
 
@@ -1606,6 +1611,7 @@ void Table::addActionsToView()
     d_view->addAction(action_fill_row_numbers);
     d_view->addAction(action_fill_random);
     d_view->addAction(action_toggle_comments);
+    d_view->addAction(action_toggle_sparklines);
     d_view->addAction(action_toggle_tabbar);
     d_view->addAction(action_formula_mode);
     d_view->addAction(action_select_all);
@@ -2001,6 +2007,7 @@ QMenu *Table::createColumnMenu(QMenu *append_to)
     menu->addAction(action_type_format);
     connect(menu, SIGNAL(aboutToShow()), this, SLOT(adjustActionNames()));
     menu->addAction(action_toggle_comments);
+    menu->addAction(action_toggle_sparklines);
     menu->addSeparator();
 
     menu->addAction(action_statistics_columns);
@@ -2016,6 +2023,7 @@ QMenu *Table::createTableMenu(QMenu *append_to)
 
     connect(menu, SIGNAL(aboutToShow()), this, SLOT(adjustActionNames()));
     menu->addAction(action_toggle_comments);
+    menu->addAction(action_toggle_sparklines);
     menu->addAction(action_toggle_tabbar);
     menu->addAction(action_formula_mode);
     menu->addSeparator();
@@ -2613,6 +2621,12 @@ void Table::adjustActionNames()
     else
         action_name = tr("Show Comments");
     action_toggle_comments->setText(action_name);
+
+    if (d_view->areSparklinesShown())
+        action_name = tr("Hide Sparklines");
+    else
+        action_name = tr("Show Sparklines");
+    action_toggle_sparklines->setText(action_name);
 
     if (d_view->isControlTabBarVisible())
         action_name = tr("Hide Controls");

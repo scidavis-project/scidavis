@@ -16553,4 +16553,319 @@ floating point values
         <translation>Выключено: строки, исключённые целиком, проверяются заново. Отдельные исключённые ячейки остаются исключёнными в любом случае.</translation>
     </message>
 </context>
+<context>
+    <name>ApplicationWindow</name>
+    <message>
+        <source>Reference Lines &amp;&amp; Regions...</source>
+        <translation>Опорные линии и области...</translation>
+    </message>
+    <message>
+        <source>Add horizontal/vertical reference lines and shaded bands</source>
+        <translation>Добавить горизонтальные/вертикальные опорные линии и закрашенные полосы</translation>
+    </message>
+    <message>
+        <source>Link Axes Scales...</source>
+        <translation>Связать шкалы осей...</translation>
+    </message>
+    <message>
+        <source>Synchronize axis scales between layers</source>
+        <translation>Синхронизировать шкалы осей между слоями</translation>
+    </message>
+    <message>
+        <source>Color-Mapped Scatter</source>
+        <translation>Точки с цветовой шкалой</translation>
+    </message>
+    <message>
+        <source>Scatter plot colored by a third column with a color bar</source>
+        <translation>Точечный график с цветом по третьему столбцу и цветовой шкалой</translation>
+    </message>
+    <message>
+        <source>Bubble Plot</source>
+        <translation>Пузырьковый график</translation>
+    </message>
+    <message>
+        <source>Scatter plot with point sizes (and optional color) from table columns</source>
+        <translation>Точечный график с размером точек (и цветом) из столбцов таблицы</translation>
+    </message>
+    <message>
+        <source>Please use a table with at least 3 columns (X, Y, Color).</source>
+        <translation>Нужна таблица не менее чем с 3 столбцами (X, Y, цвет).</translation>
+    </message>
+    <message>
+        <source>Please use a table with at least 3 columns (X, Y, Size [and optional Color]).</source>
+        <translation>Нужна таблица не менее чем с 3 столбцами (X, Y, размер [и цвет]).</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Уменьшить масштаб</translation>
+    </message>
+    <message>
+        <source>Auto scale</source>
+        <translation>Автомасштаб</translation>
+    </message>
+</context>
+<context>
+    <name>future::Table</name>
+    <message>
+        <source>Show/Hide Sparklines</source>
+        <translation>Показать/скрыть спарклайны</translation>
+    </message>
+    <message>
+        <source>Show Sparklines</source>
+        <translation>Показать спарклайны</translation>
+    </message>
+    <message>
+        <source>Hide Sparklines</source>
+        <translation>Скрыть спарклайны</translation>
+    </message>
+</context>
+<context>
+    <name>PlotDialog</name>
+    <message>
+        <source>Color &amp; Size Mapping (Scatter / Bubble)</source>
+        <translation>Цвет и размер точек (Scatter / Bubble)</translation>
+    </message>
+    <message>
+        <source>Color column</source>
+        <translation>Столбец цвета</translation>
+    </message>
+    <message>
+        <source>Palette</source>
+        <translation>Палитра</translation>
+    </message>
+    <message>
+        <source>Show color bar</source>
+        <translation>Показать цветовую шкалу</translation>
+    </message>
+    <message>
+        <source>Size column</source>
+        <translation>Столбец размера</translation>
+    </message>
+    <message>
+        <source>Size range (px)</source>
+        <translation>Диапазон размера (пикс.)</translation>
+    </message>
+    <message>
+        <source>Edit plot details</source>
+        <translation>Изменение параметров графика</translation>
+    </message>
+</context>
+<context>
+    <name>ReferenceDialog</name>
+    <message>
+        <source>Reference Lines &amp; Shaded Regions</source>
+        <translation>Опорные линии и закрашенные области</translation>
+    </message>
+    <message>
+        <source>Items on this layer:</source>
+        <translation>Элементы на этом слое:</translation>
+    </message>
+    <message>
+        <source>Curve Mean</source>
+        <translation>Среднее кривой</translation>
+    </message>
+    <message>
+        <source>Mean ± SD</source>
+        <translation>Среднее ± SD</translation>
+    </message>
+    <message>
+        <source>Horizontal line (y = const)</source>
+        <translation>Горизонтальная линия (y = const)</translation>
+    </message>
+    <message>
+        <source>Vertical line (x = const)</source>
+        <translation>Вертикальная линия (x = const)</translation>
+    </message>
+    <message>
+        <source>Horizontal shaded band</source>
+        <translation>Горизонтальная закрашенная полоса</translation>
+    </message>
+    <message>
+        <source>Vertical shaded band</source>
+        <translation>Вертикальная закрашенная полоса</translation>
+    </message>
+    <message>
+        <source>Type:</source>
+        <translation>Тип:</translation>
+    </message>
+    <message>
+        <source>Axis:</source>
+        <translation>Ось:</translation>
+    </message>
+    <message>
+        <source>Value:</source>
+        <translation>Значение:</translation>
+    </message>
+    <message>
+        <source>From:</source>
+        <translation>От:</translation>
+    </message>
+    <message>
+        <source>To:</source>
+        <translation>До:</translation>
+    </message>
+    <message>
+        <source>Color:</source>
+        <translation>Цвет:</translation>
+    </message>
+    <message>
+        <source>Line style:</source>
+        <translation>Стиль линии:</translation>
+    </message>
+    <message>
+        <source>Line width:</source>
+        <translation>Толщина линии:</translation>
+    </message>
+    <message>
+        <source>Opacity:</source>
+        <translation>Непрозрачность:</translation>
+    </message>
+    <message>
+        <source>Label:</source>
+        <translation>Подпись:</translation>
+    </message>
+    <message>
+        <source>Optional label</source>
+        <translation>Необязательная подпись</translation>
+    </message>
+    <message>
+        <source>&amp;Add</source>
+        <translation>&amp;Добавить</translation>
+    </message>
+    <message>
+        <source>&amp;Update</source>
+        <translation>&amp;Обновить</translation>
+    </message>
+    <message>
+        <source>&amp;Remove</source>
+        <translation>&amp;Удалить</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Left (Y)</source>
+        <translation>Левая (Y)</translation>
+    </message>
+    <message>
+        <source>Right (Y2)</source>
+        <translation>Правая (Y2)</translation>
+    </message>
+    <message>
+        <source>Bottom (X)</source>
+        <translation>Нижняя (X)</translation>
+    </message>
+    <message>
+        <source>Top (X2)</source>
+        <translation>Верхняя (X2)</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Сплошная</translation>
+    </message>
+    <message>
+        <source>Dash</source>
+        <translation>Штриховая</translation>
+    </message>
+    <message>
+        <source>Dot</source>
+        <translation>Пунктирная</translation>
+    </message>
+    <message>
+        <source>Dash-Dot</source>
+        <translation>Штрихпунктирная</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>Invalid value</source>
+        <translation>Неверное значение</translation>
+    </message>
+    <message>
+        <source>Please enter a valid number for the position.</source>
+        <translation>Введите корректное число для положения.</translation>
+    </message>
+    <message>
+        <source>Please enter a valid number for the second boundary.</source>
+        <translation>Введите корректное число для второй границы.</translation>
+    </message>
+    <message>
+        <source>Add reference item</source>
+        <translation>Добавить опорный элемент</translation>
+    </message>
+    <message>
+        <source>Edit reference item</source>
+        <translation>Изменить опорный элемент</translation>
+    </message>
+    <message>
+        <source>Remove reference item</source>
+        <translation>Удалить опорный элемент</translation>
+    </message>
+</context>
+<context>
+    <name>LinkAxesDialog</name>
+    <message>
+        <source>Link Axes Scales</source>
+        <translation>Связать шкалы осей</translation>
+    </message>
+    <message>
+        <source>None (unlinked)</source>
+        <translation>Нет (не связано)</translation>
+    </message>
+    <message>
+        <source>Layer %1</source>
+        <translation>Слой %1</translation>
+    </message>
+    <message>
+        <source>Link to layer:</source>
+        <translation>Связать со слоем:</translation>
+    </message>
+    <message>
+        <source>X Axis</source>
+        <translation>Ось X</translation>
+    </message>
+    <message>
+        <source>Y Axis</source>
+        <translation>Ось Y</translation>
+    </message>
+    <message>
+        <source>Link X axis scale</source>
+        <translation>Связать шкалу оси X</translation>
+    </message>
+    <message>
+        <source>Link Y axis scale</source>
+        <translation>Связать шкалу оси Y</translation>
+    </message>
+    <message>
+        <source>Straight (1 to 1)</source>
+        <translation>Прямой (1 к 1)</translation>
+    </message>
+    <message>
+        <source>Custom formula</source>
+        <translation>Своя формула</translation>
+    </message>
+    <message>
+        <source>Scale:</source>
+        <translation>Шкала:</translation>
+    </message>
+    <message>
+        <source>Formula:</source>
+        <translation>Формула:</translation>
+    </message>
+    <message>
+        <source>Expression in x (source axis value), e.g. x*10 or 1239.84/x</source>
+        <translation>Выражение от x (значение исходной оси), напр. x*10 или 1239.84/x</translation>
+    </message>
+    <message>
+        <source>Expression in x (source axis value), e.g. 2*x + 1</source>
+        <translation>Выражение от x (значение исходной оси), напр. 2*x + 1</translation>
+    </message>
+    <message>
+        <source>Link axes scales</source>
+        <translation>Связать шкалы осей</translation>
+    </message>
+</context>
 </TS>

@@ -33,6 +33,13 @@
       "call": "digitizer",
       "text": "Digitize &image...",
       "tooltip": "Read the data points of a graph from a picture"
+    },
+    {
+      "id": "curvemath",
+      "menu": "analysis",
+      "call": "curve_math_dialog",
+      "text": "Curve &Math && Average...",
+      "tooltip": "Average multiple curves with error bands or subtract/divide curves with interpolation"
     }
   ]
 }

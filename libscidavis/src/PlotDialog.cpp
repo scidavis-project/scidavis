@@ -28,6 +28,7 @@
  ***************************************************************************/
 #include "ApplicationWindow.h"
 #include "PlotDialog.h"
+#include "GraphUndo.h"
 #include "ColorButton.h"
 #include "Grid.h"
 #include "Graph.h"
@@ -814,9 +815,45 @@ void PlotDialog::initSymbolsPage()
     gl->setRowStretch(5, 1);
     gl->setColumnStretch(2, 1);
 
+    boxMappingGroup = new QGroupBox(tr("Color & Size Mapping (Scatter / Bubble)"));
+    QGridLayout *mgl = new QGridLayout(boxMappingGroup);
+    mgl->addWidget(new QLabel(tr("Color column")), 0, 0);
+    boxColorCol = new QComboBox();
+    boxColorCol->setObjectName("boxColorCol");
+    mgl->addWidget(boxColorCol, 0, 1);
+    mgl->addWidget(new QLabel(tr("Palette")), 1, 0);
+    boxColorPalette = new QComboBox();
+    boxColorPalette->setObjectName("boxColorPalette");
+    boxColorPalette->addItems(DataCurve::colorPaletteNames());
+    mgl->addWidget(boxColorPalette, 1, 1);
+    boxShowColorBar = new QCheckBox(tr("Show color bar"));
+    boxShowColorBar->setObjectName("boxShowColorBar");
+    boxShowColorBar->setChecked(true);
+    mgl->addWidget(boxShowColorBar, 2, 0, 1, 2);
+    mgl->addWidget(new QLabel(tr("Size column")), 3, 0);
+    boxSizeCol = new QComboBox();
+    boxSizeCol->setObjectName("boxSizeCol");
+    mgl->addWidget(boxSizeCol, 3, 1);
+    mgl->addWidget(new QLabel(tr("Size range (px)")), 4, 0);
+    auto *sizeRangeRow = new QHBoxLayout();
+    boxBubbleMinSize = new QSpinBox();
+    boxBubbleMinSize->setObjectName("boxBubbleMinSize");
+    boxBubbleMinSize->setRange(2, 60);
+    boxBubbleMinSize->setValue(4);
+    boxBubbleMaxSize = new QSpinBox();
+    boxBubbleMaxSize->setObjectName("boxBubbleMaxSize");
+    boxBubbleMaxSize->setRange(2, 80);
+    boxBubbleMaxSize->setValue(20);
+    sizeRangeRow->addWidget(boxBubbleMinSize);
+    sizeRangeRow->addWidget(new QLabel("–"));
+    sizeRangeRow->addWidget(boxBubbleMaxSize);
+    mgl->addLayout(sizeRangeRow, 4, 1);
+    mgl->setRowStretch(5, 1);
+
     symbolPage = new QWidget();
     QHBoxLayout *hl = new QHBoxLayout(symbolPage);
     hl->addWidget(gb);
+    hl->addWidget(boxMappingGroup);
     gb->setGeometry(QRect(QPoint(0, 0), gb->sizeHint()));
     gl->setGeometry(gb->contentsRect());
 
@@ -828,6 +865,12 @@ void PlotDialog::initSymbolsPage()
     connect(boxFillColor, SIGNAL(changed(QColor)), this, SLOT(acceptParams()));
     connect(boxSymbolColor, SIGNAL(changed(QColor)), this, SLOT(acceptParams()));
     connect(boxPenWidth, SIGNAL(valueChanged(int)), this, SLOT(acceptParams()));
+    connect(boxColorCol, SIGNAL(activated(int)), this, SLOT(acceptParams()));
+    connect(boxColorPalette, SIGNAL(activated(int)), this, SLOT(acceptParams()));
+    connect(boxShowColorBar, SIGNAL(clicked()), this, SLOT(acceptParams()));
+    connect(boxSizeCol, SIGNAL(activated(int)), this, SLOT(acceptParams()));
+    connect(boxBubbleMinSize, SIGNAL(valueChanged(int)), this, SLOT(acceptParams()));
+    connect(boxBubbleMaxSize, SIGNAL(valueChanged(int)), this, SLOT(acceptParams()));
 }
 
 void PlotDialog::initBoxPage()
@@ -1878,6 +1921,38 @@ void PlotDialog::setActiveCurve(CurveTreeItem *item)
         boxFillSymbol->setChecked(s.brush() != Qt::NoBrush);
         boxFillColor->setEnabled(s.brush() != Qt::NoBrush);
         boxFillColor->setColor(uninitSym ? c->pen().color() : s.brush().color());
+
+        const DataCurve *dc = dynamic_cast<const DataCurve *>(i);
+        Table *tbl = dc ? const_cast<DataCurve *>(dc)->table() : nullptr;
+        const bool canMap = dc && tbl && isXYCurveType(curveType);
+        boxMappingGroup->setVisible(canMap);
+        if (canMap) {
+            const QSignalBlocker bc1(boxColorCol);
+            const QSignalBlocker bc2(boxColorPalette);
+            const QSignalBlocker bc3(boxShowColorBar);
+            const QSignalBlocker bc4(boxSizeCol);
+            const QSignalBlocker bc5(boxBubbleMinSize);
+            const QSignalBlocker bc6(boxBubbleMaxSize);
+            boxColorCol->clear();
+            boxSizeCol->clear();
+            boxColorCol->addItem(tr("None"), QString());
+            boxSizeCol->addItem(tr("None"), QString());
+            for (int col = 0; col < tbl->numCols(); ++col) {
+                const QString full = tbl->colName(col);
+                const QString shortName = tbl->colLabel(col);
+                boxColorCol->addItem(shortName, full);
+                boxSizeCol->addItem(shortName, full);
+            }
+            const int cIdx = boxColorCol->findData(dc->colorColumnName());
+            boxColorCol->setCurrentIndex(cIdx >= 0 ? cIdx : 0);
+            const int pIdx = boxColorPalette->findText(dc->colorPalette(), Qt::MatchFixedString);
+            boxColorPalette->setCurrentIndex(pIdx >= 0 ? pIdx : 0);
+            boxShowColorBar->setChecked(dc->showColorBar());
+            const int sIdx = boxSizeCol->findData(dc->sizeColumnName());
+            boxSizeCol->setCurrentIndex(sIdx >= 0 ? sIdx : 0);
+            boxBubbleMinSize->setValue(qRound(dc->symbolSizeMin()));
+            boxBubbleMaxSize->setValue(qRound(dc->symbolSizeMax()));
+        }
     }
 
     if (curveType == Graph::VerticalBars || curveType == Graph::HorizontalBars
@@ -2044,6 +2119,8 @@ bool PlotDialog::acceptParams()
     if (!graph)
         return false;
 
+    GraphUndoScope undo(graph, tr("Edit plot details"), 0x47504401);
+
     if (privateTabWidget->currentWidget() == axesPage) {
         const int x = boxXAxis->currentIndex() + 2, y = boxYAxis->currentIndex();
         if (plotItem->xAxis() != x || plotItem->yAxis() != y) { // else the scales of the user stay
@@ -2114,6 +2191,19 @@ bool PlotDialog::acceptParams()
         Symbol s = QwtSymbol(symStyle, br, pen, QSize(size, size));
         QwtPlotCurve *curve = (QwtPlotCurve *)plotItem;
         curve->setSymbol(s.clone());
+        if (auto *dc = dynamic_cast<DataCurve *>(plotItem);
+            dc && boxMappingGroup && boxMappingGroup->isVisible()) {
+            dc->setColorPalette(boxColorPalette->currentText());
+            dc->setShowColorBar(boxShowColorBar->isChecked());
+            dc->setSymbolSizeRange(boxBubbleMinSize->value(),
+                                   qMax(boxBubbleMinSize->value(), boxBubbleMaxSize->value()));
+            dc->setColorColumnName(boxColorCol->currentData().toString());
+            dc->setSizeColumnName(boxSizeCol->currentData().toString());
+            if (dc->hasPointMapping() && symStyle == QwtSymbol::NoSymbol) {
+                s.setStyle(QwtSymbol::Ellipse);
+                curve->setSymbol(s.clone());
+            }
+        }
         if (isXYCurveType(graph->curveType(index))) {
             const bool hasLine = curve->style() != QwtPlotCurve::NoCurve;
             const QSignalBlocker blocker(boxPlotType);

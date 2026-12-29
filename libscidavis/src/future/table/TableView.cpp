@@ -463,6 +463,8 @@ void TableView::editInHeader(int col, int line_number)
         return;
     using Line = TableDoubleHeaderView::Line;
     const Line line = Line(line_number);
+    if (line == Line::Sparkline)
+        return;
     const QPointer<Column> column = d_table->column(col);
     if (line == Line::Comment && column->comment().contains('\n')) { // does not fit into one line
         setColumnForControlTabs(col);
@@ -556,6 +558,22 @@ void TableView::toggleComments()
 void TableView::showComments(bool on)
 {
     d_horizontal_header->showComments(on);
+    update();
+}
+
+bool TableView::areSparklinesShown() const
+{
+    return d_horizontal_header->areSparklinesShown();
+}
+
+void TableView::toggleSparklines()
+{
+    showSparklines(!areSparklinesShown());
+}
+
+void TableView::showSparklines(bool on)
+{
+    d_horizontal_header->showSparklines(on);
     update();
 }
 

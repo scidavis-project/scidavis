@@ -109,6 +109,10 @@ public:
     void showComments(bool on = true);
     //! Return whether comments are show currently
     bool areCommentsShown() const;
+    //! Show or hide column sparklines
+    void showSparklines(bool on = true);
+    //! Return whether sparklines are currently shown
+    bool areSparklinesShown() const;
     //! Apply what is typed in the header or on the description page, before the project is saved
     void applyTypedDescription();
 
@@ -201,6 +205,7 @@ public slots:
     void deselectAll();
     void toggleControlTabBar();
     void toggleComments();
+    void toggleSparklines();
     void showControlDescriptionTab();
     void showControlTypeTab();
     void showControlFormulaTab();

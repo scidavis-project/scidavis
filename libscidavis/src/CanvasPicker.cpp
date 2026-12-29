@@ -29,6 +29,7 @@
  *                                                                         *
  ***************************************************************************/
 #include "CanvasPicker.h"
+#include "GraphUndo.h"
 #include "ImageMarker.h"
 #include "Legend.h"
 #include "ArrowMarker.h"
@@ -84,6 +85,7 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
         if (me->button() == Qt::MiddleButton && !plot()->isPiePlot()) {
             d_panning = true;
             d_pan_last = me->pos();
+            d_pan_before = plot()->captureAxesSnapshot();
             plotWidget->canvas()->setCursor(Qt::ClosedHandCursor);
             return true;
         }
@@ -128,7 +130,9 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
         if (me->button() == Qt::MiddleButton && !plot()->isPiePlot()) {
             d_panning = false;
             plotWidget->canvas()->unsetCursor();
+            const GraphAxesSnapshot before = plot()->captureAxesSnapshot();
             plot()->setAutoScale();
+            plot()->pushAxesUndo(before, tr("Auto scale"), -1);
             plot()->notifyChanges();
             return true;
         }
@@ -193,10 +197,12 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
         if (d_panning && me->button() == Qt::MiddleButton) {
             d_panning = false;
             plotWidget->canvas()->unsetCursor();
+            g->pushAxesUndo(d_pan_before, tr("Pan graph"), GraphAxesCommand::PanMergeId);
             return true;
         }
 
         if (g->drawLineActive()) {
+            GraphUndoScope undo(g, g->drawArrow() ? tr("Add arrow") : tr("Add line"));
             ArrowMarker mrk;
             mrk.attach(g->plotWidget());
             mrk.setStartPoint(startLinePoint);
@@ -270,17 +276,20 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
                 am->setEditable(false);
                 foreach (long id, lines) {
                     if (plotWidget->marker(id) == am) {
+                        GraphUndoScope undo(plot(), tr("Delete line"));
                         plot()->setSelectedMarker(id, false);
                         plot()->removeMarker();
                         return true;
                     }
                 }
             } else if (plot()->selectedMarkerKey() >= 0) {
+                GraphUndoScope undo(plot(), tr("Delete marker"));
                 plot()->removeMarker();
                 return true;
             } else if (plot()->highlightedCurveKey() >= 0) {
                 int idx = plot()->curveIndex(plot()->highlightedCurveKey());
                 if (idx >= 0) {
+                    GraphUndoScope undo(plot(), tr("Delete curve"));
                     plot()->setHighlightedCurve(-1);
                     plot()->removeCurve(idx);
                     plot()->updatePlot();
@@ -325,6 +334,7 @@ void CanvasPicker::disableEditing()
 
 void CanvasPicker::drawTextMarker(const QPoint &point)
 {
+    GraphUndoScope undo(plot(), tr("Add text"));
     Legend mrkT(plotWidget);
     mrkT.setOrigin(point);
     mrkT.setFrameStyle(plot()->textMarkerDefaultFrame());

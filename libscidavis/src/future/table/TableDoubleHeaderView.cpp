@@ -29,12 +29,16 @@
 
 #include "TableDoubleHeaderView.h"
 #include "TableCommentsHeaderModel.h"
+#include "core/column/Column.h"
 #include <QApplication>
 #include <QEvent>
 #include <QLayout>
 #include <QPainter>
+#include <QPainterPath>
 #include <QRegularExpression>
 #include <QStyleOptionHeader>
+#include <cmath>
+#include <limits>
 
 TableCommentsHeaderView::TableCommentsHeaderView(QWidget *parent, int role)
     : QHeaderView(Qt::Horizontal, parent), d_role(role)
@@ -85,7 +89,7 @@ TableDoubleHeaderView::~TableDoubleHeaderView()
 QSize TableDoubleHeaderView::sizeHint() const
 {
     QSize size = QHeaderView::sizeHint();
-    size.setHeight(size.height() + unitsHeight() + commentsHeight());
+    size.setHeight(size.height() + unitsHeight() + commentsHeight() + sparklinesHeight());
     return size;
 }
 
@@ -95,8 +99,20 @@ void TableDoubleHeaderView::setModel(QAbstractItemModel *model)
     d_slave->setModel(model);
     d_units->setModel(model);
     QHeaderView::setModel(model);
+    d_spark_cache.clear();
     connect(model, SIGNAL(headerDataChanged(Qt::Orientation, int, int)), this,
             SLOT(headerDataChanged(Qt::Orientation, int, int)));
+    connect(model, &QAbstractItemModel::dataChanged, this,
+            [this](const QModelIndex &tl, const QModelIndex &br) {
+                invalidateSparklines(tl.column(), br.column());
+            });
+    connect(model, &QAbstractItemModel::rowsInserted, this, [this]() { invalidateSparklines(); });
+    connect(model, &QAbstractItemModel::rowsRemoved, this, [this]() { invalidateSparklines(); });
+    connect(model, &QAbstractItemModel::columnsInserted, this,
+            [this]() { invalidateSparklines(); });
+    connect(model, &QAbstractItemModel::columnsRemoved, this,
+            [this]() { invalidateSparklines(); });
+    connect(model, &QAbstractItemModel::modelReset, this, [this]() { invalidateSparklines(); });
 }
 
 // "name[X2]": the name, the role and its number
@@ -134,7 +150,8 @@ QRect TableDoubleHeaderView::roleRect(int logicalIndex) const
 void TableDoubleHeaderView::paintSection(QPainter *painter, const QRect &rect,
                                          int logicalIndex) const
 {
-    const QRect master_rect = rect.adjusted(0, 0, 0, -unitsHeight() - commentsHeight());
+    const QRect master_rect =
+            rect.adjusted(0, 0, 0, -unitsHeight() - commentsHeight() - sparklinesHeight());
     // "name[X]" is drawn as the name with a coloured tag for the role (X, Y, Z, error) on the right,
     // like the column header of Origin; the comment (long name) sits in the second line
     const QString shown = model()->headerData(logicalIndex, Qt::Horizontal, Qt::DisplayRole).toString();
@@ -213,7 +230,9 @@ void TableDoubleHeaderView::paintSection(QPainter *painter, const QRect &rect,
         top += height;
     }
     if (d_show_comments && top < rect.bottom()) {
-        const QRect comment_rect(QPoint(rect.left(), top), rect.bottomRight());
+        const int ch = commentsHeight();
+        const QRect comment_rect(rect.left(), top, rect.width(),
+                                 d_show_sparklines ? ch : (rect.bottom() - top + 1));
         QStyleOptionHeader opt;
         initStyleOptionForIndex(&opt, logicalIndex);
         opt.rect = comment_rect;
@@ -237,6 +256,66 @@ void TableDoubleHeaderView::paintSection(QPainter *painter, const QRect &rect,
                                                   .elidedText(first_line, Qt::ElideRight,
                                                               text_rect.width());
             painter->drawText(text_rect, Qt::AlignLeft | Qt::AlignVCenter, shown_comment);
+            painter->restore();
+        }
+        top += ch;
+    }
+    if (d_show_sparklines && top < rect.bottom()) {
+        const QRect spark_rect(QPoint(rect.left(), top), rect.bottomRight());
+        QStyleOptionHeader opt;
+        initStyleOptionForIndex(&opt, logicalIndex);
+        opt.rect = spark_rect;
+        opt.text.clear();
+        opt.icon = QIcon();
+        style()->drawControl(QStyle::CE_HeaderSection, &opt, painter, this);
+
+        const QRectF plotBox = QRectF(spark_rect).adjusted(4.0, 3.0, -5.0, -3.0);
+        if (plotBox.width() > 6.0 && plotBox.height() > 6.0) {
+            painter->save();
+            painter->fillRect(plotBox,
+                              dark ? QColor(255, 255, 255, 14) : QColor(255, 255, 255, 175));
+            painter->setPen(QPen(dark ? QColor(255, 255, 255, 35) : QColor(0, 0, 0, 35), 1.0));
+            painter->drawRect(plotBox);
+
+            const SparklineCache &sc = sparklineFor(logicalIndex);
+            if (sc.numeric && sc.validCount >= 1 && !sc.points.isEmpty()) {
+                QColor lineCol = dark ? QColor(110, 175, 255) : QColor(31, 119, 180);
+                if (m.hasMatch()) {
+                    if (m.captured(2) == "X")
+                        lineCol = dark ? QColor(100, 170, 255) : QColor(46, 117, 204);
+                    else if (m.captured(2) == "Y")
+                        lineCol = dark ? QColor(235, 115, 80) : QColor(201, 82, 48);
+                    else if (m.captured(2) == "Z")
+                        lineCol = dark ? QColor(78, 196, 130) : QColor(46, 150, 90);
+                    else
+                        lineCol = dark ? QColor(225, 180, 65) : QColor(176, 132, 20);
+                }
+                const QRectF inner = plotBox.adjusted(2.0, 2.0, -2.0, -2.0);
+                painter->setRenderHint(QPainter::Antialiasing, true);
+                if (sc.points.size() == 1) {
+                    const QPointF pt(inner.left() + sc.points[0].x() * inner.width(),
+                                     inner.bottom() - sc.points[0].y() * inner.height());
+                    painter->setBrush(lineCol);
+                    painter->setPen(Qt::NoPen);
+                    painter->drawEllipse(pt, 2.0, 2.0);
+                } else {
+                    QPainterPath path;
+                    for (int i = 0; i < sc.points.size(); ++i) {
+                        const QPointF pt(inner.left() + sc.points[i].x() * inner.width(),
+                                         inner.bottom() - sc.points[i].y() * inner.height());
+                        if (i == 0)
+                            path.moveTo(pt);
+                        else
+                            path.lineTo(pt);
+                    }
+                    painter->setPen(QPen(lineCol, 1.3));
+                    painter->setBrush(Qt::NoBrush);
+                    painter->drawPath(path);
+                }
+            } else {
+                painter->setPen(dark ? QColor(150, 150, 150) : QColor(140, 140, 140));
+                painter->drawText(plotBox, Qt::AlignCenter, QStringLiteral("—"));
+            }
             painter->restore();
         }
     }
@@ -267,16 +346,143 @@ int TableDoubleHeaderView::commentsHeight() const
     return d_show_comments ? d_slave->sizeHint().height() : 0;
 }
 
+int TableDoubleHeaderView::sparklinesHeight() const
+{
+    return d_show_sparklines ? 26 : 0;
+}
+
+bool TableDoubleHeaderView::areSparklinesShown() const
+{
+    return d_show_sparklines;
+}
+
+void TableDoubleHeaderView::showSparklines(bool on)
+{
+    if (d_show_sparklines == on)
+        return;
+    d_show_sparklines = on;
+    if (!on)
+        d_spark_cache.clear();
+    refresh();
+}
+
+void TableDoubleHeaderView::invalidateSparklines(int first, int last)
+{
+    if (first < 0 || last < first) {
+        d_spark_cache.clear();
+    } else {
+        for (int c = first; c <= last; ++c)
+            d_spark_cache.remove(c);
+    }
+    if (d_show_sparklines)
+        update();
+}
+
+const TableDoubleHeaderView::SparklineCache &
+TableDoubleHeaderView::sparklineFor(int logicalIndex) const
+{
+    auto it = d_spark_cache.constFind(logicalIndex);
+    if (it != d_spark_cache.constEnd())
+        return it.value();
+
+    SparklineCache sc;
+    auto *tm = qobject_cast<TableModel *>(model());
+    Column *col = tm ? tm->column(logicalIndex) : nullptr;
+    if (col && col->columnMode() == SciDAVis::ColumnMode::Numeric) {
+        sc.numeric = true;
+        const int rows = col->rowCount();
+        double yMin = std::numeric_limits<double>::infinity();
+        double yMax = -std::numeric_limits<double>::infinity();
+        int firstValid = -1, lastValid = -1;
+        for (int r = 0; r < rows; ++r) {
+            if (col->isSkipped(r))
+                continue;
+            const double v = col->valueAt(r);
+            if (!std::isfinite(v))
+                continue;
+            if (firstValid < 0)
+                firstValid = r;
+            lastValid = r;
+            yMin = qMin(yMin, v);
+            yMax = qMax(yMax, v);
+            ++sc.validCount;
+        }
+        if (sc.validCount > 0) {
+            const double ySpan = yMax - yMin;
+            const double xSpan = double(qMax(1, lastValid - firstValid));
+            auto normY = [&](double v) { return (ySpan > 0.0) ? ((v - yMin) / ySpan) : 0.5; };
+            const int maxPts = 96;
+            if (sc.validCount <= maxPts) {
+                sc.points.reserve(sc.validCount);
+                for (int r = firstValid; r <= lastValid; ++r) {
+                    if (col->isSkipped(r))
+                        continue;
+                    const double v = col->valueAt(r);
+                    if (!std::isfinite(v))
+                        continue;
+                    const double nx =
+                            (sc.validCount == 1) ? 0.5 : (double(r - firstValid) / xSpan);
+                    sc.points.append(QPointF(nx, normY(v)));
+                }
+            } else {
+                // Min/max envelope downsampling into 48 bins (<= 96 points)
+                const int bins = 48;
+                sc.points.reserve(bins * 2);
+                const int spanRows = lastValid - firstValid + 1;
+                for (int b = 0; b < bins; ++b) {
+                    const int r0 = firstValid + (b * spanRows) / bins;
+                    const int r1 = firstValid + ((b + 1) * spanRows) / bins - 1;
+                    double bMin = std::numeric_limits<double>::infinity();
+                    double bMax = -std::numeric_limits<double>::infinity();
+                    int rMin = -1, rMax = -1;
+                    for (int r = r0; r <= r1 && r <= lastValid; ++r) {
+                        if (col->isSkipped(r))
+                            continue;
+                        const double v = col->valueAt(r);
+                        if (!std::isfinite(v))
+                            continue;
+                        if (v < bMin) {
+                            bMin = v;
+                            rMin = r;
+                        }
+                        if (v > bMax) {
+                            bMax = v;
+                            rMax = r;
+                        }
+                    }
+                    if (rMin >= 0 && rMax >= 0) {
+                        const double nx = (b + 0.5) / bins;
+                        if (rMin <= rMax) {
+                            sc.points.append(QPointF(nx, normY(bMin)));
+                            if (rMax != rMin)
+                                sc.points.append(QPointF(nx, normY(bMax)));
+                        } else {
+                            sc.points.append(QPointF(nx, normY(bMax)));
+                            sc.points.append(QPointF(nx, normY(bMin)));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return d_spark_cache.insert(logicalIndex, sc).value();
+}
+
 QRect TableDoubleHeaderView::lineRect(Line line) const
 {
     const int units = unitsHeight();
-    const int below = units + commentsHeight();
+    const int comments = commentsHeight();
+    const int sparks = sparklinesHeight();
+    const int below = units + comments + sparks;
     const int name = below > 0 ? qMin(height(), QHeaderView::sizeHint().height()) : height();
     switch (line) {
     case Line::Unit:
         return QRect(0, name, width(), units);
     case Line::Comment:
-        return QRect(0, name + units, width(), d_show_comments ? height() - name - units : 0);
+        return QRect(0, name + units, width(), comments);
+    case Line::Sparkline:
+        return QRect(0, name + units + comments, width(),
+                     d_show_sparklines ? qMax(0, height() - name - units - comments) : 0);
     default:
         return QRect(0, 0, width(), name);
     }
@@ -284,7 +490,7 @@ QRect TableDoubleHeaderView::lineRect(Line line) const
 
 TableDoubleHeaderView::Line TableDoubleHeaderView::lineAt(int y) const
 {
-    for (Line line : { Line::Unit, Line::Comment }) {
+    for (Line line : { Line::Unit, Line::Comment, Line::Sparkline }) {
         const QRect r = lineRect(line);
         if (r.height() > 0 && y >= r.top() && y <= r.bottom())
             return line;

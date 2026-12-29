@@ -205,6 +205,13 @@ private:
     QSpinBox *boxSymbolSize;
     ColorButton *boxSymbolColor, *boxFillColor;
     SymbolBox *boxSymbolStyle;
+    QGroupBox *boxMappingGroup = nullptr;
+    QComboBox *boxColorCol = nullptr;
+    QComboBox *boxColorPalette = nullptr;
+    QCheckBox *boxShowColorBar = nullptr;
+    QComboBox *boxSizeCol = nullptr;
+    QSpinBox *boxBubbleMinSize = nullptr;
+    QSpinBox *boxBubbleMaxSize = nullptr;
     PatternBox *boxPattern;
     QTabWidget *privateTabWidget;
     QWidget *errorsPage, *spectrogramPage;

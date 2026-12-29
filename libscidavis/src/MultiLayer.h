@@ -83,6 +83,9 @@ public:
     //! A small layer with the curves of `source`, over the corner of its canvas with the fewest points,
     //! with the axes from `region` (units of the bottom and the left axis). Null: nothing to show there.
     Graph *addInset(ApplicationWindow *app, Graph *source, const QRectF &region);
+    void addPendingAxisLink(Graph *target, int targetAxis, int sourceLayer1Based, int sourceAxis,
+                            const QString &formula);
+    void resolvePendingAxisLinks();
     void copy(ApplicationWindow *parent, MultiLayer *ml);
 
     enum HorAlignement { HCenter, Left, Right };
@@ -137,6 +140,7 @@ public slots:
     Graph *activeGraph() { return active_graph; };
     void setActiveGraph(Graph *g);
     void activateGraph(LayerButton *button);
+    void syncLinkedAxes(Graph *source, int axis);
 
     void setGraphGeometry(int x, int y, int w, int h);
 
@@ -260,6 +264,16 @@ private:
     QWidget *canvas;
 
     QPointer<SelectionMoveResizer> d_layers_selector;
+    bool d_syncing_links = false;
+    struct PendingAxisLink
+    {
+        QPointer<Graph> target;
+        int targetAxis = 0;
+        int sourceLayer = 0;
+        int sourceAxis = 0;
+        QString formula;
+    };
+    QList<PendingAxisLink> d_pending_axis_links;
 };
 
 //! Button with layer number

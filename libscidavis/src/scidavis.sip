@@ -648,6 +648,9 @@ public:
 		sipCpp->setColComment(col, *a1);
 %End
 
+	void showSparklines(bool on = true);
+	bool areSparklinesShown() const;
+
 private:
   Table(const Table&);
 };
@@ -1341,6 +1344,41 @@ public:
 	if (app)
 		*sipRes = DataPointPicker(const_cast<Graph*>(sipCpp), app).pick();
 %End
+
+  // Reference lines & shaded regions
+  void addReferenceLine(bool horizontal, double value, const QColor& color = QColor("#d62728"),
+                        int width = 1, int penStyle = 2, const QString& label = QString(),
+                        int axis = -1) /KeywordArgs="Optional"/;
+%MethodCode
+	sipCpp->addReferenceLine(a0, a1, *a2, a3, static_cast<Qt::PenStyle>(a4), *a5, a6);
+%End
+
+  void addShadedRegion(bool horizontal, double v1, double v2, const QColor& color = QColor("#1f77b4"),
+                       int opacity = 20, const QString& label = QString(),
+                       int axis = -1) /KeywordArgs="Optional"/;
+%MethodCode
+	sipCpp->addShadedRegion(a0, a1, a2, *a3, a4, *a5, a6);
+%End
+
+  int referenceItemCount() const;
+  void removeReferenceItem(int index);
+  void clearReferenceItems();
+
+  // Linked axes between layers
+  void linkAxis(int targetAxis, Graph *source, int sourceAxis = -1,
+                const QString& formula = QString()) /KeywordArgs="Optional"/;
+  void unlinkAxis(int targetAxis);
+  Graph *linkedSourceLayer(int axis) const;
+  QString linkedFormula(int axis) const;
+
+  // Color-mapped scatter & bubble plots
+  bool setCurveColorMap(int curveIndex, const QString& colName,
+                        const QString& palette = "Viridis",
+                        bool showColorBar = true) /KeywordArgs="Optional"/;
+  bool setCurveSymbolSizeColumn(int curveIndex, const QString& colName,
+                                double minSize = 4.0, double maxSize = 20.0) /KeywordArgs="Optional"/;
+  QString curveColorColumn(int curveIndex) const;
+  QString curveSizeColumn(int curveIndex) const;
 
 private:
   Graph(const Graph&);

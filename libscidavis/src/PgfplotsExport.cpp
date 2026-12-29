@@ -5,6 +5,7 @@
 #include <QStringConverter>
 #include "PgfplotsExport.h"
 #include "CurveExport.h"
+#include "ReferenceItem.h"
 #include <QMap>
 #include "Graph.h"
 #include "Plot.h"
@@ -308,8 +309,39 @@ bool write(Graph *g, const QString &texPath, QString *err)
       << tables.join('\n') << "\n"
       << "\\begin{tikzpicture}\n"
       << "\\begin{axis}[\n  " << ax.join(",\n  ") << "\n]\n"
-      << plots.value(0).join('\n') << "\n"
-      << "\\end{axis}\n";
+      << plots.value(0).join('\n') << "\n";
+    for (ReferenceItem *ri : g->referenceItems()) {
+        if (!ri || !ri->isVisible())
+            continue;
+        const QString col = QStringLiteral("{rgb,255:red,%1;green,%2;blue,%3}")
+                                    .arg(ri->color().red())
+                                    .arg(ri->color().green())
+                                    .arg(ri->color().blue());
+        if (ri->kind() == ReferenceItem::HorizontalLine) {
+            o << QStringLiteral("\\draw[color=%1, line width=%2pt, dashed] (axis cs:\\pgfkeysvalueof{/pgfplots/xmin},%3) -- (axis cs:\\pgfkeysvalueof{/pgfplots/xmax},%3);\n")
+                         .arg(col)
+                         .arg(qMax(0.5, double(ri->lineWidth())))
+                         .arg(ri->pos(), 0, 'g', 10);
+        } else if (ri->kind() == ReferenceItem::VerticalLine) {
+            o << QStringLiteral("\\draw[color=%1, line width=%2pt, dashed] (axis cs:%3,\\pgfkeysvalueof{/pgfplots/ymin}) -- (axis cs:%3,\\pgfkeysvalueof{/pgfplots/ymax});\n")
+                         .arg(col)
+                         .arg(qMax(0.5, double(ri->lineWidth())))
+                         .arg(ri->pos(), 0, 'g', 10);
+        } else if (ri->kind() == ReferenceItem::HorizontalBand) {
+            o << QStringLiteral("\\fill[color=%1, opacity=%2] (axis cs:\\pgfkeysvalueof{/pgfplots/xmin},%3) rectangle (axis cs:\\pgfkeysvalueof{/pgfplots/xmax},%4);\n")
+                         .arg(col)
+                         .arg(ri->opacity() / 100.0, 0, 'f', 2)
+                         .arg(ri->pos(), 0, 'g', 10)
+                         .arg(ri->pos2(), 0, 'g', 10);
+        } else if (ri->kind() == ReferenceItem::VerticalBand) {
+            o << QStringLiteral("\\fill[color=%1, opacity=%2] (axis cs:%3,\\pgfkeysvalueof{/pgfplots/ymin}) rectangle (axis cs:%4,\\pgfkeysvalueof{/pgfplots/ymax});\n")
+                         .arg(col)
+                         .arg(ri->opacity() / 100.0, 0, 'f', 2)
+                         .arg(ri->pos(), 0, 'g', 10)
+                         .arg(ri->pos2(), 0, 'g', 10);
+        }
+    }
+    o << "\\end{axis}\n";
     for (int p = 1; p <= 3; p++) {
         if (!plots.contains(p))
             continue;

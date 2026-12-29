@@ -1371,6 +1371,16 @@ bool Table::commentsEnabled()
     return areCommentsShown();
 }
 
+void Table::showSparklines(bool on)
+{
+    TableView::showSparklines(on);
+}
+
+bool Table::areSparklinesShown() const
+{
+    return TableView::areSparklinesShown();
+}
+
 void Table::applyFormula()
 {
     if (!d_future_table)

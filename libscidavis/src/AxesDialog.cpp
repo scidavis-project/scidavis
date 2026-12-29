@@ -28,6 +28,7 @@
  ***************************************************************************/
 #include "ApplicationWindow.h"
 #include "AxesDialog.h"
+#include "GraphUndo.h"
 #include "TextDialog.h"
 #include "Grid.h"
 #include "Plot.h"
@@ -1304,6 +1305,7 @@ bool AxesDialog::readLimit(int axis, QLineEdit *box, const QString &shown, doubl
 
 bool AxesDialog::updatePlot()
 {
+    GraphUndoScope undo(d_graph, tr("Edit axes"));
     if (generalDialog.currentWidget() == (QWidget *)scalesPage) {
         const int a = Graph::mapToQwtAxis(axesList->currentRow());
         double start, end, stp = 0;

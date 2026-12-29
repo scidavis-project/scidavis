@@ -64,6 +64,8 @@ class DataCurve;
 class PlotCurve;
 class QwtErrorPlotCurve;
 class InsetFrame;
+class ReferenceItem;
+struct GraphAxesSnapshot;
 
 //! Structure containing curve layout parameters
 typedef struct CurveLayout_struct
@@ -761,6 +763,68 @@ public slots:
     long highlightedCurveKey() const { return d_highlighted_curve_key; }
     void selectCurveByKey(long curveKey);
     void print(QPainter *, const QRect &rect);
+
+public:
+    //! \name Graph Undo/Redo support
+    //@{
+    GraphAxesSnapshot captureAxesSnapshot() const;
+    void applyAxesSnapshot(const GraphAxesSnapshot &snap);
+    void pushAxesUndo(const GraphAxesSnapshot &before, const QString &text, int mergeId = -1);
+    bool isRestoringUndo() const { return d_restoring_undo; }
+    void setRestoringUndo(bool on) { d_restoring_undo = on; }
+    void clearForRestore();
+    //@}
+
+    //! \name Reference Lines & Shaded Regions
+    //@{
+    ReferenceItem *addReferenceLine(bool horizontal, double value,
+                                    const QColor &color = QColor("#d62728"), int width = 1,
+                                    Qt::PenStyle style = Qt::DashLine,
+                                    const QString &label = QString(), int axis = -1);
+    ReferenceItem *addShadedRegion(bool horizontal, double v1, double v2,
+                                   const QColor &color = QColor("#1f77b4"), int opacity = 20,
+                                   const QString &label = QString(), int axis = -1, int width = 0,
+                                   Qt::PenStyle style = Qt::NoPen);
+    void addReferenceItem(ReferenceItem *item);
+    QList<ReferenceItem *> referenceItems() const { return d_reference_items; }
+    int referenceItemCount() const { return d_reference_items.size(); }
+    void removeReferenceItem(int index);
+    void clearReferenceItems();
+    //@}
+
+    //! \name Linked Axes between Layers
+    //@{
+    struct AxisLink
+    {
+        QPointer<Graph> source;
+        int sourceAxis = QwtPlot::xBottom;
+        QString formula;
+    };
+    void linkAxis(int targetAxis, Graph *source, int sourceAxis = -1,
+                  const QString &formula = QString());
+    void unlinkAxis(int targetAxis);
+    Graph *linkedSourceLayer(int axis) const;
+    int linkedSourceAxis(int axis) const;
+    QString linkedFormula(int axis) const;
+    bool syncAxisFromSource(int targetAxis);
+    //@}
+
+    //! \name Color-Mapped Scatter & Bubble Mapping
+    //@{
+    bool setCurveColorMap(int curveIndex, const QString &colName,
+                          const QString &palette = QStringLiteral("Viridis"),
+                          bool showColorBar = true);
+    bool setCurveSymbolSizeColumn(int curveIndex, const QString &colName, double minSize = 4.0,
+                                  double maxSize = 20.0);
+    QString curveColorColumn(int curveIndex) const;
+    QString curveSizeColumn(int curveIndex) const;
+    //@}
+signals:
+    void axisScaleChanged(Graph *source, int axis);
+
+private slots:
+    void handleScaleDivChanged();
+
 signals:
     void selectedGraph(Graph *);
     void curveSelected(int curveIndex);
@@ -858,5 +922,8 @@ private:
     //! Key of the curve highlighted on the canvas (-1: none) and its overlay item.
     long d_highlighted_curve_key = -1;
     QwtPlotItem *d_highlight_item = nullptr;
+    bool d_restoring_undo = false;
+    QList<ReferenceItem *> d_reference_items;
+    AxisLink d_axis_links[QwtPlot::axisCnt];
 };
 #endif // GRAPH_H

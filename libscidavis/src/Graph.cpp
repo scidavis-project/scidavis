@@ -32,6 +32,10 @@
 
 #include "SavedFont.h"
 #include "Graph.h"
+#include "GraphUndo.h"
+#include "ReferenceItem.h"
+#include "ApplicationWindow.h"
+#include "MyParser.h"
 #include "Grid.h"
 #include "CanvasPicker.h"
 #include "Inset.h"
@@ -278,6 +282,22 @@ Graph::Graph(QWidget *parent, QString name, Qt::WindowFlags f) : QWidget(parent,
 
     connect(d_zoomer[0], SIGNAL(zoomed(const QRectF &)), this,
             SLOT(zoomed(const QRectF &)));
+
+    for (int ax = 0; ax < QwtPlot::axisCnt; ++ax) {
+        if (QwtScaleWidget *sw = d_plot->axisWidget(ax))
+            connect(sw, SIGNAL(scaleDivChanged()), this, SLOT(handleScaleDivChanged()));
+    }
+}
+
+void Graph::handleScaleDivChanged()
+{
+    QObject *s = sender();
+    for (int ax = 0; ax < QwtPlot::axisCnt; ++ax) {
+        if (d_plot->axisWidget(ax) == s) {
+            emit axisScaleChanged(this, ax);
+            break;
+        }
+    }
 }
 
 void Graph::notifyChanges()
@@ -1376,6 +1396,7 @@ void Graph::setScale(int axis, double start, double end, double step, int majorT
     // keep markers on canvas area
     updateMarkersBoundingRect();
     d_plot->replot();
+    emit axisScaleChanged(this, axis);
 }
 
 QStringList Graph::analysableCurvesList()
@@ -3791,10 +3812,16 @@ void Graph::zoomOut()
 static bool isSpectrogramColorAxis(const Graph *g, int axis)
 {
     for (int i = 0; i < g->curves(); ++i) {
-        if (QwtPlotItem *it = const_cast<Graph *>(g)->plotItem(i);
-            it && it->rtti() == QwtPlotItem::Rtti_PlotSpectrogram) {
-            if (static_cast<Spectrogram *>(it)->colorScaleAxis() == axis)
-                return true;
+        if (QwtPlotItem *it = const_cast<Graph *>(g)->plotItem(i)) {
+            if (it->rtti() == QwtPlotItem::Rtti_PlotSpectrogram) {
+                if (static_cast<Spectrogram *>(it)->colorScaleAxis() == axis)
+                    return true;
+            } else if (axis == QwtPlot::yRight) {
+                if (auto *dc = dynamic_cast<DataCurve *>(it)) {
+                    if (!dc->colorColumnName().isEmpty() && dc->showColorBar())
+                        return true;
+                }
+            }
         }
     }
     return false;
@@ -3859,6 +3886,7 @@ void Graph::zoomAxisAt(int axis, double factor, double anchorValue)
 {
     if (isPiePlot() || isSpectrogramColorAxis(this, axis))
         return;
+    const GraphAxesSnapshot before = captureAxesSnapshot();
     if (!applyZoomToAxis(d_plot, axis, factor, anchorValue))
         return;
 
@@ -3873,6 +3901,8 @@ void Graph::zoomAxisAt(int axis, double factor, double anchorValue)
         updateMarkersBoundingRect();
         d_plot->replot();
     }
+    pushAxesUndo(before, tr("Zoom axis"), GraphAxesCommand::ZoomMergeId);
+    emit axisScaleChanged(this, axis);
     emit modifiedGraph();
 }
 
@@ -3881,6 +3911,7 @@ void Graph::zoomAt(const QPoint &canvasPos, double factor)
     if (isPiePlot() || factor <= 0.0 || !std::isfinite(factor))
         return;
 
+    const GraphAxesSnapshot before = captureAxesSnapshot();
     bool changed = false;
     auto zoomOne = [&](int axis, int px) {
         if (isSpectrogramColorAxis(this, axis))
@@ -3909,6 +3940,9 @@ void Graph::zoomAt(const QPoint &canvasPos, double factor)
         updateMarkersBoundingRect();
         d_plot->replot();
     }
+    pushAxesUndo(before, tr("Zoom graph"), GraphAxesCommand::ZoomMergeId);
+    emit axisScaleChanged(this, QwtPlot::xBottom);
+    emit axisScaleChanged(this, QwtPlot::yLeft);
     emit modifiedGraph();
 }
 
@@ -4292,6 +4326,17 @@ QString Graph::saveToString(bool saveAsTemplate)
     s += "AxesLineWidth\t" + QString::number(d_plot->axesLinewidth()) + "\n";
     s += saveLabelsRotation();
     s += saveMarkers();
+    for (ReferenceItem *ri : std::as_const(d_reference_items))
+        if (ri)
+            s += ri->saveToString();
+    if (!saveAsTemplate && !isPiePlot()) {
+        for (int i = 0; i < n_curves; ++i) {
+            if (auto *dc = dynamic_cast<DataCurve *>(plotItem(i))) {
+                if (dc->hasPointMapping())
+                    s += dc->saveColorBubbleToString(i);
+            }
+        }
+    }
     s += "</graph>\n";
     return s;
 }
@@ -5418,11 +5463,356 @@ Graph::~Graph()
     setActiveTool(NULL);
     if (d_range_selector)
         delete d_range_selector;
+    clearReferenceItems();
     delete titlePicker;
     delete scalePicker;
     delete cp;
     setInsetOf(nullptr);
     delete d_plot;
+}
+
+GraphAxesSnapshot Graph::captureAxesSnapshot() const
+{
+    GraphAxesSnapshot snap;
+    for (int i = 0; i < QwtPlot::axisCnt; ++i) {
+        auto &st = snap.axes[i];
+        const QwtScaleDiv div = d_plot->axisScaleDiv(i);
+        st.lower = div.lowerBound();
+        st.upper = div.upperBound();
+        st.userStep = d_user_step.value(i, 0.0);
+        const QwtScaleEngine *eng = d_plot->axisScaleEngine(i);
+        st.logScale = isLogEngine(eng);
+        st.inverted = (div.lowerBound() > div.upperBound())
+                || (eng && eng->testAttribute(QwtScaleEngine::Inverted));
+        st.autoScale = d_plot->axisAutoScale(i);
+    }
+    return snap;
+}
+
+void Graph::applyAxesSnapshot(const GraphAxesSnapshot &snap)
+{
+    const bool prev = d_restoring_undo;
+    d_restoring_undo = true;
+    for (int i = 0; i < QwtPlot::axisCnt; ++i) {
+        const auto &st = snap.axes[i];
+        QwtScaleEngine *eng = st.logScale
+                ? static_cast<QwtScaleEngine *>(new QwtLogScaleEngine(10))
+                : static_cast<QwtScaleEngine *>(new QwtLinearScaleEngine());
+        if (st.inverted)
+            eng->setAttribute(QwtScaleEngine::Inverted, true);
+        d_plot->setAxisScaleEngine(i, eng);
+        d_user_step[i] = st.userStep;
+        if (st.autoScale) {
+            d_plot->setAxisAutoScale(i, true);
+        } else {
+            const double lo = qMin(st.lower, st.upper);
+            const double hi = qMax(st.lower, st.upper);
+            if (!st.logScale || (lo > 0.0 && hi > 0.0)) {
+                QwtScaleDiv div = eng->divideScale(lo, hi, d_plot->axisMaxMajor(i),
+                                                   d_plot->axisMaxMinor(i), st.userStep);
+                if (st.inverted)
+                    div.invert();
+                d_plot->setAxisScaleDiv(i, div);
+            }
+        }
+    }
+    d_plot->replot();
+    if (!d_texts.isEmpty() || !d_lines.isEmpty() || !d_images.isEmpty()) {
+        updateMarkersBoundingRect();
+        d_plot->replot();
+    }
+    d_restoring_undo = prev;
+    for (int i = 0; i < QwtPlot::axisCnt; ++i)
+        emit axisScaleChanged(this, i);
+    emit modifiedGraph();
+}
+
+void Graph::pushAxesUndo(const GraphAxesSnapshot &before, const QString &text, int mergeId)
+{
+    if (d_restoring_undo)
+        return;
+    const GraphAxesSnapshot after = captureAxesSnapshot();
+    if (after == before)
+        return;
+    ApplicationWindow *app = nullptr;
+    for (QWidget *p = this; p; p = p->parentWidget()) {
+        if ((app = qobject_cast<ApplicationWindow *>(p)))
+            break;
+    }
+    if (app && app->undoStack())
+        app->undoStack()->push(new GraphAxesCommand(this, before, after, text, mergeId));
+}
+
+void Graph::clearForRestore()
+{
+    setActiveTool(nullptr);
+    if (d_range_selector) {
+        delete d_range_selector;
+        d_range_selector = nullptr;
+    }
+    if (d_markers_selector) {
+        delete d_markers_selector;
+        d_markers_selector = nullptr;
+    }
+    setHighlightedCurve(-1);
+
+    while (n_curves > 0)
+        removeCurve(0);
+
+    for (int id : std::as_const(d_texts))
+        d_plot->removeMarker(id);
+    d_texts.clear();
+    for (int id : std::as_const(d_lines))
+        d_plot->removeMarker(id);
+    d_lines.clear();
+    for (int id : std::as_const(d_images))
+        d_plot->removeMarker(id);
+    d_images.clear();
+    legendMarkerID = -1;
+    selectedMarker = -1;
+    selectedMarkerType = None;
+
+    clearReferenceItems();
+
+    d_plot->setTitle(QString());
+    if (Grid *g = grid()) {
+        g->enableX(false);
+        g->enableY(false);
+        g->enableXMin(false);
+        g->enableYMin(false);
+    }
+    for (int ax = 0; ax < QwtPlot::axisCnt; ++ax) {
+        if (QwtScaleWidget *sw = d_plot->axisWidget(ax))
+            sw->setColorBarEnabled(false);
+        d_user_step[ax] = 0.0;
+        axisType[ax] = AxisType::Numeric;
+        axesFormulas[ax] = QString();
+        axesFormatInfo[ax] = QString();
+    }
+}
+
+ReferenceItem *Graph::addReferenceLine(bool horizontal, double value, const QColor &color,
+                                       int width, Qt::PenStyle style, const QString &label,
+                                       int axis)
+{
+    auto *item = new ReferenceItem(horizontal ? ReferenceItem::HorizontalLine
+                                              : ReferenceItem::VerticalLine,
+                                   value, value, color, width, style, 100, label, axis);
+    addReferenceItem(item);
+    return item;
+}
+
+ReferenceItem *Graph::addShadedRegion(bool horizontal, double v1, double v2, const QColor &color,
+                                      int opacity, const QString &label, int axis, int width,
+                                      Qt::PenStyle style)
+{
+    auto *item = new ReferenceItem(horizontal ? ReferenceItem::HorizontalBand
+                                              : ReferenceItem::VerticalBand,
+                                   v1, v2, color, width, style, opacity, label, axis);
+    addReferenceItem(item);
+    return item;
+}
+
+void Graph::addReferenceItem(ReferenceItem *item)
+{
+    if (!item)
+        return;
+    d_reference_items.append(item);
+    item->attach(d_plot);
+    d_plot->replot();
+    emit modifiedGraph();
+}
+
+void Graph::removeReferenceItem(int index)
+{
+    if (index < 0 || index >= d_reference_items.size())
+        return;
+    ReferenceItem *item = d_reference_items.takeAt(index);
+    if (item) {
+        item->detach();
+        delete item;
+    }
+    d_plot->replot();
+    emit modifiedGraph();
+}
+
+void Graph::clearReferenceItems()
+{
+    for (ReferenceItem *item : std::as_const(d_reference_items)) {
+        if (item) {
+            item->detach();
+            delete item;
+        }
+    }
+    d_reference_items.clear();
+}
+
+void Graph::linkAxis(int targetAxis, Graph *source, int sourceAxis, const QString &formula)
+{
+    if (targetAxis < 0 || targetAxis >= QwtPlot::axisCnt)
+        return;
+    if (!source || source == this) {
+        unlinkAxis(targetAxis);
+        return;
+    }
+    if (sourceAxis < 0 || sourceAxis >= QwtPlot::axisCnt)
+        sourceAxis = targetAxis;
+    d_axis_links[targetAxis].source = source;
+    d_axis_links[targetAxis].sourceAxis = sourceAxis;
+    d_axis_links[targetAxis].formula = formula.trimmed();
+    syncAxisFromSource(targetAxis);
+}
+
+void Graph::unlinkAxis(int targetAxis)
+{
+    if (targetAxis < 0 || targetAxis >= QwtPlot::axisCnt)
+        return;
+    d_axis_links[targetAxis] = AxisLink();
+}
+
+Graph *Graph::linkedSourceLayer(int axis) const
+{
+    if (axis < 0 || axis >= QwtPlot::axisCnt)
+        return nullptr;
+    return d_axis_links[axis].source;
+}
+
+int Graph::linkedSourceAxis(int axis) const
+{
+    if (axis < 0 || axis >= QwtPlot::axisCnt)
+        return axis;
+    return d_axis_links[axis].sourceAxis;
+}
+
+QString Graph::linkedFormula(int axis) const
+{
+    if (axis < 0 || axis >= QwtPlot::axisCnt)
+        return QString();
+    return d_axis_links[axis].formula;
+}
+
+bool Graph::syncAxisFromSource(int targetAxis)
+{
+    if (targetAxis < 0 || targetAxis >= QwtPlot::axisCnt)
+        return false;
+    const AxisLink &link = d_axis_links[targetAxis];
+    if (!link.source || link.source == this)
+        return false;
+
+    const int sAxis = link.sourceAxis;
+    const QwtScaleDiv sDiv = link.source->plotWidget()->axisScaleDiv(sAxis);
+    double lo = sDiv.lowerBound();
+    double hi = sDiv.upperBound();
+    const QwtScaleEngine *sEng = link.source->plotWidget()->axisScaleEngine(sAxis);
+    bool targetLog = isLogEngine(sEng);
+    bool targetInverted = (lo > hi) || (sEng && sEng->testAttribute(QwtScaleEngine::Inverted));
+
+    const QString f = link.formula.trimmed();
+    if (!f.isEmpty() && f != QLatin1String("x")) {
+        try {
+            MyParser parser;
+            double xVal = lo;
+            parser.DefineVar("x", &xVal);
+            parser.SetExpr(f.toUtf8().constData());
+            const double newLo = parser.Eval();
+            xVal = hi;
+            const double newHi = parser.Eval();
+            if (!std::isfinite(newLo) || !std::isfinite(newHi) || newLo == newHi)
+                return false;
+            lo = newLo;
+            hi = newHi;
+            targetLog = isLogEngine(d_plot->axisScaleEngine(targetAxis));
+            targetInverted = (lo > hi);
+        } catch (...) {
+            return false;
+        }
+    }
+
+    if (targetLog && (lo <= 0.0 || hi <= 0.0))
+        targetLog = false;
+
+    const QwtScaleDiv curDiv = d_plot->axisScaleDiv(targetAxis);
+    const bool curLog = isLogEngine(d_plot->axisScaleEngine(targetAxis));
+    const bool curInv = curDiv.lowerBound() > curDiv.upperBound();
+    if (curLog == targetLog && curInv == targetInverted
+        && std::abs(curDiv.lowerBound() - lo) <= 1e-12 * qMax(1.0, std::abs(lo))
+        && std::abs(curDiv.upperBound() - hi) <= 1e-12 * qMax(1.0, std::abs(hi)))
+        return false;
+
+    QwtScaleEngine *eng = targetLog
+            ? static_cast<QwtScaleEngine *>(new QwtLogScaleEngine(10))
+            : static_cast<QwtScaleEngine *>(new QwtLinearScaleEngine());
+    if (targetInverted)
+        eng->setAttribute(QwtScaleEngine::Inverted, true);
+    QwtScaleDiv newDiv = eng->divideScale(qMin(lo, hi), qMax(lo, hi),
+                                          d_plot->axisMaxMajor(targetAxis),
+                                          d_plot->axisMaxMinor(targetAxis), 0.0);
+    if (targetInverted)
+        newDiv.invert();
+    d_plot->setAxisScaleEngine(targetAxis, eng);
+    d_plot->setAxisScaleDiv(targetAxis, newDiv);
+    d_user_step[targetAxis] = 0.0;
+    if (targetAxis == QwtPlot::xBottom)
+        updateSecondaryAxis(QwtPlot::xTop);
+    else if (targetAxis == QwtPlot::yLeft)
+        updateSecondaryAxis(QwtPlot::yRight);
+    d_plot->replot();
+    if (!d_texts.isEmpty() || !d_lines.isEmpty() || !d_images.isEmpty()) {
+        updateMarkersBoundingRect();
+        d_plot->replot();
+    }
+    return true;
+}
+
+bool Graph::setCurveColorMap(int curveIndex, const QString &colName, const QString &palette,
+                             bool showColorBar)
+{
+    auto *dc = dynamic_cast<DataCurve *>(plotItem(curveIndex));
+    if (!dc)
+        return false;
+    dc->setColorPalette(palette);
+    dc->setShowColorBar(showColorBar);
+    dc->setColorColumnName(colName);
+    if (!colName.isEmpty() && dc->symbol().style() == QwtSymbol::NoSymbol) {
+        Symbol s = dc->symbol();
+        s.setStyle(QwtSymbol::Ellipse);
+        s.setSize(QSize(7, 7));
+        dc->setSymbol(s);
+    }
+    d_plot->replot();
+    emit modifiedGraph();
+    return true;
+}
+
+bool Graph::setCurveSymbolSizeColumn(int curveIndex, const QString &colName, double minSize,
+                                     double maxSize)
+{
+    auto *dc = dynamic_cast<DataCurve *>(plotItem(curveIndex));
+    if (!dc)
+        return false;
+    dc->setSymbolSizeRange(minSize, maxSize);
+    dc->setSizeColumnName(colName);
+    if (!colName.isEmpty() && dc->symbol().style() == QwtSymbol::NoSymbol) {
+        Symbol s = dc->symbol();
+        s.setStyle(QwtSymbol::Ellipse);
+        s.setSize(QSize(7, 7));
+        dc->setSymbol(s);
+    }
+    d_plot->replot();
+    emit modifiedGraph();
+    return true;
+}
+
+QString Graph::curveColorColumn(int curveIndex) const
+{
+    auto *dc = dynamic_cast<DataCurve *>(const_cast<Graph *>(this)->plotItem(curveIndex));
+    return dc ? dc->colorColumnName() : QString();
+}
+
+QString Graph::curveSizeColumn(int curveIndex) const
+{
+    auto *dc = dynamic_cast<DataCurve *>(const_cast<Graph *>(this)->plotItem(curveIndex));
+    return dc ? dc->sizeColumnName() : QString();
 }
 
 void Graph::setAntialiasing(bool on, bool update)

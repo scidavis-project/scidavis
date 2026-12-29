@@ -56,6 +56,8 @@
 #include <QVBoxLayout>
 #include <QKeyEvent>
 #include "CurvesDialog.h"
+#include "GraphUndo.h"
+#include "ReferenceItem.h"
 #include "PlotDialog.h"
 #include "GnuplotExport.h"
 #include "PgfplotsExport.h"
@@ -1103,6 +1105,9 @@ void ApplicationWindow::initMainMenu()
     graph->addAction(actionAddLayer);
     graph->addAction(actionDeleteLayer);
     graph->addAction(actionShowLayerDialog);
+    graph->addAction(actionLinkAxes);
+    graph->addSeparator();
+    graph->addAction(actionReferenceLines);
     graph->addSeparator();
     addPluginPlace(graph, "graph");
 
@@ -1277,6 +1282,9 @@ void ApplicationWindow::initPlotMenu()
     specialPlot->addAction(actionPlotSpline);
     specialPlot->addAction(actionPlotVertSteps);
     specialPlot->addAction(actionPlotHorSteps);
+    specialPlot->addSeparator();
+    specialPlot->addAction(actionPlotColorScatter);
+    specialPlot->addAction(actionPlotBubble);
 
     plot2D->addSeparator();
 
@@ -4617,6 +4625,7 @@ bool ApplicationWindow::loadProject(const QString &fn)
                     openGraph(this, plot, list);
                 }
             }
+            plot->resolvePendingAxisLinks();
             plot->blockSignals(false);
             activateSubWindow(plot);
             progress.setValue(aux);
@@ -5755,6 +5764,7 @@ void ApplicationWindow::openTemplate()
                                 openGraph(this, (MultiLayer *)w, lst);
                             }
                         }
+                        static_cast<MultiLayer *>(w)->resolvePendingAxisLinks();
                     }
                 } else {
                     if (templateType == "<table>")
@@ -7848,7 +7858,10 @@ void ApplicationWindow::zoomOut()
     if (plot->isEmpty() || (Graph *)plot->activeGraph()->isPiePlot())
         return;
 
-    ((Graph *)plot->activeGraph())->zoomOut();
+    Graph *g = plot->activeGraph();
+    const GraphAxesSnapshot before = g->captureAxesSnapshot();
+    g->zoomOut();
+    g->pushAxesUndo(before, tr("Zoom out"), -1);
     btnPointer->setChecked(true);
 }
 
@@ -7866,7 +7879,9 @@ void ApplicationWindow::setAutoScale()
 
     Graph *g = (Graph *)plot->activeGraph();
     if (g) {
+        const GraphAxesSnapshot before = g->captureAxesSnapshot();
         g->setAutoScale();
+        g->pushAxesUndo(before, tr("Auto scale"), -1);
         emit modified();
     }
 }
@@ -11373,23 +11388,124 @@ TableStatistics *ApplicationWindow::openTableStatistics(const QStringList &flist
     return w;
 }
 
+QUndoStack *ApplicationWindow::undoStack() const
+{
+    return d_project ? d_project->undoStack() : nullptr;
+}
+
 Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
                                     const QStringList &list)
 {
     Graph *ag = 0;
+    loadGraphFromLines(app, plot, ag, list);
+    if (!ag && plot && !plot->isEmpty())
+        ag = plot->activeGraph();
+    return ag;
+}
+
+void ApplicationWindow::restoreGraphState(Graph *g, const QString &state)
+{
+    if (!g || state.isEmpty())
+        return;
+    MultiLayer *ml = nullptr;
+    for (QWidget *p = g; p; p = p->parentWidget()) {
+        if ((ml = qobject_cast<MultiLayer *>(p)))
+            break;
+    }
+    const bool prevRestoring = g->isRestoringUndo();
+    g->setRestoringUndo(true);
+    const int savedVersion = d_file_version;
+    d_file_version = SciDAVis::version();
+
+    g->clearForRestore();
+    QStringList lines = state.split('\n');
+    while (!lines.isEmpty()
+           && (lines.first().trimmed().isEmpty() || lines.first().trimmed() == "<graph>"))
+        lines.removeFirst();
+    while (!lines.isEmpty() && lines.last().trimmed().isEmpty())
+        lines.removeLast();
+    if (lines.isEmpty() || lines.last().trimmed() != "</graph>")
+        lines.append("</graph>");
+
+    loadGraphFromLines(this, ml, g, lines);
+
+    d_file_version = savedVersion;
+    g->setRestoringUndo(prevRestoring);
+    g->notifyChanges();
+    if (propertyPanel)
+        propertyPanel->refresh();
+}
+
+void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *plot, Graph *ag,
+                                           const QStringList &list)
+{
+    const bool restoringExisting = (ag != nullptr);
+    if (restoringExisting) {
+        ag->blockSignals(true);
+        ag->enableAutoscaling(autoscale2DPlots);
+    }
     int curveID = 0;
     for (int j = 0; j < (int)list.count() - 1; j++) {
         QString s = list[j];
         if (s.startsWith("InsetOf\t")) {
-            Graph *source = plot->layer(s.section('\t', 1, 1).toInt());
-            if (source && source != ag)
-                ag->setInsetOf(source);
+            if (!restoringExisting && plot) {
+                Graph *source = plot->layer(s.section('\t', 1, 1).toInt());
+                if (source && source != ag)
+                    ag->setInsetOf(source);
+            }
+        } else if (s.startsWith("AxisLink\t")) {
+            if (!restoringExisting && plot && ag) {
+                const QStringList fList = s.split('\t');
+                if (fList.size() >= 4) {
+                    const int tAxis = fList[1].toInt();
+                    const int srcLayer = fList[2].toInt();
+                    const int sAxis = fList[3].toInt();
+                    const QString formula =
+                            fList.size() >= 5 ? fList.mid(4).join('\t') : QString();
+                    plot->addPendingAxisLink(ag, tAxis, srcLayer, sAxis, formula);
+                }
+            }
+        } else if (s.startsWith("<ReferenceItem>\t")) {
+            if (ag) {
+                if (ReferenceItem *ri = ReferenceItem::fromString(s))
+                    ag->addReferenceItem(ri);
+            }
+        } else if (s.startsWith("<ColorBubble>\t")) {
+            if (ag) {
+                const QStringList fList = s.split('\t');
+                if (fList.size() >= 11) {
+                    const int idx = fList[1].toInt();
+                    if (auto *dc = dynamic_cast<DataCurve *>(ag->plotItem(idx))) {
+                        QString cCol = fList[2];
+                        QString sCol = fList[3];
+                        if (!app->renamedTables.isEmpty()) {
+                            if (!cCol.isEmpty())
+                                cCol = app->renamedColumnTitle(cCol);
+                            if (!sCol.isEmpty())
+                                sCol = app->renamedColumnTitle(sCol);
+                        }
+                        dc->setColorPalette(fList[4]);
+                        const bool autoR = (fList[5].toInt() != 0);
+                        dc->setColorAutoRange(autoR);
+                        if (!autoR)
+                            dc->setColorRange(fList[6].toDouble(), fList[7].toDouble());
+                        dc->setSymbolSizeRange(fList[8].toDouble(), fList[9].toDouble());
+                        dc->setShowColorBar(fList[10].toInt() != 0);
+                        if (!cCol.isEmpty())
+                            dc->setColorColumnName(cCol);
+                        if (!sCol.isEmpty())
+                            dc->setSizeColumnName(sCol);
+                    }
+                }
+            }
         } else if (s.contains("ggeometry")) {
-            QStringList fList = s.split("\t");
-            ag = (Graph *)plot->addLayer(fList[1].toInt(), fList[2].toInt(), fList[3].toInt(),
-                                         fList[4].toInt());
-            ag->blockSignals(true);
-            ag->enableAutoscaling(autoscale2DPlots);
+            if (!restoringExisting) {
+                QStringList fList = s.split("\t");
+                ag = (Graph *)plot->addLayer(fList[1].toInt(), fList[2].toInt(), fList[3].toInt(),
+                                             fList[4].toInt());
+                ag->blockSignals(true);
+                ag->enableAutoscaling(autoscale2DPlots);
+            }
         } else if (s.left(10) == "Background") {
             QStringList fList = s.split("\t");
             QColor c = QColor(COLORVALUE(fList[1]));
@@ -11917,7 +12033,6 @@ Graph *ApplicationWindow::openGraph(ApplicationWindow *app, MultiLayer *plot,
     ag->setArrowDefaults(app->defaultArrowLineWidth, app->defaultArrowColor,
                          app->defaultArrowLineStyle, app->defaultArrowHeadLength,
                          app->defaultArrowHeadAngle, app->defaultArrowHeadFill);
-    return ag;
 }
 
 Graph3D *ApplicationWindow::openSurfacePlot(ApplicationWindow *app, const QStringList &lst)
@@ -13059,6 +13174,12 @@ void ApplicationWindow::createActions()
     actionShowLayerDialog->setShortcut(tr("ALT+A"));
     connect(actionShowLayerDialog, SIGNAL(triggered()), this, SLOT(showLayerDialog()));
 
+    actionReferenceLines = new QAction(tr("Reference Lines && Regions..."), this);
+    connect(actionReferenceLines, SIGNAL(triggered()), this, SLOT(showReferenceLinesDialog()));
+
+    actionLinkAxes = new QAction(tr("Link Axes Scales..."), this);
+    connect(actionLinkAxes, SIGNAL(triggered()), this, SLOT(showLinkAxesDialog()));
+
     actionAutomaticLayout =
             new QAction(themeIcon("auto_layout", ":/auto_layout.xpm"), tr("Automatic Layout"), this);
     connect(actionAutomaticLayout, SIGNAL(triggered()), this, SLOT(autoArrangeLayers()));
@@ -13173,6 +13294,13 @@ void ApplicationWindow::createActions()
             new QAction(themeIcon("vert_steps", ":/vert_steps.xpm"), tr("&Vertical Steps"), this);
     connect(actionPlotVertSteps, SIGNAL(triggered()), d_plot_mapper, SLOT(map()));
     d_plot_mapper->setMapping(actionPlotVertSteps, Graph::VerticalSteps);
+
+    actionPlotColorScatter =
+            new QAction(themeIcon("pPlot", ":/pPlot.xpm"), tr("Color-Mapped Scatter"), this);
+    connect(actionPlotColorScatter, SIGNAL(triggered()), this, SLOT(plotColorScatter()));
+
+    actionPlotBubble = new QAction(themeIcon("pPlot", ":/pPlot.xpm"), tr("Bubble Plot"), this);
+    connect(actionPlotBubble, SIGNAL(triggered()), this, SLOT(plotBubble()));
 
     actionPlotVerticalBars =
             new QAction(themeIcon("vertBars", ":/vertBars.xpm"), tr("&Vertical Bars"), this);
@@ -13656,6 +13784,12 @@ void ApplicationWindow::translateActionsStrings()
     actionShowLayerDialog->setToolTip(tr("Arrange Layers"));
     actionShowLayerDialog->setShortcut(tr("ALT+A"));
 
+    actionReferenceLines->setText(tr("Reference Lines && Regions..."));
+    actionReferenceLines->setToolTip(tr("Add horizontal/vertical reference lines and shaded bands"));
+
+    actionLinkAxes->setText(tr("Link Axes Scales..."));
+    actionLinkAxes->setToolTip(tr("Synchronize axis scales between layers"));
+
     actionAutomaticLayout->setText(tr("Automatic Layout"));
     actionAutomaticLayout->setToolTip(tr("Automatic Layout"));
 
@@ -13762,6 +13896,10 @@ void ApplicationWindow::translateActionsStrings()
     actionPlotSpline->setText(tr("&Spline"));
     actionPlotVertSteps->setText(tr("&Vertical Steps"));
     actionPlotHorSteps->setText(tr("&Horizontal Steps"));
+    actionPlotColorScatter->setText(tr("Color-Mapped Scatter"));
+    actionPlotColorScatter->setToolTip(tr("Scatter plot colored by a third column with a color bar"));
+    actionPlotBubble->setText(tr("Bubble Plot"));
+    actionPlotBubble->setToolTip(tr("Scatter plot with point sizes (and optional color) from table columns"));
 
     actionPlotVerticalBars->setText(tr("&Vertical Bars"));
     actionPlotVerticalBars->setToolTip(tr("Plot with vertical bars"));
@@ -15051,6 +15189,7 @@ void ApplicationWindow::appendProject(const QString &fn)
                         openGraph(this, plot, lst);
                     }
                 }
+                plot->resolvePendingAxisLinks();
                 plot->blockSignals(false);
             } else if (s == "<SurfacePlot>") { // process 3D plots information
                 lst.clear();
@@ -16790,6 +16929,127 @@ void ApplicationWindow::selectPlotType(int type)
             last--;
         if (last >= 0)
             g->setCurveType(last, (Graph::CurveType)type);
+    }
+}
+
+void ApplicationWindow::showReferenceLinesDialog()
+{
+    auto *ml = qobject_cast<MultiLayer *>(currentWindow());
+    if (!ml || ml->isEmpty() || !ml->activeGraph()) {
+        QMessageBox::warning(this, tr("Warning"),
+                             tr("<h4>There are no plot layers available in this window.</h4>"));
+        return;
+    }
+    ReferenceDialog dlg(ml->activeGraph(), this);
+    dlg.exec();
+}
+
+void ApplicationWindow::showLinkAxesDialog()
+{
+    auto *ml = qobject_cast<MultiLayer *>(currentWindow());
+    if (!ml || ml->isEmpty() || !ml->activeGraph()) {
+        QMessageBox::warning(this, tr("Warning"),
+                             tr("<h4>There are no plot layers available in this window.</h4>"));
+        return;
+    }
+    LinkAxesDialog dlg(ml, ml->activeGraph(), this);
+    dlg.exec();
+}
+
+static bool pickColorBubbleColumns(Table *table, bool bubbleMode, QString &xCol, QString &yCol,
+                                   QString &colorCol, QString &sizeCol)
+{
+    if (!table || table->numCols() < 3)
+        return false;
+    QStringList sel = table->selectedColumns();
+    QStringList cols;
+    if (sel.size() >= 3) {
+        cols = sel;
+    } else if (sel.size() == 2) {
+        const int yIdx = table->colIndex(sel[0]);
+        const int xIdx = table->colX(yIdx);
+        if (xIdx >= 0 && table->colName(xIdx) != sel[0] && table->colName(xIdx) != sel[1])
+            cols << table->colName(xIdx) << sel[0] << sel[1];
+        else
+            cols << table->colName(0) << table->colName(1) << table->colName(2);
+    } else {
+        for (int i = 0; i < qMin(4, table->numCols()); ++i)
+            cols << table->colName(i);
+    }
+    if (cols.size() < 3)
+        return false;
+    xCol = cols[0];
+    yCol = cols[1];
+    if (bubbleMode) {
+        if (cols.size() >= 4) {
+            colorCol = cols[2];
+            sizeCol = cols[3];
+        } else {
+            sizeCol = cols[2];
+        }
+    } else {
+        colorCol = cols[2];
+        if (cols.size() >= 4)
+            sizeCol = cols[3];
+    }
+    return true;
+}
+
+void ApplicationWindow::plotColorScatter()
+{
+    Table *table = qobject_cast<Table *>(currentWindow());
+    if (!table)
+        return;
+    QString xCol, yCol, colorCol, sizeCol;
+    if (!pickColorBubbleColumns(table, false, xCol, yCol, colorCol, sizeCol)) {
+        QMessageBox::warning(
+                this, tr("Color-Mapped Scatter"),
+                tr("Please use a table with at least 3 columns (X, Y, Color)."));
+        return;
+    }
+    MultiLayer *ml = multilayerPlot(table, QStringList() << yCol, Graph::Scatter,
+                                    table->firstSelectedRow(), table->lastSelectedRow());
+    if (!ml || !ml->activeGraph())
+        return;
+    Graph *g = ml->activeGraph();
+    if (auto *dc = dynamic_cast<DataCurve *>(g->plotItem(0))) {
+        dc->setXColumnName(xCol);
+        dc->setColorPalette(QStringLiteral("Viridis"));
+        dc->setShowColorBar(true);
+        dc->setColorColumnName(colorCol);
+        if (!sizeCol.isEmpty())
+            dc->setSizeColumnName(sizeCol);
+        g->updatePlot();
+    }
+}
+
+void ApplicationWindow::plotBubble()
+{
+    Table *table = qobject_cast<Table *>(currentWindow());
+    if (!table)
+        return;
+    QString xCol, yCol, colorCol, sizeCol;
+    if (!pickColorBubbleColumns(table, true, xCol, yCol, colorCol, sizeCol)) {
+        QMessageBox::warning(
+                this, tr("Bubble Plot"),
+                tr("Please use a table with at least 3 columns (X, Y, Size [and optional Color])."));
+        return;
+    }
+    MultiLayer *ml = multilayerPlot(table, QStringList() << yCol, Graph::Scatter,
+                                    table->firstSelectedRow(), table->lastSelectedRow());
+    if (!ml || !ml->activeGraph())
+        return;
+    Graph *g = ml->activeGraph();
+    if (auto *dc = dynamic_cast<DataCurve *>(g->plotItem(0))) {
+        dc->setXColumnName(xCol);
+        dc->setSymbolSizeRange(5.0, 22.0);
+        dc->setSizeColumnName(sizeCol);
+        if (!colorCol.isEmpty()) {
+            dc->setColorPalette(QStringLiteral("Viridis"));
+            dc->setShowColorBar(true);
+            dc->setColorColumnName(colorCol);
+        }
+        g->updatePlot();
     }
 }
 

@@ -5,6 +5,8 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 import scidavisPluginMath as pm
 import scidavisPluginUi as ui
 import scidavisPlugins as sp
+import mcmc_corner
+import surface_fit
 
 Qt = QtCore.Qt
 T, N = sp.translator(__file__), sp.mark
@@ -107,8 +109,8 @@ class FitDialog(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle(T("Fit workbench"))
-        self.resize(1080, 680)
-        self.sets, self.result, self.values = [], None, {}
+        self.resize(1120, 700)
+        self.sets, self.result, self.mcmc, self.values = [], None, None, {}
         self.py = None      # the applied Python function
         self.filling = False
         lay = QtWidgets.QHBoxLayout(self)
@@ -194,14 +196,55 @@ class FitDialog(QtWidgets.QDialog):
 
         right = QtWidgets.QVBoxLayout()
         lay.addLayout(right, 3)
+        self.right_tabs = QtWidgets.QTabWidget()
+        self.right_tabs.setObjectName("fitRightTabs")
         self.view = ui.PlotView()
-        right.addWidget(self.view, 1)
+        self.corner = mcmc_corner.CornerPlotView()
+        self.trace = mcmc_corner.TracePlotView()
+        self.corner.set_mcmc(None, T("Run MCMC to compute posterior distributions and 68%/95% contours."))
+        self.trace.set_mcmc(None, T("Run MCMC to inspect walker traces and convergence (R̂)."))
+        self.right_tabs.addTab(self.view, T("Fit && Residuals"))
+        self.right_tabs.addTab(self.corner, T("MCMC Corner Plot"))
+        self.right_tabs.addTab(self.trace, T("MCMC Trace"))
+        right.addWidget(self.right_tabs, 1)
+
+        mcmc_row = QtWidgets.QHBoxLayout()
+        right.addLayout(mcmc_row)
+        mcmc_row.addWidget(QtWidgets.QLabel(T("MCMC walkers:")))
+        self.sp_walkers = QtWidgets.QSpinBox()
+        self.sp_walkers.setObjectName("mcmcWalkers")
+        self.sp_walkers.setRange(8, 128)
+        self.sp_walkers.setSingleStep(2)
+        self.sp_walkers.setValue(32)
+        mcmc_row.addWidget(self.sp_walkers)
+        mcmc_row.addWidget(QtWidgets.QLabel(T("Steps:")))
+        self.sp_steps = QtWidgets.QSpinBox()
+        self.sp_steps.setObjectName("mcmcSteps")
+        self.sp_steps.setRange(40, 5000)
+        self.sp_steps.setSingleStep(50)
+        self.sp_steps.setValue(400)
+        mcmc_row.addWidget(self.sp_steps)
+        mcmc_row.addWidget(QtWidgets.QLabel(T("Burn-in:")))
+        self.sp_burn = QtWidgets.QSpinBox()
+        self.sp_burn.setObjectName("mcmcBurn")
+        self.sp_burn.setRange(0, 4000)
+        self.sp_burn.setSingleStep(20)
+        self.sp_burn.setValue(120)
+        mcmc_row.addWidget(self.sp_burn)
+        self.b_mcmc = QtWidgets.QPushButton(T("Run &MCMC"))
+        self.b_mcmc.setObjectName("mcmc")
+        self.b_mcmc.setAutoDefault(False)
+        mcmc_row.addWidget(self.b_mcmc)
+        mcmc_row.addStretch()
+
         row = QtWidgets.QHBoxLayout()
         right.addLayout(row)
         self.band = QtWidgets.QComboBox()
         self.band.setObjectName("band")
         for k, n in (("", T("No band")), ("conf", T("95% confidence band")),
-                     ("pred", T("95% prediction band"))):
+                     ("pred", T("95% prediction band")),
+                     ("mcmc68", T("68% MCMC credible band")),
+                     ("mcmc95", T("95% MCMC credible band"))):
             self.band.addItem(n, k)
         self.band.setCurrentIndex(1)
         row.addWidget(self.band)
@@ -227,6 +270,7 @@ class FitDialog(QtWidgets.QDialog):
         self.scale.toggled.connect(self.refit)
         self.band.currentIndexChanged.connect(self.draw)
         self.b_fit.clicked.connect(self.fit)
+        self.b_mcmc.clicked.connect(self.run_mcmc)
         self.b_out.clicked.connect(self.output)
         self.b_tex.clicked.connect(self.latex)
         b_close.clicked.connect(self.close)
@@ -342,6 +386,9 @@ class FitDialog(QtWidgets.QDialog):
 
     def fill_params(self):
         self.result = None
+        self.mcmc = None
+        self.corner.set_mcmc(None, T("Run MCMC to compute posterior distributions and 68%/95% contours."))
+        self.trace.set_mcmc(None, T("Run MCMC to inspect walker traces and convergence (R̂)."))
         try:
             names = [n for n in self.function().names() if n != "x"]
         except ValueError as e:
@@ -425,6 +472,9 @@ class FitDialog(QtWidgets.QDialog):
                 f.tick = None
                 tick.close()
         self.result = r
+        self.mcmc = None
+        self.corner.set_mcmc(None, T("Run MCMC to compute posterior distributions and 68%/95% contours."))
+        self.trace.set_mcmc(None, T("Run MCMC to inspect walker traces and convergence (R̂)."))
         self.filling = True
         for row in range(self.params.rowCount()):
             n = self.params.item(row, 0).text()
@@ -448,6 +498,58 @@ class FitDialog(QtWidgets.QDialog):
     def refit(self, *_):
         if self.result is not None:
             self.fit()
+
+    def run_mcmc(self):
+        if self.result is None:
+            self.fit()
+        if self.result is None:
+            return
+        tick = Progress(self)
+        QtWidgets.QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            m = pm.run_mcmc(
+                self.result,
+                n_walkers=self.sp_walkers.value(),
+                n_steps=self.sp_steps.value(),
+                burn_in=self.sp_burn.value(),
+                tick=tick,
+            )
+        except (ValueError, np.linalg.LinAlgError, pm.Cancelled) as e:
+            self.msg.setText(str(e))
+            return
+        finally:
+            QtWidgets.QApplication.restoreOverrideCursor()
+            tick.close()
+        self.mcmc = m
+        self.corner.set_mcmc(m)
+        self.trace.set_mcmc(m)
+        self.right_tabs.setCurrentIndex(1)
+        max_rhat = float(np.nanmax(m.rhat)) if np.isfinite(m.rhat).any() else float("nan")
+        summary = "MCMC: %d samples, accept = %.1f%%, max R̂ = %.3f" % (
+            len(m.samples), 100.0 * m.acceptance, max_rhat)
+        parts = []
+        for idx_p, name in enumerate(m.names):
+            med = m.medians[idx_p]
+            parts.append("%s = %.4g (+%.2g/−%.2g)" % (name, med, m.hi84[idx_p] - med, med - m.lo16[idx_p]))
+        self.msg.setText(summary + "\n" + ";   ".join(parts))
+        self.draw()
+
+    def band_bounds(self, i, xx):
+        """(y_center, y_low, y_high) for the chosen band option, or None."""
+        mode = self.band.currentData()
+        if not mode or self.result is None:
+            return None
+        if mode in ("mcmc68", "mcmc95"):
+            if self.mcmc is None:
+                return None
+            lvl = 0.6827 if mode == "mcmc68" else 0.9545
+            return self.mcmc.band(i, xx, level=lvl)
+        if self.result.singular:
+            return None
+        yy, w = self.half_width(i, xx)
+        if not np.isfinite(w).all():
+            return None
+        return yy, yy - w, yy + w
 
     def half_width(self, i, xx):
         """(y, half width of the chosen band) of data set i"""
@@ -477,10 +579,10 @@ class FitDialog(QtWidgets.QDialog):
                 continue
             xx = np.linspace(x[ok].min(), x[ok].max(), 600)
             if r is not None:
-                if self.band.currentData() and not r.singular:
-                    yy, w = self.half_width(i, xx)
-                    if np.isfinite(w).all():
-                        series.append({"x": xx, "y": yy - w, "y2": yy + w, "kind": "band", "color": c})
+                bb = self.band_bounds(i, xx)
+                if bb is not None:
+                    _, ylo, yhi = bb
+                    series.append({"x": xx, "y": ylo, "y2": yhi, "kind": "band", "color": c})
                 series.append({"x": xx, "y": r.predict(i, xx), "kind": "-", "color": c if len(data) > 1 else "#d62728"})
                 res.append({"x": r.sets[i][0], "y": r.residuals[i], "kind": "o", "color": c,
                             "err": r.sets[i][2] if r.weighted else None})
@@ -519,12 +621,13 @@ class FitDialog(QtWidgets.QDialog):
         t.setCol(3, r.errors)
         graph = None
         for i, (x, y, e) in enumerate(r.sets):
-            band = bool(self.band.currentData()) and not r.singular
             xx = np.linspace(x.min(), x.max(), 300)
-            yy, w = self.half_width(i, xx) if band else (r.predict(i, xx), None)
+            bb = self.band_bounds(i, xx)
+            band = bb is not None
+            yy = r.predict(i, xx)
             c = M.newTable("FitCurve", 4 if band else 2, len(xx))
             c.setNames(["x", "fit"] + (["lower", "upper"] if band else []))
-            c.setArray(np.column_stack([xx, yy] + ([yy - w, yy + w] if band else [])))
+            c.setArray(np.column_stack([xx, yy] + ([bb[1], bb[2]] if band else [])))
             d = M.newTable("FitData", 3 + (e is not None and r.weighted), len(x))
             d.setNames(["x", "data", "residual"] + (["error"] if r.weighted else []))
             d.setArray(np.column_stack([x, y, r.residuals[i]] + ([e] if r.weighted else [])))
@@ -534,6 +637,19 @@ class FitDialog(QtWidgets.QDialog):
                 graph.activeLayer().insertCurve(d, "data", 2)
             for name in c.names()[1:]:
                 graph.activeLayer().insertCurve(c, name, 0)
+        if self.mcmc is not None:
+            m = self.mcmc
+            mt = M.newTable("MCMCPosterior", 7, len(m.names))
+            mt.setNames(["parameter", "median", "minus_1s", "plus_1s", "mean", "sd", "rhat"])
+            mt.column(0).setColumnMode("Text")
+            for idx_p, name in enumerate(m.names):
+                mt.column(0).setTextAt(idx_p, name)
+            mt.setCol(2, m.medians)
+            mt.setCol(3, m.medians - m.lo16)
+            mt.setCol(4, m.hi84 - m.medians)
+            mt.setCol(5, m.means)
+            mt.setCol(6, m.stds)
+            mt.setCol(7, m.rhat)
         layer = graph.activeLayer()
         layer.setXTitle(self.chosen()[0][1])
         layer.setYTitle(self.chosen()[0][2])
@@ -543,3 +659,7 @@ class FitDialog(QtWidgets.QDialog):
 
 def show():
     return ui.show_once("fitlab", lambda: FitDialog(sp.main_window()))
+
+
+def show_surface_fit():
+    return surface_fit.show_surface_fit()

@@ -30,7 +30,10 @@
 #ifndef TABLEDOUBLEHEADERVIEW_H
 #define TABLEDOUBLEHEADERVIEW_H
 
+#include <QHash>
 #include <QHeaderView>
+#include <QPointF>
+#include <QVector>
 #include "TableModel.h"
 
 //! Slave header for TableDoubleHeaderView
@@ -81,10 +84,20 @@ private:
 
     int unitsHeight() const;
     int commentsHeight() const;
+    int sparklinesHeight() const;
+
+    struct SparklineCache
+    {
+        QVector<QPointF> points; // normalized [0,1] x [0,1]
+        int validCount = 0;
+        bool numeric = false;
+    };
+    const SparklineCache &sparklineFor(int logicalIndex) const;
+    void invalidateSparklines(int first = -1, int last = -1);
 
 public:
     //! The lines of the header, from the top
-    enum class Line { Name, Unit, Comment };
+    enum class Line { Name, Unit, Comment, Sparkline };
 
     TableDoubleHeaderView(QWidget *parent = 0);
     ~TableDoubleHeaderView();
@@ -95,6 +108,10 @@ public:
     void showComments(bool on = true);
     //! Return whether comments are show currently
     bool areCommentsShown() const;
+    //! Show or hide column sparklines (mini-plots in the header)
+    void showSparklines(bool on = true);
+    //! Return whether sparklines are currently shown
+    bool areSparklinesShown() const;
     //! The line of the units is there as soon as one column has a unit
     bool areUnitsShown() const;
     //! The line at the height y
@@ -120,6 +137,9 @@ protected:
 
     //! Flag: show/high column comments
     bool d_show_comments;
+    //! Flag: show/hide sparkline mini-plots
+    bool d_show_sparklines = false;
+    mutable QHash<int, SparklineCache> d_spark_cache;
 };
 
 #endif // #ifndef TABLEDOUBLEHEADERVIEW_H

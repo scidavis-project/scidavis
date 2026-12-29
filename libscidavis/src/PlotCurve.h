@@ -33,6 +33,8 @@
 #include <qwt_plot_curve.h>
 #include "Table.h"
 
+class QwtLinearColorMap;
+
 //! One x value for a whole array of y values (used by box plots).
 struct QwtSingleArrayData
 {
@@ -161,7 +163,44 @@ public:
     bool hasSelectedLabels();
     void setLabelsSelected(bool on = true);
 
+    //! \name Per-point Color-Mapped Scatter & Bubble Mapping
+    //@{
+    static QStringList colorPaletteNames();
+    static QwtLinearColorMap *createColorMap(const QString &paletteName);
+
+    QString colorColumnName() const { return d_color_column; }
+    void setColorColumnName(const QString &colName);
+
+    QString sizeColumnName() const { return d_size_column; }
+    void setSizeColumnName(const QString &colName);
+
+    QString colorPalette() const { return d_color_palette; }
+    void setColorPalette(const QString &palette);
+
+    bool colorAutoRange() const { return d_color_auto; }
+    void setColorAutoRange(bool on) { d_color_auto = on; }
+
+    double colorMin() const { return d_color_min; }
+    double colorMax() const { return d_color_max; }
+    void setColorRange(double lo, double hi);
+
+    double symbolSizeMin() const { return d_size_min; }
+    double symbolSizeMax() const { return d_size_max; }
+    void setSymbolSizeRange(double lo, double hi);
+
+    bool showColorBar() const { return d_show_colorbar; }
+    void setShowColorBar(bool on);
+
+    bool hasPointMapping() const { return !d_color_column.isEmpty() || !d_size_column.isEmpty(); }
+    void updateColorBar();
+    QString saveColorBubbleToString(int curveIndex) const;
+    //@}
+
 protected:
+    void drawSymbols(QPainter *painter, const QwtSymbol &symbol, const QwtScaleMap &xMap,
+                     const QwtScaleMap &yMap, const QRectF &canvasRect, int from,
+                     int to) const override;
+
     //! The data source table.
     Table *d_table;
     //! List of the error bar curves associated to this curve.
@@ -187,6 +226,18 @@ protected:
      * and has to store it like this.
      */
     mutable QVector<int> d_index_to_row;
+
+    QString d_color_column;
+    QString d_size_column;
+    QString d_color_palette = QStringLiteral("Viridis");
+    bool d_color_auto = true;
+    double d_color_min = 0.0;
+    double d_color_max = 1.0;
+    double d_size_min = 4.0;
+    double d_size_max = 20.0;
+    bool d_show_colorbar = true;
+    QVector<double> d_color_values;
+    QVector<double> d_size_values;
 
 private:
     bool validCurveType();

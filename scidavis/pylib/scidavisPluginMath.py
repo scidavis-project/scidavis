@@ -345,6 +345,7 @@ def fit_models(formula, data, params, scale_errors=None):
     ally = np.concatenate([(y - np.average(y, weights=1 / e ** 2)) / e for _, y, e in sets])
     r.r2 = 1 - r.chi2 / float(ally @ ally) if ally @ ally > 0 else float("nan")
     r.sets = sets
+    r.lo, r.hi = lo, hi
     r.residuals = [y - r.predict(i, x) for i, (x, y, _) in enumerate(sets)]
     return r
 
@@ -662,3 +663,277 @@ def read_columns(path):
     if not best:
         raise ValueError("no numbers in the file")
     return np.array(best, float)
+
+
+# ---- Bayesian MCMC (Goodman-Weare affine-invariant ensemble sampler) -------------------------------------
+class MCMCResult:
+    """Result of run_mcmc(fit_result): chain, post-burn-in samples, quantiles, R-hat, posterior bands."""
+
+    def __init__(self, fit_result, chain, burn_in, acceptance):
+        self.fit = fit_result
+        self.names = [fit_result.names[j] for j in fit_result.free]
+        self.chain = chain  # shape: (n_steps, n_walkers, ndim)
+        self.burn_in = int(burn_in)
+        self.acceptance = float(acceptance)
+        kept = chain[self.burn_in:] if self.burn_in < chain.shape[0] else chain
+        self.samples = kept.reshape(-1, chain.shape[2])
+        q = np.percentile(self.samples, [2.5, 16.0, 50.0, 84.0, 97.5], axis=0)
+        self.lo025, self.lo16, self.medians, self.hi84, self.hi975 = q
+        self.means = np.mean(self.samples, axis=0)
+        self.stds = np.std(self.samples, axis=0, ddof=1)
+        self.rhat = self._split_rhat(kept)
+
+    @staticmethod
+    def _split_rhat(kept):
+        """Split-Rhat Gelman-Rubin diagnostic across walkers (ideal <= 1.05)."""
+        n_steps, n_walkers, ndim = kept.shape
+        half = n_steps // 2
+        if half < 4 or n_walkers < 2:
+            return np.full(ndim, np.nan)
+        split = np.concatenate([kept[:half], kept[half:2 * half]], axis=1)  # (half, 2*W, ndim)
+        m_chains = split.shape[1]
+        means = np.mean(split, axis=0)  # (2*W, ndim)
+        variances = np.var(split, axis=0, ddof=1)
+        W = np.mean(variances, axis=0)
+        B = half * np.var(means, axis=0, ddof=1)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            var_hat = ((half - 1.0) / half) * W + (1.0 / half) * B
+            rhat = np.sqrt(np.where(W > 0, var_hat / W, np.nan))
+        return rhat
+
+    def band(self, dataset_index, x, level=0.68, max_draws=250, seed=0):
+        """Posterior predictive median and symmetric credible interval [lo, hi] at points x."""
+        x = np.asarray(x, float)
+        n = len(self.samples)
+        rng = np.random.default_rng(seed)
+        idx = rng.choice(n, size=min(n, max_draws), replace=False)
+        saved = self.fit.full.copy()
+        preds = np.empty((len(idx), x.size), float)
+        try:
+            for k, s_i in enumerate(idx):
+                self.fit.full[self.fit.free] = self.samples[s_i]
+                preds[k] = self.fit.predict(dataset_index, x).ravel()
+        finally:
+            self.fit.full[:] = saved
+        alpha = 100.0 * (1.0 - float(level)) / 2.0
+        lo, med, hi = np.nanpercentile(preds, [alpha, 50.0, 100.0 - alpha], axis=0)
+        return med.reshape(x.shape), lo.reshape(x.shape), hi.reshape(x.shape)
+
+
+def run_mcmc(fit_result, n_walkers=32, n_steps=500, burn_in=150, seed=42, a=2.0, tick=None):
+    """Run Goodman & Weare (2010) stretch-move MCMC around a FitResult."""
+    r = fit_result
+    ndim = len(r.free)
+    if ndim < 1:
+        raise ValueError("MCMC needs at least one free parameter.")
+    n_walkers = max(int(n_walkers), 2 * ndim + 4)
+    if n_walkers % 2 == 1:
+        n_walkers += 1
+    n_steps = max(20, int(n_steps))
+    burn_in = min(max(0, int(burn_in)), n_steps - 10)
+
+    lo = getattr(r, "lo", np.full(len(r.full), -np.inf))[r.free]
+    hi = getattr(r, "hi", np.full(len(r.full), np.inf))[r.free]
+
+    # Effective per-point sigma: use data errors when weighted (scaled by sqrt(chi2/dof) if scaled),
+    # or estimated residual RMS when unweighted.
+    scale = math.sqrt(r.chi2 / r.dof) if (r.scaled and r.dof > 0 and r.chi2 > 0) else 1.0
+    if not (math.isfinite(scale) and scale > 0):
+        scale = 1.0
+    eff_sets = [(x, y, e * scale) for x, y, e in r.sets]
+    saved_full = r.full.copy()
+
+    def log_prob(theta):
+        if np.any(theta <= lo) or np.any(theta >= hi) or not np.isfinite(theta).all():
+            return -np.inf
+        r.full[r.free] = theta
+        chi2 = 0.0
+        try:
+            for i, (x, y, s) in enumerate(eff_sets):
+                pred = r.predict(i, x)
+                if not np.isfinite(pred).all():
+                    return -np.inf
+                diff = (pred - y) / s
+                chi2 += float(diff @ diff)
+        except Cancelled:
+            raise
+        except Exception:
+            return -np.inf
+        return -0.5 * chi2 if math.isfinite(chi2) else -np.inf
+
+    rng = np.random.default_rng(seed)
+    center = r.values[r.free].copy()
+    # Build proposal spread for walker initialization (use Laplace covariance Cholesky when PD)
+    chol = None
+    if not r.singular and np.isfinite(r.cov).all():
+        try:
+            chol = np.linalg.cholesky(0.5 * (r.cov + r.cov.T))
+        except np.linalg.LinAlgError:
+            chol = None
+    step_scale = np.where(
+        np.isfinite(r.errors[r.free]) & (r.errors[r.free] > 0),
+        0.5 * r.errors[r.free],
+        np.maximum(np.abs(center) * 1e-2, 1e-4),
+    )
+    pos = np.empty((n_walkers, ndim), float)
+    logp = np.empty(n_walkers, float)
+    try:
+        for w in range(n_walkers):
+            best_p = center.copy()
+            best_lp = log_prob(best_p)
+            for shrink in (1.0, 0.3, 0.08, 0.01):
+                if chol is not None:
+                    delta = shrink * (chol @ rng.normal(0.0, 1.0, size=ndim))
+                else:
+                    delta = rng.normal(0.0, shrink * step_scale, size=ndim)
+                cand = center + delta
+                if np.isfinite(lo).any() or np.isfinite(hi).any():
+                    margin = np.minimum(1e-9, 0.01 * np.where(np.isfinite(hi - lo), hi - lo, 1.0))
+                    cand = np.clip(cand, lo + margin, hi - margin)
+                lp = log_prob(cand)
+                if math.isfinite(lp):
+                    best_p, best_lp = cand, lp
+                    break
+            pos[w] = best_p
+            logp[w] = best_lp
+
+        if not np.isfinite(logp).any():
+            raise ValueError("Log-posterior is not finite at the initial parameters.")
+
+        chain = np.empty((n_steps, n_walkers, ndim), float)
+        accepted = 0
+        total = 0
+        half = n_walkers // 2
+        idx_a = np.arange(0, half)
+        idx_b = np.arange(half, n_walkers)
+
+        for step in range(n_steps):
+            if tick is not None and step % 5 == 0:
+                tick()
+            for active, comp in ((idx_a, idx_b), (idx_b, idx_a)):
+                partners = comp[rng.integers(0, len(comp), size=len(active))]
+                u = rng.random(len(active))
+                zz = ((a - 1.0) * u + 1.0) ** 2 / a
+                for k, (wi, pi) in enumerate(zip(active, partners)):
+                    z = float(zz[k])
+                    cand = pos[pi] + z * (pos[wi] - pos[pi])
+                    cand_lp = log_prob(cand)
+                    total += 1
+                    if math.isfinite(cand_lp):
+                        log_acc = (ndim - 1) * math.log(z) + cand_lp - logp[wi]
+                        if log_acc >= 0.0 or math.log(rng.random()) < log_acc:
+                            pos[wi] = cand
+                            logp[wi] = cand_lp
+                            accepted += 1
+            chain[step] = pos
+    finally:
+        r.full[:] = saved_full
+
+    return MCMCResult(r, chain, burn_in, accepted / max(1, total))
+
+
+# ---- 2D surface fitting z = f(x, y; params) ---------------------------------------------------------------
+class SurfaceFitResult:
+    """Result of fit_surface_2d(formula, x, y, z, params)."""
+
+    def params(self):
+        return {n: float(v) for n, v in zip(self.names, self.values)}
+
+    def predict(self, x, y):
+        x = np.asarray(x, float)
+        y = np.asarray(y, float)
+        shape = np.broadcast_shapes(x.shape, y.shape)
+        return np.broadcast_to(np.asarray(self.model(x=x, y=y, **self.params()), float), shape).copy()
+
+
+def fit_surface_2d(formula, x, y, z, params, err=None, scale_errors=None):
+    """Fit z = f(x, y; params) by nonlinear least squares with SVD Jacobian covariance."""
+    from scipy.optimize import least_squares
+    model = Expression(formula) if isinstance(formula, str) else formula
+    pnames = [p["name"] for p in params]
+    missing = [n for n in model.names() if n not in ("x", "y") and n not in pnames]
+    if missing:
+        raise ValueError("no parameter %s" % ", ".join(missing))
+
+    x = np.asarray(x, float).ravel()
+    y = np.asarray(y, float).ravel()
+    z = np.asarray(z, float).ravel()
+    n = min(len(x), len(y), len(z))
+    x, y, z = x[:n], y[:n], z[:n]
+    m = np.isfinite(x) & np.isfinite(y) & np.isfinite(z)
+    weighted = err is not None
+    if weighted:
+        e = np.asarray(err, float).ravel()[:n]
+        m &= np.isfinite(e) & (e > 0)
+        e = e[m]
+    else:
+        e = np.ones(int(m.sum()), float)
+    x, y, z = x[m], y[m], z[m]
+    if len(x) < 2:
+        raise ValueError("not enough finite (x, y, z) points")
+
+    names = [p["name"] for p in params]
+    full = np.array([float(p.get("value", 1.0)) for p in params], float)
+    lo = np.array([-np.inf if p.get("min") is None else float(p["min"]) for p in params], float)
+    hi = np.array([np.inf if p.get("max") is None else float(p["max"]) for p in params], float)
+    fixed = [bool(p.get("fixed")) for p in params]
+    if np.any(lo >= hi):
+        raise ValueError("a lower limit is not below the upper limit")
+    free = [j for j in range(len(full)) if not fixed[j]]
+    if not free:
+        raise ValueError("all parameters are fixed")
+    if len(x) < len(free):
+        raise ValueError("%d points are not enough for %d parameters" % (len(x), len(free)))
+
+    r = SurfaceFitResult()
+    r.model, r.names, r.free = model, names, free
+    r.values = full.copy()
+    r.lo, r.hi = lo, hi
+
+    def residuals(q):
+        r.values[free] = q
+        return (r.predict(x, y) - z) / e
+
+    start = np.clip(full[free], lo[free], hi[free])
+    if not np.isfinite(residuals(start)).all():
+        raise ValueError("the function has no finite value for the initial parameters")
+
+    bounded = np.isfinite(lo[free]).any() or np.isfinite(hi[free]).any()
+    sol = least_squares(residuals, start, bounds=(lo[free], hi[free]) if bounded else (-np.inf, np.inf),
+                        method="trf" if bounded else "lm", x_scale="jac" if bounded else 1.0,
+                        xtol=1e-12, ftol=1e-12, gtol=1e-12, max_nfev=20000)
+    r.values[free] = sol.x
+    r.converged = bool(sol.success)
+    r.message = sol.message
+    r.chi2 = float(2.0 * sol.cost)
+    r.dof = len(x) - len(free)
+    r.weighted = weighted
+
+    J = np.empty((len(x), len(free)), float)
+    for k, j in enumerate(free):
+        h = max(abs(r.values[j]) * 1e-5, 1e-8)
+        q = r.values[free].copy()
+        up, dn = q.copy(), q.copy()
+        up[k] += h
+        dn[k] -= h
+        J[:, k] = (residuals(up) - residuals(dn)) / (2.0 * h)
+        r.values[free] = q
+    norm = np.sqrt((J ** 2).sum(axis=0))
+    r.singular = bool(not np.isfinite(J).all() or (norm == 0).any())
+    if not r.singular:
+        _, s, vt = np.linalg.svd(J / norm, full_matrices=False)
+        r.singular = bool(s[-1] <= 1e-9 * s[0])
+    r.cov = (np.full((len(free), len(free)), np.inf) if r.singular
+             else (vt.T / s ** 2) @ vt / np.outer(norm, norm))
+    r.scaled = (not weighted) if scale_errors is None else bool(scale_errors)
+    if r.scaled and not r.singular:
+        r.cov = r.cov * (r.chi2 / r.dof if r.dof > 0 else np.nan)
+    r.errors = np.full(len(full), np.nan)
+    r.errors[free] = np.sqrt(np.diag(r.cov))
+    z_avg = np.average(z, weights=1.0 / e ** 2)
+    ss_tot = float(np.sum(((z - z_avg) / e) ** 2))
+    r.r2 = 1.0 - r.chi2 / ss_tot if ss_tot > 0 else float("nan")
+    r.x, r.y, r.z, r.err = x, y, z, e
+    r.predicted = r.predict(x, y)
+    r.residuals = z - r.predicted
+    return r

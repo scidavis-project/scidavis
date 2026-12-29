@@ -61,6 +61,7 @@
 #include "SciDAVisObject.h"
 
 class PlotPropertyPanel;
+class QUndoStack;
 class QPixmap;
 class QCloseEvent;
 class QDropEvent;
@@ -593,6 +594,10 @@ public slots:
     void connectStatistics(Table *base);
     Graph3D *openSurfacePlot(ApplicationWindow *app, const QStringList &lst);
     Graph *openGraph(ApplicationWindow *app, MultiLayer *plot, const QStringList &list);
+    void loadGraphFromLines(ApplicationWindow *app, MultiLayer *plot, Graph *ag,
+                            const QStringList &list);
+    void restoreGraphState(Graph *g, const QString &state);
+    QUndoStack *undoStack() const;
 
     void openRecentProject();
     void openRecentData();
@@ -768,6 +773,10 @@ public slots:
     void showImageDialog();
     void showPlotGeometryDialog();
     void showLayerDialog();
+    void showReferenceLinesDialog();
+    void showLinkAxesDialog();
+    void plotColorScatter();
+    void plotBubble();
     void showPreferencesDialog();
     void showSmoothSavGolDialog();
     void showSmoothFFTDialog();
@@ -1255,7 +1264,7 @@ private:
     QAction *actionCutSelection, *actionCopySelection, *actionPasteSelection, *actionClearSelection;
     QAction *locktoolbar;
     QAction *actionShowExplorer, *actionShowLog, *actionAddLayer, *actionShowLayerDialog,
-            *actionAutomaticLayout;
+            *actionAutomaticLayout, *actionReferenceLines, *actionLinkAxes;
     QAction *actionShowHistory;
 #ifdef SCRIPTING_CONSOLE
     QAction *actionShowConsole;
@@ -1269,7 +1278,7 @@ private:
     QAction *actionShowCurvesDialog, *actionAddErrorBars, *actionAddFunctionCurve, *actionUnzoom,
             *actionNewLegend, *actionAddImage, *actionAddText;
     QAction *actionPlotL, *actionPlotP, *actionPlotLP, *actionPlotVerticalDropLines,
-            *actionPlotSpline;
+            *actionPlotSpline, *actionPlotColorScatter, *actionPlotBubble;
     QAction *actionPlotVertSteps, *actionPlotHorSteps, *actionPlotVerticalBars;
     QAction *actionPlotHorizontalBars, *actionPlotArea, *actionPlotPie, *actionPlotVectXYAM,
             *actionPlotVectXYXY;

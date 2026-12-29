@@ -16543,4 +16543,319 @@ floating point values
         <translation>Вимкнено: рядки, виключені повністю, перевіряються заново. Окремі виключені комірки лишаються виключеними в будь-якому разі.</translation>
     </message>
 </context>
+<context>
+    <name>ApplicationWindow</name>
+    <message>
+        <source>Reference Lines &amp;&amp; Regions...</source>
+        <translation>Опорні лінії та області...</translation>
+    </message>
+    <message>
+        <source>Add horizontal/vertical reference lines and shaded bands</source>
+        <translation>Додати горизонтальні/вертикальні опорні лінії та зафарбовані смуги</translation>
+    </message>
+    <message>
+        <source>Link Axes Scales...</source>
+        <translation>Зв&apos;язати шкали осей...</translation>
+    </message>
+    <message>
+        <source>Synchronize axis scales between layers</source>
+        <translation>Синхронізувати шкали осей між шарами</translation>
+    </message>
+    <message>
+        <source>Color-Mapped Scatter</source>
+        <translation>Точки з кольоровою шкалою</translation>
+    </message>
+    <message>
+        <source>Scatter plot colored by a third column with a color bar</source>
+        <translation>Точковий графік із кольором за третім стовпцем і шкалою кольорів</translation>
+    </message>
+    <message>
+        <source>Bubble Plot</source>
+        <translation>Бульбашковий графік</translation>
+    </message>
+    <message>
+        <source>Scatter plot with point sizes (and optional color) from table columns</source>
+        <translation>Точковий графік із розміром точок (і кольором) зі стовпців таблиці</translation>
+    </message>
+    <message>
+        <source>Please use a table with at least 3 columns (X, Y, Color).</source>
+        <translation>Потрібна таблиця щонайменше з 3 стовпцями (X, Y, колір).</translation>
+    </message>
+    <message>
+        <source>Please use a table with at least 3 columns (X, Y, Size [and optional Color]).</source>
+        <translation>Потрібна таблиця щонайменше з 3 стовпцями (X, Y, розмір [і колір]).</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Зменшити масштаб</translation>
+    </message>
+    <message>
+        <source>Auto scale</source>
+        <translation>Автомасштаб</translation>
+    </message>
+</context>
+<context>
+    <name>future::Table</name>
+    <message>
+        <source>Show/Hide Sparklines</source>
+        <translation>Показати/сховати спарклайни</translation>
+    </message>
+    <message>
+        <source>Show Sparklines</source>
+        <translation>Показати спарклайни</translation>
+    </message>
+    <message>
+        <source>Hide Sparklines</source>
+        <translation>Сховати спарклайни</translation>
+    </message>
+</context>
+<context>
+    <name>PlotDialog</name>
+    <message>
+        <source>Color &amp; Size Mapping (Scatter / Bubble)</source>
+        <translation>Колір і розмір точок (Scatter / Bubble)</translation>
+    </message>
+    <message>
+        <source>Color column</source>
+        <translation>Стовпець кольору</translation>
+    </message>
+    <message>
+        <source>Palette</source>
+        <translation>Палітра</translation>
+    </message>
+    <message>
+        <source>Show color bar</source>
+        <translation>Показати шкалу кольорів</translation>
+    </message>
+    <message>
+        <source>Size column</source>
+        <translation>Стовпець розміру</translation>
+    </message>
+    <message>
+        <source>Size range (px)</source>
+        <translation>Діапазон розміру (пікс.)</translation>
+    </message>
+    <message>
+        <source>Edit plot details</source>
+        <translation>Зміна параметрів графіка</translation>
+    </message>
+</context>
+<context>
+    <name>ReferenceDialog</name>
+    <message>
+        <source>Reference Lines &amp; Shaded Regions</source>
+        <translation>Опорні лінії та зафарбовані області</translation>
+    </message>
+    <message>
+        <source>Items on this layer:</source>
+        <translation>Елементи на цьому шарі:</translation>
+    </message>
+    <message>
+        <source>Curve Mean</source>
+        <translation>Середнє кривої</translation>
+    </message>
+    <message>
+        <source>Mean ± SD</source>
+        <translation>Середнє ± SD</translation>
+    </message>
+    <message>
+        <source>Horizontal line (y = const)</source>
+        <translation>Горизонтальна лінія (y = const)</translation>
+    </message>
+    <message>
+        <source>Vertical line (x = const)</source>
+        <translation>Вертикальна лінія (x = const)</translation>
+    </message>
+    <message>
+        <source>Horizontal shaded band</source>
+        <translation>Горизонтальна зафарбована смуга</translation>
+    </message>
+    <message>
+        <source>Vertical shaded band</source>
+        <translation>Вертикальна зафарбована смуга</translation>
+    </message>
+    <message>
+        <source>Type:</source>
+        <translation>Тип:</translation>
+    </message>
+    <message>
+        <source>Axis:</source>
+        <translation>Вісь:</translation>
+    </message>
+    <message>
+        <source>Value:</source>
+        <translation>Значення:</translation>
+    </message>
+    <message>
+        <source>From:</source>
+        <translation>Від:</translation>
+    </message>
+    <message>
+        <source>To:</source>
+        <translation>До:</translation>
+    </message>
+    <message>
+        <source>Color:</source>
+        <translation>Колір:</translation>
+    </message>
+    <message>
+        <source>Line style:</source>
+        <translation>Стиль лінії:</translation>
+    </message>
+    <message>
+        <source>Line width:</source>
+        <translation>Товщина лінії:</translation>
+    </message>
+    <message>
+        <source>Opacity:</source>
+        <translation>Непрозорість:</translation>
+    </message>
+    <message>
+        <source>Label:</source>
+        <translation>Підпис:</translation>
+    </message>
+    <message>
+        <source>Optional label</source>
+        <translation>Необов&apos;язковий підпис</translation>
+    </message>
+    <message>
+        <source>&amp;Add</source>
+        <translation>&amp;Додати</translation>
+    </message>
+    <message>
+        <source>&amp;Update</source>
+        <translation>&amp;Оновити</translation>
+    </message>
+    <message>
+        <source>&amp;Remove</source>
+        <translation>&amp;Видалити</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрити</translation>
+    </message>
+    <message>
+        <source>Left (Y)</source>
+        <translation>Ліва (Y)</translation>
+    </message>
+    <message>
+        <source>Right (Y2)</source>
+        <translation>Права (Y2)</translation>
+    </message>
+    <message>
+        <source>Bottom (X)</source>
+        <translation>Нижня (X)</translation>
+    </message>
+    <message>
+        <source>Top (X2)</source>
+        <translation>Верхня (X2)</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Суцільна</translation>
+    </message>
+    <message>
+        <source>Dash</source>
+        <translation>Штрихова</translation>
+    </message>
+    <message>
+        <source>Dot</source>
+        <translation>Пунктирна</translation>
+    </message>
+    <message>
+        <source>Dash-Dot</source>
+        <translation>Штрихпунктирна</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Немає</translation>
+    </message>
+    <message>
+        <source>Invalid value</source>
+        <translation>Неправильне значення</translation>
+    </message>
+    <message>
+        <source>Please enter a valid number for the position.</source>
+        <translation>Введіть коректне число для положення.</translation>
+    </message>
+    <message>
+        <source>Please enter a valid number for the second boundary.</source>
+        <translation>Введіть коректне число для другої межі.</translation>
+    </message>
+    <message>
+        <source>Add reference item</source>
+        <translation>Додати опорний елемент</translation>
+    </message>
+    <message>
+        <source>Edit reference item</source>
+        <translation>Змінити опорний елемент</translation>
+    </message>
+    <message>
+        <source>Remove reference item</source>
+        <translation>Видалити опорний елемент</translation>
+    </message>
+</context>
+<context>
+    <name>LinkAxesDialog</name>
+    <message>
+        <source>Link Axes Scales</source>
+        <translation>Зв&apos;язати шкали осей</translation>
+    </message>
+    <message>
+        <source>None (unlinked)</source>
+        <translation>Немає (не зв&apos;язано)</translation>
+    </message>
+    <message>
+        <source>Layer %1</source>
+        <translation>Шар %1</translation>
+    </message>
+    <message>
+        <source>Link to layer:</source>
+        <translation>Зв&apos;язати з шаром:</translation>
+    </message>
+    <message>
+        <source>X Axis</source>
+        <translation>Вісь X</translation>
+    </message>
+    <message>
+        <source>Y Axis</source>
+        <translation>Вісь Y</translation>
+    </message>
+    <message>
+        <source>Link X axis scale</source>
+        <translation>Зв&apos;язати шкалу осі X</translation>
+    </message>
+    <message>
+        <source>Link Y axis scale</source>
+        <translation>Зв&apos;язати шкалу осі Y</translation>
+    </message>
+    <message>
+        <source>Straight (1 to 1)</source>
+        <translation>Прямий (1 до 1)</translation>
+    </message>
+    <message>
+        <source>Custom formula</source>
+        <translation>Власна формула</translation>
+    </message>
+    <message>
+        <source>Scale:</source>
+        <translation>Шкала:</translation>
+    </message>
+    <message>
+        <source>Formula:</source>
+        <translation>Формула:</translation>
+    </message>
+    <message>
+        <source>Expression in x (source axis value), e.g. x*10 or 1239.84/x</source>
+        <translation>Вираз від x (значення вихідної осі), напр. x*10 або 1239.84/x</translation>
+    </message>
+    <message>
+        <source>Expression in x (source axis value), e.g. 2*x + 1</source>
+        <translation>Вираз від x (значення вихідної осі), напр. 2*x + 1</translation>
+    </message>
+    <message>
+        <source>Link axes scales</source>
+        <translation>Зв&apos;язати шкали осей</translation>
+    </message>
+</context>
 </TS>

@@ -28,6 +28,7 @@
  ***************************************************************************/
 #include <QObject>
 #include "Plot.h"
+#include "GraphUndo.h"
 
 class Graph;
 class ArrowMarker;
@@ -92,6 +93,7 @@ private:
     bool pointSelected;
     bool d_panning = false;
     QPoint d_pan_last;
+    GraphAxesSnapshot d_pan_before;
     /*!\brief The marker that is currently being edited, or NULL.
      * Editing does explicitly _not_ inlude moving and resizing, which are being
      * handled by SelectionMoveResizer (see Graph::d_markers_selector).

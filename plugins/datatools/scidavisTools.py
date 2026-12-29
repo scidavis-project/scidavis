@@ -1143,3 +1143,18 @@ def baseline():
 
 def digitizer():
 	return _raise("digitizer", lambda: _DigitizerDialog(_main_window()))
+
+
+def average_curves(*args, **kwargs):
+	import curve_math
+	return curve_math.average_curves(*args, **kwargs)
+
+
+def curve_arithmetic(*args, **kwargs):
+	import curve_math
+	return curve_math.curve_arithmetic(*args, **kwargs)
+
+
+def curve_math_dialog():
+	import curve_math
+	return curve_math.show_curve_math()

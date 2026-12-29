@@ -6,6 +6,7 @@
  ***************************************************************************/
 #include "PlotPropertyPanel.h"
 #include "Graph.h"
+#include "GraphUndo.h"
 #include "Grid.h"
 #include "MultiLayer.h"
 #include "Plot.h"
@@ -197,6 +198,7 @@ PlotPropertyPanel::PlotPropertyPanel(QWidget *parent) : QWidget(parent)
     connect(d_gridX, &QCheckBox::toggled, this, [this](bool on) {
         if (d_loading || !graph() || !graph()->grid())
             return;
+        GraphUndoScope undo(graph(), tr("Toggle X grid"));
         d_applying = true;
         graph()->grid()->enableX(on);
         graph()->replot();
@@ -206,6 +208,7 @@ PlotPropertyPanel::PlotPropertyPanel(QWidget *parent) : QWidget(parent)
     connect(d_gridY, &QCheckBox::toggled, this, [this](bool on) {
         if (d_loading || !graph() || !graph()->grid())
             return;
+        GraphUndoScope undo(graph(), tr("Toggle Y grid"));
         d_applying = true;
         graph()->grid()->enableY(on);
         graph()->replot();
@@ -215,6 +218,7 @@ PlotPropertyPanel::PlotPropertyPanel(QWidget *parent) : QWidget(parent)
     connect(d_legend, &QCheckBox::toggled, this, [this](bool on) {
         if (d_loading || !graph())
             return;
+        GraphUndoScope undo(graph(), on ? tr("Show legend") : tr("Hide legend"));
         d_applying = true;
         if (on && !graph()->hasLegend())
             graph()->newLegend();
@@ -227,6 +231,7 @@ PlotPropertyPanel::PlotPropertyPanel(QWidget *parent) : QWidget(parent)
     connect(d_visible, &QCheckBox::toggled, this, [this](bool on) {
         if (d_loading || !graph())
             return;
+        GraphUndoScope undo(graph(), on ? tr("Show curve") : tr("Hide curve"));
         d_applying = true;
         graph()->showCurve(d_curve->currentIndex(), on);
         graph()->replot();
@@ -236,6 +241,7 @@ PlotPropertyPanel::PlotPropertyPanel(QWidget *parent) : QWidget(parent)
     connect(d_title, &QLineEdit::editingFinished, this, [this]() {
         if (Graph *g = graph())
             if (g->plotWidget()->title().text() != d_title->text()) {
+                GraphUndoScope undo(g, tr("Change plot title"), 0x47505001);
                 g->setTitle(d_title->text());
                 g->replot();
                 g->notifyChanges();
@@ -244,15 +250,19 @@ PlotPropertyPanel::PlotPropertyPanel(QWidget *parent) : QWidget(parent)
     connect(d_axisTitle, &QLineEdit::editingFinished, this, [this]() {
         Graph *g = graph();
         const int a = d_axis->currentData().toInt();
-        if (g && g->axisTitle(a) != d_axisTitle->text())
+        if (g && g->axisTitle(a) != d_axisTitle->text()) {
+            GraphUndoScope undo(g, tr("Change axis title"), 0x47505002);
             g->setAxisTitle(a, d_axisTitle->text());
+        }
     });
     connect(d_from, &QLineEdit::editingFinished, this, &PlotPropertyPanel::applyRange);
     connect(d_to, &QLineEdit::editingFinished, this, &PlotPropertyPanel::applyRange);
     connect(d_log, &QCheckBox::toggled, this, &PlotPropertyPanel::applyRange);
     connect(autoScale, &QPushButton::clicked, this, [this]() {
         if (Graph *g = graph()) {
+            const GraphAxesSnapshot before = g->captureAxesSnapshot();
             g->setAutoScale();
+            g->pushAxesUndo(before, tr("Auto scale"), -1);
             g->notifyChanges();
             readAxis();
         }
@@ -377,6 +387,7 @@ void PlotPropertyPanel::applyPlotType()
     if (oldType == int(target))
         return;
 
+    GraphUndoScope undo(g, tr("Change plot type"));
     d_applying = true;
     const bool simpleTarget = target == Graph::Line || target == Graph::Scatter
             || target == Graph::LineSymbols;
@@ -448,6 +459,7 @@ void PlotPropertyPanel::applyCurve()
     QwtPlotCurve *c = g ? g->curve(d_curve->currentIndex()) : nullptr;
     if (d_loading || !c)
         return;
+    GraphUndoScope undo(g, tr("Edit curve style"), 0x47505003);
     d_applying = true;
     const int style = d_lineStyle->currentIndex() < 0 ? int(c->pen().style()) : d_lineStyle->currentData().toInt();
     if (style == Qt::NoPen)
@@ -564,9 +576,11 @@ void PlotPropertyPanel::applyRange()
         readAxis(); // not a range: show the real one again
         return;
     }
+    const GraphAxesSnapshot before = g->captureAxesSnapshot();
     d_applying = true;
     g->setScale(a, qMin(from, to), qMax(from, to), 0.0, 5, 5, d_log->isChecked() ? 1 : 0, from > to);
     g->replot();
+    g->pushAxesUndo(before, tr("Change axis scale"), -1);
     g->notifyChanges();
     d_applying = false;
     readAxis();

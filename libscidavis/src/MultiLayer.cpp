@@ -37,6 +37,8 @@
 #include <QDateTime>
 #include <QApplication>
 #include <QMessageBox>
+#include <QSet>
+#include <QPair>
 #include <QBitmap>
 #include <QImageWriter>
 #include <QFileInfo>
@@ -1191,6 +1193,56 @@ void MultiLayer::connectLayer(Graph *g)
     connect(g, SIGNAL(viewTextDialog()), this, SIGNAL(showTextDialog()));
     connect(g, SIGNAL(createIntensityTable(const QString &)), this,
             SIGNAL(createIntensityTable(const QString &)));
+    connect(g, SIGNAL(axisScaleChanged(Graph *, int)), this, SLOT(syncLinkedAxes(Graph *, int)));
+}
+
+void MultiLayer::syncLinkedAxes(Graph *source, int axis)
+{
+    if (!source || d_syncing_links)
+        return;
+    d_syncing_links = true;
+    QSet<QPair<Graph *, int>> visited;
+    QList<QPair<Graph *, int>> queue;
+    visited.insert({ source, axis });
+    queue.append({ source, axis });
+    while (!queue.isEmpty()) {
+        const auto cur = queue.takeFirst();
+        for (QWidget *w : std::as_const(graphsList)) {
+            auto *g = qobject_cast<Graph *>(w);
+            if (!g || g == cur.first)
+                continue;
+            for (int ax = 0; ax < QwtPlot::axisCnt; ++ax) {
+                if (g->linkedSourceLayer(ax) == cur.first && g->linkedSourceAxis(ax) == cur.second) {
+                    const QPair<Graph *, int> key(g, ax);
+                    if (visited.contains(key))
+                        continue;
+                    visited.insert(key);
+                    if (g->syncAxisFromSource(ax))
+                        queue.append(key);
+                }
+            }
+        }
+    }
+    d_syncing_links = false;
+}
+
+void MultiLayer::addPendingAxisLink(Graph *target, int targetAxis, int sourceLayer1Based,
+                                    int sourceAxis, const QString &formula)
+{
+    if (!target)
+        return;
+    d_pending_axis_links.append({ target, targetAxis, sourceLayer1Based, sourceAxis, formula });
+}
+
+void MultiLayer::resolvePendingAxisLinks()
+{
+    for (const auto &p : std::as_const(d_pending_axis_links)) {
+        if (!p.target)
+            continue;
+        if (Graph *src = layer(p.sourceLayer))
+            p.target->linkAxis(p.targetAxis, src, p.sourceAxis, p.formula);
+    }
+    d_pending_axis_links.clear();
 }
 
 void MultiLayer::addTextLayer(int f, const QFont &font, const QColor &textCol,
@@ -1380,6 +1432,21 @@ QString MultiLayer::saveToString(const QString &geometry)
         QString layer = ag->saveToString();
         if (const int of = graphsList.indexOf(ag->insetOf()); of >= 0) // older versions leave it out
             layer.insert(layer.lastIndexOf("</graph>"), "InsetOf\t" + QString::number(of + 1) + "\n");
+        for (int a = 0; a < QwtPlot::axisCnt; ++a) {
+            if (Graph *src = ag->linkedSourceLayer(a)) {
+                const int idx = graphsList.indexOf(src);
+                if (idx >= 0) {
+                    QString f = ag->linkedFormula(a);
+                    f.replace('\t', ' ').replace('\n', ' ');
+                    layer.insert(layer.lastIndexOf("</graph>"),
+                                 QStringLiteral("AxisLink\t%1\t%2\t%3\t%4\n")
+                                         .arg(a)
+                                         .arg(idx + 1)
+                                         .arg(ag->linkedSourceAxis(a))
+                                         .arg(f));
+                }
+            }
+        }
         s += layer;
     }
     return s + "</multiLayer>\n";

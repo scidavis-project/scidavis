@@ -13,7 +13,14 @@
       "menu": "analysis",
       "call": "show",
       "text": "Fit workbench...",
-      "tooltip": "Fit on one screen: several data sets with shared parameters, residuals, confidence and prediction bands, LaTeX table"
+      "tooltip": "Fit on one screen: several data sets with shared parameters, residuals, confidence/prediction/MCMC bands, corner plot, LaTeX table"
+    },
+    {
+      "id": "surface",
+      "menu": "analysis",
+      "call": "show_surface_fit",
+      "text": "2D Surface Fit...",
+      "tooltip": "Fit z = f(x, y) surfaces to a matrix or XYZ table with live 2D heatmap and residual preview"
     }
   ]
 }

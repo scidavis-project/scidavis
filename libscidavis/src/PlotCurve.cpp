@@ -32,11 +32,17 @@
 #include "core/datatypes/DateTime2StringFilter.h"
 #include <QDateTime>
 #include <QMessageBox>
+#include <qwt_color_map.h>
 #include <qwt_symbol.h>
 #include <qwt_painter.h>
+#include <qwt_plot.h>
 #include <qwt_scale_map.h>
+#include <qwt_scale_widget.h>
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
+#include <memory>
 
 DataCurve::DataCurve(Table *t, const QString &xColName, const QString &name, int startRow,
                      int endRow)
@@ -110,17 +116,27 @@ void DataCurve::updateColumnNames(const QString &oldName, const QString &newName
             setTitle(newName + s.mid(oldName.length()));
         if (d_x_column.startsWith(oldName + "_"))
             d_x_column = newName + d_x_column.mid(oldName.length());
+        if (d_color_column.startsWith(oldName + "_"))
+            d_color_column = newName + d_color_column.mid(oldName.length());
+        if (d_size_column.startsWith(oldName + "_"))
+            d_size_column = newName + d_size_column.mid(oldName.length());
     } else {
         if (title().text() == oldName)
             setTitle(newName);
         if (d_x_column == oldName)
             d_x_column = newName;
+        if (d_color_column == oldName)
+            d_color_column = newName;
+        if (d_size_column == oldName)
+            d_size_column = newName;
     }
 }
 
 bool DataCurve::updateData(Table *t, const QString &colName)
 {
-    if (d_table != t || (colName != title().text() && d_x_column != colName))
+    if (d_table != t
+        || (colName != title().text() && colName != d_x_column && colName != d_color_column
+            && colName != d_size_column))
         return false;
 
     loadData();
@@ -260,10 +276,300 @@ bool DataCurve::loadData()
     }
 
     setData(points[0].data(), points[1].data(), points[0].size());
+
+    d_color_values.clear();
+    if (!d_color_column.isEmpty() && d_table) {
+        Column *c_col = d_table->column(d_color_column);
+        if (!c_col)
+            c_col = d_table->column(d_table->name() + "_" + d_color_column);
+        if (c_col) {
+            d_color_values.resize(d_index_to_row.size());
+            double lo = std::numeric_limits<double>::infinity();
+            double hi = -std::numeric_limits<double>::infinity();
+            for (int i = 0; i < d_index_to_row.size(); ++i) {
+                const int row = d_index_to_row[i];
+                double v = std::numeric_limits<double>::quiet_NaN();
+                if (row >= 0 && row < c_col->rowCount() && !c_col->isInvalid(row))
+                    v = c_col->valueAt(row);
+                d_color_values[i] = v;
+                if (std::isfinite(v)) {
+                    lo = qMin(lo, v);
+                    hi = qMax(hi, v);
+                }
+            }
+            if (d_color_auto && std::isfinite(lo) && std::isfinite(hi)) {
+                d_color_min = lo;
+                d_color_max = (hi > lo) ? hi : (lo + 1.0);
+            }
+        }
+    }
+
+    d_size_values.clear();
+    if (!d_size_column.isEmpty() && d_table) {
+        Column *s_col = d_table->column(d_size_column);
+        if (!s_col)
+            s_col = d_table->column(d_table->name() + "_" + d_size_column);
+        if (s_col) {
+            d_size_values.resize(d_index_to_row.size());
+            for (int i = 0; i < d_index_to_row.size(); ++i) {
+                const int row = d_index_to_row[i];
+                double v = std::numeric_limits<double>::quiet_NaN();
+                if (row >= 0 && row < s_col->rowCount() && !s_col->isInvalid(row))
+                    v = s_col->valueAt(row);
+                d_size_values[i] = v;
+            }
+        }
+    }
+
+    updateColorBar();
+
     foreach (DataCurve *c, d_error_bars)
         c->loadData();
 
     return true;
+}
+
+QStringList DataCurve::colorPaletteNames()
+{
+    return { QStringLiteral("Viridis"), QStringLiteral("Plasma"), QStringLiteral("Inferno"),
+             QStringLiteral("Turbo"),   QStringLiteral("Coolwarm"), QStringLiteral("Rainbow"),
+             QStringLiteral("Grayscale") };
+}
+
+QwtLinearColorMap *DataCurve::createColorMap(const QString &paletteName)
+{
+    struct Stop
+    {
+        double pos;
+        QColor color;
+    };
+    QVector<Stop> stops;
+    if (paletteName.compare(QLatin1String("Plasma"), Qt::CaseInsensitive) == 0) {
+        stops = { { 0.0, QColor(13, 8, 135) },    { 0.25, QColor(126, 3, 168) },
+                  { 0.5, QColor(204, 71, 120) },  { 0.75, QColor(248, 149, 64) },
+                  { 1.0, QColor(240, 249, 33) } };
+    } else if (paletteName.compare(QLatin1String("Inferno"), Qt::CaseInsensitive) == 0) {
+        stops = { { 0.0, QColor(0, 0, 4) },       { 0.25, QColor(87, 16, 110) },
+                  { 0.5, QColor(188, 55, 84) },   { 0.75, QColor(249, 142, 9) },
+                  { 1.0, QColor(252, 255, 164) } };
+    } else if (paletteName.compare(QLatin1String("Turbo"), Qt::CaseInsensitive) == 0) {
+        stops = { { 0.0, QColor(48, 18, 59) },    { 0.25, QColor(40, 188, 235) },
+                  { 0.5, QColor(164, 252, 60) },  { 0.75, QColor(251, 126, 33) },
+                  { 1.0, QColor(122, 4, 3) } };
+    } else if (paletteName.compare(QLatin1String("Coolwarm"), Qt::CaseInsensitive) == 0) {
+        stops = { { 0.0, QColor(59, 76, 192) },   { 0.25, QColor(141, 176, 254) },
+                  { 0.5, QColor(221, 221, 221) }, { 0.75, QColor(244, 154, 123) },
+                  { 1.0, QColor(180, 4, 38) } };
+    } else if (paletteName.compare(QLatin1String("Rainbow"), Qt::CaseInsensitive) == 0) {
+        stops = { { 0.0, QColor(0, 0, 255) },     { 0.25, QColor(0, 255, 255) },
+                  { 0.5, QColor(0, 255, 0) },     { 0.75, QColor(255, 255, 0) },
+                  { 1.0, QColor(255, 0, 0) } };
+    } else if (paletteName.compare(QLatin1String("Grayscale"), Qt::CaseInsensitive) == 0) {
+        stops = { { 0.0, QColor(20, 20, 20) }, { 1.0, QColor(235, 235, 235) } };
+    } else { // Viridis default
+        stops = { { 0.0, QColor(68, 1, 84) },     { 0.25, QColor(59, 82, 139) },
+                  { 0.5, QColor(33, 145, 140) },  { 0.75, QColor(94, 201, 98) },
+                  { 1.0, QColor(253, 231, 37) } };
+    }
+    auto *map = new QwtLinearColorMap(stops.first().color, stops.last().color);
+    for (int i = 1; i + 1 < stops.size(); ++i)
+        map->addColorStop(stops[i].pos, stops[i].color);
+    return map;
+}
+
+void DataCurve::setColorColumnName(const QString &colName)
+{
+    QString resolved = colName.trimmed();
+    if (!resolved.isEmpty() && d_table && !d_table->column(resolved)
+        && d_table->column(d_table->name() + "_" + resolved))
+        resolved = d_table->name() + "_" + resolved;
+    d_color_column = resolved;
+    loadData();
+}
+
+void DataCurve::setSizeColumnName(const QString &colName)
+{
+    QString resolved = colName.trimmed();
+    if (!resolved.isEmpty() && d_table && !d_table->column(resolved)
+        && d_table->column(d_table->name() + "_" + resolved))
+        resolved = d_table->name() + "_" + resolved;
+    d_size_column = resolved;
+    loadData();
+}
+
+void DataCurve::setColorPalette(const QString &palette)
+{
+    d_color_palette = palette.isEmpty() ? QStringLiteral("Viridis") : palette;
+    updateColorBar();
+}
+
+void DataCurve::setColorRange(double lo, double hi)
+{
+    if (std::isfinite(lo) && std::isfinite(hi) && hi > lo) {
+        d_color_auto = false;
+        d_color_min = lo;
+        d_color_max = hi;
+        updateColorBar();
+    }
+}
+
+void DataCurve::setSymbolSizeRange(double lo, double hi)
+{
+    d_size_min = qBound(1.0, lo, 100.0);
+    d_size_max = qBound(d_size_min, hi, 100.0);
+}
+
+void DataCurve::setShowColorBar(bool on)
+{
+    d_show_colorbar = on;
+    updateColorBar();
+}
+
+void DataCurve::updateColorBar()
+{
+    if (!plot())
+        return;
+    QwtPlot *p = plot();
+    QwtScaleWidget *rightAxis = p->axisWidget(QwtPlot::yRight);
+    if (!rightAxis)
+        return;
+
+    if (!d_color_column.isEmpty() && d_show_colorbar && !d_color_values.isEmpty()) {
+        double lo = d_color_min, hi = d_color_max;
+        if (!std::isfinite(lo) || !std::isfinite(hi) || hi <= lo) {
+            lo = 0.0;
+            hi = 1.0;
+        }
+        p->enableAxis(QwtPlot::yRight, true);
+        rightAxis->setColorBarEnabled(true);
+        rightAxis->setColorBarWidth(14);
+        rightAxis->setColorMap(QwtInterval(lo, hi), createColorMap(d_color_palette));
+        p->setAxisScale(QwtPlot::yRight, lo, hi);
+        if (d_table) {
+            if (Column *c = d_table->column(d_color_column)) {
+                QString titleText = c->name();
+                if (!c->unit().isEmpty())
+                    titleText += QStringLiteral(" (%1)").arg(c->unit());
+                p->setAxisTitle(QwtPlot::yRight, titleText);
+            }
+        }
+    } else if (d_color_column.isEmpty() || !d_show_colorbar) {
+        // Only turn off colorbar if no other item on this plot needs yRight colorbar
+        bool otherUsesBar = false;
+        for (QwtPlotItem *it : p->itemList()) {
+            if (it == this)
+                continue;
+            if (it->rtti() == QwtPlotItem::Rtti_PlotSpectrogram) {
+                otherUsesBar = true;
+                break;
+            }
+            if (auto *dc = dynamic_cast<DataCurve *>(it)) {
+                if (!dc->d_color_column.isEmpty() && dc->d_show_colorbar
+                    && !dc->d_color_values.isEmpty()) {
+                    otherUsesBar = true;
+                    break;
+                }
+            }
+        }
+        if (!otherUsesBar && rightAxis->isColorBarEnabled())
+            rightAxis->setColorBarEnabled(false);
+    }
+}
+
+QString DataCurve::saveColorBubbleToString(int curveIndex) const
+{
+    if (!hasPointMapping())
+        return QString();
+    return QStringLiteral("<ColorBubble>\t%1\t%2\t%3\t%4\t%5\t%6\t%7\t%8\t%9\t%10\n")
+            .arg(curveIndex)
+            .arg(d_color_column)
+            .arg(d_size_column)
+            .arg(d_color_palette)
+            .arg(d_color_auto ? 1 : 0)
+            .arg(d_color_min, 0, 'g', 15)
+            .arg(d_color_max, 0, 'g', 15)
+            .arg(d_size_min, 0, 'g', 6)
+            .arg(d_size_max, 0, 'g', 6)
+            .arg(d_show_colorbar ? 1 : 0);
+}
+
+void DataCurve::drawSymbols(QPainter *painter, const QwtSymbol &symbol, const QwtScaleMap &xMap,
+                            const QwtScaleMap &yMap, const QRectF &canvasRect, int from,
+                            int to) const
+{
+    const bool useColor = !d_color_column.isEmpty() && d_color_values.size() == int(dataSize());
+    const bool useSize = !d_size_column.isEmpty() && d_size_values.size() == int(dataSize());
+    if (!useColor && !useSize) {
+        PlotCurve::drawSymbols(painter, symbol, xMap, yMap, canvasRect, from, to);
+        return;
+    }
+
+    double cLo = d_color_min, cHi = d_color_max;
+    if (!std::isfinite(cLo) || !std::isfinite(cHi) || cHi <= cLo) {
+        cLo = 0.0;
+        cHi = 1.0;
+    }
+    const QwtInterval cInterval(cLo, cHi);
+    std::unique_ptr<QwtLinearColorMap> colorMap(useColor ? createColorMap(d_color_palette)
+                                                         : nullptr);
+
+    double sLo = std::numeric_limits<double>::infinity();
+    double sHi = -std::numeric_limits<double>::infinity();
+    if (useSize) {
+        for (double v : d_size_values) {
+            if (std::isfinite(v)) {
+                sLo = qMin(sLo, v);
+                sHi = qMax(sHi, v);
+            }
+        }
+        if (!std::isfinite(sLo) || !std::isfinite(sHi)) {
+            sLo = 0.0;
+            sHi = 1.0;
+        }
+    }
+
+    const double maxPad = 4.0 + qMax(double(qMax(symbol.size().width(), symbol.size().height())),
+                                     useSize ? d_size_max : 0.0);
+    const QRectF visible = canvasRect.adjusted(-maxPad, -maxPad, maxPad, maxPad);
+
+    QwtSymbol ptSym(symbol.style(), symbol.brush(), symbol.pen(), symbol.size());
+    if (ptSym.style() == QwtSymbol::NoSymbol)
+        ptSym.setStyle(QwtSymbol::Ellipse);
+    const bool hadBrush = symbol.brush().style() != Qt::NoBrush;
+    const QPen basePen = symbol.pen();
+
+    painter->save();
+    painter->setClipRect(canvasRect);
+    for (int i = from; i <= to; ++i) {
+        const QPointF v = sample(i);
+        const QPointF p(xMap.transform(v.x()), yMap.transform(v.y()));
+        if (!std::isfinite(p.x()) || !std::isfinite(p.y()) || !visible.contains(p))
+            continue;
+        if (useColor) {
+            const double cv = d_color_values[i];
+            const QColor col = std::isfinite(cv) ? colorMap->color(cInterval, cv)
+                                                 : QColor(160, 160, 160);
+            QPen pen = basePen;
+            pen.setColor(col.darker(125));
+            ptSym.setPen(pen);
+            QColor fill = col;
+            if (useSize)
+                fill.setAlpha(200);
+            ptSym.setBrush(hadBrush || useColor ? QBrush(fill) : QBrush(Qt::NoBrush));
+        }
+        if (useSize) {
+            const double sv = d_size_values[i];
+            double sz = d_size_min;
+            if (std::isfinite(sv)) {
+                const double t = (sHi > sLo) ? qBound(0.0, (sv - sLo) / (sHi - sLo), 1.0) : 0.5;
+                sz = d_size_min + t * (d_size_max - d_size_min);
+            }
+            const int isz = qMax(2, qRound(sz));
+            ptSym.setSize(isz, isz);
+        }
+        ptSym.drawSymbol(painter, p);
+    }
+    painter->restore();
 }
 
 void DataCurve::removeErrorBars(DataCurve *c)

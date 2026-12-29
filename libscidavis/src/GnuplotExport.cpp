@@ -5,6 +5,7 @@
 #include <QStringConverter>
 #include "GnuplotExport.h"
 #include "CurveExport.h"
+#include "ReferenceItem.h"
 #include "ApplicationWindow.h"
 #include "Graph.h"
 #include "Plot.h"
@@ -271,6 +272,33 @@ bool write(Graph *g, const QString &pltPath, QString *err)
         plots << spec + " " + title;
         if (points && c.kind != ExportCurve::Line)
             plots << QString("%1 using 1:2 %2 with points lc rgb %3%4 notitle").arg(file, axes, rgb(c.symbol.pen().color()), pt);
+    }
+    for (ReferenceItem *ri : g->referenceItems()) {
+        if (!ri || !ri->isVisible())
+            continue;
+        if (ri->kind() == ReferenceItem::HorizontalLine) {
+            o << QStringLiteral("set arrow from graph 0, first %1 to graph 1, first %1 nohead lc rgb %2 lw %3 dt 2\n")
+                         .arg(ri->pos(), 0, 'g', 10)
+                         .arg(rgb(ri->color()))
+                         .arg(qMax(1, ri->lineWidth()));
+        } else if (ri->kind() == ReferenceItem::VerticalLine) {
+            o << QStringLiteral("set arrow from first %1, graph 0 to first %1, graph 1 nohead lc rgb %2 lw %3 dt 2\n")
+                         .arg(ri->pos(), 0, 'g', 10)
+                         .arg(rgb(ri->color()))
+                         .arg(qMax(1, ri->lineWidth()));
+        } else if (ri->kind() == ReferenceItem::HorizontalBand) {
+            o << QStringLiteral("set object rect from graph 0, first %1 to graph 1, first %2 fc rgb %3 fs transparent solid %4 noborder behind\n")
+                         .arg(ri->pos(), 0, 'g', 10)
+                         .arg(ri->pos2(), 0, 'g', 10)
+                         .arg(rgb(ri->color()))
+                         .arg(ri->opacity() / 100.0, 0, 'f', 2);
+        } else if (ri->kind() == ReferenceItem::VerticalBand) {
+            o << QStringLiteral("set object rect from first %1, graph 0 to first %2, graph 1 fc rgb %3 fs transparent solid %4 noborder behind\n")
+                         .arg(ri->pos(), 0, 'g', 10)
+                         .arg(ri->pos2(), 0, 'g', 10)
+                         .arg(rgb(ri->color()))
+                         .arg(ri->opacity() / 100.0, 0, 'f', 2);
+        }
     }
     o << "plot " << plots.join(", \\\n     ") << "\n";
     o.flush();

@@ -461,6 +461,7 @@ private:
     //! \name table related actions
     //@{
     QAction *action_toggle_comments;
+    QAction *action_toggle_sparklines;
     QAction *action_toggle_tabbar;
     QAction *action_select_all;
     QAction *action_add_column;
