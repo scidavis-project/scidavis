@@ -80,6 +80,14 @@ static LayerItem *asLayer(QTreeWidgetItem *item)
     return item && item->type() == LayerItem::LayerTreeItem ? static_cast<LayerItem *>(item) : nullptr;
 }
 
+static bool isXYCurveType(int plot_type)
+{
+    return plot_type == Graph::Line || plot_type == Graph::Scatter
+            || plot_type == Graph::LineSymbols || plot_type == Graph::Area
+            || plot_type == Graph::VerticalDropLines || plot_type == Graph::Spline
+            || plot_type == Graph::HorizontalSteps || plot_type == Graph::VerticalSteps;
+}
+
 PlotDialog::PlotDialog(bool showExtended, QWidget *parent, Qt::WindowFlags fl)
     : QDialog(parent, fl), d_ml(0)
 {
@@ -166,6 +174,19 @@ PlotDialog::PlotDialog(bool showExtended, QWidget *parent, Qt::WindowFlags fl)
     connect(shortcut, SIGNAL(activated()), this, SLOT(removeSelectedCurve()));
 }
 
+PlotDialog::~PlotDialog()
+{
+    clearCurveHighlight();
+}
+
+void PlotDialog::clearCurveHighlight()
+{
+    if (d_highlighted_graph) {
+        d_highlighted_graph->setHighlightedCurve(-1);
+        d_highlighted_graph = nullptr;
+    }
+}
+
 void PlotDialog::showAll(bool all)
 {
     if (all) {
@@ -250,13 +271,16 @@ void PlotDialog::changePlotType(int new_curve_type)
         return;
 
     int old_curve_type = item->plotItemType();
-    if (boxPlotType->count() == 1 || (old_curve_type == new_curve_type))
+    if (boxPlotType->count() == 1)
         return;
 
     if (old_curve_type == Graph::ColorMap || old_curve_type == Graph::ContourMap
-        || old_curve_type == Graph::GrayMap)
+        || old_curve_type == Graph::GrayMap) {
+        if (old_curve_type == new_curve_type)
+            return;
         clearTabWidget();
-    else if (old_curve_type == Graph::VectXYAM || old_curve_type == Graph::VectXYXY) {
+        acceptParams();
+    } else if (old_curve_type == Graph::VectXYAM || old_curve_type == Graph::VectXYXY) {
         const Graph::CurveType type = new_curve_type ? Graph::VectXYAM : Graph::VectXYXY; // the line of the box
         if (type == old_curve_type)
             return;
@@ -265,21 +289,71 @@ void PlotDialog::changePlotType(int new_curve_type)
 
         graph->setCurveType(item->plotItemIndex(), type);
         customVectorsPage(type == Graph::VectXYAM);
+        acceptParams();
     } else {
-        clearTabWidget();
-        insertTabs(new_curve_type);
+        const int idx = item->plotItemIndex();
+        QwtPlotCurve *c = graph->curve(idx);
+        if (!c)
+            return;
+        const auto target = static_cast<Graph::CurveType>(new_curve_type);
+        graph->setCurveType(idx, target, false);
 
-        graph->setCurveType(item->plotItemIndex(), (Graph::CurveType)new_curve_type);
+        QPen pen = c->pen();
+        Symbol s = curveSymbol(c);
+        auto ensureLine = [&]() {
+            if (c->style() == QwtPlotCurve::NoCurve)
+                c->setStyle(QwtPlotCurve::Lines);
+            if (pen.style() == Qt::NoPen) {
+                pen.setStyle(Qt::SolidLine);
+                if (pen.widthF() <= 0)
+                    pen.setWidthF(1.0);
+                c->setPen(pen);
+            }
+        };
+        auto ensureSymbol = [&]() {
+            if (s.style() == QwtSymbol::NoSymbol) {
+                s.setStyle(QwtSymbol::Ellipse);
+                if (s.size().width() <= 1)
+                    s.setSize(QSize(7, 7));
+                const QColor base = pen.color().isValid() ? pen.color() : Qt::black;
+                if (!s.pen().color().isValid() || s.pen().style() == Qt::NoPen)
+                    s.setPen(QPen(base, 1));
+                if (s.brush().style() == Qt::NoBrush)
+                    s.setBrush(QBrush(s.pen().color(), Qt::SolidPattern));
+                c->setSymbol(s.clone());
+            }
+        };
 
-        boxConnect->setCurrentIndex(1); // show line for Line and LineSymbol plots
-
-        if (new_curve_type) {
-            boxSymbolStyle->setCurrentIndex(1);
-            boxFillSymbol->setChecked(true);
-            boxFillColor->setEnabled(true);
+        if (target == Graph::Line) {
+            ensureLine();
+            s.setStyle(QwtSymbol::NoSymbol);
+            c->setSymbol(s.clone());
+        } else if (target == Graph::Scatter) {
+            c->setStyle(QwtPlotCurve::NoCurve);
+            ensureSymbol();
+        } else if (target == Graph::LineSymbols) {
+            ensureLine();
+            ensureSymbol();
         }
+
+        const QSignalBlocker blocker(boxPlotType);
+        setActiveCurve(item);
+        if (privateTabWidget->indexOf(linePage) < 0 || privateTabWidget->indexOf(symbolPage) < 0) {
+            clearTabWidget();
+            insertTabs(target);
+        }
+        if (target == Graph::Line)
+            privateTabWidget->setCurrentWidget(linePage);
+        else if (target == Graph::Scatter)
+            privateTabWidget->setCurrentWidget(symbolPage);
+        else if (old_curve_type == Graph::Scatter)
+            privateTabWidget->setCurrentWidget(linePage);
+        else
+            privateTabWidget->setCurrentWidget(symbolPage);
+
+        graph->updatePlot();
+        graph->notifyChanges();
     }
-    acceptParams();
 }
 
 void PlotDialog::initFontsPage()
@@ -703,6 +777,8 @@ void PlotDialog::initLinePage()
     QHBoxLayout *hlayout = new QHBoxLayout(linePage);
     hlayout->addWidget(gb);
     hlayout->addWidget(fillGroupBox);
+    gb->setGeometry(QRect(QPoint(0, 0), gb->sizeHint()));
+    gl1->setGeometry(gb->contentsRect());
     privateTabWidget->addTab(linePage, tr("Line"));
 
     connect(boxConnect, SIGNAL(activated(int)), this, SLOT(acceptParams()));
@@ -741,11 +817,17 @@ void PlotDialog::initSymbolsPage()
     symbolPage = new QWidget();
     QHBoxLayout *hl = new QHBoxLayout(symbolPage);
     hl->addWidget(gb);
+    gb->setGeometry(QRect(QPoint(0, 0), gb->sizeHint()));
+    gl->setGeometry(gb->contentsRect());
 
     privateTabWidget->addTab(symbolPage, tr("Symbol"));
 
     connect(boxSymbolStyle, SIGNAL(activated(int)), this, SLOT(acceptParams()));
+    connect(boxSymbolSize, SIGNAL(valueChanged(int)), this, SLOT(acceptParams()));
     connect(boxFillSymbol, SIGNAL(clicked()), this, SLOT(fillSymbols()));
+    connect(boxFillColor, SIGNAL(changed(QColor)), this, SLOT(acceptParams()));
+    connect(boxSymbolColor, SIGNAL(changed(QColor)), this, SLOT(acceptParams()));
+    connect(boxPenWidth, SIGNAL(valueChanged(int)), this, SLOT(acceptParams()));
 }
 
 void PlotDialog::initBoxPage()
@@ -1409,16 +1491,22 @@ void PlotDialog::updateTabWindow(QTreeWidgetItem *currentItem, QTreeWidgetItem *
         CurveTreeItem *curveItem = (CurveTreeItem *)currentItem;
         setActiveCurve(curveItem);
 
-        if (previousItem->type() != CurveTreeItem::PlotCurveTreeItem
-            || ((CurveTreeItem *)previousItem)->plotItemType() != curveItem->plotItemType()) {
+        const bool prev_is_curve = previousItem->type() == CurveTreeItem::PlotCurveTreeItem;
+        const int prev_type = prev_is_curve ? ((CurveTreeItem *)previousItem)->plotItemType() : -1;
+        const int cur_type = curveItem->plotItemType();
+        int plot_type = setPlotType(curveItem);
+        const bool same_xy_tabs = prev_is_curve && isXYCurveType(prev_type) && isXYCurveType(cur_type)
+                && privateTabWidget->indexOf(linePage) >= 0
+                && privateTabWidget->indexOf(symbolPage) >= 0;
+        if (!same_xy_tabs && (!prev_is_curve || prev_type != cur_type)) {
             clearTabWidget();
-            int plot_type = setPlotType(curveItem);
             if (plot_type >= 0)
                 insertTabs(plot_type);
-            if (!curvePlotTypeBox->isVisible())
-                curvePlotTypeBox->show();
         }
+        if (btnMore->isChecked() && !curvePlotTypeBox->isVisible())
+            curvePlotTypeBox->show();
     } else if (currentItem->type() == LayerItem::LayerTreeItem) {
+        clearCurveHighlight();
         if (previousItem->type() != LayerItem::LayerTreeItem) {
             clearTabWidget();
             privateTabWidget->addTab(layerPage, tr("Layer"));
@@ -1428,6 +1516,7 @@ void PlotDialog::updateTabWindow(QTreeWidgetItem *currentItem, QTreeWidgetItem *
         }
         setActiveLayer((LayerItem *)currentItem);
     } else {
+        clearCurveHighlight();
         clearTabWidget();
         privateTabWidget->addTab(printPage, tr("Print"));
         privateTabWidget->addTab(fontsPage, tr("Fonts"));
@@ -1450,19 +1539,20 @@ void PlotDialog::insertTabs(int plot_type)
     }
 
     privateTabWidget->addTab(axesPage, tr("Axes"));
-    if (plot_type == Graph::Line) {
-        boxConnect->setEnabled(true);
-        privateTabWidget->addTab(linePage, tr("Line"));
-        privateTabWidget->setCurrentIndex(privateTabWidget->indexOf(linePage));
-    } else if (plot_type == Graph::Scatter) {
-        boxConnect->setEnabled(true);
-        privateTabWidget->addTab(symbolPage, tr("Symbol"));
-        privateTabWidget->setCurrentIndex(privateTabWidget->indexOf(symbolPage));
-    } else if (plot_type == Graph::LineSymbols) {
+    if (isXYCurveType(plot_type)) {
+        // Show both Line and Symbol tabs (as in Origin) so Scatter curves can turn on lines
+        // and Line curves can turn on symbols directly without hunting for a hidden tab.
         boxConnect->setEnabled(true);
         privateTabWidget->addTab(linePage, tr("Line"));
         privateTabWidget->addTab(symbolPage, tr("Symbol"));
-        privateTabWidget->setCurrentIndex(privateTabWidget->indexOf(symbolPage));
+        if (plot_type == Graph::Scatter || plot_type == Graph::LineSymbols)
+            privateTabWidget->setCurrentIndex(privateTabWidget->indexOf(symbolPage));
+        else
+            privateTabWidget->setCurrentIndex(privateTabWidget->indexOf(linePage));
+        // Keep tab pages in a deterministic QObject child order regardless of which tab opens first.
+        axesPage->raise();
+        linePage->raise();
+        symbolPage->raise();
     } else if (plot_type == Graph::VerticalBars || plot_type == Graph::HorizontalBars
                || plot_type == Graph::Histogram) {
         boxConnect->setEnabled(false);
@@ -1691,6 +1781,16 @@ void PlotDialog::setActiveCurve(CurveTreeItem *item)
     btnWorksheet->show();
     btnEditCurve->show();
 
+    Graph *g = item->graph();
+    if (d_highlighted_graph && d_highlighted_graph != g)
+        d_highlighted_graph->setHighlightedCurve(-1);
+    d_highlighted_graph = g;
+    if (g) {
+        const int idx = item->plotItemIndex();
+        if (idx >= 0 && idx < g->curves())
+            g->setHighlightedCurve(g->curveKey(idx));
+    }
+
     int curveType = item->plotItemType();
     if (curveType == Graph::Pie) {
         QwtPieCurve *pie = (QwtPieCurve *)i;
@@ -1765,13 +1865,20 @@ void PlotDialog::setActiveCurve(CurveTreeItem *item)
 
     // symbol page
     const Symbol s = curveSymbol(c);
-    boxSymbolSize->setValue(s.size().width() / 2);
-    boxSymbolStyle->setStyle(s.style());
-    boxSymbolColor->setColor(s.pen().color());
-    boxPenWidth->setValue(s.pen().width());
-    boxFillSymbol->setChecked(s.brush() != Qt::NoBrush);
-    boxFillColor->setEnabled(s.brush() != Qt::NoBrush);
-    boxFillColor->setColor(s.brush().color());
+    const bool uninitSym = s.style() == QwtSymbol::NoSymbol && s.size().width() < 0;
+    {
+        const QSignalBlocker b1(boxSymbolSize);
+        const QSignalBlocker b2(boxSymbolColor);
+        const QSignalBlocker b3(boxPenWidth);
+        const QSignalBlocker b4(boxFillColor);
+        boxSymbolSize->setValue(uninitSym ? 3 : qMax(1, s.size().width() / 2));
+        boxSymbolStyle->setStyle(s.style());
+        boxSymbolColor->setColor(uninitSym ? c->pen().color() : s.pen().color());
+        boxPenWidth->setValue(qMax(1, s.pen().width()));
+        boxFillSymbol->setChecked(s.brush() != Qt::NoBrush);
+        boxFillColor->setEnabled(s.brush() != Qt::NoBrush);
+        boxFillColor->setColor(uninitSym ? c->pen().color() : s.brush().color());
+    }
 
     if (curveType == Graph::VerticalBars || curveType == Graph::HorizontalBars
         || curveType == Graph::Histogram) { // spacing page
@@ -1975,30 +2082,59 @@ bool PlotDialog::acceptParams()
         boxXAxis->setCurrentIndex(sp->xAxis() - 2);
         boxYAxis->setCurrentIndex(sp->yAxis());
     } else if (privateTabWidget->currentWidget() == linePage) {
-        if (boxConnect->currentIndex() == 0) // no line => we really have a scatter plotter
-            boxPlotType->setCurrentIndex(1);
-        else {
-            int index = item->plotItemIndex();
-            graph->setCurveStyle(index, boxConnect->currentIndex());
-            QBrush br = QBrush(boxAreaColor->color(), boxPattern->getSelectedPattern());
-            if (!fillGroupBox->isChecked())
-                br = QBrush();
-            graph->setCurveBrush(index, br);
-            QwtPlotCurve *curve = (QwtPlotCurve *)plotItem;
-            curve->setPen(penWidget->pen());
+        int index = item->plotItemIndex();
+        QwtPlotCurve *curve = (QwtPlotCurve *)plotItem;
+        const int conn = boxConnect->currentIndex();
+        graph->setCurveStyle(index, conn);
+        QBrush br = QBrush(boxAreaColor->color(), boxPattern->getSelectedPattern());
+        if (!fillGroupBox->isChecked())
+            br = QBrush();
+        graph->setCurveBrush(index, br);
+        curve->setPen(penWidget->pen());
+        if (isXYCurveType(graph->curveType(index))) {
+            const bool hasSym = curveSymbol(curve).style() != QwtSymbol::NoSymbol;
+            const QSignalBlocker blocker(boxPlotType);
+            if (conn == 0) {
+                graph->setCurveType(index, Graph::Scatter, false);
+                boxPlotType->setCurrentIndex(1);
+            } else {
+                if (conn != 3 && conn != 5 && conn != 6)
+                    graph->setCurveType(index, hasSym ? Graph::LineSymbols : Graph::Line, false);
+                boxPlotType->setCurrentIndex(hasSym ? 2 : 0);
+            }
         }
     } else if (privateTabWidget->currentWidget() == symbolPage) {
-        if (boxSymbolStyle->selectedSymbol() == QwtSymbol::NoSymbol) // no symbol => line plot
-            boxPlotType->setCurrentIndex(0);
-        else {
-            int size = 2 * boxSymbolSize->value() + 1;
-            QBrush br = QBrush(boxFillColor->color(), Qt::SolidPattern);
-            if (!boxFillSymbol->isChecked())
-                br = QBrush();
-            QPen pen = QPen(boxSymbolColor->color(), boxPenWidth->value(), Qt::SolidLine);
-            Symbol s = QwtSymbol(boxSymbolStyle->selectedSymbol(), br, pen, QSize(size, size));
-            QwtPlotCurve *curve = (QwtPlotCurve *)plotItem;
-            curve->setSymbol(s.clone());
+        int index = item->plotItemIndex();
+        int size = 2 * boxSymbolSize->value() + 1;
+        QBrush br = QBrush(boxFillColor->color(), Qt::SolidPattern);
+        if (!boxFillSymbol->isChecked())
+            br = QBrush();
+        QPen pen = QPen(boxSymbolColor->color(), boxPenWidth->value(), Qt::SolidLine);
+        const QwtSymbol::Style symStyle = boxSymbolStyle->selectedSymbol();
+        Symbol s = QwtSymbol(symStyle, br, pen, QSize(size, size));
+        QwtPlotCurve *curve = (QwtPlotCurve *)plotItem;
+        curve->setSymbol(s.clone());
+        if (isXYCurveType(graph->curveType(index))) {
+            const bool hasLine = curve->style() != QwtPlotCurve::NoCurve;
+            const QSignalBlocker blocker(boxPlotType);
+            if (symStyle == QwtSymbol::NoSymbol) {
+                if (hasLine) {
+                    const int ct = graph->curveType(index);
+                    if (ct == Graph::Scatter || ct == Graph::LineSymbols)
+                        graph->setCurveType(index, Graph::Line, false);
+                }
+                boxPlotType->setCurrentIndex(0);
+            } else {
+                if (!hasLine) {
+                    graph->setCurveType(index, Graph::Scatter, false);
+                    boxPlotType->setCurrentIndex(1);
+                } else {
+                    const int ct = graph->curveType(index);
+                    if (ct == Graph::Line || ct == Graph::Scatter)
+                        graph->setCurveType(index, Graph::LineSymbols, false);
+                    boxPlotType->setCurrentIndex(2);
+                }
+            }
         }
     } else if (privateTabWidget->currentWidget() == histogramPage) {
         QwtHistogram *h = (QwtHistogram *)plotItem;
@@ -2572,6 +2708,7 @@ void PlotDialog::initFonts(const QFont &titlefont, const QFont &axesfont, const 
 
 void PlotDialog::closeEvent(QCloseEvent *e)
 {
+    clearCurveHighlight();
     ApplicationWindow *app = (ApplicationWindow *)this->parent();
     if (app)
         app->d_extended_plot_dialog = btnMore->isChecked();

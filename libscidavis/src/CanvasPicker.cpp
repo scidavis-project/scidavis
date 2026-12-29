@@ -76,6 +76,7 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
         }
 
         if (!plot()->zoomOn() && selectMarker(me)) {
+            plot()->setHighlightedCurve(-1);
             if (me->button() == Qt::RightButton)
                 emit showMarkerPopupMenu();
             return true;
@@ -87,6 +88,14 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
         }
 
         plot()->deselect(); // the markers and the frame around a title
+
+        if (me->button() == Qt::LeftButton && !plot()->zoomOn() && !plot()->activeTool()
+            && !plot()->isPiePlot()) {
+            int dist, point;
+            int curveKey = plotWidget->closestCurve(me->pos().x(), me->pos().y(), dist, point, true);
+            if (dist < 10 && curveKey >= 0)
+                plot()->selectCurveByKey(curveKey);
+        }
 
         return !(me->modifiers() & Qt::ShiftModifier);
     } break;
@@ -111,7 +120,7 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
         } else {
             const QMouseEvent *me = (const QMouseEvent *)e;
             int dist, point;
-            int curveKey = plotWidget->closestCurve(me->pos().x(), me->pos().y(), dist, point);
+            int curveKey = plotWidget->closestCurve(me->pos().x(), me->pos().y(), dist, point, true);
             if (dist < 10)
                 emit showPlotDialog(curveKey);
             else
@@ -178,6 +187,16 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
         if (images.contains(selectedMarker) && (key == Qt::Key_Enter || key == Qt::Key_Return)) {
             emit viewImageDialog();
             return true;
+        }
+        if (plot()->highlightedCurveKey() >= 0) {
+            if (key == Qt::Key_Escape) {
+                plot()->setHighlightedCurve(-1);
+                return true;
+            }
+            if (key == Qt::Key_Enter || key == Qt::Key_Return) {
+                emit showPlotDialog(plot()->highlightedCurveKey());
+                return true;
+            }
         }
     } break;
 

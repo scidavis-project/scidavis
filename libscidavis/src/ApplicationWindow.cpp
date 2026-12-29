@@ -5389,7 +5389,13 @@ void ApplicationWindow::showPropertyPanel(bool on)
         propertyDock->setWidget(propertyPanel);
         if (!restoreDockWidget(propertyDock)) // the layout was restored before this dock existed
             addDockWidget(Qt::RightDockWidgetArea, propertyDock);
-        connect(propertyPanel, &PlotPropertyPanel::allPropertiesRequested, actionShowPlotDialog, &QAction::trigger);
+        connect(propertyPanel, &PlotPropertyPanel::allPropertiesRequested, this, [this]() {
+            const int key = propertyPanel ? propertyPanel->selectedCurveKey() : -1;
+            if (key >= 0)
+                showPlotDialog(key);
+            else
+                showGeneralPlotDialog();
+        });
         connect(propertyDock->toggleViewAction(), &QAction::toggled, actionPropertyPanel, &QAction::setChecked);
         propertyPanel->setPlot(qobject_cast<MultiLayer *>(currentWindow()));
     }
@@ -12155,11 +12161,44 @@ void ApplicationWindow::pickDataTool(QAction *action)
     if (!g)
         return;
 
+    // Clicking an already-active tool toggles it off and returns to Pointer without re-prompting.
+    bool alreadyActive = false;
+    if (action == btnZoomIn)
+        alreadyActive = g->zoomOn();
+    else if (action == btnSelect)
+        alreadyActive = g->rangeSelectorsEnabled();
+    else if (action == btnArrow)
+        alreadyActive = g->drawLineActive() && g->drawArrow();
+    else if (action == btnLine)
+        alreadyActive = g->drawLineActive() && !g->drawArrow();
+    else if (PlotToolInterface *t = g->activeTool()) {
+        if (t->rtti() == PlotToolInterface::DataPicker) {
+            const auto mode = static_cast<DataPickerTool *>(t)->mode();
+            alreadyActive = (action == btnCursor && mode == DataPickerTool::Display)
+                    || (action == btnMovePoints && mode == DataPickerTool::Move)
+                    || (action == btnRemovePoints && mode == DataPickerTool::Remove);
+        } else if (t->rtti() == PlotToolInterface::ScreenPicker) {
+            alreadyActive = (action == btnPicker);
+        } else if (t->rtti() == PlotToolInterface::Inset) {
+            alreadyActive = (action == btnInset);
+        }
+    }
+
     g->disableTools();
     const QWidgetList layers = m->graphPtrs();
-    for (QWidget *w : layers) // the tool of insets waits on all layers
-        if (auto *tool = static_cast<Graph *>(w)->activeTool(); tool && tool->rtti() == PlotToolInterface::Inset)
-            static_cast<Graph *>(w)->setActiveTool(nullptr);
+    for (QWidget *w : layers) { // the tool of insets / data reader can sit on all layers
+        Graph *lg = static_cast<Graph *>(w);
+        if (auto *tool = lg->activeTool();
+            tool && (tool->rtti() == PlotToolInterface::Inset
+                     || (alreadyActive && action == btnCursor
+                         && tool->rtti() == PlotToolInterface::DataPicker)))
+            lg->setActiveTool(nullptr);
+    }
+
+    if (alreadyActive) {
+        btnPointer->setChecked(true);
+        return;
+    }
 
     if (action == btnCursor)
         showCursor();

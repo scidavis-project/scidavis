@@ -753,9 +753,13 @@ public slots:
     void setAntialiasing(bool on = true, bool update = true);
 
     void deselect();
+    void setHighlightedCurve(long curveKey);
+    long highlightedCurveKey() const { return d_highlighted_curve_key; }
+    void selectCurveByKey(long curveKey);
     void print(QPainter *, const QRect &rect);
 signals:
     void selectedGraph(Graph *);
+    void curveSelected(int curveIndex);
     void closedGraph();
     void curveRemoved(); //!< removeCurve() has deleted a curve
     void drawTextOff();
@@ -847,5 +851,8 @@ private:
     QPointer<RangeSelectorTool> d_range_selector;
     //! The currently active tool, or NULL for default (pointer).
     PlotToolInterface *d_active_tool;
+    //! Key of the curve highlighted on the canvas (-1: none) and its overlay item.
+    long d_highlighted_curve_key = -1;
+    QwtPlotItem *d_highlight_item = nullptr;
 };
 #endif // GRAPH_H

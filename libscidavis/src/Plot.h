@@ -63,7 +63,7 @@ public:
     void replaceCurve(int key, QwtPlotItem *c);
     void removeCurve(int index);
 
-    int closestCurve(int xpos, int ypos, int &dist, int &point);
+    int closestCurve(int xpos, int ypos, int &dist, int &point, bool includeSegments = false);
     QwtPlotCurve *curve(int index);
     QwtPlotItem *plotItem(int index) { return d_curves.value(index); };
     QMap<int, QwtPlotItem *> curves() { return d_curves; };

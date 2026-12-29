@@ -269,6 +269,7 @@ def tests():
         w = M.app.plot(t, "2", 1)
         w.resize(500, 400)
         l = w.activeLayer()
+        l.enableAutoscaling(False)
         l.setScale(0, 0, 10); l.setScale(2, 0, 10)
         activate(w); Q.qWait(30)
         point = at_point(w, 8, 8)

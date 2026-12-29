@@ -66,6 +66,7 @@ class PlotDialog : public QDialog
 
 public:
     PlotDialog(bool showExtended, QWidget *parent = 0, Qt::WindowFlags fl = Qt::Widget);
+    ~PlotDialog() override;
     void initFonts(const QFont &titlefont, const QFont &axesfont, const QFont &numbersfont,
                    const QFont &legendfont);
     void insertColumnsList(const QStringList &names) { columnNames = names; };
@@ -137,6 +138,7 @@ protected slots:
 
 private:
     void closeEvent(QCloseEvent *e);
+    void clearCurveHighlight();
     //! Take the curves that are not in the graph any more out of the list
     void dropRemovedCurves();
 
@@ -158,6 +160,7 @@ private:
     void contextMenuEvent(QContextMenuEvent *e);
 
     QFont titleFont, legendFont, axesFont, numbersFont;
+    QPointer<Graph> d_highlighted_graph;
 
     QPointer<MultiLayer> d_ml;
     QStringList columnNames;

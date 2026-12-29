@@ -46,6 +46,8 @@
 #include <QLocale>
 #include <QKeyEvent>
 #include <QMouseEvent>
+#include <QPointer>
+#include <QTimer>
 
 DataPickerTool::DataPickerTool(Graph *graph, ApplicationWindow *app, Mode mode,
                                const QObject *status_target, const char *status_slot)
@@ -89,14 +91,17 @@ DataPickerTool::DataPickerTool(Graph *graph, ApplicationWindow *app, Mode mode,
 DataPickerTool::~DataPickerTool()
 {
     d_selection_marker.detach();
-    d_graph->plotWidget()->canvas()->unsetCursor();
+    if (d_graph && d_graph->plotWidget()) {
+        d_graph->plotWidget()->canvas()->unsetCursor();
+        d_graph->plotWidget()->replot();
+    }
 }
 
 void DataPickerTool::append(const QPoint &pos)
 {
     int dist, point_index;
     const int curve = d_graph->plotWidget()->closestCurve(pos.x(), pos.y(), dist, point_index);
-    if (curve <= 0 || dist >= 5) { // 5 pixels tolerance
+    if (curve <= 0 || dist >= 10) { // 10 pixels tolerance
         setSelection(NULL, 0);
         return;
     }
@@ -179,6 +184,17 @@ bool DataPickerTool::eventFilter(QObject *obj, QEvent *event)
             d_move_mode = Free;
         break;
 
+    case QEvent::ShortcutOverride: {
+        auto *ke = static_cast<QKeyEvent *>(event);
+        if (((ke->key() == Qt::Key_Delete || ke->key() == Qt::Key_Backspace)
+             && d_mode == Remove && d_selected_curve)
+            || (ke->key() == Qt::Key_Escape && d_graph && d_graph->activeTool() == this)) {
+            event->accept();
+            return true;
+        }
+        break;
+    }
+
     case QEvent::KeyPress:
         if (keyEventFilter((QKeyEvent *)event))
             return true;
@@ -193,6 +209,28 @@ bool DataPickerTool::keyEventFilter(QKeyEvent *ke)
 {
     const int delta = 5;
     switch (ke->key()) {
+    case Qt::Key_Escape:
+        if (d_graph && d_graph->activeTool() == this) {
+            QPointer<Graph> g(d_graph);
+            QPointer<ApplicationWindow> app(d_app);
+            QTimer::singleShot(0, d_graph, [g, app]() {
+                if (g)
+                    g->disableTools();
+                if (app)
+                    app->pickPointerCursor();
+            });
+            return true;
+        }
+        return false;
+
+    case Qt::Key_Delete:
+    case Qt::Key_Backspace:
+        if (d_mode == Remove && d_selected_curve) {
+            removePoint();
+            return true;
+        }
+        break;
+
     case Qt::Key_Enter:
     case Qt::Key_Return:
         if (d_selected_curve)
@@ -200,6 +238,10 @@ bool DataPickerTool::keyEventFilter(QKeyEvent *ke)
         return true;
 
     case Qt::Key_Up:
+        if (d_mode == Move && d_selected_curve && (ke->modifiers() & Qt::ShiftModifier)) {
+            moveBy(0, -((ke->modifiers() & Qt::ControlModifier) ? 1 : delta));
+            return true;
+        }
         if (d_graph && d_selected_curve) {
             int n_curves = d_graph->curves();
             int start = d_graph->curveIndex(d_selected_curve) + 1;
@@ -214,6 +256,10 @@ bool DataPickerTool::keyEventFilter(QKeyEvent *ke)
         return true;
 
     case Qt::Key_Down:
+        if (d_mode == Move && d_selected_curve && (ke->modifiers() & Qt::ShiftModifier)) {
+            moveBy(0, (ke->modifiers() & Qt::ControlModifier) ? 1 : delta);
+            return true;
+        }
         if (d_graph && d_selected_curve) {
             int n_curves = d_graph->curves();
             int start = d_graph->curveIndex(d_selected_curve) + n_curves - 1;
@@ -229,6 +275,11 @@ bool DataPickerTool::keyEventFilter(QKeyEvent *ke)
 
     case Qt::Key_Right:
     case Qt::Key_Plus:
+        if (ke->key() == Qt::Key_Right && d_mode == Move && d_selected_curve
+            && (ke->modifiers() & Qt::ShiftModifier)) {
+            moveBy((ke->modifiers() & Qt::ControlModifier) ? 1 : delta, 0);
+            return true;
+        }
         if (d_graph) {
             if (d_selected_curve && d_selected_curve->dataSize() > 0) {
                 int n_points = int(d_selected_curve->dataSize());
@@ -241,6 +292,11 @@ bool DataPickerTool::keyEventFilter(QKeyEvent *ke)
 
     case Qt::Key_Left:
     case Qt::Key_Minus:
+        if (ke->key() == Qt::Key_Left && d_mode == Move && d_selected_curve
+            && (ke->modifiers() & Qt::ShiftModifier)) {
+            moveBy(-((ke->modifiers() & Qt::ControlModifier) ? 1 : delta), 0);
+            return true;
+        }
         if (d_graph) {
             if (d_selected_curve && d_selected_curve->dataSize() > 0) {
                 int n_points = int(d_selected_curve->dataSize());
@@ -331,10 +387,13 @@ void DataPickerTool::removePoint()
         return;
     }
     if (t->columnType(col) == SciDAVis::ColumnMode::Numeric) {
-        t->column(col)->setValueAt(((DataCurve *)d_selected_curve)->tableRow(d_selected_point),
-                                   0.0);
-        t->column(col)->setInvalid(((DataCurve *)d_selected_curve)->tableRow(d_selected_point),
-                                   true);
+        const int row = ((DataCurve *)d_selected_curve)->tableRow(d_selected_point);
+        if (t->d_future_table)
+            t->d_future_table->beginMacro(tr("%1: remove data point").arg(t->name()));
+        t->column(col)->setValueAt(row, 0.0);
+        t->column(col)->setInvalid(row, true);
+        if (t->d_future_table)
+            t->d_future_table->endMacro();
     } else {
         QMessageBox::warning(const_cast<Graph *>(d_graph), tr("Warning"),
                              tr("This operation cannot be performed on curves plotted from columns "
@@ -407,8 +466,12 @@ bool DataPickerTool::end(bool ok)
                                 "table."));
         else if (t->columnType(xcol) == SciDAVis::ColumnMode::Numeric
             && t->columnType(ycol) == SciDAVis::ColumnMode::Numeric) {
+            if (t->d_future_table)
+                t->d_future_table->beginMacro(tr("%1: move data point").arg(t->name()));
             t->column(xcol)->setValueAt(row, new_x_val);
             t->column(ycol)->setValueAt(row, new_y_val);
+            if (t->d_future_table)
+                t->d_future_table->endMacro();
             d_app->updateCurves(t, d_selected_curve->title().text());
             d_app->modifiedProject();
         } else
@@ -423,8 +486,11 @@ void DataPickerTool::moveBy(int dx, int dy)
 {
     if (!d_selected_curve)
         return;
+    const MoveMode saved = d_move_mode;
+    d_move_mode = Free;
     move(d_move_target_pos + QPoint(dx, dy));
     end(true);
+    d_move_mode = saved;
 }
 
 QwtText DataPickerTool::trackerTextF(const QPointF &point) const

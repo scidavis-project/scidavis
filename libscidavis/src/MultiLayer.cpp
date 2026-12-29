@@ -191,6 +191,9 @@ Graph *MultiLayer::addLayer(int x, int y, int width, int height)
     g->setAttribute(Qt::WA_DeleteOnClose);
     g->setGeometry(x, y, width, height);
     g->plotWidget()->resize(QSize(width, height));
+    for (QWidget *w : std::as_const(graphsList))
+        if (auto *gr = qobject_cast<Graph *>(w))
+            gr->setHighlightedCurve(-1);
     graphsList.append(g);
 
     active_graph = g;
@@ -330,6 +333,8 @@ void MultiLayer::activateGraph(LayerButton *button)
             active_graph->setFocus();
             raiseLayer(active_graph); // raise layer on top of the layers stack
             button->setChecked(true);
+        } else if (auto *gr = qobject_cast<Graph *>(graphsList.at(i))) {
+            gr->setHighlightedCurve(-1);
         }
     }
 }
@@ -352,8 +357,10 @@ void MultiLayer::setActiveGraph(Graph *g)
         LayerButton *btn = (LayerButton *)buttonsList.at(i);
         if (gr == g)
             btn->setChecked(true);
-        else
+        else {
             btn->setChecked(false);
+            gr->setHighlightedCurve(-1);
+        }
     }
 }
 

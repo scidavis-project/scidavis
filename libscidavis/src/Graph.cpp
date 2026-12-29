@@ -96,6 +96,93 @@
 #include <stddef.h>
 using namespace std;
 
+namespace {
+//! Origin-style selection markers drawn over the currently highlighted curve.
+class CurveHighlightItem : public QwtPlotItem
+{
+public:
+    CurveHighlightItem(Plot *plot, long *key) : d_plot(plot), d_key(key)
+    {
+        setZ(1000.0);
+        setItemAttribute(QwtPlotItem::Legend, false);
+        setItemAttribute(QwtPlotItem::AutoScale, false);
+        setVisible(false);
+    }
+
+    int rtti() const override { return QwtPlotItem::Rtti_PlotUserItem + 42; }
+
+    void draw(QPainter *painter, const QwtScaleMap &, const QwtScaleMap &,
+              const QRectF &canvasRect) const override
+    {
+        if (!d_plot || !d_key || *d_key < 0)
+            return;
+        QwtPlotCurve *c = d_plot->curve(*d_key);
+        if (!c || !c->isVisible())
+            return;
+        const int n = static_cast<int>(c->dataSize());
+        if (n <= 0)
+            return;
+
+        const QwtScaleMap xMap = d_plot->canvasMap(c->xAxis());
+        const QwtScaleMap yMap = d_plot->canvasMap(c->yAxis());
+
+        QVector<QPointF> visible;
+        const int maxScan = 4096;
+        const int scanStep = qMax(1, n / maxScan);
+        visible.reserve(qMin(n, maxScan));
+        for (int i = 0; i < n; i += scanStep) {
+            const QPointF s = c->sample(i);
+            if (!std::isfinite(s.x()) || !std::isfinite(s.y()))
+                continue;
+            const QPointF pt(xMap.transform(s.x()), yMap.transform(s.y()));
+            if (canvasRect.contains(pt))
+                visible.append(pt);
+        }
+        if (n > 1 && (n - 1) % scanStep != 0) {
+            const QPointF s = c->sample(n - 1);
+            if (std::isfinite(s.x()) && std::isfinite(s.y())) {
+                const QPointF pt(xMap.transform(s.x()), yMap.transform(s.y()));
+                if (canvasRect.contains(pt))
+                    visible.append(pt);
+            }
+        }
+        if (visible.isEmpty())
+            return;
+
+        const int showAllLimit = 64;
+        QVector<QPointF> picks;
+        if (visible.size() <= showAllLimit) {
+            picks = visible;
+        } else {
+            const int stride = qMax(2, (visible.size() + 24) / 25);
+            picks.reserve(visible.size() / stride + 1);
+            for (int i = 0; i < visible.size(); i += stride)
+                picks.append(visible.at(i));
+        }
+
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, false);
+        const QColor accent(30, 136, 229);
+        const QPen outerPen(accent, 1.5);
+        const QPen innerPen(Qt::white, 1.0);
+        const QBrush fillBrush(QColor(30, 136, 229, 70));
+        for (const QPointF &pt : picks) {
+            const QRectF r(qRound(pt.x()) - 4.0, qRound(pt.y()) - 4.0, 8.0, 8.0);
+            painter->fillRect(r, fillBrush);
+            painter->setPen(outerPen);
+            painter->drawRect(r);
+            painter->setPen(innerPen);
+            painter->drawRect(r.adjusted(1.5, 1.5, -1.5, -1.5));
+        }
+        painter->restore();
+    }
+
+private:
+    Plot *d_plot;
+    long *d_key;
+};
+} // namespace
+
 Graph::Graph(QWidget *parent, QString name, Qt::WindowFlags f) : QWidget(parent, f)
 {
     if (name.isEmpty())
@@ -140,6 +227,8 @@ Graph::Graph(QWidget *parent, QString name, Qt::WindowFlags f) : QWidget(parent,
     }
 
     d_plot = new Plot(this);
+    d_highlight_item = new CurveHighlightItem(d_plot, &d_highlighted_curve_key);
+    d_highlight_item->attach(d_plot);
     cp = new CanvasPicker(this);
 
     titlePicker = new TitlePicker(d_plot);
@@ -3556,6 +3645,12 @@ void Graph::removeCurve(int index)
             delete d_range_selector;
     }
 
+    if (d_highlighted_curve_key == c_keys[index]) {
+        d_highlighted_curve_key = -1;
+        if (d_highlight_item)
+            d_highlight_item->setVisible(false);
+    }
+
     d_plot->removeCurve(c_keys[index]);
     n_curves--;
 
@@ -4145,6 +4240,8 @@ void Graph::setBackgroundColor(const QColor &color)
 void Graph::setCanvasBackground(const QColor &color)
 {
     d_plot->setCanvasBackground(color);
+    d_plot->plotCanvas()->setPaintAttribute(QwtPlotCanvas::Opaque, color.alpha() == 255);
+    d_plot->plotCanvas()->invalidateBackingStore();
     emit modifiedGraph();
 }
 
@@ -4863,6 +4960,8 @@ void Graph::setActiveTool(PlotToolInterface *tool)
     if (d_active_tool)
         delete d_active_tool;
     d_active_tool = tool;
+    if (tool)
+        setHighlightedCurve(-1);
     if (d_range_selector) {
         if (tool)
             // we want to use tool now, so disable range selection
@@ -5399,7 +5498,35 @@ int Graph::mapToQwtAxis(int axis)
 
 void Graph::print(QPainter *painter, const QRect &plotRect)
 {
+    const bool was_highlighted = d_highlight_item && d_highlight_item->isVisible();
+    if (was_highlighted)
+        d_highlight_item->setVisible(false);
     d_plot->print(painter, plotRect);
+    if (was_highlighted)
+        d_highlight_item->setVisible(true);
+}
+
+void Graph::setHighlightedCurve(long curveKey)
+{
+    if (curveKey >= 0 && (!d_plot || !d_plot->curve(curveKey)))
+        curveKey = -1;
+    if (d_highlighted_curve_key == curveKey)
+        return;
+    d_highlighted_curve_key = curveKey;
+    if (d_highlight_item)
+        d_highlight_item->setVisible(curveKey >= 0);
+    if (d_plot)
+        d_plot->replot();
+}
+
+void Graph::selectCurveByKey(long curveKey)
+{
+    setHighlightedCurve(curveKey);
+    if (d_highlighted_curve_key >= 0) {
+        const int idx = curveIndex(d_highlighted_curve_key);
+        if (idx >= 0)
+            emit curveSelected(idx);
+    }
 }
 
 void Graph::deselect()
@@ -5407,4 +5534,5 @@ void Graph::deselect()
     deselectMarker();
     scalePicker->deselect();
     titlePicker->setSelected(false);
+    setHighlightedCurve(-1);
 }

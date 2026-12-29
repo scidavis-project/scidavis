@@ -136,6 +136,11 @@ PlotPropertyPanel::PlotPropertyPanel(QWidget *parent) : QWidget(parent)
     l->addWidget(scroll, 1);
 
     connect(d_curve, &QComboBox::currentIndexChanged, this, &PlotPropertyPanel::readCurve);
+    connect(d_curve, &QComboBox::activated, this, [this](int idx) {
+        if (Graph *g = graph())
+            if (idx >= 0 && idx < g->curves())
+                g->setHighlightedCurve(g->curveKey(idx));
+    });
     connect(d_axis, &QComboBox::currentIndexChanged, this, &PlotPropertyPanel::readAxis);
     connect(d_lineStyle, &QComboBox::activated, this, &PlotPropertyPanel::applyCurve);
     connect(d_symbol, &QComboBox::activated, this, &PlotPropertyPanel::applyCurve);
@@ -191,6 +196,17 @@ void PlotPropertyPanel::setPlot(MultiLayer *m)
     refresh();
 }
 
+int PlotPropertyPanel::selectedCurveKey() const
+{
+    Graph *g = graph();
+    if (!g)
+        return -1;
+    const int idx = d_curve->currentIndex();
+    if (idx >= 0 && idx < g->curves())
+        return g->curveKey(idx);
+    return -1;
+}
+
 void PlotPropertyPanel::refresh()
 {
     if (d_applying)
@@ -200,8 +216,13 @@ void PlotPropertyPanel::refresh()
         if (d_connected)
             disconnect(d_connected, nullptr, this, nullptr);
         d_connected = g;
-        if (g)
+        if (g) {
             connect(g, &Graph::modifiedGraph, this, &PlotPropertyPanel::refresh, Qt::QueuedConnection);
+            connect(g, &Graph::curveSelected, this, [this](int idx) {
+                if (idx >= 0 && idx < d_curve->count())
+                    d_curve->setCurrentIndex(idx);
+            });
+        }
     }
     const bool usable = g && !g->isPiePlot();
     d_none->setVisible(!usable);
@@ -211,10 +232,14 @@ void PlotPropertyPanel::refresh()
     d_loading = true;
     if (!d_title->hasFocus())
         d_title->setText(g->plotWidget()->title().text());
-    const int current = d_curve->currentIndex();
+    int current = d_curve->currentIndex();
     d_curve->clear();
-    for (int i = 0; i < g->curves(); ++i)
+    const long hlKey = g->highlightedCurveKey();
+    for (int i = 0; i < g->curves(); ++i) {
         d_curve->addItem(g->curve(i) ? g->curve(i)->title().text() : QString::number(i + 1));
+        if (hlKey >= 0 && g->curveKey(i) == hlKey)
+            current = i;
+    }
     d_curve->setCurrentIndex(qBound(0, current, qMax(0, g->curves() - 1)));
     d_loading = false;
     readCurve();
@@ -283,6 +308,15 @@ void PlotPropertyPanel::applyCurve()
         s.setBrush(b);
     }
     c->setSymbol(s.clone());
+    const int idx = d_curve->currentIndex();
+    const int ct = g->curveType(idx);
+    if (ct == Graph::Line || ct == Graph::Scatter || ct == Graph::LineSymbols) {
+        const bool hasLine = c->style() != QwtPlotCurve::NoCurve;
+        const bool hasSym = s.style() != QwtSymbol::NoSymbol;
+        const Graph::CurveType nextType = hasLine ? (hasSym ? Graph::LineSymbols : Graph::Line)
+                                                  : Graph::Scatter;
+        g->setCurveType(idx, nextType, false);
+    }
     g->replot();
     g->updatePlot();
     g->notifyChanges();

@@ -28,6 +28,8 @@ public:
     explicit PlotPropertyPanel(QWidget *parent = nullptr);
     //! the graph window to show (null: nothing to edit)
     void setPlot(MultiLayer *m);
+    //! plot key of the curve currently shown in the panel (-1 if none)
+    int selectedCurveKey() const;
 
 public Q_SLOTS:
     void refresh();

@@ -42,6 +42,7 @@
 #include <qwt_text_label.h>
 
 #include <QPainter>
+#include <cmath>
 
 #include <iostream>
 using namespace std;
@@ -111,7 +112,9 @@ Plot::Plot(QWidget *parent, QString) : QwtPlot(parent)
     plCanvas->setFrameShadow(QFrame::Plain);
     plCanvas->setCursor(Qt::ArrowCursor);
     plCanvas->setLineWidth(0);
-    plCanvas->setPaintAttribute(QwtPlotCanvas::BackingStore, false);
+    // Keep QwtPlotCanvas::BackingStore enabled so QwtWidgetOverlay trackers (DataPickerTool,
+    // ScreenPickerTool, zoomers) restore antialiased symbols cleanly without partial-clip artifacts.
+    plCanvas->setPaintAttribute(QwtPlotCanvas::BackingStore, true);
 
     QColor background = QColor(Qt::white);
     background.setAlpha(255);
@@ -397,11 +400,23 @@ QwtPlotCurve *Plot::curve(int index)
         return 0;
 }
 
-int Plot::closestCurve(int xpos, int ypos, int &dist, int &point)
+int Plot::closestCurve(int xpos, int ypos, int &dist, int &point, bool includeSegments)
 {
     QwtScaleMap map[QwtPlot::axisCnt];
     for (int axis = 0; axis < QwtPlot::axisCnt; axis++)
         map[axis] = canvasMap(axis);
+
+    auto segDistSq = [](double px, double py, double ax, double ay, double bx, double by) {
+        const double dx = bx - ax;
+        const double dy = by - ay;
+        const double lenSq = dx * dx + dy * dy;
+        double t = 0.0;
+        if (lenSq > 0.0)
+            t = qBound(0.0, ((px - ax) * dx + (py - ay) * dy) / lenSq, 1.0);
+        const double qx = ax + t * dx - px;
+        const double qy = ay + t * dy - py;
+        return qx * qx + qy * qy;
+    };
 
     double dmin = 1.0e10;
     int key = -1;
@@ -413,15 +428,63 @@ int Plot::closestCurve(int xpos, int ypos, int &dist, int &point)
 
         if (item->rtti() != QwtPlotItem::Rtti_PlotSpectrogram) {
             PlotCurve *c = (PlotCurve *)item;
-            for (int i = 0; i < c->dataSize(); i++) {
-                double cx = map[c->xAxis()].transform(c->x(i)) - double(xpos);
-                double cy = map[c->yAxis()].transform(c->y(i)) - double(ypos);
-                double f = qwtSqr(cx) + qwtSqr(cy);
-                if (f < dmin && c->type() != Graph::ErrorBars) {
+            if (c->type() == Graph::ErrorBars)
+                continue;
+            const size_t n = c->dataSize();
+            const bool checkLine = includeSegments && c->style() != QwtPlotCurve::NoCurve
+                    && c->style() != QwtPlotCurve::Dots && c->pen().style() != Qt::NoPen;
+            const bool isSteps = c->style() == QwtPlotCurve::Steps;
+            const bool isSticks = c->style() == QwtPlotCurve::Sticks;
+            const bool invSteps = c->testCurveAttribute(QwtPlotCurve::Inverted);
+            const double baseY = isSticks ? map[c->yAxis()].transform(c->baseline()) : 0.0;
+            bool prevValid = false;
+            double prevX = 0.0, prevY = 0.0;
+
+            for (size_t i = 0; i < n; i++) {
+                const double sx = c->x(i);
+                const double sy = c->y(i);
+                if (!std::isfinite(sx) || !std::isfinite(sy)) {
+                    prevValid = false;
+                    continue;
+                }
+                const double px = map[c->xAxis()].transform(sx);
+                const double py = map[c->yAxis()].transform(sy);
+                const double cx = px - double(xpos);
+                const double cy = py - double(ypos);
+                const double f = qwtSqr(cx) + qwtSqr(cy);
+                if (f < dmin) {
                     dmin = f;
                     key = iter.key();
-                    point = i;
+                    point = int(i);
                 }
+                if (checkLine) {
+                    if (isSticks) {
+                        const double sf = segDistSq(xpos, ypos, px, baseY, px, py);
+                        if (sf < dmin) {
+                            dmin = sf;
+                            key = iter.key();
+                            point = int(i);
+                        }
+                    } else if (prevValid) {
+                        double sf;
+                        if (isSteps) {
+                            const double cornerX = invSteps ? prevX : px;
+                            const double cornerY = invSteps ? py : prevY;
+                            sf = qMin(segDistSq(xpos, ypos, prevX, prevY, cornerX, cornerY),
+                                      segDistSq(xpos, ypos, cornerX, cornerY, px, py));
+                        } else {
+                            sf = segDistSq(xpos, ypos, prevX, prevY, px, py);
+                        }
+                        if (sf < dmin) {
+                            dmin = sf;
+                            key = iter.key();
+                            point = int(i);
+                        }
+                    }
+                }
+                prevX = px;
+                prevY = py;
+                prevValid = true;
             }
         }
     }
