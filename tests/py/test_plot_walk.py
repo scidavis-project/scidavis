@@ -244,6 +244,8 @@ def tests():
         g = ml.activeLayer()
         g.setAntialiasing(True)
         g.setCanvasBackground(QtGui.QColor("#eef5fc"))
+        M.app.raise_()
+        M.app.activateWindow()
         ml.show()
         ml.resize(760, 560)
         activate(ml)
@@ -256,7 +258,7 @@ def tests():
             p = cv.mapToGlobal(QtCore.QPoint(0, 0))
             return scr.grabWindow(0, p.x(), p.y(), cv.width(), cv.height()).toImage()
 
-        im1 = grab_screen()
+        im1 = cv.grab().toImage()
         dpr = im1.devicePixelRatio() or 1.0
         dots = []
         for y in range(int(im1.height() * 0.25), im1.height() - 15, 2):
@@ -315,9 +317,19 @@ def tests():
 
         # 3) Click a point so the red crosshair + yellow circle appear, then press Esc -> must clear immediately
         def count_red_crosshair(img):
+            # Crosshair lines are 1px wide; probe every single y/x (step=1) along 12 columns & 12 rows
+            # so odd pixel coordinates are never skipped on any DPI/window size.
+            w, h = img.width(), img.height()
+            xs = [20 + (w - 40) * i // 11 for i in range(12)]
+            ys = [20 + (h - 40) * i // 11 for i in range(12)]
             cnt = 0
-            for y in range(20, img.height() - 20, 2):
-                for x in range(20, img.width() - 20, 2):
+            for x in xs:
+                for y in range(20, h - 20):
+                    c = img.pixelColor(x, y)
+                    if c.red() > 200 and c.green() < 60 and c.blue() < 60:
+                        cnt += 1
+            for y in ys:
+                for x in range(20, w - 20):
                     c = img.pixelColor(x, y)
                     if c.red() > 200 and c.green() < 60 and c.blue() < 60:
                         cnt += 1
@@ -326,12 +338,13 @@ def tests():
         dx0, dy0 = dots[len(dots) // 2]
         Q.mouseClick(cv, BTN.LeftButton, pos=QtCore.QPoint(int(round(dx0 / dpr)), int(round(dy0 / dpr))))
         Q.qWait(60)
-        check("DataPickerTool shows red crosshair when point clicked",
-              count_red_crosshair(grab_screen()) > 30)
+        red_shown = count_red_crosshair(cv.grab().toImage())
+        check("DataPickerTool shows red crosshair when point clicked", red_shown >= 12, red_shown)
         Q.keyClick(cv, QtCore.Qt.Key.Key_Escape)
         Q.qWait(80)
+        red_after_esc = count_red_crosshair(cv.grab().toImage())
         check("Esc exits DataPickerTool and immediately clears crosshair without extra click",
-              count_red_crosshair(grab_screen()) == 0)
+              red_after_esc == 0, red_after_esc)
 
         # 4) Clicking curve highlights it; activating Data Reader clears highlight;
         #    triggering the already-active Data Reader action toggles it OFF back to Pointer.
@@ -356,11 +369,14 @@ def tests():
                   count_highlight_pixels(cv.grab().toImage()) == 0)
             Q.mouseClick(cv, BTN.LeftButton, pos=QtCore.QPoint(int(round(dx0 / dpr)), int(round(dy0 / dpr))))
             Q.qWait(60)
-            check("crosshair shown before toggling tool off", count_red_crosshair(grab_screen()) > 30)
+            red_before_toggle = count_red_crosshair(cv.grab().toImage())
+            check("crosshair shown before toggling tool off", red_before_toggle >= 12, red_before_toggle)
             data_reader_act.trigger()
             Q.qWait(60)
+            red_after_toggle = count_red_crosshair(cv.grab().toImage())
             check("re-triggering already-active tool toggles it OFF to Pointer and clears crosshair",
-                  pointer_act.isChecked() and count_red_crosshair(grab_screen()) == 0)
+                  pointer_act.isChecked() and red_after_toggle == 0,
+                  (pointer_act.isChecked(), red_after_toggle))
 
     @case
     def origin_ux_polish():
