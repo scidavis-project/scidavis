@@ -188,7 +188,7 @@ bool DataPickerTool::eventFilter(QObject *obj, QEvent *event)
         auto *ke = static_cast<QKeyEvent *>(event);
         if (((ke->key() == Qt::Key_Delete || ke->key() == Qt::Key_Backspace)
              && d_mode == Remove && d_selected_curve)
-            || (ke->key() == Qt::Key_Escape && d_graph && d_graph->activeTool() == this)) {
+            || (ke->key() == Qt::Key_Escape && d_graph && d_graph->activeTool())) {
             event->accept();
             return true;
         }
@@ -210,14 +210,11 @@ bool DataPickerTool::keyEventFilter(QKeyEvent *ke)
     const int delta = 5;
     switch (ke->key()) {
     case Qt::Key_Escape:
-        if (d_graph && d_graph->activeTool() == this) {
+        if (d_graph && d_graph->activeTool()) {
             QPointer<Graph> g(d_graph);
-            QPointer<ApplicationWindow> app(d_app);
-            QTimer::singleShot(0, d_graph, [g, app]() {
+            QTimer::singleShot(0, d_graph, [g]() {
                 if (g)
-                    g->disableTools();
-                if (app)
-                    app->pickPointerCursor();
+                    g->cancelActiveTool();
             });
             return true;
         }

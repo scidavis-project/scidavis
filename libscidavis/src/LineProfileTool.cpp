@@ -39,6 +39,9 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QMouseEvent>
+#include <QKeyEvent>
+#include <QPointer>
+#include <QTimer>
 #include <qwt_plot_canvas.h>
 
 LineProfileTool::LineProfileTool(Graph *graph, int average_pixels)
@@ -213,8 +216,28 @@ void LineProfileTool::mouseMoveEvent(QMouseEvent *e)
 
 void LineProfileTool::mouseReleaseEvent(QMouseEvent *e)
 {
+    if (e->button() != Qt::LeftButton)
+        return;
+    if (!d_target) {
+        d_graph->cancelActiveTool();
+        return;
+    }
     calculateLineProfile(d_op_start, e->pos());
     addLineMarker(d_op_start, e->pos());
-    d_graph->setActiveTool(NULL);
+    d_graph->cancelActiveTool();
     // attention: I'm now deleted
+}
+
+void LineProfileTool::keyPressEvent(QKeyEvent *e)
+{
+    if (e->key() == Qt::Key_Escape) {
+        QPointer<Graph> g(d_graph);
+        QTimer::singleShot(0, d_graph, [g]() {
+            if (g)
+                g->cancelActiveTool();
+        });
+        e->accept();
+        return;
+    }
+    QWidget::keyPressEvent(e);
 }

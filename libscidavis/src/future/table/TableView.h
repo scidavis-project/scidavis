@@ -75,9 +75,11 @@ public:
 protected:
     //! Overloaded function (cf. Qt documentation)
     virtual void keyPressEvent(QKeyEvent *event);
+    virtual void wheelEvent(QWheelEvent *event);
 
 signals:
     void advanceCell();
+    void fillDownRequested();
 
 protected slots:
     //! Cause a repaint of the header
@@ -205,6 +207,7 @@ public slots:
     void handleHorizontalSectionResized(int logicalIndex, int oldSize, int newSize);
     void goToNextColumn();
     void goToPreviousColumn();
+    void fillSelectionDown();
 
 protected slots:
     //! Advance current cell after [Return] or [Enter] was pressed

@@ -35,6 +35,8 @@
 
 #include <QVector>
 #include <QMouseEvent>
+#include <QWheelEvent>
+#include <cmath>
 
 #include <qwt_text_label.h>
 #include <qwt_plot_canvas.h>
@@ -60,10 +62,31 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
         return false;
 
     switch (e->type()) {
+    case QEvent::Wheel: {
+        auto *we = static_cast<QWheelEvent *>(e);
+        if (we->modifiers() == Qt::NoModifier && !plot()->isPiePlot()) {
+            const int delta = we->angleDelta().y() ? we->angleDelta().y() : we->angleDelta().x();
+            if (delta != 0) {
+                const double factor = std::pow(1.15, -delta / 120.0);
+                plot()->zoomAt(we->position().toPoint(), factor);
+            }
+            we->accept();
+            return true;
+        }
+        return false;
+    } break;
+
     case QEvent::MouseButtonPress: {
         emit selectPlot();
 
         const QMouseEvent *me = (const QMouseEvent *)e;
+
+        if (me->button() == Qt::MiddleButton && !plot()->isPiePlot()) {
+            d_panning = true;
+            d_pan_last = me->pos();
+            plotWidget->canvas()->setCursor(Qt::ClosedHandCursor);
+            return true;
+        }
 
         if (me->button() == Qt::LeftButton && (plot()->drawLineActive())) {
             startLinePoint = me->pos();
@@ -101,6 +124,14 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
     } break;
 
     case QEvent::MouseButtonDblClick: {
+        const QMouseEvent *me = (const QMouseEvent *)e;
+        if (me->button() == Qt::MiddleButton && !plot()->isPiePlot()) {
+            d_panning = false;
+            plotWidget->canvas()->unsetCursor();
+            plot()->setAutoScale();
+            plot()->notifyChanges();
+            return true;
+        }
         if (d_editing_marker) {
             return d_editing_marker->eventFilter(plotWidget->canvas(), e);
         } else if (plot()->selectedMarkerKey() >= 0) {
@@ -131,6 +162,17 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
 
     case QEvent::MouseMove: {
         const QMouseEvent *me = (const QMouseEvent *)e;
+        if (d_panning) {
+            if (me->buttons() & Qt::MiddleButton) {
+                const QPoint delta = me->pos() - d_pan_last;
+                d_pan_last = me->pos();
+                plot()->panBy(delta);
+                return true;
+            }
+            d_panning = false;
+            plotWidget->canvas()->unsetCursor();
+            return true;
+        }
         if (me->buttons() != Qt::LeftButton)
             return true;
 
@@ -147,6 +189,12 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
     case QEvent::MouseButtonRelease: {
         const QMouseEvent *me = (const QMouseEvent *)e;
         Graph *g = plot();
+
+        if (d_panning && me->button() == Qt::MiddleButton) {
+            d_panning = false;
+            plotWidget->canvas()->unsetCursor();
+            return true;
+        }
 
         if (g->drawLineActive()) {
             ArrowMarker mrk;
@@ -172,8 +220,74 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
         return false;
     } break;
 
+    case QEvent::ShortcutOverride: {
+        int key = ((const QKeyEvent *)e)->key();
+        if (key == Qt::Key_Escape
+            && (plot()->drawLineActive() || plot()->drawTextActive() || plot()->zoomOn()
+                || d_editing_marker || plot()->selectedMarkerKey() >= 0
+                || plot()->highlightedCurveKey() >= 0)) {
+            e->accept();
+            return true;
+        }
+        if ((key == Qt::Key_Delete || key == Qt::Key_Backspace)
+            && !plot()->activeTool()
+            && (d_editing_marker || plot()->selectedMarkerKey() >= 0
+                || plot()->highlightedCurveKey() >= 0)) {
+            e->accept();
+            return true;
+        }
+    } break;
+
     case QEvent::KeyPress: {
         int key = ((const QKeyEvent *)e)->key();
+
+        if (key == Qt::Key_Escape) {
+            if (plot()->drawLineActive() || plot()->drawTextActive() || plot()->zoomOn()) {
+                plot()->cancelActiveTool();
+                plotWidget->replot();
+                return true;
+            }
+            if (d_editing_marker) {
+                d_editing_marker->setEditable(false);
+                d_editing_marker = 0;
+                plotWidget->replot();
+                return true;
+            }
+            if (plot()->selectedMarkerKey() >= 0) {
+                plot()->deselectMarker();
+                return true;
+            }
+            if (plot()->highlightedCurveKey() >= 0) {
+                plot()->setHighlightedCurve(-1);
+                return true;
+            }
+        }
+
+        if ((key == Qt::Key_Delete || key == Qt::Key_Backspace) && !plot()->activeTool()) {
+            if (d_editing_marker) {
+                ArrowMarker *am = d_editing_marker;
+                d_editing_marker = 0;
+                am->setEditable(false);
+                foreach (long id, lines) {
+                    if (plotWidget->marker(id) == am) {
+                        plot()->setSelectedMarker(id, false);
+                        plot()->removeMarker();
+                        return true;
+                    }
+                }
+            } else if (plot()->selectedMarkerKey() >= 0) {
+                plot()->removeMarker();
+                return true;
+            } else if (plot()->highlightedCurveKey() >= 0) {
+                int idx = plot()->curveIndex(plot()->highlightedCurveKey());
+                if (idx >= 0) {
+                    plot()->setHighlightedCurve(-1);
+                    plot()->removeCurve(idx);
+                    plot()->updatePlot();
+                    return true;
+                }
+            }
+        }
 
         long selectedMarker = plot()->selectedMarkerKey();
         if (texts.contains(selectedMarker) && (key == Qt::Key_Enter || key == Qt::Key_Return)) {
@@ -188,15 +302,10 @@ bool CanvasPicker::eventFilter(QObject *object, QEvent *e)
             emit viewImageDialog();
             return true;
         }
-        if (plot()->highlightedCurveKey() >= 0) {
-            if (key == Qt::Key_Escape) {
-                plot()->setHighlightedCurve(-1);
-                return true;
-            }
-            if (key == Qt::Key_Enter || key == Qt::Key_Return) {
-                emit showPlotDialog(plot()->highlightedCurveKey());
-                return true;
-            }
+        if (plot()->highlightedCurveKey() >= 0
+            && (key == Qt::Key_Enter || key == Qt::Key_Return)) {
+            emit showPlotDialog(plot()->highlightedCurveKey());
+            return true;
         }
     } break;
 

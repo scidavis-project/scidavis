@@ -90,6 +90,8 @@ signals:
 
 private:
     bool pointSelected;
+    bool d_panning = false;
+    QPoint d_pan_last;
     /*!\brief The marker that is currently being edited, or NULL.
      * Editing does explicitly _not_ inlude moving and resizing, which are being
      * handled by SelectionMoveResizer (see Graph::d_markers_selector).

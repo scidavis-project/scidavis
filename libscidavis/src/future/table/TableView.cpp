@@ -53,6 +53,7 @@
 #include <QKeyEvent>
 #include <QTimer>
 #include <QMouseEvent>
+#include <QWheelEvent>
 #include <QtDebug>
 #include <QHeaderView>
 #include <QRect>
@@ -166,6 +167,7 @@ void TableView::init()
     d_view_widget->setModel(d_model);
     d_view_widget->setAlternatingRowColors(true);
     connect(d_view_widget, SIGNAL(advanceCell()), this, SLOT(advanceCell()));
+    connect(d_view_widget, SIGNAL(fillDownRequested()), this, SLOT(fillSelectionDown()));
     d_main_layout->addWidget(d_view_widget);
 
     d_horizontal_header = new TableDoubleHeaderView();
@@ -1551,6 +1553,71 @@ void TableView::goToPreviousColumn()
     d_view_widget->setCurrentIndex(idx.sibling(idx.row(), col));
 }
 
+void TableView::fillSelectionDown()
+{
+    if (!d_table || !d_view_widget || !d_view_widget->selectionModel())
+        return;
+
+    QItemSelection sel = d_view_widget->selectionModel()->selection();
+    if (sel.isEmpty()) {
+        const QModelIndex cur = d_view_widget->currentIndex();
+        if (cur.isValid())
+            sel.select(cur, cur);
+    }
+    if (sel.isEmpty())
+        return;
+
+    bool hasWork = false;
+    for (const QItemSelectionRange &r : sel) {
+        if (r.bottom() > r.top() || (r.top() == r.bottom() && r.top() > 0)) {
+            hasWork = true;
+            break;
+        }
+    }
+    if (!hasWork)
+        return;
+
+    d_table->beginMacro(tr("%1: fill selection down").arg(d_table->name()));
+    for (const QItemSelectionRange &r : sel) {
+        const int srcRow = (r.bottom() > r.top()) ? r.top() : (r.top() - 1);
+        const int firstDst = (r.bottom() > r.top()) ? (r.top() + 1) : r.top();
+        const int lastDst = r.bottom();
+        if (srcRow < 0 || firstDst > lastDst)
+            continue;
+        for (int c = r.left(); c <= r.right() && c < d_table->columnCount(); ++c) {
+            Column *col = d_table->column(c);
+            if (!col)
+                continue;
+            const bool invalid = col->isInvalid(srcRow);
+            const auto mode = col->columnMode();
+            const double numVal = (!invalid && mode == SciDAVis::ColumnMode::Numeric)
+                    ? col->valueAt(srcRow)
+                    : 0.0;
+            const QString textVal = (!invalid && mode == SciDAVis::ColumnMode::Text)
+                    ? col->textAt(srcRow)
+                    : QString();
+            const QDateTime dtVal = (!invalid
+                                     && (mode == SciDAVis::ColumnMode::DateTime
+                                         || mode == SciDAVis::ColumnMode::Month
+                                         || mode == SciDAVis::ColumnMode::Day))
+                    ? col->dateTimeAt(srcRow)
+                    : QDateTime();
+            for (int row = firstDst; row <= lastDst && row < d_table->rowCount(); ++row) {
+                if (invalid) {
+                    col->setInvalid(row, true);
+                } else if (mode == SciDAVis::ColumnMode::Numeric) {
+                    col->setValueAt(row, numVal);
+                } else if (mode == SciDAVis::ColumnMode::Text) {
+                    col->setTextAt(row, textVal);
+                } else {
+                    col->setDateTimeAt(row, dtVal);
+                }
+            }
+        }
+    }
+    d_table->endMacro();
+}
+
 /* ================== TableViewWidget ================ */
 
 void TableViewWidget::selectAll()
@@ -1576,5 +1643,36 @@ void TableViewWidget::keyPressEvent(QKeyEvent *event)
 {
     if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)
         emit advanceCell();
+    if (event->key() == Qt::Key_D && event->modifiers() == Qt::ControlModifier) {
+        emit fillDownRequested();
+        event->accept();
+        return;
+    }
     QTableView::keyPressEvent(event);
+}
+
+void TableViewWidget::wheelEvent(QWheelEvent *event)
+{
+    if (event->modifiers() == Qt::ControlModifier) {
+        const int delta = event->angleDelta().y() ? event->angleDelta().y() : event->angleDelta().x();
+        if (delta != 0) {
+            QFont f = font();
+            int pt = f.pointSize();
+            if (pt <= 0)
+                pt = QApplication::font().pointSize();
+            if (pt <= 0)
+                pt = 10;
+            const int next = qBound(6, pt + (delta > 0 ? 1 : -1), 36);
+            if (next != pt) {
+                f.setPointSize(next);
+                setFont(f);
+                const int rowH = qMax(16, fontMetrics().height() + 6);
+                verticalHeader()->setDefaultSectionSize(rowH);
+                viewport()->update();
+            }
+        }
+        event->accept();
+        return;
+    }
+    QTableView::wheelEvent(event);
 }

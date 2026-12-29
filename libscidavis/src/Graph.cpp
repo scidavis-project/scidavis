@@ -3730,7 +3730,7 @@ void Graph::contextMenuEvent(QContextMenuEvent *e)
 
     QPoint pos = d_plot->canvas()->mapFrom(d_plot, e->pos());
     int dist, point = -1;
-    const long curve = d_plot->closestCurve(pos.x(), pos.y(), dist, point);
+    const long curve = d_plot->closestCurve(pos.x(), pos.y(), dist, point, true);
     const QwtPlotCurve *c = (QwtPlotCurve *)d_plot->curve(curve);
 
     if (c && dist < 10) // 10 pixels tolerance
@@ -3786,6 +3786,180 @@ void Graph::zoomOut()
 
     updateSecondaryAxis(QwtPlot::xTop);
     updateSecondaryAxis(QwtPlot::yRight);
+}
+
+static bool isSpectrogramColorAxis(const Graph *g, int axis)
+{
+    for (int i = 0; i < g->curves(); ++i) {
+        if (QwtPlotItem *it = const_cast<Graph *>(g)->plotItem(i);
+            it && it->rtti() == QwtPlotItem::Rtti_PlotSpectrogram) {
+            if (static_cast<Spectrogram *>(it)->colorScaleAxis() == axis)
+                return true;
+        }
+    }
+    return false;
+}
+
+static bool hasIndependentSecondaryAxis(const Graph *g, int axis)
+{
+    if (isSpectrogramColorAxis(g, axis))
+        return false;
+    for (int i = 0; i < g->curves(); ++i) {
+        QwtPlotItem *it = const_cast<Graph *>(g)->plotItem(i);
+        if (!it)
+            continue;
+        if ((axis == QwtPlot::xTop && it->xAxis() == QwtPlot::xTop)
+            || (axis == QwtPlot::yRight && it->yAxis() == QwtPlot::yRight))
+            return true;
+    }
+    return false;
+}
+
+static bool applyZoomToAxis(Plot *plot, int axis, double factor, double anchorValue)
+{
+    if (!plot || factor <= 0.0 || !std::isfinite(factor) || !std::isfinite(anchorValue))
+        return false;
+    QwtScaleEngine *eng = plot->axisScaleEngine(axis);
+    if (!eng)
+        return false;
+    const QwtScaleDiv div = plot->axisScaleDiv(axis);
+    const double lo = div.lowerBound();
+    const double hi = div.upperBound();
+    const bool inverted = lo > hi;
+    const bool isLog = isLogEngine(eng);
+
+    double newLo = lo;
+    double newHi = hi;
+    if (isLog) {
+        if (lo <= 0.0 || hi <= 0.0 || anchorValue <= 0.0)
+            return false;
+        const double logA = std::log10(anchorValue);
+        newLo = std::pow(10.0, logA + (std::log10(lo) - logA) * factor);
+        newHi = std::pow(10.0, logA + (std::log10(hi) - logA) * factor);
+        if (!std::isfinite(newLo) || !std::isfinite(newHi) || newLo <= 0.0 || newHi <= 0.0
+            || newLo == newHi)
+            return false;
+    } else {
+        newLo = anchorValue + (lo - anchorValue) * factor;
+        newHi = anchorValue + (hi - anchorValue) * factor;
+        const double span = std::abs(newHi - newLo);
+        if (!std::isfinite(newLo) || !std::isfinite(newHi) || span < 1e-300 || span > 1e290)
+            return false;
+    }
+
+    QwtScaleDiv newDiv = eng->divideScale(qMin(newLo, newHi), qMax(newLo, newHi),
+                                          plot->axisMaxMajor(axis), plot->axisMaxMinor(axis), 0.0);
+    if (inverted)
+        newDiv.invert();
+    plot->setAxisScaleDiv(axis, newDiv);
+    return true;
+}
+
+void Graph::zoomAxisAt(int axis, double factor, double anchorValue)
+{
+    if (isPiePlot() || isSpectrogramColorAxis(this, axis))
+        return;
+    if (!applyZoomToAxis(d_plot, axis, factor, anchorValue))
+        return;
+
+    d_user_step[axis] = 0.0;
+    if (axis == QwtPlot::xBottom)
+        updateSecondaryAxis(QwtPlot::xTop);
+    else if (axis == QwtPlot::yLeft)
+        updateSecondaryAxis(QwtPlot::yRight);
+
+    d_plot->replot();
+    if (!d_texts.isEmpty() || !d_lines.isEmpty() || !d_images.isEmpty()) {
+        updateMarkersBoundingRect();
+        d_plot->replot();
+    }
+    emit modifiedGraph();
+}
+
+void Graph::zoomAt(const QPoint &canvasPos, double factor)
+{
+    if (isPiePlot() || factor <= 0.0 || !std::isfinite(factor))
+        return;
+
+    bool changed = false;
+    auto zoomOne = [&](int axis, int px) {
+        if (isSpectrogramColorAxis(this, axis))
+            return;
+        const double anchor = d_plot->invTransform(axis, px);
+        if (applyZoomToAxis(d_plot, axis, factor, anchor)) {
+            d_user_step[axis] = 0.0;
+            changed = true;
+        }
+    };
+
+    zoomOne(QwtPlot::xBottom, canvasPos.x());
+    zoomOne(QwtPlot::yLeft, canvasPos.y());
+    if (hasIndependentSecondaryAxis(this, QwtPlot::xTop))
+        zoomOne(QwtPlot::xTop, canvasPos.x());
+    if (hasIndependentSecondaryAxis(this, QwtPlot::yRight))
+        zoomOne(QwtPlot::yRight, canvasPos.y());
+
+    if (!changed)
+        return;
+
+    updateSecondaryAxis(QwtPlot::xTop);
+    updateSecondaryAxis(QwtPlot::yRight);
+    d_plot->replot();
+    if (!d_texts.isEmpty() || !d_lines.isEmpty() || !d_images.isEmpty()) {
+        updateMarkersBoundingRect();
+        d_plot->replot();
+    }
+    emit modifiedGraph();
+}
+
+void Graph::panBy(const QPoint &deltaPx)
+{
+    if (isPiePlot() || deltaPx.isNull())
+        return;
+
+    bool changed = false;
+    auto panOne = [&](int axis, int dpx) {
+        if (dpx == 0 || isSpectrogramColorAxis(this, axis))
+            return;
+        QwtScaleEngine *eng = d_plot->axisScaleEngine(axis);
+        if (!eng)
+            return;
+        const QwtScaleDiv div = d_plot->axisScaleDiv(axis);
+        const QwtScaleMap map = d_plot->canvasMap(axis);
+        const double newLo = map.invTransform(map.transform(div.lowerBound()) - dpx);
+        const double newHi = map.invTransform(map.transform(div.upperBound()) - dpx);
+        if (!std::isfinite(newLo) || !std::isfinite(newHi) || newLo == newHi)
+            return;
+        if (isLogEngine(eng) && (newLo <= 0.0 || newHi <= 0.0))
+            return;
+        QwtScaleDiv newDiv = eng->divideScale(qMin(newLo, newHi), qMax(newLo, newHi),
+                                              d_plot->axisMaxMajor(axis),
+                                              d_plot->axisMaxMinor(axis), 0.0);
+        if (div.lowerBound() > div.upperBound())
+            newDiv.invert();
+        d_plot->setAxisScaleDiv(axis, newDiv);
+        d_user_step[axis] = 0.0;
+        changed = true;
+    };
+
+    panOne(QwtPlot::xBottom, deltaPx.x());
+    panOne(QwtPlot::yLeft, deltaPx.y());
+    if (hasIndependentSecondaryAxis(this, QwtPlot::xTop))
+        panOne(QwtPlot::xTop, deltaPx.x());
+    if (hasIndependentSecondaryAxis(this, QwtPlot::yRight))
+        panOne(QwtPlot::yRight, deltaPx.y());
+
+    if (!changed)
+        return;
+
+    updateSecondaryAxis(QwtPlot::xTop);
+    updateSecondaryAxis(QwtPlot::yRight);
+    d_plot->replot();
+    if (!d_texts.isEmpty() || !d_lines.isEmpty() || !d_images.isEmpty()) {
+        updateMarkersBoundingRect();
+        d_plot->replot();
+    }
+    emit modifiedGraph();
 }
 
 void Graph::drawText(bool on)
@@ -4978,9 +5152,21 @@ void Graph::disableTools()
         zoom(false);
     if (drawLineActive())
         drawLine(false);
+    if (drawTextActive())
+        drawText(false);
     setActiveTool(NULL);
     if (d_range_selector)
         delete d_range_selector;
+}
+
+void Graph::cancelActiveTool()
+{
+    const bool hadText = drawTextActive();
+    disableTools();
+    if (hadText)
+        emit drawTextOff();
+    emit cursorInfo(QString());
+    emit drawLineEnded(true);
 }
 
 bool Graph::enableRangeSelectors(const QObject *status_target, const char *status_slot)

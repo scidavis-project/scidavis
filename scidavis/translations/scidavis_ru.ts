@@ -16299,6 +16299,66 @@ floating point values
         <source>All properties...</source>
         <translation>Все свойства...</translation>
     </message>
+    <message>
+        <source>Type</source>
+        <translation>Тип</translation>
+    </message>
+    <message>
+        <source>Scatter</source>
+        <translation>Точки</translation>
+    </message>
+    <message>
+        <source>Line + Symbol</source>
+        <translation>Линия + символ</translation>
+    </message>
+    <message>
+        <source>Spline</source>
+        <translation>Сплайн</translation>
+    </message>
+    <message>
+        <source>Vertical Drop Lines</source>
+        <translation>Вертикальные линии</translation>
+    </message>
+    <message>
+        <source>Horizontal Steps</source>
+        <translation>Горизонтальные ступени</translation>
+    </message>
+    <message>
+        <source>Vertical Steps</source>
+        <translation>Вертикальные ступени</translation>
+    </message>
+    <message>
+        <source>Area</source>
+        <translation>Область</translation>
+    </message>
+    <message>
+        <source>Vertical Bars</source>
+        <translation>Вертикальные столбцы</translation>
+    </message>
+    <message>
+        <source>Horizontal Bars</source>
+        <translation>Горизонтальные столбцы</translation>
+    </message>
+    <message>
+        <source>Fill</source>
+        <translation>Заливка</translation>
+    </message>
+    <message>
+        <source>Symbol fill</source>
+        <translation>Заливка символа</translation>
+    </message>
+    <message>
+        <source>Grid X</source>
+        <translation>Сетка X</translation>
+    </message>
+    <message>
+        <source>Grid Y</source>
+        <translation>Сетка Y</translation>
+    </message>
+    <message>
+        <source>Legend</source>
+        <translation>Легенда</translation>
+    </message>
 </context>
 <context>
     <name>FindBar</name>

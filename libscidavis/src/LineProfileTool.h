@@ -96,6 +96,7 @@ protected:
     /*!\brief Mouse releases end line selection and cause the profile to be displayed.
      */
     virtual void mouseReleaseEvent(QMouseEvent *e);
+    virtual void keyPressEvent(QKeyEvent *e);
 
 private:
     //! Number of image pixels over which to average.

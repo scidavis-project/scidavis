@@ -41,6 +41,7 @@ private:
     Graph *graph() const;
     void readCurve();
     void readAxis();
+    void applyPlotType();
     void applyCurve();
     void applyRange();
     void pickColor(QToolButton *b);
@@ -51,11 +52,11 @@ private:
     bool d_loading = false, d_applying = false;
     QLabel *d_none;
     QWidget *d_body;
-    QComboBox *d_curve, *d_lineStyle, *d_symbol, *d_axis;
-    QToolButton *d_lineColor, *d_symbolColor;
+    QComboBox *d_curve, *d_plotType, *d_lineStyle, *d_symbol, *d_axis;
+    QToolButton *d_lineColor, *d_symbolColor, *d_symbolFillColor;
     QDoubleSpinBox *d_width;
     QSpinBox *d_symbolSize;
-    QCheckBox *d_visible, *d_log;
+    QCheckBox *d_visible, *d_symbolFill, *d_log, *d_gridX, *d_gridY, *d_legend;
     QLineEdit *d_title, *d_axisTitle, *d_from, *d_to;
 };
 

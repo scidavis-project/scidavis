@@ -145,6 +145,8 @@ void TranslateCurveTool::selectDestination(const QPointF &point)
         }
 
         const int n = int(c->dataSize());
+        if (tab->d_future_table)
+            tab->d_future_table->beginMacro(tr("%1: translate curve").arg(tab->name()));
         for (int idx = 0; idx < n; idx++) {
             const int row = c->tableRow(idx);
             if (row >= 0 && !tab->column(col)->isInvalid(row))
@@ -154,9 +156,11 @@ void TranslateCurveTool::selectDestination(const QPointF &point)
                                              : curveY(d_selected_curve, idx))
                                 + d);
         }
+        if (tab->d_future_table)
+            tab->d_future_table->endMacro();
         d_app->updateCurves(tab, col_name);
         d_app->modifiedProject();
-        d_graph->setActiveTool(NULL);
+        d_graph->cancelActiveTool();
         // attention: I'm now deleted. Maybe there is a cleaner solution...*/
     }
 }

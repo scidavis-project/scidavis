@@ -6,6 +6,7 @@
  ***************************************************************************/
 #include "PlotPropertyPanel.h"
 #include "Graph.h"
+#include "Grid.h"
 #include "MultiLayer.h"
 #include "Plot.h"
 #include "QwtCompat.h"
@@ -16,6 +17,7 @@
 #include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QGroupBox>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -41,6 +43,18 @@ PlotPropertyPanel::PlotPropertyPanel(QWidget *parent) : QWidget(parent)
     d_curve->setMinimumContentsLength(10);
     d_curve->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     d_visible = new QCheckBox(tr("Show the curve"), d_body);
+    d_plotType = new QComboBox(d_body);
+    d_plotType->setObjectName("plotType");
+    d_plotType->addItem(tr("Line"), int(Graph::Line));
+    d_plotType->addItem(tr("Scatter"), int(Graph::Scatter));
+    d_plotType->addItem(tr("Line + Symbol"), int(Graph::LineSymbols));
+    d_plotType->addItem(tr("Spline"), int(Graph::Spline));
+    d_plotType->addItem(tr("Vertical Drop Lines"), int(Graph::VerticalDropLines));
+    d_plotType->addItem(tr("Horizontal Steps"), int(Graph::HorizontalSteps));
+    d_plotType->addItem(tr("Vertical Steps"), int(Graph::VerticalSteps));
+    d_plotType->addItem(tr("Area"), int(Graph::Area));
+    d_plotType->addItem(tr("Vertical Bars"), int(Graph::VerticalBars));
+    d_plotType->addItem(tr("Horizontal Bars"), int(Graph::HorizontalBars));
     d_lineStyle = new QComboBox(d_body);
     d_lineStyle->setObjectName("lineStyle");
     d_lineStyle->addItem(tr("No line"), int(Qt::NoPen));
@@ -75,17 +89,29 @@ PlotPropertyPanel::PlotPropertyPanel(QWidget *parent) : QWidget(parent)
     d_symbolSize->setRange(1, 100);
     d_symbolColor = new QToolButton(d_body);
     d_symbolColor->setObjectName("symbolColor");
+    d_symbolFill = new QCheckBox(tr("Fill"), d_body);
+    d_symbolFill->setObjectName("symbolFill");
+    d_symbolFillColor = new QToolButton(d_body);
+    d_symbolFillColor->setObjectName("symbolFillColor");
+    auto *fillRow = new QWidget(d_body);
+    auto *fillLayout = new QHBoxLayout(fillRow);
+    fillLayout->setContentsMargins(0, 0, 0, 0);
+    fillLayout->addWidget(d_symbolFill);
+    fillLayout->addWidget(d_symbolFillColor);
+    fillLayout->addStretch();
 
     auto *curveBox = new QGroupBox(tr("Curve"), d_body);
     auto *cf = new QFormLayout(curveBox);
     cf->addRow(d_curve);
     cf->addRow(d_visible);
+    cf->addRow(tr("Type"), d_plotType);
     cf->addRow(tr("Line"), d_lineStyle);
     cf->addRow(tr("Width"), d_width);
     cf->addRow(tr("Line color"), d_lineColor);
     cf->addRow(tr("Symbol"), d_symbol);
     cf->addRow(tr("Size"), d_symbolSize);
     cf->addRow(tr("Symbol color"), d_symbolColor);
+    cf->addRow(tr("Symbol fill"), fillRow);
 
     d_axis = new QComboBox(d_body);
     d_axis->setObjectName("axis");
@@ -113,12 +139,25 @@ PlotPropertyPanel::PlotPropertyPanel(QWidget *parent) : QWidget(parent)
     af->addRow(d_log);
     af->addRow(autoScale);
 
+    d_gridX = new QCheckBox(tr("Grid X"), d_body);
+    d_gridX->setObjectName("gridX");
+    d_gridY = new QCheckBox(tr("Grid Y"), d_body);
+    d_gridY->setObjectName("gridY");
+    d_legend = new QCheckBox(tr("Legend"), d_body);
+    d_legend->setObjectName("showLegend");
+    auto *displayRow = new QHBoxLayout();
+    displayRow->addWidget(d_gridX);
+    displayRow->addWidget(d_gridY);
+    displayRow->addWidget(d_legend);
+    displayRow->addStretch();
+
     auto *all = new QPushButton(tr("All properties..."), d_body);
 
     auto *bl = new QVBoxLayout(d_body);
     auto *tf = new QFormLayout();
     tf->addRow(tr("Title"), d_title);
     bl->addLayout(tf);
+    bl->addLayout(displayRow);
     bl->addWidget(curveBox);
     bl->addWidget(axisBox);
     bl->addWidget(all);
@@ -142,12 +181,49 @@ PlotPropertyPanel::PlotPropertyPanel(QWidget *parent) : QWidget(parent)
                 g->setHighlightedCurve(g->curveKey(idx));
     });
     connect(d_axis, &QComboBox::currentIndexChanged, this, &PlotPropertyPanel::readAxis);
+    connect(d_plotType, &QComboBox::activated, this, &PlotPropertyPanel::applyPlotType);
     connect(d_lineStyle, &QComboBox::activated, this, &PlotPropertyPanel::applyCurve);
     connect(d_symbol, &QComboBox::activated, this, &PlotPropertyPanel::applyCurve);
     connect(d_width, &QDoubleSpinBox::valueChanged, this, &PlotPropertyPanel::applyCurve);
     connect(d_symbolSize, &QSpinBox::valueChanged, this, &PlotPropertyPanel::applyCurve);
     connect(d_lineColor, &QToolButton::clicked, this, [this]() { pickColor(d_lineColor); });
     connect(d_symbolColor, &QToolButton::clicked, this, [this]() { pickColor(d_symbolColor); });
+    connect(d_symbolFill, &QCheckBox::toggled, this, [this](bool on) {
+        d_symbolFillColor->setEnabled(on && d_symbolFill->isEnabled());
+        applyCurve();
+    });
+    connect(d_symbolFillColor, &QToolButton::clicked, this,
+            [this]() { pickColor(d_symbolFillColor); });
+    connect(d_gridX, &QCheckBox::toggled, this, [this](bool on) {
+        if (d_loading || !graph() || !graph()->grid())
+            return;
+        d_applying = true;
+        graph()->grid()->enableX(on);
+        graph()->replot();
+        graph()->notifyChanges();
+        d_applying = false;
+    });
+    connect(d_gridY, &QCheckBox::toggled, this, [this](bool on) {
+        if (d_loading || !graph() || !graph()->grid())
+            return;
+        d_applying = true;
+        graph()->grid()->enableY(on);
+        graph()->replot();
+        graph()->notifyChanges();
+        d_applying = false;
+    });
+    connect(d_legend, &QCheckBox::toggled, this, [this](bool on) {
+        if (d_loading || !graph())
+            return;
+        d_applying = true;
+        if (on && !graph()->hasLegend())
+            graph()->newLegend();
+        else if (!on && graph()->hasLegend())
+            graph()->removeLegend();
+        graph()->replot();
+        graph()->notifyChanges();
+        d_applying = false;
+    });
     connect(d_visible, &QCheckBox::toggled, this, [this](bool on) {
         if (d_loading || !graph())
             return;
@@ -232,6 +308,9 @@ void PlotPropertyPanel::refresh()
     d_loading = true;
     if (!d_title->hasFocus())
         d_title->setText(g->plotWidget()->title().text());
+    d_gridX->setChecked(g->grid() && g->grid()->xEnabled());
+    d_gridY->setChecked(g->grid() && g->grid()->yEnabled());
+    d_legend->setChecked(g->hasLegend());
     int current = d_curve->currentIndex();
     d_curve->clear();
     const long hlKey = g->highlightedCurveKey();
@@ -251,13 +330,21 @@ void PlotPropertyPanel::readCurve()
     if (d_loading)
         return;
     Graph *g = graph();
-    QwtPlotCurve *c = g ? g->curve(d_curve->currentIndex()) : nullptr;
-    for (QWidget *w : std::initializer_list<QWidget *> { d_visible, d_lineStyle, d_width, d_lineColor, d_symbol,
-                                                         d_symbolSize, d_symbolColor })
+    const int idx = d_curve->currentIndex();
+    QwtPlotCurve *c = g ? g->curve(idx) : nullptr;
+    for (QWidget *w : std::initializer_list<QWidget *> { d_visible, d_plotType, d_lineStyle, d_width,
+                                                         d_lineColor, d_symbol, d_symbolSize,
+                                                         d_symbolColor, d_symbolFill, d_symbolFillColor })
         w->setEnabled(c != nullptr);
     if (!c)
         return;
     d_loading = true;
+    const int ct = g->curveType(idx);
+    const int typeIdx = d_plotType->findData(ct);
+    const bool convertible = typeIdx >= 0 && g->canConvertTo(c, Graph::Line);
+    d_plotType->setEnabled(convertible);
+    d_plotType->setCurrentIndex(typeIdx >= 0 ? typeIdx : 0);
+
     const bool line = c->style() != QwtPlotCurve::NoCurve;
     d_visible->setChecked(c->isVisible());
     d_lineStyle->setCurrentIndex(line ? d_lineStyle->findData(int(c->pen().style())) : 0);
@@ -266,8 +353,93 @@ void PlotPropertyPanel::readCurve()
     const Symbol s = curveSymbol(c);
     d_symbol->setCurrentIndex(d_symbol->findData(int(s.style())));
     d_symbolSize->setValue(qMax(1, s.size().width()));
-    setButtonColor(d_symbolColor, s.brush().style() == Qt::NoBrush ? s.pen().color() : s.brush().color());
+    const bool filled = s.brush().style() != Qt::NoBrush;
+    d_symbolFill->setChecked(filled);
+    d_symbolFillColor->setEnabled(filled);
+    setButtonColor(d_symbolColor, s.pen().color().isValid() ? s.pen().color() : c->pen().color());
+    setButtonColor(d_symbolFillColor, filled ? s.brush().color() : s.pen().color());
     d_loading = false;
+}
+
+void PlotPropertyPanel::applyPlotType()
+{
+    Graph *g = graph();
+    const int idx = d_curve->currentIndex();
+    QwtPlotCurve *c = g ? g->curve(idx) : nullptr;
+    if (d_loading || !c || d_plotType->currentIndex() < 0)
+        return;
+    const auto target = static_cast<Graph::CurveType>(d_plotType->currentData().toInt());
+    if (!g->canConvertTo(c, target)) {
+        readCurve();
+        return;
+    }
+    const int oldType = g->curveType(idx);
+    if (oldType == int(target))
+        return;
+
+    d_applying = true;
+    const bool simpleTarget = target == Graph::Line || target == Graph::Scatter
+            || target == Graph::LineSymbols;
+    const bool simpleOld = oldType == Graph::Line || oldType == Graph::Scatter
+            || oldType == Graph::LineSymbols;
+
+    if (simpleTarget && simpleOld) {
+        g->setCurveType(idx, target, false);
+        QPen pen = c->pen();
+        Symbol s = curveSymbol(c);
+        auto ensureLine = [&]() {
+            if (c->style() == QwtPlotCurve::NoCurve)
+                c->setStyle(QwtPlotCurve::Lines);
+            if (pen.style() == Qt::NoPen) {
+                pen.setStyle(Qt::SolidLine);
+                if (pen.widthF() <= 0)
+                    pen.setWidthF(1.0);
+                c->setPen(pen);
+            }
+        };
+        auto ensureSymbol = [&]() {
+            if (s.style() == QwtSymbol::NoSymbol) {
+                s.setStyle(QwtSymbol::Ellipse);
+                if (s.size().width() <= 1)
+                    s.setSize(QSize(7, 7));
+                const QColor base = pen.color().isValid() ? pen.color() : Qt::black;
+                if (!s.pen().color().isValid() || s.pen().style() == Qt::NoPen)
+                    s.setPen(QPen(base, 1));
+                if (s.brush().style() == Qt::NoBrush)
+                    s.setBrush(QBrush(s.pen().color(), Qt::SolidPattern));
+                c->setSymbol(s.clone());
+            }
+        };
+        if (target == Graph::Line) {
+            ensureLine();
+            s.setStyle(QwtSymbol::NoSymbol);
+            c->setSymbol(s.clone());
+        } else if (target == Graph::Scatter) {
+            c->setStyle(QwtPlotCurve::NoCurve);
+            ensureSymbol();
+        } else {
+            ensureLine();
+            ensureSymbol();
+        }
+        g->replot();
+        g->updatePlot();
+    } else {
+        const QColor prevColor = c->pen().color();
+        const double prevWidth = c->pen().widthF();
+        g->setCurveType(idx, target, true);
+        if (QwtPlotCurve *nc = g->curve(idx); nc && prevColor.isValid()
+            && target != Graph::VerticalBars && target != Graph::HorizontalBars) {
+            QPen p = nc->pen();
+            p.setColor(prevColor);
+            if (prevWidth > 0)
+                p.setWidthF(prevWidth);
+            nc->setPen(p);
+            g->replot();
+        }
+    }
+    g->notifyChanges();
+    d_applying = false;
+    readCurve();
 }
 
 void PlotPropertyPanel::applyCurve()
@@ -292,20 +464,18 @@ void PlotPropertyPanel::applyCurve()
     Symbol s = curveSymbol(c);
     if (d_symbol->currentIndex() >= 0) {
         const auto newStyle = QwtSymbol::Style(d_symbol->currentData().toInt());
-        const bool fresh = s.style() == QwtSymbol::NoSymbol && newStyle != QwtSymbol::NoSymbol;
         s.setStyle(newStyle);
-        if (fresh)
-            s.setBrush(QBrush(c->pen().color()));
     }
     s.setSize(QSize(d_symbolSize->value(), d_symbolSize->value()));
-    const QColor col = d_symbolColor->property("color").value<QColor>();
+    const QColor penCol = d_symbolColor->property("color").value<QColor>();
     QPen sp = s.pen();
-    sp.setColor(col);
+    sp.setColor(penCol);
     s.setPen(sp);
-    if (s.brush().style() != Qt::NoBrush) {
-        QBrush b = s.brush();
-        b.setColor(col);
-        s.setBrush(b);
+    if (d_symbolFill->isChecked()) {
+        const QColor fillCol = d_symbolFillColor->property("color").value<QColor>();
+        s.setBrush(QBrush(fillCol.isValid() ? fillCol : penCol, Qt::SolidPattern));
+    } else {
+        s.setBrush(Qt::NoBrush);
     }
     c->setSymbol(s.clone());
     const int idx = d_curve->currentIndex();
@@ -316,6 +486,11 @@ void PlotPropertyPanel::applyCurve()
         const Graph::CurveType nextType = hasLine ? (hasSym ? Graph::LineSymbols : Graph::Line)
                                                   : Graph::Scatter;
         g->setCurveType(idx, nextType, false);
+        const int nextIdx = d_plotType->findData(int(nextType));
+        if (nextIdx >= 0) {
+            const QSignalBlocker blocker(d_plotType);
+            d_plotType->setCurrentIndex(nextIdx);
+        }
     }
     g->replot();
     g->updatePlot();

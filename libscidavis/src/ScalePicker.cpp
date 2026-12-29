@@ -36,7 +36,9 @@
 #include <qwt_text_label.h>
 
 #include <QMouseEvent>
+#include <QWheelEvent>
 #include <QPen>
+#include <cmath>
 
 ScalePicker::ScalePicker(QwtPlot *plot)
     : QObject(plot),
@@ -55,6 +57,42 @@ bool ScalePicker::eventFilter(QObject *object, QEvent *e)
 
     QwtScaleWidget *scale = (QwtScaleWidget *)object;
     d_current_axis = scale;
+
+    if (e->type() == QEvent::Wheel) {
+        auto *we = static_cast<QWheelEvent *>(e);
+        if (we->modifiers() == Qt::NoModifier && graph() && !graph()->isPiePlot()) {
+            const int delta = we->angleDelta().y() ? we->angleDelta().y() : we->angleDelta().x();
+            if (delta != 0) {
+                int axis = -1;
+                bool horiz = false;
+                switch (scale->alignment()) {
+                case QwtScaleDraw::BottomScale:
+                    axis = QwtPlot::xBottom;
+                    horiz = true;
+                    break;
+                case QwtScaleDraw::TopScale:
+                    axis = QwtPlot::xTop;
+                    horiz = true;
+                    break;
+                case QwtScaleDraw::LeftScale:
+                    axis = QwtPlot::yLeft;
+                    break;
+                case QwtScaleDraw::RightScale:
+                    axis = QwtPlot::yRight;
+                    break;
+                }
+                if (axis >= 0) {
+                    const QPoint cpos = plot()->canvas()->mapFrom(scale, we->position().toPoint());
+                    const double anchor = plot()->invTransform(axis, horiz ? cpos.x() : cpos.y());
+                    const double factor = std::pow(1.15, -delta / 120.0);
+                    graph()->zoomAxisAt(axis, factor, anchor);
+                }
+            }
+            we->accept();
+            return true;
+        }
+        return false;
+    }
 
     if (e->type() == QEvent::MouseButtonDblClick) {
         mouseDblClicked(scale, ((QMouseEvent *)e)->pos());

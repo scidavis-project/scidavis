@@ -35,6 +35,8 @@
 #include <qwt_symbol.h>
 #include <qwt_scale_draw.h>
 #include <QKeyEvent>
+#include <QPointer>
+#include <QTimer>
 
 ScreenPickerTool::ScreenPickerTool(Graph *graph, const QObject *status_target,
                                    const char *status_slot)
@@ -79,9 +81,27 @@ bool ScreenPickerTool::eventFilter(QObject *obj, QEvent *event)
     case QEvent::MouseButtonDblClick:
         emit selected(d_selection_marker.value());
         return true;
+    case QEvent::ShortcutOverride: {
+        QKeyEvent *ke = (QKeyEvent *)event;
+        if (ke->key() == Qt::Key_Escape && d_graph && d_graph->activeTool()) {
+            event->accept();
+            return true;
+        }
+        break;
+    }
     case QEvent::KeyPress: {
         QKeyEvent *ke = (QKeyEvent *)event;
         switch (ke->key()) {
+        case Qt::Key_Escape:
+            if (d_graph && d_graph->activeTool()) {
+                QPointer<Graph> g(d_graph);
+                QTimer::singleShot(0, d_graph, [g]() {
+                    if (g)
+                        g->cancelActiveTool();
+                });
+                return true;
+            }
+            break;
         case Qt::Key_Enter:
         case Qt::Key_Return:
             emit selected(d_selection_marker.value());

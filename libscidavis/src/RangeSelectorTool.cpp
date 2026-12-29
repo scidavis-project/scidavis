@@ -40,6 +40,8 @@
 #include <QEvent>
 #include <QKeyEvent>
 #include <QLocale>
+#include <QPointer>
+#include <QTimer>
 
 RangeSelectorTool::RangeSelectorTool(Graph *graph, const QObject *status_target,
                                      const char *status_slot)
@@ -239,6 +241,14 @@ void RangeSelectorTool::switchActiveMarker()
 bool RangeSelectorTool::eventFilter(QObject *obj, QEvent *event)
 {
     switch (event->type()) {
+    case QEvent::ShortcutOverride: {
+        auto *ke = static_cast<QKeyEvent *>(event);
+        if (ke->key() == Qt::Key_Escape && d_graph && d_graph->rangeSelectorsEnabled()) {
+            event->accept();
+            return true;
+        }
+        break;
+    }
     case QEvent::KeyPress:
         if (keyEventFilter((QKeyEvent *)event))
             return true;
@@ -252,6 +262,16 @@ bool RangeSelectorTool::eventFilter(QObject *obj, QEvent *event)
 bool RangeSelectorTool::keyEventFilter(QKeyEvent *ke)
 {
     switch (ke->key()) {
+    case Qt::Key_Escape:
+        if (d_graph && d_graph->rangeSelectorsEnabled()) {
+            QPointer<Graph> g(d_graph);
+            QTimer::singleShot(0, d_graph, [g]() {
+                if (g)
+                    g->cancelActiveTool();
+            });
+            return true;
+        }
+        return false;
     case Qt::Key_Up: {
         int n_curves = d_graph->curves();
         if (n_curves <= 0)

@@ -342,6 +342,9 @@ public slots:
     void zoom(bool on);
     void zoomOut();
     bool zoomOn();
+    void zoomAxisAt(int axis, double factor, double anchorValue);
+    void zoomAt(const QPoint &canvasPos, double factor);
+    void panBy(const QPoint &deltaPx);
     //@}
 
     void setAutoScale();
@@ -616,6 +619,7 @@ public slots:
     //@}
 
     void disableTools();
+    void cancelActiveTool();
 
     /*! Enables the data range selector tool.
      *

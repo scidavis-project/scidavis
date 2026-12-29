@@ -12196,6 +12196,7 @@ void ApplicationWindow::pickDataTool(QAction *action)
     }
 
     if (alreadyActive) {
+        d_status_info->clear();
         btnPointer->setChecked(true);
         return;
     }
@@ -12301,10 +12302,14 @@ void ApplicationWindow::connectTable(Table *w)
                 modifiedProject();
             });
     w->askOnCloseEvent(confirmCloseTable);
-    for (QTableView *v : w->findChildren<QTableView *>())
+    for (QTableView *v : w->findChildren<QTableView *>()) {
         if (v->selectionModel())
             connect(v->selectionModel(), &QItemSelectionModel::selectionChanged, d_selection_timer,
                     qOverload<>(&QTimer::start));
+        if (v->model())
+            connect(v->model(), &QAbstractItemModel::dataChanged, d_selection_timer,
+                    qOverload<>(&QTimer::start));
+    }
 }
 
 void ApplicationWindow::setAppColors(const QColor &wc, const QColor &pc, const QColor &tpc)

@@ -72,6 +72,7 @@ MultiPeakFitTool::~MultiPeakFitTool()
         d_graph->plotWidget()->removeMarker(id);
     d_peak_markers.clear();
     d_graph->plotWidget()->canvas()->unsetCursor();
+    d_graph->plotWidget()->replot();
 }
 
 void MultiPeakFitTool::selectPeak(QwtPlotCurve *curve, int point_index)
