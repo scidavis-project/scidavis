@@ -14,7 +14,7 @@ Scriptable API:
 import math
 
 import numpy as np
-from PyQt6 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtGui, QtWidgets
 
 import scidavisPlugins as sp
 import scidavisPluginUi as ui
