@@ -37,6 +37,11 @@ def _clean_1d(a):
     return arr
 
 
+def _sd(v):
+    """Standard deviation of the sample; 0 for equal values: numpy has 1e-25 for twenty times 1e-9."""
+    return float(np.std(v, ddof=1)) if len(v) > 1 and np.ptp(v) > 0 else 0.0
+
+
 def _normal_sf_2sided(z):
     return math.erfc(abs(float(z)) / math.sqrt(2.0))
 
@@ -55,7 +60,7 @@ def ttest_1samp(y, popmean=0.0):
     if n < 2:
         raise ValueError(T("Need at least 2 finite values."))
     mean = float(np.mean(y))
-    sd = float(np.std(y, ddof=1))
+    sd = _sd(y)
     se = sd / math.sqrt(n)
     df = n - 1
     if HAS_SCIPY:
@@ -129,7 +134,7 @@ def ttest_paired(y1, y2):
         raise ValueError(T("Need at least 2 finite paired observations."))
     d = x1 - x2
     md = float(np.mean(d))
-    sd = float(np.std(d, ddof=1))
+    sd = _sd(d)
     se = sd / math.sqrt(n)
     df = float(n - 1)
     if HAS_SCIPY:
@@ -231,7 +236,7 @@ def normality_tests(y):
     if n < 3:
         raise ValueError(T("Need at least 3 finite values for normality tests."))
     mean = float(np.mean(y))
-    sd = float(np.std(y, ddof=1))
+    sd = _sd(y)
     if HAS_SCIPY:
         sw = _stats.shapiro(y[:5000])
         sw_w, sw_p = float(sw.statistic), float(sw.pvalue)
@@ -334,7 +339,7 @@ def run_pca(table, cols, standardize=True, make_outputs=True):
     Xc = X - np.mean(X, axis=0)
     if standardize:
         sd = np.std(Xc, axis=0, ddof=1)
-        sd = np.where(sd > 0, sd, 1.0)
+        sd = np.where(np.ptp(X, axis=0) > 0, sd, 1.0)
         Xc = Xc / sd
 
     U, S, Vt = np.linalg.svd(Xc, full_matrices=False)
@@ -453,7 +458,7 @@ def _kde_1d(vals, grid_n=80):
     v = np.asarray(vals, dtype=float)
     v = v[np.isfinite(v)]
     vmin, vmax = float(np.min(v)), float(np.max(v))
-    sd = float(np.std(v, ddof=1)) if len(v) > 1 else 0.0
+    sd = _sd(v)
     q25, q75 = np.percentile(v, [25.0, 75.0])
     iqr = float(q75 - q25)
     sigma = min(sd, iqr / 1.34) if (sd > 0.0 and iqr > 0.0) else max(sd, iqr / 1.34)
@@ -469,8 +474,7 @@ def _kde_2d(x, y, grid_n=48):
     """Evaluate 2D Gaussian KDE on a grid_n x grid_n mesh; returns (xg, yg, Z)."""
     x = np.asarray(x, dtype=float)
     y = np.asarray(y, dtype=float)
-    sx = float(np.std(x, ddof=1)) if len(x) > 1 else 1.0
-    sy = float(np.std(y, ddof=1)) if len(y) > 1 else 1.0
+    sx, sy = _sd(x), _sd(y)
     if sx <= 0.0:
         sx = abs(float(x[0])) * 0.05 or 1.0
     if sy <= 0.0:
@@ -652,7 +656,7 @@ def density_marginal_plot(table, x_col, y_col, grid_n=48, levels=(0.6827, 0.9545
     xv, yv = X[:, 0], X[:, 1]
     xq = tuple(float(v) for v in np.percentile(xv, [15.865, 50.0, 84.135]))
     yq = tuple(float(v) for v in np.percentile(yv, [15.865, 50.0, 84.135]))
-    r_val = float(np.corrcoef(xv, yv)[0, 1]) if (np.std(xv) > 0 and np.std(yv) > 0) else math.nan
+    r_val = float(np.corrcoef(xv, yv)[0, 1]) if (_sd(xv) > 0 and _sd(yv) > 0) else math.nan
 
     xg, yg, Z = _kde_2d(xv, yv, grid_n=grid_n)
     thresholds = _hpd_thresholds(Z, levels)

@@ -4425,11 +4425,14 @@ QString Graph::saveToString(bool saveAsTemplate)
                                  .arg(QString::number(i), QString::number(dc->baseline(), 'g', 15),
                                       QString::number(dc->z(), 'g', 6));
             }
-            // the line of the curve has whole numbers, as older versions expect
+            // The line of the curve has whole numbers, as older versions expect, and the edge of the
+            // symbols only for lines and points: for a spline it is read as wide as the line.
             if (auto *pc = dynamic_cast<PlotCurve *>(plotItem(i))) {
                 const double line = pc->pen().widthF(), edge = pc->symbol().pen().widthF();
+                const bool edgeLost = c_type[i] > LineSymbols && c_type[i] != Box && edge != line
+                        && pc->symbol().style() != QwtSymbol::NoSymbol;
                 if (pc->type() != ErrorBars && pc->type() != Polar && pc->type() != Ternary
-                    && (line != std::floor(line) || edge != std::floor(edge)))
+                    && (line != std::floor(line) || edge != std::floor(edge) || edgeLost))
                     s += QStringLiteral("<CurveWidths>\t%1\t%2\t%3\n").arg(i).arg(line).arg(edge);
             }
             if (auto *bc = dynamic_cast<BoxCurve *>(plotItem(i))) {

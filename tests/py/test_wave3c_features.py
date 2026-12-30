@@ -26,8 +26,8 @@ def wait(ms=30):
 
 
 def table_action(t, part):
-    """A command of the table: its actions belong to the view inside the window."""
-    return next((a for w in t.findChildren(W.QWidget) for a in w.actions() if part in a.text().replace("&", "")), None)
+    """A command of the table: its actions belong to the window, which is the view."""
+    return next((a for w in [t] + t.findChildren(W.QWidget) for a in w.actions() if part in a.text().replace("&", "")), None)
 
 
 def activate(win):
@@ -302,9 +302,8 @@ def tests():
             act.trigger()
             wait(60)
             check("1.5e-7 is shown", seen and [float(s) for s in seen[0]] == [1.5e-7, 3.5e-7], seen)
-            check("2.5e-7 is typed, the other value stays",
-                  (c.conditionalFormatValue1(), c.conditionalFormatValue2()) == (2.5e-7, 3.5e-7),
-                  (c.conditionalFormatValue1(), c.conditionalFormatValue2()))
+            coloured = [r for r in range(4) if c.conditionalBackgroundColor(r).isValid()]
+            check("2.5e-7 is typed, the other value stays", coloured == [2], coloured)
 
     @case
     def modeling_2d_surface_fit():

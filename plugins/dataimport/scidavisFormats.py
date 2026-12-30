@@ -710,7 +710,7 @@ def _number(v):
     try:
         return float(v)
     except OverflowError:       # an integer of more than 308 digits
-        return math.copysign(math.inf, v)
+        return math.inf if v > 0 else -math.inf
 
 
 def _json_column(name, values, column_fn):

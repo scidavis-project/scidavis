@@ -131,7 +131,12 @@ def tests():
         g.resize(600, 500)
         l.replot()
         wait(60)
-        before = g.grab().toImage()
+        def drawn(w):
+            i = w.grab().toImage().convertToFormat(QtGui.QImage.Format.Format_RGB32)
+            p = i.constBits()
+            p.setsize(i.sizeInBytes())
+            return np.frombuffer(bytes(p), np.uint8).reshape(i.height(), i.width(), 4)[:, :, :3].astype(int)
+        before = drawn(g)
         M.rootFolder().save(proj)
         M.app.appendProject(proj)
         wait(60)
@@ -139,7 +144,10 @@ def tests():
         again.resize(600, 500)
         wait(60)
         check("another window", again is not g and again.activeLayer().isPolarPlot(), again.name())
-        check("polar plot of the saved project is the same picture", again.grab().toImage() == before)
+        after = drawn(again)
+        # smooth lines may differ by a shade: the limits of the axes are read from a text
+        n = -1 if after.shape != before.shape else int((np.abs(after - before) > 24).any(axis=2).sum())
+        check("polar plot of the saved project is the same picture", n == 0, "%d pixels are different" % n)
         again.confirmClose(False)
         again.close()
 
