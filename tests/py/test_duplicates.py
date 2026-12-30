@@ -131,6 +131,8 @@ def tests():
         l = w.activeLayer()
         l.setTitle("From a template"); l.setXTitle("abscissa"); l.setCanvasColor(QtGui.QColor("#eeffee")); l.setScale(2, 0, 8, 2.0)
         l.replot()
+        c = l.parentWidget()
+        l.setGeometry(c.width() // 5, c.height() // 4, c.width() // 2, c.height() // 2)
         f = tmpfile("graph.qpt")
         activate(w)
         drive(lambda: call("saveAsTemplate"), choose_files(f))
@@ -141,6 +143,8 @@ def tests():
         keep = lambda ls: [x for x in ls if re.match("PlotTitle|Background|XTitle|YTitle|AxesTitleColors|TitleFont|CanvasBackground|scale|grid|Margins|Spacing", x)]
         diff = different(keep(block(w)), keep(block(new[0])))
         check("titles, colours and scales of the template, no curves", not diff and new[0].activeLayer().numCurves() == 0, (diff, new[0].activeLayer().numCurves()))
+        part = lambda l: [round(v, 2) for v in (l.x() / l.parentWidget().width(), l.y() / l.parentWidget().height(), l.width() / l.parentWidget().width(), l.height() / l.parentWidget().height())]
+        check("a layer of the template that does not fill the window", all(abs(a - b) < 0.02 for a, b in zip(part(l), part(new[0].activeLayer()))), (part(l), part(new[0].activeLayer())))
         x = M.newTable("Tt", 3, 7)
         x.setColName(2, "speed")
         names = [x.colName(c) for c in (1, 2, 3)]

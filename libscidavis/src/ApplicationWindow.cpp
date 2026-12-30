@@ -4672,7 +4672,8 @@ bool ApplicationWindow::loadProject(const QString &fn)
                         list << s;
                     }
                     openGraph(this, plot, list);
-                }
+                } else
+                    plot->restoreLayersArea(s);
             }
             plot->resolvePendingAxisLinks();
             plot->blockSignals(false);
@@ -5811,7 +5812,8 @@ void ApplicationWindow::openTemplate()
                                     lst << s;
                                 }
                                 openGraph(this, (MultiLayer *)w, lst);
-                            }
+                            } else
+                                static_cast<MultiLayer *>(w)->restoreLayersArea(s);
                         }
                         static_cast<MultiLayer *>(w)->resolvePendingAxisLinks();
                     }
@@ -15604,7 +15606,8 @@ void ApplicationWindow::appendProject(const QString &fn)
                             lst << s;
                         }
                         openGraph(this, plot, lst);
-                    }
+                    } else
+                        plot->restoreLayersArea(s);
                 }
                 plot->resolvePendingAxisLinks();
                 plot->blockSignals(false);

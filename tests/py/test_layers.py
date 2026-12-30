@@ -1,5 +1,5 @@
 """Layers of a graph: adding, removing, arranging, choosing and resizing them with the mouse, the wheel and the keys."""
-import os, sys
+import os, re, sys
 sys.path.insert(0, os.environ["SCIDAVIS_TESTS_DIR"])
 from file_dialogs import *
 from PyQt6 import QtGui
@@ -173,6 +173,82 @@ def tests():
         check("the graph is closed instead: the mouse is free too", W.QWidget.mouseGrabber() is None and W.QApplication.overrideCursor() is None, (W.QWidget.mouseGrabber(), W.QApplication.overrideCursor()))
         while W.QApplication.overrideCursor():
             W.QApplication.restoreOverrideCursor()
+
+    @case
+    def opened_again():
+        """The last one: the window of the program is another one afterwards."""
+        kind = lambda w, name: [x for x in w.findChildren(W.QWidget) if x.metaObject().className() == name]
+
+        def look(app):
+            """Of each graph: the canvas, the places of the layers as parts of it, the size of the numbers, the height."""
+            out = {}
+            for w in kind(app, "MultiLayer"):
+                if w.objectName() in names:
+                    app.findChild(W.QMdiArea).setActiveSubWindow(w); Q.qWait(60)
+                    ls = kind(w, "Graph")
+                    c = ls[0].parentWidget().size()
+                    out[w.objectName()] = c, [(l.x() / c.width(), l.y() / c.height(), l.width() / c.width(), l.height() / c.height()) for l in ls], \
+                        [x.font().pointSizeF() for x in (kind(w, "ScaleWidget") + kind(w, "QwtScaleWidget"))[:1]], ls[0].height()
+            return out
+
+        def opened(f):
+            m = QtCore.QMimeData()
+            m.setUrls([QtCore.QUrl.fromLocalFile(f)])
+            a = (QtCore.Qt.DropAction.CopyAction, m, BTN.LeftButton, MOD.NoModifier)
+            shown = lambda: [x for x in W.QApplication.topLevelWidgets() if x.metaObject().className() == "ApplicationWindow" and x.isVisible()]
+            for x in shown():
+                settle(x)
+            W.QApplication.sendEvent(shown()[0], QtGui.QDragEnterEvent(QtCore.QPoint(5, 5), *a))
+            W.QApplication.sendEvent(shown()[0], QtGui.QDropEvent(QtCore.QPointF(5, 5), *a))
+            Q.qWait(900)
+            return [x for x in shown() if str(x.property("projectFile")).endswith(os.path.basename(f))][0]
+
+        def parts(f):
+            """Name of a graph in the file: its first layer as parts of the canvas that the file tells."""
+            out = {}
+            for text in open(f, encoding="utf-8").read().split("<multiLayer>\n")[1:]:
+                num = lambda key: [int(x) for x in re.search("^%s\t(.*)$" % key, text, re.M)[1].split("\t")]
+                (x, y, w, h), (cw, ch) = num("ggeometry"), num("LayersArea")
+                out[text.split("\t")[0]] = [(x / cw, y / ch, w / cw, h / ch)]
+            return out
+        far = lambda a, b: max(abs(p - q) for x, y in zip(a, b) for p, q in zip(x, y))
+        for w in [w for w in M.app.windows() if w.inherits("MultiLayer")]:
+            w.confirmClose(False); w.close()
+        root, sub = M.rootFolder(), M.Folder("Not looked at")
+        root.addChild(sub)
+        M.app.setActiveFolder(sub)
+        aside = graph(1)
+        c = canvas(aside)
+        aside.layer(1).setGeometry(c.width() // 4, c.height() // 5, c.width() // 2, c.height() // 2)
+        M.app.setActiveFolder(root)
+        one, four, moved = graph(1), graph(4), graph(1)
+        c = canvas(moved)
+        moved.layer(1).setGeometry(c.width() // 5, c.height() // 4, c.width() // 2, c.height() // 2)
+        names, unseen = [w.name() for w in (one, four, moved)], aside.name()
+        Q.qWait(60)
+        was = look(M.app)
+        f = tmpfile("again.sciprj")
+        root.save(f)
+        first = parts(f)
+        check("the project tells the canvas of each graph", sorted(first) == sorted(names + [unseen]) and all(far(first[n], was[n][1]) < 0.001 for n in names), (first, was))
+        app = opened(f)
+        now = look(app)
+        for n, what in zip(names, ("one layer", "four layers", "a layer that was moved and made smaller")):
+            (area, old, font, height), (area2, new, font2, height2) = was[n], now[n]
+            check(what + ": in the same place", len(new) == len(old) and far(old, new) < 2.5 / min(area2.width(), area2.height()), (area, old, area2, new))
+            check(what + ": the text goes with the layer", abs(font2[0] - round(font[0]) * height2 / height) < 0.15, (font, height, font2, height2))
+        settle(app, "saveProject")
+        again = parts(f)
+        check("saved again: a graph that was not looked at keeps the place of its layer", far(first[unseen], again[unseen]) < 0.01, (first[unseen], again[unseen]))
+
+        # a project of an older version does not tell the canvas: at least nothing is cut off
+        g = tmpfile("older.sciprj")
+        with open(g, "w", encoding="utf-8", newline="\n") as out:
+            out.write(re.sub("(?m)^LayersArea\\t.*\n", "", open(f, encoding="utf-8").read()))
+        app = opened(g)
+        for n, (area, new, font, height) in look(app).items():
+            check("an older project: the layers are inside the window", all(x >= 0 and y >= 0 and (x + w) * area.width() <= area.width() + 1 and (y + h) * area.height() <= area.height() + 1 for x, y, w, h in new), (area, new))
+        settle(app)
 
 
 start(tests, lang="en")

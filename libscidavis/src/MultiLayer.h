@@ -168,6 +168,11 @@ public slots:
     QSize layerCanvasSize() { return QSize(l_canvas_width, l_canvas_height); };
     void setLayerCanvasSize(int w, int h);
 
+    //! The layers were placed on a canvas of this size, in a project, a template or another window
+    void setLayersArea(const QSize &size);
+    //! The same from a line of a project, if it is the one that tells it
+    void restoreLayersArea(const QString &line);
+
     int horizontalAlignement() { return hor_align; };
     int verticalAlignement() { return vert_align; };
     void setAlignement(int ha, int va);
@@ -244,10 +249,13 @@ private:
     bool isInset(Graph *g) const { return g->insetOf() && graphsList.contains(g->insetOf()); }
     QWidgetList gridLayers() const; //!< all but the insets
     void resizeLayers(const QResizeEvent *re);
+    QString layersAreaToString() const;
     void resizeLayers(const QSize &size, const QSize &oldSize, bool scaleFonts,
                       bool modified = true);
     bool d_hold_layers = false;
-    QSize lastSize; // workaround for resize layers after hide/minimize
+    //! The size of the canvas that the places of the layers belong to. A window that is not seen has
+    //! another canvas by the time it is shown. Not valid: read from a file that does not tell it.
+    QSize lastSize;
 
     Graph *active_graph;
     //! Used for resizing of layers.

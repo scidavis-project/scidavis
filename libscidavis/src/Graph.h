@@ -715,6 +715,9 @@ public slots:
     void resizeEvent(QResizeEvent *e);
     void hideEvent(QHideEvent *e);
     void scaleFonts(double factor);
+    //! Another place and size. The text is scaled here, if at all: a layer that is not seen gets its
+    //! resize event later or not at all.
+    void place(const QRect &r, bool fonts);
     //@}
 
     void notifyChanges();

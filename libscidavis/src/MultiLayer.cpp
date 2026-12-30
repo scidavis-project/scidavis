@@ -390,6 +390,7 @@ void MultiLayer::releaseLayers(const QSize &size)
                 w->layout()->activate();
     };
     layOut();
+    const QSize area = lastSize.isValid() ? lastSize : size;
     const bool own = !isMaximized() && !isMinimized() && !isFullScreen() && mdiArea()
             && mdiArea()->viewMode() != QMdiArea::TabbedView;
     if (own && canvas->size() != size) {
@@ -397,33 +398,55 @@ void MultiLayer::releaseLayers(const QSize &size)
         layOut();
     }
     d_hold_layers = false;
-    if (canvas->size() != size && !size.isEmpty()) // a maximized window or a tab
-        resizeLayers(canvas->size(), size, false, false);
+    if (!size.isEmpty()) // a maximized window or a tab has another canvas now
+        setLayersArea(area);
+}
+
+void MultiLayer::setLayersArea(const QSize &size)
+{
+    if (size.isEmpty())
+        return;
+    lastSize = size;
+    // otherwise the event that is still to come does it
+    if (!canvas->testAttribute(Qt::WA_PendingResizeEvent) && canvas->size() != size)
+        resizeLayers(canvas->size(), size, true, false);
+}
+
+QString MultiLayer::layersAreaToString() const
+{
+    const bool shown = isVisible() && !canvas->testAttribute(Qt::WA_PendingResizeEvent);
+    const QSize area = lastSize.isValid() || !shown ? lastSize : canvas->size();
+    if (area.isEmpty())
+        return QString();
+    return QStringLiteral("LayersArea\t%1\t%2\n").arg(area.width()).arg(area.height());
+}
+
+void MultiLayer::restoreLayersArea(const QString &line)
+{
+    const QStringList f = line.split('\t');
+    if (f.size() > 2 && f[0] == QLatin1String("LayersArea"))
+        setLayersArea(QSize(f[1].toInt(), f[2].toInt()));
 }
 
 void MultiLayer::resizeLayers(const QResizeEvent *re)
 {
-    if (d_hold_layers) {
-        lastSize = re->size();
+    const QSize size = re->size();
+    if (d_hold_layers || size.isEmpty()) // no room: the layers keep their places for later
         return;
-    }
-    QSize oldSize = re->oldSize();
-    QSize size = re->size();
-
-    if (!oldSize.isValid()) {
-        if (lastSize.isValid() && isVisible()) {
-            oldSize = lastSize;
-        } else { // TODO: for maximized windows, the size of the layers should be saved in % of the
-                 // workspace area in order to restore
-            // the layers properly! For the moment just resize the layers to occupy the whole
-            // canvas, although the restored geometry might be altered!
-            oldSize = QSize(canvas->childrenRect().width() + left_margin + right_margin,
-                            canvas->childrenRect().height() + top_margin + bottom_margin);
-        }
+    QSize oldSize = lastSize;
+    if (oldSize.isEmpty())
+        oldSize = re->oldSize();
+    if (oldSize.isEmpty()) { // a project of an older version: the layers fill the canvas, the text stays
+        const QRect r = canvas->childrenRect();
+        oldSize = QSize(r.x() + r.width() + right_margin, r.y() + r.height() + bottom_margin);
+        resizeLayers(size, oldSize, false, false);
+        if (!isVisible()) // the window gets its size later, and that is not a change of the text either
+            lastSize = QSize();
+        return;
     }
 
     // the size of a tab is that of the program: to show it is not a change of the project
-    resizeLayers(size, oldSize, false,
+    resizeLayers(size, oldSize, true,
                  mdiArea() && mdiArea()->viewMode() != QMdiArea::TabbedView);
 }
 
@@ -443,11 +466,7 @@ void MultiLayer::resizeLayers(const QSize &size, const QSize &oldSize, bool scal
             int gw = qRound(gr->width() * w_ratio);
             int gh = qRound(gr->height() * h_ratio);
 
-            gr->setGeometry(QRect(gx, gy, gw, gh));
-            gr->plotWidget()->resize(QSize(gw, gh));
-
-            if (scaleFonts)
-                gr->scaleFonts(h_ratio);
+            gr->place(QRect(gx, gy, gw, gh), scaleFonts && gr->autoscaleFonts());
         }
     }
 
@@ -552,6 +571,7 @@ void MultiLayer::setGraphGeometry(int x, int y, int w, int h)
 QSize MultiLayer::arrangeLayers(bool userSize)
 {
     const QRect rect = canvas->geometry();
+    lastSize = rect.size();
     const QWidgetList layers = gridLayers();
     const int graphs = layers.size();
 
@@ -975,8 +995,7 @@ void MultiLayer::exportFigure(const QString &fileName, double widthMm, double he
 
     for (int i = 0; i < graphsList.count(); i++) {
         Graph *gr = static_cast<Graph *>(graphsList.at(i));
-        gr->setGeometry(geom[i]);
-        gr->plotWidget()->resize(geom[i].size());
+        gr->place(geom[i], false);
         gr->setAutoscaleFonts(autoFonts[i]);
         gr->setIgnoreResizeEvents(ignoreResizes[i]);
     }
@@ -1462,7 +1481,7 @@ QString MultiLayer::saveToString(const QString &geometry)
         }
         s += layer;
     }
-    return s + "</multiLayer>\n";
+    return s + layersAreaToString() + "</multiLayer>\n";
 }
 
 QString MultiLayer::saveAsTemplate(const QString &geometryInfo)
@@ -1485,7 +1504,7 @@ QString MultiLayer::saveAsTemplate(const QString &geometryInfo)
             layer.insert(layer.lastIndexOf("</graph>"), "InsetOf\t" + QString::number(of + 1) + "\n");
         s += layer;
     }
-    return s + "</multiLayer>\n";
+    return s + layersAreaToString() + "</multiLayer>\n";
 }
 
 void MultiLayer::mousePressEvent(QMouseEvent *e)
@@ -1646,6 +1665,7 @@ void MultiLayer::copy(ApplicationWindow *parent, MultiLayer *ml)
                 layer(i + 1)->linkAxis(axis, layer(source + 1), g->linkedSourceAxis(axis),
                                        g->linkedFormula(axis));
         }
+    setLayersArea(ml->lastSize);
     show();
 }
 

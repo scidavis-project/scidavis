@@ -4517,6 +4517,19 @@ void Graph::resizeEvent(QResizeEvent *e)
     d_plot->resize(e->size());
 }
 
+void Graph::place(const QRect &r, bool fonts)
+{
+    const double ratio = height() > 0 ? double(r.height()) / height() : 1.0;
+    const bool autoScale = autoScaleFonts;
+    autoScaleFonts = false;
+    setGeometry(r);
+    d_plot->resize(r.size());
+    hidden_size = r.size();
+    autoScaleFonts = autoScale;
+    if (fonts && ratio > 0 && ratio != 1.0)
+        scaleFonts(ratio);
+}
+
 void Graph::scaleFonts(double factor)
 {
     for (int i = 0; i < (int)d_texts.size(); i++) {

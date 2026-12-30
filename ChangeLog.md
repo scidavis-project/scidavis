@@ -38,6 +38,7 @@
 - Fixes: the names at the axis of a box plot are those of its columns and stand at their boxes.
 - Fixes: Python: pies, histograms, bars, boxes and vectors plotted by the short name of a column (`"2"`) were not in the saved project.
 - Fixes: the edges of the symbols of splines and drop lines became as thick as the line when a project was opened again.
+- Fixes: a layer that was moved or made smaller, and graphs with several layers, came back larger and partly outside the window when a project or a template was opened, and the size of their text changed. Now they have the same place and size, or are scaled together with the window. For projects saved by older versions, which do not tell the size of the window, the layers at least stay inside it.
 
 === Release 3.6.1 - 2026-12-28 ===
 - Errors can be drawn as a filled band instead of bars: "Draw as a filled band" when they are added, or "Filled band" and "Opacity" on the Error Bars page of Plot Details. The band lies under its curve and is exported to gnuplot and pgfplots too. Older versions open such projects and show bars. In Python: `layer.addErrorBars("T_y", t, "err", band=True, opacity=25)`.
