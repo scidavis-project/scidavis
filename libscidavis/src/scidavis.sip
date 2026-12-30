@@ -1446,6 +1446,15 @@ public:
   int rebindTable(Table *oldTable, Table *newTable, bool matchByName = true,
                   bool autoScale = true) /KeywordArgs="Optional"/;
   bool exportHtml(const QString &fileName);
+  void plotDoubleY(Table *w, const QStringList &names, int startRow = 0, int endRow = -1) /KeywordArgs="Optional"/;
+  void plotPolar(Table *w, const QStringList &names, bool degrees = true, int startRow = 0,
+                 int endRow = -1) /KeywordArgs="Optional"/;
+  void plotTernary(Table *w, const QString &aCol, const QString &bCol, const QString &cCol,
+                   int startRow = 0, int endRow = -1) /KeywordArgs="Optional"/;
+  bool isPolarPlot() const;
+  bool polarDegrees() const;
+  void setPolarDegrees(bool degrees);
+  bool isTernaryPlot() const;
 
 private:
   Graph(const Graph&);
@@ -1707,6 +1716,9 @@ public:
   MyWidget* clone(MyWidget*) /Deprecated/;
   MultiLayer* cloneGraphWithTable(MultiLayer *source, Table *targetTable,
                                   bool matchByName = true, bool autoScale = true) /KeywordArgs="Optional"/;
+  MultiLayer* mergeGraphs(const QStringList &graphNames = QStringList(), int rows = 0, int cols = 0,
+                          bool shareX = false, bool shareY = false, bool panelLabels = true,
+                          int gap = 18) /KeywordArgs="Optional"/;
 
 private:
   ApplicationWindow(const ApplicationWindow&);

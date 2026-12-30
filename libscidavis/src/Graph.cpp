@@ -34,6 +34,7 @@
 #include "Graph.h"
 #include "GraphUndo.h"
 #include "HtmlExport.h"
+#include "PolarTernary.h"
 #include "ReferenceItem.h"
 #include "ApplicationWindow.h"
 #include "MyParser.h"
@@ -2472,6 +2473,14 @@ QString Graph::saveCurves()
             }
 
             PlotCurve *c = static_cast<PlotCurve *>(it);
+            if (c->type() == Polar) {
+                s += static_cast<PolarCurve *>(c)->savePolarToString();
+                continue;
+            }
+            if (c->type() == Ternary) {
+                s += static_cast<TernaryCurve *>(c)->saveTernaryToString();
+                continue;
+            }
             if (c->type() != ErrorBars) {
                 if (c->type() == Function) {
                     s += "FunctionCurve\t";
@@ -4366,6 +4375,16 @@ QString Graph::saveToString(bool saveAsTemplate)
             }
         }
     }
+    if (d_polar_grid) {
+        s += QString("<PolarPlot>\t%1\t%2\n")
+                     .arg(d_polar_grid->degrees() ? 1 : 0)
+                     .arg(QString::number(d_polar_grid->rMax(), 'g', 15));
+    }
+    if (d_ternary_grid) {
+        s += QString("<TernaryPlot>\t%1\t%2\t%3\n")
+                     .arg(d_ternary_grid->labelA(), d_ternary_grid->labelB(),
+                          d_ternary_grid->labelC());
+    }
     s += "</graph>\n";
     return s;
 }
@@ -4916,6 +4935,14 @@ void Graph::copy(ApplicationWindow *parent, Graph *g, bool markers)
                 ((BoxCurve *)c)->copy((const BoxCurve *)cv);
                 QwtSingleArrayData dat(n > 0 ? x[0] : 0.0, y, n);
                 c->setData(dat);
+            } else if (style == Polar) {
+                auto *pcv = static_cast<PolarCurve *>(cv);
+                c = new PolarCurve(pcv->table(), pcv->xColumnName(), pcv->title().text(),
+                                   pcv->degrees(), pcv->startRow(), pcv->endRow());
+            } else if (style == Ternary) {
+                auto *tcv = static_cast<TernaryCurve *>(cv);
+                c = new TernaryCurve(tcv->table(), tcv->title().text(), tcv->xColumnName(),
+                                     tcv->cColumnName(), tcv->startRow(), tcv->endRow());
             } else
                 c = new DataCurve(cv->table(), cv->xColumnName(), cv->title().text(),
                                   cv->startRow(), cv->endRow());
@@ -5051,6 +5078,11 @@ void Graph::copy(ApplicationWindow *parent, Graph *g, bool markers)
         copyRi->setVisible(ri->isVisible());
         addReferenceItem(copyRi);
     }
+    if (g->d_polar_grid)
+        restorePolarGrid(g->d_polar_grid->degrees(), g->d_polar_grid->rMax());
+    if (g->d_ternary_grid)
+        restoreTernaryGrid(g->d_ternary_grid->labelA(), g->d_ternary_grid->labelB(),
+                           g->d_ternary_grid->labelC());
 
     drawAxesBackbones(g->drawAxesBackbone);
     setMajorTicksType(g->plotWidget()->getMajorTicksType());
@@ -5512,6 +5544,16 @@ Graph::~Graph()
     if (d_range_selector)
         delete d_range_selector;
     clearReferenceItems();
+    if (d_polar_grid) {
+        d_polar_grid->detach();
+        delete d_polar_grid;
+        d_polar_grid = nullptr;
+    }
+    if (d_ternary_grid) {
+        d_ternary_grid->detach();
+        delete d_ternary_grid;
+        d_ternary_grid = nullptr;
+    }
     delete titlePicker;
     delete scalePicker;
     delete cp;
@@ -5621,6 +5663,16 @@ void Graph::clearForRestore()
     selectedMarkerType = None;
 
     clearReferenceItems();
+    if (d_polar_grid) {
+        d_polar_grid->detach();
+        delete d_polar_grid;
+        d_polar_grid = nullptr;
+    }
+    if (d_ternary_grid) {
+        d_ternary_grid->detach();
+        delete d_ternary_grid;
+        d_ternary_grid = nullptr;
+    }
 
     d_plot->setTitle(QString());
     if (Grid *g = grid()) {
@@ -7116,6 +7168,11 @@ int Graph::rebindTable(Table *oldTable, Table *newTable, bool matchByName, bool 
             const QString e2 = resolveTargetColumn(srcTable, newTable, vc->vectorEndYMColName(), matchByName);
             if (!e1.isEmpty() && !e2.isEmpty())
                 vc->setVectorEnd(e1, e2);
+        } else if (dc->type() == Ternary) {
+            auto *tc = static_cast<TernaryCurve *>(dc);
+            const QString nc = resolveTargetColumn(srcTable, newTable, tc->cColumnName(), matchByName);
+            if (!nc.isEmpty())
+                tc->setCColumnName(nc);
         }
 
         if (dc->type() == Box) {
@@ -7187,4 +7244,263 @@ int Graph::rebindTable(Table *oldTable, Table *newTable, bool matchByName, bool 
 bool Graph::exportHtml(const QString &fileName)
 {
     return HtmlExport::write(this, fileName);
+}
+
+void Graph::plotDoubleY(Table *w, const QStringList &names, int startRow, int endRow)
+{
+    if (!w || names.size() < 2)
+        return;
+    if (endRow < 0)
+        endRow = w->numRows() - 1;
+
+    const QColor leftColor("#1f77b4");
+    const QColor rightColor("#d62728");
+
+    const int beforeCurves = n_curves;
+    insertCurvesList(w, names, LineSymbols, 2, 0, startRow, endRow);
+    const int added = n_curves - beforeCurves;
+    if (added < 2)
+        return;
+
+    // Curve 0 -> Left Y axis (blue); Curve 1+ -> Right Y axis (red)
+    for (int k = 0; k < added; ++k) {
+        auto *c = curve(beforeCurves + k);
+        if (!c)
+            continue;
+        const bool isRight = (k >= 1);
+        const QColor col = isRight ? (k == 1 ? rightColor : ColorButton::color(k + 1)) : leftColor;
+        QPen p = c->pen();
+        p.setColor(col);
+        p.setWidthF(qMax(1.5, p.widthF()));
+        c->setPen(p);
+        Symbol sym = curveSymbol(c);
+        sym.setStyle(isRight ? QwtSymbol::Rect : QwtSymbol::Ellipse);
+        sym.setSize(QSize(6, 6));
+        sym.setPen(QPen(col, 1));
+        sym.setBrush(QBrush(col));
+        c->setSymbol(sym.clone());
+        c->setAxes(QwtPlot::xBottom, isRight ? QwtPlot::yRight : QwtPlot::yLeft);
+    }
+
+    enableAxis(QwtPlot::yRight, true);
+    QStringList axColors = axesColors();
+    QStringList numColors = axesNumColors();
+    if (axColors.size() >= 4) {
+        axColors[QwtPlot::yLeft] = COLORNAME(leftColor);
+        axColors[QwtPlot::yRight] = COLORNAME(rightColor);
+        setAxesColors(axColors);
+    }
+    if (numColors.size() >= 4) {
+        numColors[QwtPlot::yLeft] = COLORNAME(leftColor);
+        numColors[QwtPlot::yRight] = COLORNAME(rightColor);
+        setAxesNumColors(numColors);
+    }
+
+    auto bareLabel = [&](const QString &colName) {
+        QString s = colName;
+        const QString pref = w->name() + "_";
+        if (s.startsWith(pref))
+            s.remove(0, pref.size());
+        if (Column *col = w->column(colName); col && !col->unit().isEmpty())
+            s += QString(" (%1)").arg(col->unit());
+        return s;
+    };
+
+    const QString xColName = w->colName(w->colX(w->colIndex(names[0])));
+    if (!xColName.isEmpty())
+        setAxisTitle(QwtPlot::xBottom, bareLabel(xColName));
+    setAxisTitle(QwtPlot::yLeft, bareLabel(names[0]));
+    setAxisTitle(QwtPlot::yRight, bareLabel(names[1]));
+    setYAxisTitleColor(leftColor);
+    setRightAxisTitleColor(rightColor);
+
+    if (Legend *leg = legend())
+        leg->setText(legendText());
+    setAutoScale();
+}
+
+bool Graph::polarDegrees() const
+{
+    return d_polar_grid ? d_polar_grid->degrees() : true;
+}
+
+void Graph::setPolarDegrees(bool degrees)
+{
+    if (d_polar_grid)
+        d_polar_grid->setDegrees(degrees);
+    double rMax = 0.0;
+    for (int i = 0; i < n_curves; ++i) {
+        if (auto *pc = dynamic_cast<PolarCurve *>(plotItem(i))) {
+            pc->setDegrees(degrees);
+            rMax = qMax(rMax, pc->maxRadius());
+        }
+    }
+    if (d_polar_grid && rMax > 0.0) {
+        d_polar_grid->setRMax(rMax);
+        const double lim = rMax * 1.18;
+        setScale(QwtPlot::xBottom, -lim, lim);
+        setScale(QwtPlot::yLeft, -lim, lim);
+    }
+    d_plot->replot();
+}
+
+void Graph::restorePolarGrid(bool degrees, double rMax)
+{
+    if (d_ternary_grid) {
+        d_ternary_grid->detach();
+        delete d_ternary_grid;
+        d_ternary_grid = nullptr;
+    }
+    if (!d_polar_grid) {
+        d_polar_grid = new PolarGridItem(rMax, degrees);
+        d_polar_grid->attach(d_plot);
+    } else {
+        d_polar_grid->setDegrees(degrees);
+        d_polar_grid->setRMax(rMax);
+    }
+    for (int ax = 0; ax < QwtPlot::axisCnt; ++ax)
+        enableAxis(ax, false);
+    if (Grid *g = grid()) {
+        g->enableX(false);
+        g->enableY(false);
+        g->enableXMin(false);
+        g->enableYMin(false);
+    }
+}
+
+void Graph::restoreTernaryGrid(const QString &labelA, const QString &labelB, const QString &labelC)
+{
+    if (d_polar_grid) {
+        d_polar_grid->detach();
+        delete d_polar_grid;
+        d_polar_grid = nullptr;
+    }
+    if (!d_ternary_grid) {
+        d_ternary_grid = new TernaryGridItem(labelA, labelB, labelC);
+        d_ternary_grid->attach(d_plot);
+    } else {
+        d_ternary_grid->setVertexLabels(labelA, labelB, labelC);
+    }
+    for (int ax = 0; ax < QwtPlot::axisCnt; ++ax)
+        enableAxis(ax, false);
+    if (Grid *g = grid()) {
+        g->enableX(false);
+        g->enableY(false);
+        g->enableXMin(false);
+        g->enableYMin(false);
+    }
+}
+
+void Graph::insertPolarCurve(Table *w, const QString &thetaCol, const QString &rCol, bool degrees,
+                             const QPen &pen, QwtPlotCurve::CurveStyle style, const Symbol &sym,
+                             int startRow, int endRow)
+{
+    if (!w)
+        return;
+    if (endRow < 0)
+        endRow = w->numRows() - 1;
+    auto *c = new PolarCurve(w, thetaCol, rCol, degrees, startRow, endRow);
+    c->setPen(pen);
+    c->setStyle(style);
+    c->setSymbol(sym);
+    if (!c->loadData())
+        return;
+    c_keys.resize(++n_curves);
+    c_keys[n_curves - 1] = d_plot->insertCurve(c);
+    c_type.resize(n_curves);
+    c_type[n_curves - 1] = Polar;
+}
+
+void Graph::insertTernaryCurve(Table *w, const QString &aCol, const QString &bCol,
+                               const QString &cCol, const QPen &pen, QwtPlotCurve::CurveStyle style,
+                               const Symbol &sym, int startRow, int endRow)
+{
+    if (!w)
+        return;
+    if (endRow < 0)
+        endRow = w->numRows() - 1;
+    auto *c = new TernaryCurve(w, aCol, bCol, cCol, startRow, endRow);
+    c->setPen(pen);
+    c->setStyle(style);
+    c->setSymbol(sym);
+    if (!c->loadData())
+        return;
+    c_keys.resize(++n_curves);
+    c_keys[n_curves - 1] = d_plot->insertCurve(c);
+    c_type.resize(n_curves);
+    c_type[n_curves - 1] = Ternary;
+}
+
+void Graph::plotPolar(Table *w, const QStringList &names, bool degrees, int startRow, int endRow)
+{
+    if (!w || names.isEmpty())
+        return;
+    if (endRow < 0)
+        endRow = w->numRows() - 1;
+
+    double rMax = 0.0;
+    for (int k = 0; k < names.size(); ++k) {
+        const QString &rCol = names[k];
+        const int rIdx = w->colIndex(rCol);
+        if (rIdx < 0)
+            continue;
+        int thIdx = w->colX(rIdx);
+        if (thIdx < 0 || thIdx == rIdx)
+            thIdx = 0;
+        const QString thCol = w->colName(thIdx);
+        const QColor col = ColorButton::color(k);
+        QPen pen(col, 1.6);
+        Symbol sym(QwtSymbol::Ellipse, QBrush(col), QPen(col, 1), QSize(5, 5));
+        insertPolarCurve(w, thCol, w->colName(rIdx), degrees, pen, QwtPlotCurve::Lines, sym,
+                         startRow, endRow);
+        if (n_curves > 0) {
+            if (auto *pc = dynamic_cast<PolarCurve *>(plotItem(n_curves - 1)))
+                rMax = qMax(rMax, pc->maxRadius());
+        }
+    }
+
+    if (rMax <= 0.0)
+        rMax = 1.0;
+    restorePolarGrid(degrees, rMax);
+    const double lim = rMax * 1.18;
+    setScale(QwtPlot::xBottom, -lim, lim);
+    setScale(QwtPlot::yLeft, -lim, lim);
+    if (Legend *leg = legend())
+        leg->setText(legendText());
+    d_plot->replot();
+    emit modifiedGraph();
+}
+
+void Graph::plotTernary(Table *w, const QString &aCol, const QString &bCol, const QString &cCol,
+                        int startRow, int endRow)
+{
+    if (!w)
+        return;
+    const int iA = w->colIndex(aCol);
+    const int iB = w->colIndex(bCol);
+    const int iC = w->colIndex(cCol);
+    if (iA < 0 || iB < 0 || iC < 0)
+        return;
+    if (endRow < 0)
+        endRow = w->numRows() - 1;
+
+    const QColor col = ColorButton::color(n_curves);
+    QPen pen(col, 1.2);
+    Symbol sym(QwtSymbol::Ellipse, QBrush(col), QPen(col.darker(120), 1), QSize(7, 7));
+    insertTernaryCurve(w, w->colName(iA), w->colName(iB), w->colName(iC), pen,
+                       QwtPlotCurve::NoCurve, sym, startRow, endRow);
+
+    auto bare = [&](int idx) {
+        QString s = w->colLabel(idx);
+        if (Column *c = w->column(idx); c && !c->unit().isEmpty())
+            s += QString(" (%1)").arg(c->unit());
+        return s;
+    };
+    restoreTernaryGrid(bare(iA), bare(iB), bare(iC));
+    setScale(QwtPlot::xBottom, -0.18, 1.18);
+    setScale(QwtPlot::yLeft, -0.16, 1.04);
+    if (Legend *leg = legend())
+        leg->setText(legendText());
+    d_plot->replot();
+    emit modifiedGraph();
 }

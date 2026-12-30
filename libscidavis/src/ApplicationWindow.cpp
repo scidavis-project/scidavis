@@ -67,6 +67,8 @@
 #include "HtmlExport.h"
 #include "MaskPointsTool.h"
 #include "BatchPlotDialog.h"
+#include "MergeGraphsDialog.h"
+#include "PolarTernary.h"
 #include "AxesDialog.h"
 #include "LineDialog.h"
 #include "TextDialog.h"
@@ -1144,6 +1146,7 @@ void ApplicationWindow::initMainMenu()
         actionApplyFormatAllGraphs->setEnabled(has);
     });
     graph->addAction(actionBatchPlot);
+    graph->addAction(actionMergeGraphs);
     graph->addSeparator();
     addPluginPlace(graph, "graph");
 
@@ -1323,6 +1326,10 @@ void ApplicationWindow::initPlotMenu()
     specialPlot->addAction(actionPlotColorScatter);
     specialPlot->addAction(actionPlotBubble);
     specialPlot->addAction(actionPlotWaterfall);
+    specialPlot->addSeparator();
+    specialPlot->addAction(actionPlotDoubleY);
+    specialPlot->addAction(actionPlotPolar);
+    specialPlot->addAction(actionPlotTernary);
 
     plot2D->addSeparator();
 
@@ -10051,6 +10058,7 @@ void ApplicationWindow::showGraphContextMenu()
         exports->addAction(tr("To &pgfplots (.tex)..."), this, SLOT(exportPgfplots()));
         exports->addAction(tr("To Interactive &HTML (.html)..."), this, SLOT(exportHtml()));
         cm.addAction(actionBatchPlot);
+        cm.addAction(actionMergeGraphs);
 
         QMenu *prints = cm.addMenu(tr("&Print"));
         prints->setIcon(themeIcon("fileprint", ":/fileprint.xpm"));
@@ -10186,6 +10194,7 @@ void ApplicationWindow::showLayerButtonContextMenu()
         exports->addAction(tr("To &pgfplots (.tex)..."), this, SLOT(exportPgfplots()));
         exports->addAction(tr("To Interactive &HTML (.html)..."), this, SLOT(exportHtml()));
         cm.addAction(actionBatchPlot);
+        cm.addAction(actionMergeGraphs);
 
         QMenu *prints = cm.addMenu(tr("&Print"));
         prints->setIcon(themeIcon("fileprint", ":/fileprint.xpm"));
@@ -11683,6 +11692,79 @@ void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *p
                     if (auto *bc = dynamic_cast<BoxCurve *>(ag->plotItem(fList[1].toInt())))
                         bc->setShowJitterPoints(fList[2].toInt() != 0);
                 }
+            }
+        } else if (s.startsWith("<PolarCurve>\t")) {
+            if (ag) {
+                const QStringList f = s.split('\t');
+                if (f.size() >= 13) {
+                    QString tName = f[1];
+                    QString thCol = f[2];
+                    QString rCol = f[3];
+                    if (!app->renamedTables.isEmpty()) {
+                        for (int ri = 0; ri + 1 < app->renamedTables.size(); ri += 2) {
+                            if (app->renamedTables[ri] == tName) {
+                                tName = app->renamedTables[ri + 1];
+                                break;
+                            }
+                        }
+                        thCol = app->renamedColumnTitle(thCol);
+                        rCol = app->renamedColumnTitle(rCol);
+                    }
+                    if (Table *tbl = app->table(tName)) {
+                        const bool deg = (f[4].toInt() != 0);
+                        QPen pen(QColor(f[5]), f[6].toDouble(), Qt::PenStyle(f[7].toInt()));
+                        const auto style = static_cast<QwtPlotCurve::CurveStyle>(f[8].toInt());
+                        const auto symSt = static_cast<QwtSymbol::Style>(f[9].toInt());
+                        const int symSz = f[10].toInt();
+                        Symbol sym(symSt, QBrush(pen.color()), QPen(pen.color(), 1),
+                                   QSize(symSz, symSz));
+                        ag->insertPolarCurve(tbl, thCol, rCol, deg, pen, style, sym,
+                                             f[11].toInt(), f[12].toInt());
+                    }
+                }
+            }
+        } else if (s.startsWith("<TernaryCurve>\t")) {
+            if (ag) {
+                const QStringList f = s.split('\t');
+                if (f.size() >= 13) {
+                    QString tName = f[1];
+                    QString aCol = f[2];
+                    QString bCol = f[3];
+                    QString cCol = f[4];
+                    if (!app->renamedTables.isEmpty()) {
+                        for (int ri = 0; ri + 1 < app->renamedTables.size(); ri += 2) {
+                            if (app->renamedTables[ri] == tName) {
+                                tName = app->renamedTables[ri + 1];
+                                break;
+                            }
+                        }
+                        aCol = app->renamedColumnTitle(aCol);
+                        bCol = app->renamedColumnTitle(bCol);
+                        cCol = app->renamedColumnTitle(cCol);
+                    }
+                    if (Table *tbl = app->table(tName)) {
+                        QPen pen(QColor(f[5]), f[6].toDouble(), Qt::PenStyle(f[7].toInt()));
+                        const auto style = static_cast<QwtPlotCurve::CurveStyle>(f[8].toInt());
+                        const auto symSt = static_cast<QwtSymbol::Style>(f[9].toInt());
+                        const int symSz = f[10].toInt();
+                        Symbol sym(symSt, QBrush(pen.color()), QPen(pen.color().darker(120), 1),
+                                   QSize(symSz, symSz));
+                        ag->insertTernaryCurve(tbl, aCol, bCol, cCol, pen, style, sym,
+                                               f[11].toInt(), f[12].toInt());
+                    }
+                }
+            }
+        } else if (s.startsWith("<PolarPlot>\t")) {
+            if (ag) {
+                const QStringList f = s.split('\t');
+                if (f.size() >= 3)
+                    ag->restorePolarGrid(f[1].toInt() != 0, f[2].toDouble());
+            }
+        } else if (s.startsWith("<TernaryPlot>\t")) {
+            if (ag) {
+                const QStringList f = s.split('\t');
+                if (f.size() >= 4)
+                    ag->restoreTernaryGrid(f[1], f[2], f[3]);
             }
         } else if (s.contains("ggeometry")) {
             if (!restoringExisting) {
@@ -13395,6 +13477,9 @@ void ApplicationWindow::createActions()
     actionBatchPlot = new QAction(tr("Clone with New Data (Batch Plot)..."), this);
     connect(actionBatchPlot, SIGNAL(triggered()), this, SLOT(showBatchPlotDialog()));
 
+    actionMergeGraphs = new QAction(tr("Merge Graphs into Grid..."), this);
+    connect(actionMergeGraphs, SIGNAL(triggered()), this, SLOT(showMergeGraphsDialog()));
+
     actionAutomaticLayout =
             new QAction(themeIcon("auto_layout", ":/auto_layout.xpm"), tr("Automatic Layout"), this);
     connect(actionAutomaticLayout, SIGNAL(triggered()), this, SLOT(autoArrangeLayers()));
@@ -13520,6 +13605,16 @@ void ApplicationWindow::createActions()
     actionPlotWaterfall =
             new QAction(themeIcon("lPlot", ":/lPlot.xpm"), tr("Waterfall (Stacked Y-Offset)"), this);
     connect(actionPlotWaterfall, SIGNAL(triggered()), this, SLOT(plotWaterfall()));
+
+    actionPlotDoubleY = new QAction(themeIcon("lpPlot", ":/lpPlot.xpm"), tr("Double-Y Plot"), this);
+    connect(actionPlotDoubleY, SIGNAL(triggered()), this, SLOT(plotDoubleY()));
+
+    actionPlotPolar =
+            new QAction(themeIcon("pPlot", ":/pPlot.xpm"), tr("Polar Plot (r, theta)"), this);
+    connect(actionPlotPolar, SIGNAL(triggered()), this, SLOT(plotPolar()));
+
+    actionPlotTernary = new QAction(themeIcon("pPlot", ":/pPlot.xpm"), tr("Ternary Plot"), this);
+    connect(actionPlotTernary, SIGNAL(triggered()), this, SLOT(plotTernary()));
 
     actionPlotViolin = new QAction(themeIcon("boxPlot", ":/boxPlot.xpm"), tr("Violin Plot"), this);
     connect(actionPlotViolin, SIGNAL(triggered()), this, SLOT(plotViolin()));
@@ -14025,6 +14120,9 @@ void ApplicationWindow::translateActionsStrings()
     actionBatchPlot->setText(tr("Clone with New Data (Batch Plot)..."));
     actionBatchPlot->setToolTip(
             tr("Clone this graph's formatting and layout onto one or more other tables"));
+    actionMergeGraphs->setText(tr("Merge Graphs into Grid..."));
+    actionMergeGraphs->setToolTip(
+            tr("Combine multiple 2D graph windows into a single aligned multi-panel grid"));
 
     actionAutomaticLayout->setText(tr("Automatic Layout"));
     actionAutomaticLayout->setToolTip(tr("Automatic Layout"));
@@ -14144,6 +14242,15 @@ void ApplicationWindow::translateActionsStrings()
     actionPlotWaterfall->setText(tr("Waterfall (Stacked Y-Offset)"));
     actionPlotWaterfall->setToolTip(
             tr("Plot selected Y columns vertically offset as a stacked waterfall diagram"));
+    actionPlotDoubleY->setText(tr("Double-Y Plot"));
+    actionPlotDoubleY->setToolTip(
+            tr("Plot two Y columns with color-matched left and right Y axes"));
+    actionPlotPolar->setText(tr("Polar Plot (r, theta)"));
+    actionPlotPolar->setToolTip(
+            tr("Plot radius vs angle in polar coordinates (degrees)"));
+    actionPlotTernary->setText(tr("Ternary Plot"));
+    actionPlotTernary->setToolTip(
+            tr("Plot three composition columns (A, B, C) in an equilateral ternary triangle"));
 
     actionPlotViolin->setText(tr("Violin Plot"));
     actionPlotViolin->setToolTip(
@@ -17602,6 +17709,216 @@ void ApplicationWindow::plotWaterfall()
     if (!ml || !ml->activeGraph())
         return;
     ml->activeGraph()->plotWaterfall(table, cols, 0.0, true, false, 0, table->numRows() - 1);
+}
+
+void ApplicationWindow::plotDoubleY()
+{
+    Table *table = qobject_cast<Table *>(currentWindow());
+    if (!table)
+        return;
+    QStringList cols = table->selectedYColumns();
+    if (cols.size() < 2)
+        cols = table->YColumns();
+    if (cols.size() < 2)
+        cols = table->selectedColumns();
+    if (cols.size() < 2) {
+        QMessageBox::warning(this, tr("Double-Y Plot"),
+                             tr("Please select at least two Y columns for a Double-Y plot."));
+        return;
+    }
+    MultiLayer *ml = newGraph();
+    if (!ml || !ml->activeGraph())
+        return;
+    ml->activeGraph()->plotDoubleY(table, cols, 0, table->numRows() - 1);
+}
+
+void ApplicationWindow::plotPolar()
+{
+    Table *table = qobject_cast<Table *>(currentWindow());
+    if (!table)
+        return;
+    QStringList cols = table->selectedYColumns();
+    if (cols.isEmpty())
+        cols = table->YColumns();
+    if (cols.isEmpty() && table->numCols() >= 2)
+        cols << table->colName(1);
+    if (cols.isEmpty()) {
+        QMessageBox::warning(this, tr("Polar Plot"),
+                             tr("Please select an angle (X) and at least one radius (Y) column."));
+        return;
+    }
+    MultiLayer *ml = newGraph();
+    if (!ml || !ml->activeGraph())
+        return;
+    ml->activeGraph()->plotPolar(table, cols, true, 0, table->numRows() - 1);
+}
+
+void ApplicationWindow::plotTernary()
+{
+    Table *table = qobject_cast<Table *>(currentWindow());
+    if (!table)
+        return;
+    QStringList cols = table->selectedColumns();
+    if (cols.size() < 3) {
+        cols.clear();
+        for (int c = 0; c < table->numCols() && cols.size() < 3; ++c) {
+            if (table->columnType(c) == SciDAVis::ColumnMode::Numeric)
+                cols << table->colName(c);
+        }
+    }
+    if (cols.size() < 3) {
+        QMessageBox::warning(
+                this, tr("Ternary Plot"),
+                tr("Please select at least three numeric columns (A, B, C) for a Ternary plot."));
+        return;
+    }
+    MultiLayer *ml = newGraph();
+    if (!ml || !ml->activeGraph())
+        return;
+    ml->activeGraph()->plotTernary(table, cols[0], cols[1], cols[2], 0, table->numRows() - 1);
+}
+
+MultiLayer *ApplicationWindow::mergeGraphs(const QStringList &graphNames, int rows, int cols,
+                                           bool shareX, bool shareY, bool panelLabels, int gap)
+{
+    QList<MultiLayer *> sources;
+    if (graphNames.isEmpty()) {
+        for (MyWidget *w : windowsList()) {
+            if (auto *ml = qobject_cast<MultiLayer *>(w))
+                sources << ml;
+        }
+    } else {
+        for (const QString &nm : graphNames) {
+            for (MyWidget *w : windowsList()) {
+                auto *ml = qobject_cast<MultiLayer *>(w);
+                if (ml && ml->name() == nm) {
+                    sources << ml;
+                    break;
+                }
+            }
+        }
+    }
+    if (sources.isEmpty())
+        return nullptr;
+
+    QList<Graph *> srcLayers;
+    for (MultiLayer *ml : sources) {
+        for (QWidget *w : ml->graphPtrs()) {
+            if (auto *g = static_cast<Graph *>(w))
+                srcLayers << g;
+        }
+    }
+    if (srcLayers.isEmpty())
+        return nullptr;
+
+    const int total = srcLayers.size();
+    int c = cols > 0 ? cols : qMax(1, int(std::ceil(std::sqrt(double(total)))));
+    int r = rows > 0 ? rows : qMax(1, (total + c - 1) / c);
+    if (r * c < total)
+        r = (total + c - 1) / c;
+
+    MultiLayer *merged = multilayerPlot(generateUniqueName(tr("MergedGraph")));
+    if (!merged)
+        return nullptr;
+
+    QList<Graph *> dstLayers;
+    for (int i = 0; i < total; ++i) {
+        Graph *dst = merged->addLayer();
+        dst->copy(this, srcLayers[i]);
+        dstLayers << dst;
+    }
+
+    // Apply shared X / shared Y formatting & axis linking across grid rows/columns
+    for (int i = 0; i < total; ++i) {
+        const int row = i / c;
+        const int col = i % c;
+        Graph *g = dstLayers[i];
+        const bool isBottom = (row == r - 1) || (i + c >= total);
+        const bool isLeft = (col == 0);
+
+        if (shareX && !isBottom) {
+            g->setAxisTitle(QwtPlot::xBottom, QString());
+            if (QwtScaleDraw *sd = g->plotWidget()->axisScaleDraw(QwtPlot::xBottom))
+                sd->enableComponent(QwtAbstractScaleDraw::Labels, false);
+        }
+        if (shareX && row > 0) {
+            // Link X scale to bottom-most panel in same column
+            int bottomIdx = i;
+            while (bottomIdx + c < total)
+                bottomIdx += c;
+            if (bottomIdx != i)
+                g->linkAxis(QwtPlot::xBottom, dstLayers[bottomIdx], QwtPlot::xBottom);
+        } else if (shareX && !isBottom) {
+            int bottomIdx = i;
+            while (bottomIdx + c < total)
+                bottomIdx += c;
+            if (bottomIdx != i)
+                g->linkAxis(QwtPlot::xBottom, dstLayers[bottomIdx], QwtPlot::xBottom);
+        }
+
+        if (shareY && !isLeft) {
+            g->setAxisTitle(QwtPlot::yLeft, QString());
+            if (QwtScaleDraw *sd = g->plotWidget()->axisScaleDraw(QwtPlot::yLeft))
+                sd->enableComponent(QwtAbstractScaleDraw::Labels, false);
+            g->linkAxis(QwtPlot::yLeft, dstLayers[row * c], QwtPlot::yLeft);
+        }
+
+        if (panelLabels) {
+            const QString tag = QString("(%1)").arg(QChar('a' + (i % 26)));
+            Legend *lbl = g->newLegend(tag);
+            lbl->setFrameStyle(0);
+            QFont pf = lbl->font();
+            pf.setBold(true);
+            lbl->setFont(pf);
+            lbl->setBackgroundColor(QColor(0, 0, 0, 0));
+            lbl->setOrigin(QPoint(6, 6));
+        }
+        g->replot();
+    }
+
+    merged->setRows(r);
+    merged->setCols(c);
+    merged->setSpacing(qMax(0, gap), qMax(0, gap));
+    merged->arrangeLayers(true, false);
+    modifiedProject();
+    return merged;
+}
+
+void ApplicationWindow::showMergeGraphsDialog()
+{
+    QList<MultiLayer *> allGraphs;
+    for (MyWidget *w : windowsList()) {
+        if (auto *ml = qobject_cast<MultiLayer *>(w))
+            allGraphs << ml;
+    }
+    if (allGraphs.size() < 2) {
+        QMessageBox::information(this, tr("Merge Graphs"),
+                                 tr("Open at least two 2D graph windows to merge into a grid."));
+        return;
+    }
+
+    auto *active = qobject_cast<MultiLayer *>(currentWindow());
+    MergeGraphsDialog dlg(allGraphs, active, this);
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+
+    QStringList names;
+    for (MultiLayer *ml : dlg.selectedGraphs())
+        names << ml->name();
+    if (names.isEmpty())
+        return;
+
+    MultiLayer *merged = mergeGraphs(names, dlg.rows(), dlg.cols(), dlg.shareX(), dlg.shareY(),
+                                     dlg.addPanelLabels(), dlg.gap());
+    if (merged) {
+        statusBar()->showMessage(
+                tr("Merged %1 graph(s) into %2 (%3 x %4)")
+                        .arg(names.size())
+                        .arg(merged->name())
+                        .arg(dlg.rows())
+                        .arg(dlg.cols()),
+                4000);
+    }
 }
 
 void ApplicationWindow::handleAspectAdded(const AbstractAspect *parent, int index)

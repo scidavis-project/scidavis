@@ -65,6 +65,8 @@ class PlotCurve;
 class QwtErrorPlotCurve;
 class InsetFrame;
 class ReferenceItem;
+class PolarGridItem;
+class TernaryGridItem;
 struct GraphAxesSnapshot;
 
 //! Structure containing curve layout parameters
@@ -161,7 +163,9 @@ public:
         ColorMap,
         GrayMap,
         ContourMap,
-        Function
+        Function,
+        Polar,
+        Ternary
     };
 
     Plot *d_plot;
@@ -880,6 +884,27 @@ public:
                     bool autoScale = true);
     bool exportHtml(const QString &fileName);
     //@}
+
+    //! \name Double-Y, Polar, and Ternary Plots
+    //@{
+    void plotDoubleY(Table *w, const QStringList &names, int startRow = 0, int endRow = -1);
+    void plotPolar(Table *w, const QStringList &names, bool degrees = true, int startRow = 0,
+                   int endRow = -1);
+    void plotTernary(Table *w, const QString &aCol, const QString &bCol, const QString &cCol,
+                     int startRow = 0, int endRow = -1);
+    bool isPolarPlot() const { return d_polar_grid != nullptr; }
+    bool polarDegrees() const;
+    void setPolarDegrees(bool degrees);
+    bool isTernaryPlot() const { return d_ternary_grid != nullptr; }
+    void restorePolarGrid(bool degrees, double rMax);
+    void restoreTernaryGrid(const QString &labelA, const QString &labelB, const QString &labelC);
+    void insertPolarCurve(Table *w, const QString &thetaCol, const QString &rCol, bool degrees,
+                          const QPen &pen, QwtPlotCurve::CurveStyle style, const Symbol &sym,
+                          int startRow = 0, int endRow = -1);
+    void insertTernaryCurve(Table *w, const QString &aCol, const QString &bCol, const QString &cCol,
+                            const QPen &pen, QwtPlotCurve::CurveStyle style, const Symbol &sym,
+                            int startRow = 0, int endRow = -1);
+    //@}
 signals:
     void axisScaleChanged(Graph *source, int axis);
 
@@ -987,5 +1012,7 @@ private:
     QList<ReferenceItem *> d_reference_items;
     AxisLink d_axis_links[QwtPlot::axisCnt];
     AxisBreak d_axis_breaks[QwtPlot::axisCnt];
+    PolarGridItem *d_polar_grid = nullptr;
+    TernaryGridItem *d_ternary_grid = nullptr;
 };
 #endif // GRAPH_H

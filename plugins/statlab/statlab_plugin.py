@@ -447,6 +447,411 @@ def pair_plot(table, cols):
     return ml
 
 
+# ---- 2D KDE Contours + Marginals & Corner (Triangle) Plot -----------------------------------------------
+def _kde_1d(vals, grid_n=80):
+    """Gaussian KDE on a 1D grid (Silverman's rule), with safe fallback for zero-variance arrays."""
+    v = np.asarray(vals, dtype=float)
+    v = v[np.isfinite(v)]
+    vmin, vmax = float(np.min(v)), float(np.max(v))
+    sd = float(np.std(v, ddof=1)) if len(v) > 1 else 0.0
+    q25, q75 = np.percentile(v, [25.0, 75.0])
+    iqr = float(q75 - q25)
+    sigma = min(sd, iqr / 1.34) if (sd > 0.0 and iqr > 0.0) else max(sd, iqr / 1.34)
+    h = 0.9 * sigma * (len(v) ** (-0.2)) if sigma > 0.0 else max(abs(vmin) * 0.05, 0.1)
+    pad = max(1.8 * h, 0.08 * (vmax - vmin)) if vmax > vmin else max(h, 1.0)
+    xg = np.linspace(vmin - pad, vmax + pad, grid_n)
+    diff = (xg[:, None] - v[None, :]) / h
+    dens = np.mean(np.exp(-0.5 * diff * diff), axis=1) / (h * math.sqrt(2.0 * math.pi))
+    return xg, dens
+
+
+def _kde_2d(x, y, grid_n=48):
+    """Evaluate 2D Gaussian KDE on a grid_n x grid_n mesh; returns (xg, yg, Z)."""
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    sx = float(np.std(x, ddof=1)) if len(x) > 1 else 1.0
+    sy = float(np.std(y, ddof=1)) if len(y) > 1 else 1.0
+    if sx <= 0.0:
+        sx = 1.0
+    if sy <= 0.0:
+        sy = 1.0
+    pad_x = max(0.6 * sx, 0.12 * (float(np.max(x)) - float(np.min(x))))
+    pad_y = max(0.6 * sy, 0.12 * (float(np.max(y)) - float(np.min(y))))
+    xg = np.linspace(float(np.min(x)) - pad_x, float(np.max(x)) + pad_x, grid_n)
+    yg = np.linspace(float(np.min(y)) - pad_y, float(np.max(y)) + pad_y, grid_n)
+    XX, YY = np.meshgrid(xg, yg)  # shape (grid_n, grid_n), axis 0 = y, axis 1 = x
+
+    Z = None
+    if HAS_SCIPY and len(x) >= 4:
+        try:
+            kde = _stats.gaussian_kde(np.vstack([x, y]))
+            Z = kde(np.vstack([XX.ravel(), YY.ravel()])).reshape(XX.shape)
+        except Exception:
+            Z = None
+    if Z is None:
+        # Pure-NumPy product Gaussian KDE fallback (works even for degenerate/collinear data)
+        hx = max(1e-6, 1.06 * sx * (len(x) ** (-0.2)))
+        hy = max(1e-6, 1.06 * sy * (len(y) ** (-0.2)))
+        kx = np.exp(-0.5 * ((xg[:, None] - x[None, :]) / hx) ** 2)  # (G, N)
+        ky = np.exp(-0.5 * ((yg[:, None] - y[None, :]) / hy) ** 2)  # (G, N)
+        Z = (ky @ kx.T) / (len(x) * 2.0 * math.pi * hx * hy)
+    return xg, yg, np.maximum(Z, 0.0)
+
+
+def _hpd_thresholds(Z, probs=(0.6827, 0.9545)):
+    """Highest-posterior-density contour thresholds enclosing the given probability masses."""
+    flat = np.sort(np.asarray(Z, dtype=float).ravel())[::-1]
+    total = float(np.sum(flat))
+    if not (total > 0.0):
+        return [0.0 for _ in probs]
+    cdf = np.cumsum(flat) / total
+    out = []
+    for p in probs:
+        idx = int(np.searchsorted(cdf, float(p)))
+        idx = min(max(idx, 0), len(flat) - 1)
+        out.append(float(flat[idx]))
+    return out
+
+
+def _extract_contours(xg, yg, Z, level):
+    """Pure-NumPy marching-squares contour extractor returning stitched polylines [(xs, ys), ...]."""
+    ny, nx = Z.shape
+    segs = []
+    eps = 1e-12
+
+    def interp(x0, y0, v0, x1, y1, v1):
+        dv = v1 - v0
+        t = (level - v0) / dv if abs(dv) > eps else 0.5
+        t = min(1.0, max(0.0, t))
+        return (x0 + t * (x1 - x0), y0 + t * (y1 - y0))
+
+    # Edges: 0=bottom (v00-v10), 1=right (v10-v11), 2=top (v11-v01), 3=left (v01-v00)
+    TABLE = {
+        1: [(3, 0)], 2: [(0, 1)], 3: [(3, 1)], 4: [(1, 2)],
+        5: [(3, 2), (0, 1)], 6: [(0, 2)], 7: [(3, 2)],
+        8: [(2, 3)], 9: [(0, 2)], 10: [(0, 3), (1, 2)], 11: [(1, 2)],
+        12: [(1, 3)], 13: [(0, 1)], 14: [(3, 0)],
+    }
+
+    for j in range(ny - 1):
+        y0, y1 = float(yg[j]), float(yg[j + 1])
+        for i in range(nx - 1):
+            v00 = float(Z[j, i])
+            v10 = float(Z[j, i + 1])
+            v11 = float(Z[j + 1, i + 1])
+            v01 = float(Z[j + 1, i])
+            code = (1 if v00 >= level else 0) | (2 if v10 >= level else 0) | (4 if v11 >= level else 0) | (8 if v01 >= level else 0)
+            if code == 0 or code == 15:
+                continue
+            x0, x1 = float(xg[i]), float(xg[i + 1])
+            pts = {}
+            for e1, e2 in TABLE[code]:
+                for e in (e1, e2):
+                    if e not in pts:
+                        if e == 0:
+                            pts[e] = interp(x0, y0, v00, x1, y0, v10)
+                        elif e == 1:
+                            pts[e] = interp(x1, y0, v10, x1, y1, v11)
+                        elif e == 2:
+                            pts[e] = interp(x1, y1, v11, x0, y1, v01)
+                        else:
+                            pts[e] = interp(x0, y1, v01, x0, y0, v00)
+                segs.append((pts[e1], pts[e2]))
+
+    if not segs:
+        return []
+
+    # Stitch segments into ordered chains using quantized endpoints
+    scale_x = max(float(xg[-1] - xg[0]), 1e-12)
+    scale_y = max(float(yg[-1] - yg[0]), 1e-12)
+
+    def key(pt):
+        return (int(round(pt[0] / scale_x * 1e6)), int(round(pt[1] / scale_y * 1e6)))
+
+    adj = {}
+    for idx, (a, b) in enumerate(segs):
+        adj.setdefault(key(a), []).append((idx, a, b))
+        adj.setdefault(key(b), []).append((idx, b, a))
+
+    used = [False] * len(segs)
+    polylines = []
+    for idx in range(len(segs)):
+        if used[idx]:
+            continue
+        used[idx] = True
+        a, b = segs[idx]
+        chain = [a, b]
+        # Extend forward
+        while True:
+            k = key(chain[-1])
+            nxt = None
+            for s_idx, p0, p1 in adj.get(k, ()):
+                if not used[s_idx]:
+                    used[s_idx] = True
+                    nxt = p1
+                    break
+            if nxt is None:
+                break
+            chain.append(nxt)
+        # Extend backward
+        while True:
+            k = key(chain[0])
+            prv = None
+            for s_idx, p0, p1 in adj.get(k, ()):
+                if not used[s_idx]:
+                    used[s_idx] = True
+                    prv = p1
+                    break
+            if prv is None:
+                break
+            chain.insert(0, prv)
+        if len(chain) >= 3:
+            xs = np.array([p[0] for p in chain], dtype=float)
+            ys = np.array([p[1] for p in chain], dtype=float)
+            polylines.append((xs, ys))
+    return polylines
+
+
+def _style_curve(layer, ci, color_hex, line_width=1.6, dashed=False, fill_alpha=0, sym_size=0):
+    c = layer.curve(ci)
+    if c is None:
+        return
+    col = QtGui.QColor(color_hex)
+    style = QtCore.Qt.PenStyle.DashLine if dashed else QtCore.Qt.PenStyle.SolidLine
+    c.setPen(QtGui.QPen(col, float(line_width), style))
+    if fill_alpha > 0:
+        fc = QtGui.QColor(col)
+        fc.setAlpha(fill_alpha)
+        c.setBrush(QtGui.QBrush(fc))
+    if sym_size > 0:
+        c.setSymbolLook(int(sym_size), col)
+
+
+def _add_contour_curves(layer, table_prefix, loops, color_hex, line_width, dashed=False):
+    """Plot stitched contour loops cleanly without NaN-jump artifacts."""
+    for li, (cx, cy) in enumerate(loops):
+        ct = st.make_table("%s_%d" % (table_prefix, li + 1), [
+            st.Column("cx", "n", cx, role="X"),
+            st.Column("cy", "n", cy, role="Y"),
+        ])
+        ct.hide()
+        before = layer.numCurves()
+        layer.insertCurve(ct, "cx", "cy", 0)  # Line
+        if layer.numCurves() > before:
+            _style_curve(layer, layer.numCurves() - 1, color_hex, line_width, dashed=dashed)
+
+
+def density_marginal_plot(table, x_col, y_col, grid_n=48, levels=(0.6827, 0.9545), show_points=True):
+    """2D KDE contour (68%/95% HPD) with top & right 1D marginal KDE panels."""
+    import __main__
+    M = _read_numeric_matrix(table, [x_col, y_col])
+    valid = np.all(np.isfinite(M), axis=1)
+    X = M[valid]
+    if X.shape[0] < 5:
+        raise ValueError(T("Need at least 5 complete rows for a 2D Density Plot."))
+
+    xv, yv = X[:, 0], X[:, 1]
+    xq = tuple(float(v) for v in np.percentile(xv, [15.865, 50.0, 84.135]))
+    yq = tuple(float(v) for v in np.percentile(yv, [15.865, 50.0, 84.135]))
+    r_val = float(np.corrcoef(xv, yv)[0, 1]) if (np.std(xv) > 0 and np.std(yv) > 0) else math.nan
+
+    xg, yg, Z = _kde_2d(xv, yv, grid_n=grid_n)
+    thresholds = _hpd_thresholds(Z, levels)
+    x_kde_g, x_kde_d = _kde_1d(xv, grid_n=80)
+    y_kde_g, y_kde_d = _kde_1d(yv, grid_n=80)
+
+    ml = __main__.app.newGraph(table.name() + "-Density2D")
+    ml.setCols(2)
+    ml.setRows(2)
+    while len(ml.layers()) < 4:
+        ml.addLayer()
+    ml.setSpacing(10, 10)
+    ml.arrangeLayers(True)
+
+    # Layer 1 (top-left): X marginal KDE
+    l_top = ml.layer(1)
+    t_xm = st.make_table("%s_xmarg" % table.name(), [
+        st.Column("x", "n", x_kde_g, role="X"),
+        st.Column("density", "n", x_kde_d, role="Y"),
+    ])
+    t_xm.hide()
+    l_top.insertCurve(t_xm, "x", "density", 4)  # Area
+    _style_curve(l_top, 0, "#084594", 1.6, fill_alpha=70)
+    l_top.addReferenceLine(False, xq[1], QtGui.QColor("#084594"), 1, 2)
+    l_top.addReferenceLine(False, xq[0], QtGui.QColor("#6baed6"), 1, 3)
+    l_top.addReferenceLine(False, xq[2], QtGui.QColor("#6baed6"), 1, 3)
+    l_top.setScale(2, float(xg[0]), float(xg[-1]))
+    l_top.setTitle(f"{x_col} = {xq[1]:.4g} (+{xq[2]-xq[1]:.3g} / -{xq[1]-xq[0]:.3g})")
+    l_top.setXTitle("")
+    l_top.setYTitle("P(x)")
+    l_top.removeLegend()
+    l_top.replot()
+
+    # Layer 2 (top-right): Summary statistics panel
+    l_stat = ml.layer(2)
+    l_stat.removeLegend()
+    l_stat.setTitle("")
+    for ax in range(4):
+        l_stat.enableAxis(ax, False)
+    summary = (
+        f"N = {len(xv)}\n"
+        f"r = {r_val:+.4f}\n"
+        f"{x_col}: {xq[1]:.4g} (+{xq[2]-xq[1]:.2g}/-{xq[1]-xq[0]:.2g})\n"
+        f"{y_col}: {yq[1]:.4g} (+{yq[2]-yq[1]:.2g}/-{yq[1]-yq[0]:.2g})\n"
+        "Contours: 68% (solid), 95% (dashed)"
+    )
+    leg = l_stat.newLegend(summary)
+    leg.setFrameStyle(0)
+    l_stat.replot()
+
+    # Layer 3 (bottom-left): Main 2D KDE contours + optional scatter
+    l_main = ml.layer(3)
+    if show_points:
+        step = max(1, len(xv) // 1500)
+        t_pts = st.make_table("%s_pts2d" % table.name(), [
+            st.Column("x", "n", xv[::step], role="X"),
+            st.Column("y", "n", yv[::step], role="Y"),
+        ])
+        t_pts.hide()
+        l_main.insertCurve(t_pts, "x", "y", 1)  # Scatter
+        _style_curve(l_main, 0, "#9ecae1", 1.0, sym_size=4)
+    if len(thresholds) >= 2:
+        loops95 = _extract_contours(xg, yg, Z, thresholds[1])
+        _add_contour_curves(l_main, table.name() + "_c95", loops95, "#4292c6", 1.6, dashed=True)
+    if len(thresholds) >= 1:
+        loops68 = _extract_contours(xg, yg, Z, thresholds[0])
+        _add_contour_curves(l_main, table.name() + "_c68", loops68, "#084594", 2.2, dashed=False)
+    l_main.setScale(2, float(xg[0]), float(xg[-1]))
+    l_main.setScale(0, float(yg[0]), float(yg[-1]))
+    l_main.setTitle("")
+    l_main.setXTitle(x_col)
+    l_main.setYTitle(y_col)
+    l_main.removeLegend()
+    l_main.replot()
+
+    # Layer 4 (bottom-right): Horizontal Y marginal KDE (density on X, y on Y)
+    l_right = ml.layer(4)
+    t_ym = st.make_table("%s_ymarg" % table.name(), [
+        st.Column("density", "n", y_kde_d, role="X"),
+        st.Column("y", "n", y_kde_g, role="Y"),
+    ])
+    t_ym.hide()
+    l_right.insertCurve(t_ym, "density", "y", 0)  # Line
+    _style_curve(l_right, 0, "#084594", 1.8)
+    l_right.addReferenceLine(True, yq[1], QtGui.QColor("#084594"), 1, 2)
+    l_right.addReferenceLine(True, yq[0], QtGui.QColor("#6baed6"), 1, 3)
+    l_right.addReferenceLine(True, yq[2], QtGui.QColor("#6baed6"), 1, 3)
+    l_right.setScale(0, float(yg[0]), float(yg[-1]))
+    l_right.setTitle("")
+    l_right.setXTitle("P(y)")
+    l_right.setYTitle("")
+    l_right.removeLegend()
+    l_right.replot()
+
+    return {
+        "graph": ml, "n": int(len(xv)), "r": r_val,
+        "x_quantiles": xq, "y_quantiles": yq, "levels": thresholds,
+    }
+
+
+def corner_plot(table, cols, grid_n=40, levels=(0.6827, 0.9545), show_points=False):
+    """Lower-triangular Corner (Triangle) posterior plot with 1D KDE marginals and 68%/95% 2D HPD contours."""
+    import __main__
+    cols = list(cols)
+    k = len(cols)
+    if k < 2:
+        raise ValueError(T("Select at least 2 numeric columns for a Corner Plot."))
+    if k > 6:
+        raise ValueError(T("Corner Plot supports up to 6 columns at once for readability."))
+    M = _read_numeric_matrix(table, cols)
+    valid = np.all(np.isfinite(M), axis=1)
+    X = M[valid]
+    if X.shape[0] < 5:
+        raise ValueError(T("Need at least 5 complete rows for a Corner Plot."))
+
+    ml = __main__.app.newGraph(table.name() + "-Corner")
+    ml.setCols(k)
+    ml.setRows(k)
+    while len(ml.layers()) < k * k:
+        ml.addLayer()
+    ml.setSpacing(8, 8)
+    ml.arrangeLayers(True)
+
+    # Precompute 1D KDEs and quantiles
+    quantiles = {}
+    ranges = []
+    kdes_1d = []
+    for i, name in enumerate(cols):
+        v = X[:, i]
+        q16, q50, q84 = (float(val) for val in np.percentile(v, [15.865, 50.0, 84.135]))
+        quantiles[name] = (q16, q50, q84)
+        xg, dg = _kde_1d(v, grid_n=72)
+        kdes_1d.append((xg, dg))
+        ranges.append((float(xg[0]), float(xg[-1])))
+
+    tname = table.name()
+    for row in range(k):
+        for col in range(k):
+            layer = ml.layer(row * k + col + 1)
+            if layer is None:
+                continue
+            layer.removeLegend()
+            if col > row:
+                # Upper triangle: clean empty space
+                layer.setTitle("")
+                for ax in range(4):
+                    layer.enableAxis(ax, False)
+                layer.replot()
+                continue
+            if row == col:
+                name = cols[row]
+                q16, q50, q84 = quantiles[name]
+                xg, dg = kdes_1d[row]
+                ht = st.make_table("%s_ckde_%s" % (tname, name), [
+                    st.Column("x", "n", xg, role="X"),
+                    st.Column("p", "n", dg, role="Y"),
+                ])
+                ht.hide()
+                layer.insertCurve(ht, "x", "p", 4)  # Area
+                _style_curve(layer, 0, "#084594", 1.5, fill_alpha=70)
+                layer.addReferenceLine(False, q50, QtGui.QColor("#084594"), 1, 2)
+                layer.addReferenceLine(False, q16, QtGui.QColor("#6baed6"), 1, 3)
+                layer.addReferenceLine(False, q84, QtGui.QColor("#6baed6"), 1, 3)
+                layer.setScale(2, ranges[row][0], ranges[row][1])
+                layer.setTitle(f"{name}={q50:.3g} (+{q84-q50:.2g}/-{q50-q16:.2g})")
+                layer.setXTitle(name if row == k - 1 else "")
+                layer.setYTitle("")
+                layer.replot()
+            else:
+                # Lower triangle: 2D KDE 68%/95% HPD contours
+                xv, yv = X[:, col], X[:, row]
+                xg, yg, Z = _kde_2d(xv, yv, grid_n=grid_n)
+                thr = _hpd_thresholds(Z, levels)
+                if show_points:
+                    step = max(1, len(xv) // 1000)
+                    pt = st.make_table("%s_cp_%d_%d" % (tname, row, col), [
+                        st.Column("x", "n", xv[::step], role="X"),
+                        st.Column("y", "n", yv[::step], role="Y"),
+                    ])
+                    pt.hide()
+                    layer.insertCurve(pt, "x", "y", 1)
+                    _style_curve(layer, 0, "#bdd7e7", 1.0, sym_size=3)
+                if len(thr) >= 2:
+                    _add_contour_curves(layer, f"{tname}_c95_{row}_{col}",
+                                        _extract_contours(xg, yg, Z, thr[1]), "#4292c6", 1.4, dashed=True)
+                if len(thr) >= 1:
+                    _add_contour_curves(layer, f"{tname}_c68_{row}_{col}",
+                                        _extract_contours(xg, yg, Z, thr[0]), "#084594", 2.0, dashed=False)
+                layer.setScale(2, ranges[col][0], ranges[col][1])
+                layer.setScale(0, ranges[row][0], ranges[row][1])
+                layer.setTitle("")
+                layer.setXTitle(cols[col] if row == k - 1 else "")
+                layer.setYTitle(cols[row] if col == 0 else "")
+                layer.replot()
+
+    return {"graph": ml, "cols": cols, "n_rows": int(X.shape[0]), "quantiles": quantiles}
+
+
 # ---- Tabbed Dialog --------------------------------------------------------------------------------------
 class StatLabDialog(QtWidgets.QDialog):
     def __init__(self, parent=None):
@@ -502,15 +907,20 @@ class StatLabDialog(QtWidgets.QDialog):
         self.multi_action.addItem(T("Correlation Matrix + Heatmap"), "corr")
         self.multi_action.addItem(T("Principal Component Analysis (PCA)"), "pca")
         self.multi_action.addItem(T("Pair Plot (Scatter Matrix)"), "pair")
+        self.multi_action.addItem(T("2D Density / KDE Contour + Marginals"), "density2d")
+        self.multi_action.addItem(T("Corner / Triangle Plot (68% / 95%)"), "corner")
         self.corr_method = QtWidgets.QComboBox()
         self.corr_method.addItem("Pearson", "pearson")
         self.corr_method.addItem("Spearman", "spearman")
         self.corr_method.addItem("Kendall", "kendall")
         self.pca_std = QtWidgets.QCheckBox(T("Standardize variables (z-score) for PCA"))
         self.pca_std.setChecked(True)
+        self.contour_pts = QtWidgets.QCheckBox(T("Show scatter points on density contours"))
+        self.contour_pts.setChecked(False)
         mf.addRow(T("Analysis"), self.multi_action)
         mf.addRow(T("Correlation method"), self.corr_method)
         mf.addRow("", self.pca_std)
+        mf.addRow("", self.contour_pts)
         ml.addLayout(mf)
         self.tabs.addTab(m_tab, T("Correlation / PCA / Pair Plot"))
 
@@ -668,6 +1078,22 @@ class StatLabDialog(QtWidgets.QDialog):
             lines = [f"PCA ({r['n_rows']} complete rows, {len(cols)} variables, standardize={self.pca_std.isChecked()}):"]
             for i, (ev, pct, cum) in enumerate(zip(r["eigenvalues"], r["explained_pct"], r["cumulative_pct"])):
                 lines.append(f"  PC{i + 1}: eigenvalue = {ev:.5g}, explained = {pct:.2f}%, cumulative = {cum:.2f}%")
+            self.output.setPlainText("\n".join(lines))
+        elif act == "density2d":
+            if len(cols) < 2:
+                raise ValueError(T("Select at least 2 numeric columns."))
+            r = density_marginal_plot(t, cols[0], cols[1], show_points=self.contour_pts.isChecked())
+            xq, yq = r["x_quantiles"], r["y_quantiles"]
+            self.output.setPlainText(
+                f"2D Density + Marginals created: {r['graph'].name()} (N={r['n']}, r={r['r']:+.4f})\n"
+                f"  {cols[0]}: {xq[1]:.5g} (+{xq[2]-xq[1]:.3g} / -{xq[1]-xq[0]:.3g})\n"
+                f"  {cols[1]}: {yq[1]:.5g} (+{yq[2]-yq[1]:.3g} / -{yq[1]-yq[0]:.3g})"
+            )
+        elif act == "corner":
+            r = corner_plot(t, cols, show_points=self.contour_pts.isChecked())
+            lines = [f"Corner Plot created: {r['graph'].name()} ({len(cols)} x {len(cols)}, N={r['n_rows']}):"]
+            for cname, (q16, q50, q84) in r["quantiles"].items():
+                lines.append(f"  {cname}: {q50:.5g} (+{q84-q50:.3g} / -{q50-q16:.3g})")
             self.output.setPlainText("\n".join(lines))
         else:
             ml = pair_plot(t, cols)

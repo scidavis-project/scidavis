@@ -16697,6 +16697,70 @@ floating point values
         <source>Cloned graph onto %1 table(s)</source>
         <translation>Графік клоновано на %1 таблиць</translation>
     </message>
+    <message>
+        <source>Merge Graphs into Grid...</source>
+        <translation>Об&apos;єднати графіки в сітку...</translation>
+    </message>
+    <message>
+        <source>Combine multiple 2D graph windows into a single aligned multi-panel grid</source>
+        <translation>Об&apos;єднати кілька вікон 2D-графіків в одну вирівняну багатопанельну сітку</translation>
+    </message>
+    <message>
+        <source>Double-Y Plot</source>
+        <translation>Графік із двома осями Y</translation>
+    </message>
+    <message>
+        <source>Plot two Y columns with color-matched left and right Y axes</source>
+        <translation>Побудувати два стовпці Y із лівою та правою осями відповідного кольору</translation>
+    </message>
+    <message>
+        <source>Polar Plot (r, theta)</source>
+        <translation>Полярний графік (r, θ)</translation>
+    </message>
+    <message>
+        <source>Plot radius vs angle in polar coordinates (degrees)</source>
+        <translation>Побудувати радіус від кута у полярних координатах (градуси)</translation>
+    </message>
+    <message>
+        <source>Ternary Plot</source>
+        <translation>Тернарна діаграма</translation>
+    </message>
+    <message>
+        <source>Plot three composition columns (A, B, C) in an equilateral ternary triangle</source>
+        <translation>Побудувати три стовпці складу (A, B, C) у рівносторонньому тернарному трикутнику</translation>
+    </message>
+    <message>
+        <source>Please select at least two Y columns for a Double-Y plot.</source>
+        <translation>Виберіть щонайменше два стовпці Y для графіка з двома осями Y.</translation>
+    </message>
+    <message>
+        <source>Polar Plot</source>
+        <translation>Полярний графік</translation>
+    </message>
+    <message>
+        <source>Please select an angle (X) and at least one radius (Y) column.</source>
+        <translation>Виберіть стовпець кута (X) і щонайменше один стовпець радіуса (Y).</translation>
+    </message>
+    <message>
+        <source>Please select at least three numeric columns (A, B, C) for a Ternary plot.</source>
+        <translation>Виберіть щонайменше три числові стовпці (A, B, C) для тернарної діаграми.</translation>
+    </message>
+    <message>
+        <source>MergedGraph</source>
+        <translation>Об&apos;єднанийГрафік</translation>
+    </message>
+    <message>
+        <source>Merge Graphs</source>
+        <translation>Об&apos;єднання графіків</translation>
+    </message>
+    <message>
+        <source>Open at least two 2D graph windows to merge into a grid.</source>
+        <translation>Відкрийте щонайменше два вікна 2D-графіків для об&apos;єднання в сітку.</translation>
+    </message>
+    <message>
+        <source>Merged %1 graph(s) into %2 (%3 x %4)</source>
+        <translation>Об&apos;єднано %1 графік(ів) у %2 (%3 × %4)</translation>
+    </message>
 </context>
 <context>
     <name>future::Table</name>
@@ -17092,6 +17156,65 @@ floating point values
     <message>
         <source>The graph has no curves to export.</source>
         <translation>У графіку немає кривих для експорту.</translation>
+    </message>
+</context>
+<context>
+    <name>MergeGraphsDialog</name>
+    <message>
+        <source>Merge Graphs into Multi-Panel Grid</source>
+        <translation>Об&apos;єднати графіки в багатопанельну сітку</translation>
+    </message>
+    <message>
+        <source>Select graphs to merge (drag or use Up/Down to set panel order):</source>
+        <translation>Виберіть графіки для об&apos;єднання (перетягуйте або використовуйте Вгору/Вниз для порядку панелей):</translation>
+    </message>
+    <message>
+        <source>%1 layer(s)</source>
+        <translation>%1 шар(ів)</translation>
+    </message>
+    <message>
+        <source>Move Up</source>
+        <translation>Вгору</translation>
+    </message>
+    <message>
+        <source>Move Down</source>
+        <translation>Вниз</translation>
+    </message>
+    <message>
+        <source>Select All</source>
+        <translation>Вибрати все</translation>
+    </message>
+    <message>
+        <source>Select None</source>
+        <translation>Зняти вибір</translation>
+    </message>
+    <message>
+        <source>Rows:</source>
+        <translation>Рядків:</translation>
+    </message>
+    <message>
+        <source>Cols:</source>
+        <translation>Стовпців:</translation>
+    </message>
+    <message>
+        <source>Grid layout:</source>
+        <translation>Сітка:</translation>
+    </message>
+    <message>
+        <source>Panel spacing:</source>
+        <translation>Відступ панелей:</translation>
+    </message>
+    <message>
+        <source>Share X axis across columns (link scales &amp; hide inner labels)</source>
+        <translation>Спільна вісь X у стовпцях (зв&apos;язати шкали й сховати внутрішні підписи)</translation>
+    </message>
+    <message>
+        <source>Share Y axis across rows (link scales &amp; hide inner labels)</source>
+        <translation>Спільна вісь Y у рядках (зв&apos;язати шкали й сховати внутрішні підписи)</translation>
+    </message>
+    <message>
+        <source>Add panel labels (a), (b), (c)...</source>
+        <translation>Додати мітки панелей (a), (b), (c)...</translation>
     </message>
 </context>
 </TS>

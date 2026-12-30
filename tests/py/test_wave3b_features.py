@@ -1,0 +1,309 @@
+"""Comprehensive tests for Wave 3B (Item 4) features:
+  1. Double-Y Plot (1-click, color-matched left/right axes, .sciprj save/reload)
+  2. Polar Plot (r, theta in degrees/radians, live update, .sciprj save/reload, export)
+  3. Ternary Plot (A, B, C barycentric projection, .sciprj save/reload, batch clone)
+  4. Merge Selected Graphs -> Grid (programmatic + dialog, shared X/Y linking, panel labels)
+  5. 2D KDE Density + Marginal Histograms & Corner (Triangle) Plot (68%/95% HPD contours)
+  6. Monkey / edge-case fuzz tests
+"""
+import math
+import os
+import sys
+
+import numpy as np
+from PyQt6 import QtCore, QtGui, QtWidgets as W
+from PyQt6.QtTest import QTest
+
+sys.path.insert(0, os.environ["SCIDAVIS_TESTS_DIR"])
+from harness import *
+
+
+def wait(ms=30):
+    QTest.qWait(ms)
+
+
+def activate(win):
+    win.show()
+    area = M.app.findChild(W.QMdiArea)
+    if area is not None:
+        for sw in area.subWindowList():
+            if sw.widget() is win or sw is win:
+                area.setActiveSubWindow(sw)
+                break
+    win.setFocus()
+    wait(40)
+
+
+def find_action(text_substr):
+    for a in M.app.findChildren(QtGui.QAction):
+        if text_substr.lower() in a.text().replace("&", "").lower():
+            return a
+    return None
+
+
+def tests():
+    @case
+    def double_y_plot():
+        t = M.newTable("DblYT", 3, 12)
+        t.setColName(1, "time")
+        t.setColName(2, "temp")
+        t.setColName(3, "press")
+        t.column(1).setUnit("K")
+        t.column(2).setUnit("Pa")
+        for i in range(12):
+            t.setCell(1, i + 1, float(i))
+            t.setCell(2, i + 1, 290.0 + i * 2.5)
+            t.setCell(3, i + 1, 101325.0 - i * 450.0)
+
+        g = M.newGraph("DblYG")
+        layer = g.activeLayer()
+        layer.plotDoubleY(t, ["DblYT_temp", "DblYT_press"])
+        wait(40)
+
+        check("Double-Y created 2 curves", layer.numCurves() == 2, layer.numCurves())
+        c0, c1 = layer.curve(0), layer.curve(1)
+        check("curve 0 on yLeft (0)", c0 is not None and c0.yAxis() == 0, c0.yAxis() if c0 else None)
+        check("curve 1 on yRight (1)", c1 is not None and c1.yAxis() == 1, c1.yAxis() if c1 else None)
+
+        # Trigger via Plot > Special Line/Symbol > Double-Y Plot menu action
+        activate(t)
+        select_columns(t, [2, 3])
+        act = find_action("Double-Y Plot")
+        check("Double-Y Plot action exists", act is not None)
+        if act is not None:
+            before = len(M.app.windows())
+            act.trigger()
+            wait(50)
+            check("Double-Y menu action created new graph", len(M.app.windows()) > before)
+
+    @case
+    def polar_plot_math_reload_export():
+        t = M.newTable("PolarT", 2, 13)
+        t.setColName(1, "angle")
+        t.setColName(2, "radius")
+        for i in range(13):
+            deg = float(i * 30)
+            r = 1.0 + math.cos(math.radians(deg))
+            t.setCell(1, i + 1, deg)
+            t.setCell(2, i + 1, r)
+
+        g = M.newGraph("PolarG")
+        l = g.activeLayer()
+        l.plotPolar(t, ["PolarT_radius"], True)
+        wait(40)
+
+        check("isPolarPlot is True", l.isPolarPlot())
+        check("polarDegrees is True", l.polarDegrees())
+        check("polar curve has 13 points", l.numCurves() == 1 and l.curve(0).dataSize() == 13)
+        c = l.curve(0)
+        # 0 deg -> r=2 -> (2, 0); 90 deg (index 3) -> r=1 -> (0, 1); 180 deg (index 6) -> r=0 -> (0, 0)
+        near("polar 0 deg x", c.x(0), 2.0, 1e-6)
+        near("polar 0 deg y", c.y(0), 0.0, 1e-6)
+        near("polar 90 deg x", c.x(3), 0.0, 1e-6)
+        near("polar 90 deg y", c.y(3), 1.0, 1e-6)
+
+        # Switch to radians mode
+        l.setPolarDegrees(False)
+        wait(30)
+        check("polarDegrees switched to False", not l.polarDegrees())
+        l.setPolarDegrees(True)
+        wait(30)
+
+        # Save & reload .sciprj
+        proj = tmpfile("wave3b_polar.sciprj")
+        M.rootFolder().save(proj)
+        check("polar project saved with <PolarPlot> and <PolarCurve>",
+              "<PolarPlot>" in open(proj, encoding="utf-8").read()
+              and "<PolarCurve>" in open(proj, encoding="utf-8").read())
+
+        # Export polar graph to PNG and HTML
+        png = tmpfile("wave3b_polar.png")
+        html = tmpfile("wave3b_polar.html")
+        g.export(png)
+        g.exportHtml(html)
+        check("polar PNG exported", os.path.exists(png) and os.path.getsize(png) > 200)
+        check("polar HTML exported", os.path.exists(html) and os.path.getsize(html) > 2000)
+
+        # Menu action check
+        activate(t)
+        select_columns(t, [2])
+        act = find_action("Polar Plot (r, theta)")
+        check("Polar Plot menu action exists", act is not None)
+
+    @case
+    def ternary_plot_math_reload_rebind():
+        t = M.newTable("TernT", 3, 4)
+        t.setColName(1, "Fe")
+        t.setColName(2, "Cr")
+        t.setColName(3, "Ni")
+        rows = [
+            (100.0, 0.0, 0.0),   # Top vertex A: (0.5, sqrt(3)/2)
+            (0.0, 50.0, 0.0),    # Bottom-left B: (0, 0)
+            (0.0, 0.0, 20.0),    # Bottom-right C: (1, 0)
+            (1.0, 1.0, 1.0),     # Center: (0.5, sqrt(3)/6)
+        ]
+        for r, (a, b, c_val) in enumerate(rows):
+            t.setCell(1, r + 1, a)
+            t.setCell(2, r + 1, b)
+            t.setCell(3, r + 1, c_val)
+
+        g = M.newGraph("TernG")
+        l = g.activeLayer()
+        l.plotTernary(t, "TernT_Fe", "TernT_Cr", "TernT_Ni")
+        wait(40)
+
+        check("isTernaryPlot is True", l.isTernaryPlot())
+        check("ternary curve has 4 points", l.numCurves() == 1 and l.curve(0).dataSize() == 4)
+        c = l.curve(0)
+        s32 = math.sqrt(3.0) / 2.0
+        near("top vertex A x", c.x(0), 0.5, 1e-6)
+        near("top vertex A y", c.y(0), s32, 1e-6)
+        near("bottom-left B x", c.x(1), 0.0, 1e-6)
+        near("bottom-left B y", c.y(1), 0.0, 1e-6)
+        near("bottom-right C x", c.x(2), 1.0, 1e-6)
+        near("bottom-right C y", c.y(2), 0.0, 1e-6)
+        near("barycenter x", c.x(3), 0.5, 1e-6)
+        near("barycenter y", c.y(3), s32 / 3.0, 1e-6)
+
+        proj = tmpfile("wave3b_ternary.sciprj")
+        M.rootFolder().save(proj)
+        txt = open(proj, encoding="utf-8").read()
+        check("ternary project saved with <TernaryPlot> and <TernaryCurve>",
+              "<TernaryPlot>" in txt and "<TernaryCurve>" in txt)
+
+        # Batch clone onto second 3-column table rebinds C column too
+        t2 = M.newTable("TernT2", 3, 2)
+        t2.setColName(1, "Fe")
+        t2.setColName(2, "Cr")
+        t2.setColName(3, "Ni")
+        t2.setCell(1, 1, 2.0); t2.setCell(2, 1, 1.0); t2.setCell(3, 1, 1.0)
+        t2.setCell(1, 2, 1.0); t2.setCell(2, 2, 2.0); t2.setCell(3, 2, 1.0)
+        cloned = M.app.cloneGraphWithTable(g, t2, True, False)
+        check("ternary cloneGraphWithTable succeeded", cloned is not None and cloned.activeLayer().isTernaryPlot())
+        if cloned is not None:
+            check("cloned ternary curve has 2 points", cloned.activeLayer().curve(0).dataSize() == 2)
+
+        act = find_action("Ternary Plot")
+        check("Ternary Plot menu action exists", act is not None)
+
+    @case
+    def merge_graphs_to_grid():
+        t = M.newTable("MergeT", 3, 10)
+        for i in range(10):
+            x = float(i + 1)
+            t.setCell(1, i + 1, x)
+            t.setCell(2, i + 1, x * 2.0)
+            t.setCell(3, i + 1, x * x)
+
+        g1 = M.plot(t, "2", 2)
+        g2 = M.plot(t, "3", 2)
+        g3 = M.plot(t, "2", 0)
+        g4 = M.plot(t, "3", 1)
+        wait(40)
+
+        merged = M.app.mergeGraphs([g1.name(), g2.name(), g3.name(), g4.name()], 2, 2, True, True, True, 8)
+        check("mergeGraphs returned MultiLayer", merged is not None)
+        if merged is not None:
+            check("merged graph has 4 layers", merged.numLayers() == 4, merged.numLayers())
+            # Each layer keeps its curve
+            counts = [merged.layer(i + 1).numCurves() for i in range(4)]
+            check("all 4 merged layers preserve their curves", counts == [1, 1, 1, 1], counts)
+
+        # Drive MergeGraphsDialog UI
+        activate(g1)
+        act = find_action("Merge Graphs into Grid")
+        check("Merge Graphs menu action exists", act is not None)
+        if act is not None:
+            before = len(M.app.windows())
+            def accept_merge():
+                dlg = W.QApplication.activeModalWidget()
+                if dlg is not None:
+                    dlg.accept()
+            QtCore.QTimer.singleShot(80, accept_merge)
+            act.trigger()
+            wait(120)
+            check("MergeGraphsDialog created merged graph", len(M.app.windows()) > before)
+
+    @case
+    def statlab_density2d_and_corner_plot():
+        import statlab_plugin as sl
+
+        rng = np.random.default_rng(42)
+        cov = np.array([[1.0, 0.72, -0.45], [0.72, 1.0, -0.35], [-0.45, -0.35, 1.0]])
+        scales = np.array([[0.5, 0.01, 0.05]])
+        samples = rng.multivariate_normal([67.4, 0.315, -1.0], cov * (scales.T @ scales), size=240)
+        t = M.newTable("CosmoChain", 3, 240)
+        t.setColName(1, "H0")
+        t.setColName(2, "Om")
+        t.setColName(3, "w0")
+        for r in range(240):
+            t.setCell(1, r + 1, float(samples[r, 0]))
+            t.setCell(2, r + 1, float(samples[r, 1]))
+            t.setCell(3, r + 1, float(samples[r, 2]))
+        wait(30)
+
+        # 1. 2D Density + Marginals
+        r2d = sl.density_marginal_plot(t, "H0", "Om", grid_n=36, show_points=True)
+        check("density_marginal_plot returned graph", r2d["graph"] is not None)
+        check("density_marginal_plot N == 240", r2d["n"] == 240, r2d["n"])
+        check("density_marginal_plot correlation positive", r2d["r"] > 0.5, r2d["r"])
+        ml2d = r2d["graph"]
+        check("density_marginal_plot has 4 layers (2x2)", ml2d.numLayers() == 4, ml2d.numLayers())
+        check("top X marginal has KDE + 3 quantile ref lines",
+              ml2d.layer(1).numCurves() >= 1 and ml2d.layer(1).referenceItemCount() == 3)
+        check("main 2D layer has scatter + 68%/95% contour curves",
+              ml2d.layer(3).numCurves() >= 3, ml2d.layer(3).numCurves())
+        check("right Y marginal has KDE + 3 quantile ref lines",
+              ml2d.layer(4).numCurves() >= 1 and ml2d.layer(4).referenceItemCount() == 3)
+
+        # 2. Corner / Triangle Plot (3x3)
+        rc = sl.corner_plot(t, ["H0", "Om", "w0"], grid_n=32, show_points=False)
+        mlc = rc["graph"]
+        check("corner_plot has 9 layers (3x3)", mlc.numLayers() == 9, mlc.numLayers())
+        check("corner_plot quantiles computed for all 3 params", set(rc["quantiles"].keys()) == {"H0", "Om", "w0"})
+        # Upper triangle empty: (0,1)=2, (0,2)=3, (1,2)=6
+        upper_empty = all(mlc.layer(idx).numCurves() == 0 for idx in (2, 3, 6))
+        check("corner_plot upper triangle panels have 0 curves", upper_empty)
+        # Diagonal panels: (0,0)=1, (1,1)=5, (2,2)=9 -> 1 KDE curve + 3 ref lines
+        diag_ok = all(mlc.layer(idx).numCurves() == 1 and mlc.layer(idx).referenceItemCount() == 3 for idx in (1, 5, 9))
+        check("corner_plot diagonals have 1D KDE + median/1sigma lines", diag_ok)
+        # Lower triangle panels: (1,0)=4, (2,0)=7, (2,1)=8 -> 68% + 95% contours
+        lower_ok = all(mlc.layer(idx).numCurves() >= 2 for idx in (4, 7, 8))
+        check("corner_plot lower triangle panels have 68%/95% contours", lower_ok)
+
+        # Verify dialog exposes both new actions
+        dlg = sl.StatLabDialog(M.app)
+        items = [dlg.multi_action.itemData(i) for i in range(dlg.multi_action.count())]
+        check("StatLabDialog offers density2d and corner", "density2d" in items and "corner" in items, items)
+        dlg.close()
+
+    @case
+    def monkey_fuzz_wave3b():
+        import statlab_plugin as sl
+
+        # Edge cases: zero-sum ternary rows, negative polar radii, collinear 2D KDE, empty merge
+        tf = M.newTable("Fuzz3B", 3, 8)
+        tf.setColName(1, "A")
+        tf.setColName(2, "B")
+        tf.setColName(3, "C")
+        for r in range(8):
+            tf.setCell(1, r + 1, 0.0 if r == 0 else float(r))
+            tf.setCell(2, r + 1, 0.0 if r == 0 else float(r * 2))
+            tf.setCell(3, r + 1, 0.0 if r == 0 else float(r * 3))
+        gp = M.newGraph("FuzzPolar")
+        gp.activeLayer().plotPolar(tf, ["Fuzz3B_B"], True)
+        check("polar handles zero/collinear rows", gp.activeLayer().isPolarPlot())
+
+        gt = M.newGraph("FuzzTern")
+        gt.activeLayer().plotTernary(tf, "Fuzz3B_A", "Fuzz3B_B", "Fuzz3B_C")
+        check("ternary skips zero-sum row cleanly", gt.activeLayer().curve(0).dataSize() == 7)
+
+        # Collinear 2D KDE falls back gracefully without LinAlgError
+        r_col = sl.density_marginal_plot(tf, "A", "B", grid_n=24, show_points=False)
+        check("density_marginal_plot survives perfectly collinear data", r_col["graph"] is not None)
+
+        # Merge with nonexistent graph names returns None cleanly
+        check("mergeGraphs nonexistent returns None", M.app.mergeGraphs(["NoSuchGraph999"]) is None)
+
+
+start(tests)

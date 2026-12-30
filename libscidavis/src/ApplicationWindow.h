@@ -781,6 +781,10 @@ public slots:
     void showBatchPlotDialog();
     MultiLayer *cloneGraphWithTable(MultiLayer *source, Table *targetTable,
                                     bool matchByName = true, bool autoScale = true);
+    void showMergeGraphsDialog();
+    MultiLayer *mergeGraphs(const QStringList &graphNames, int rows = 0, int cols = 0,
+                            bool shareX = false, bool shareY = false, bool panelLabels = true,
+                            int gap = 18);
     void pasteGraphFormatAll();
     void pasteGraphFormatAxes();
     void pasteGraphFormatFonts();
@@ -791,6 +795,9 @@ public slots:
     void plotBubble();
     void plotViolin();
     void plotWaterfall();
+    void plotDoubleY();
+    void plotPolar();
+    void plotTernary();
     void showPreferencesDialog();
     void showSmoothSavGolDialog();
     void showSmoothFFTDialog();
@@ -1281,7 +1288,7 @@ private:
     QAction *actionShowExplorer, *actionShowLog, *actionAddLayer, *actionShowLayerDialog,
             *actionAutomaticLayout, *actionReferenceLines, *actionLinkAxes,
             *actionCopyFormat, *actionPasteFormatAll, *actionPasteFormatAxes,
-            *actionBatchPlot,
+            *actionBatchPlot, *actionMergeGraphs,
             *actionPasteFormatFonts, *actionPasteFormatColors, *actionPasteFormatCurves,
             *actionApplyFormatAllGraphs;
     QMenu *pasteFormatMenu = nullptr;
@@ -1298,7 +1305,8 @@ private:
     QAction *actionShowCurvesDialog, *actionAddErrorBars, *actionAddFunctionCurve, *actionUnzoom,
             *actionNewLegend, *actionAddImage, *actionAddText;
     QAction *actionPlotL, *actionPlotP, *actionPlotLP, *actionPlotVerticalDropLines,
-            *actionPlotSpline, *actionPlotColorScatter, *actionPlotBubble, *actionPlotWaterfall;
+            *actionPlotSpline, *actionPlotColorScatter, *actionPlotBubble, *actionPlotWaterfall,
+            *actionPlotDoubleY, *actionPlotPolar, *actionPlotTernary;
     QAction *actionPlotVertSteps, *actionPlotHorSteps, *actionPlotVerticalBars;
     QAction *actionPlotHorizontalBars, *actionPlotArea, *actionPlotPie, *actionPlotVectXYAM,
             *actionPlotVectXYXY;
