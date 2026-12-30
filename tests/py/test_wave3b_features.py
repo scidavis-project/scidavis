@@ -129,6 +129,11 @@ def tests():
         c.setPen(QtGui.QPen(QtGui.QColor("#00aa00"), 2.5))
         c.setSymbolLook(9, QtGui.QColor("#ff00ff"))
         g.resize(600, 500)
+        wait(60)
+        # A window that is not on the screen takes its old size from the layers and the margins when
+        # it is read, and would scale a layer that does not sit exactly inside them: put it there.
+        area = l.parentWidget()
+        l.setGeometry(5, 5, area.width() - 10, area.height() - 10)
         l.replot()
         wait(60)
         def drawn(w):
@@ -136,7 +141,14 @@ def tests():
             p = i.constBits()
             p.setsize(i.sizeInBytes())
             return np.frombuffer(bytes(p), np.uint8).reshape(i.height(), i.width(), 4)[:, :, :3].astype(int)
-        before = drawn(g)
+        def sizes(w):
+            """For the message of the check: what the picture depends on."""
+            y = w.activeLayer()
+            r = y.geometry()
+            return "window %dx%d layer %d,%d %dx%d canvas %dx%d legend font %s" % (
+                w.width(), w.height(), r.x(), r.y(), r.width(), r.height(), y.canvas().width(), y.canvas().height(),
+                [s.split("\t")[4] for s in y.saveToString().splitlines() if s.startswith("<legend>")])
+        before, was = drawn(g), sizes(g)
         M.rootFolder().save(proj)
         M.app.appendProject(proj)
         wait(60)
@@ -146,8 +158,11 @@ def tests():
         check("another window", again is not g and again.activeLayer().isPolarPlot(), again.name())
         after = drawn(again)
         # smooth lines may differ by a shade: the limits of the axes are read from a text
-        n = -1 if after.shape != before.shape else int((np.abs(after - before) > 24).any(axis=2).sum())
-        check("polar plot of the saved project is the same picture", n == 0, "%d pixels are different" % n)
+        ys, xs = (np.abs(after - before) > 24).any(axis=2).nonzero() if after.shape == before.shape else ([], [])
+        n = -1 if after.shape != before.shape else len(xs)
+        check("polar plot of the saved project is the same picture", n == 0,
+              "%d pixels are different%s; %s; read: %s" % (
+                  n, " in x %d..%d y %d..%d" % (xs.min(), xs.max(), ys.min(), ys.max()) if n > 0 else "", was, sizes(again)))
         again.confirmClose(False)
         again.close()
 
