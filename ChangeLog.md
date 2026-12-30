@@ -1,5 +1,35 @@
 # SciDAVis changelog (main changes)
 
+=== Unreleased (since 3.6.1) ===
+- **Scientific Plots & Multi-Panel Layouts:**
+  - Plot > Special Line/Symbol: one-click Double-Y Plot (color-matched left and right axes), Polar Plot (radial/angular grid in degrees or radians, live table updates, `.sciprj` persistence), and Ternary Plot (barycentric simplex grid & curves with live updates and `.sciprj` persistence).
+  - Graph > Merge Graphs into Grid...: combine selected graph windows into an R x C multi-panel grid with ordering, Share X / Share Y linked axes (hiding inner tick labels), custom spacing, and `(a), (b), (c)...` panel labels.
+  - Graph > Batch Plot with New Data...: clone a styled multi-layer graph onto multiple tables (matching columns by name or position) into separate windows or a combined grid.
+  - Color-mapped and bubble scatter plots (`DataCurve` color/size columns with colormap and legend support), Data Labels on curves, Violin / KDE / jitter overlays on Box Plots, Waterfall plots (X/Y offset curves), Reference Lines / Shaded Bands (`ReferenceItem`), Axis Breaks (`AxisBreak`), and Linked Axes across layers.
+  - Graph Undo/Redo stack (`GraphUndo`) for curve, axis, label, and tool operations; Copy / Paste Graph Format between layers and windows.
+- **Interactive Graph Tools & UX:**
+  - Interactive Graph Masking tool (`MaskPointsTool`): drag a rectangle to mask points (Shift+drag to unmask, single click supported), live red cross overlay on masked points, Escape deactivation, toggle-off on re-click, and atomic per-table Undo.
+  - Origin-style Plot Details & canvas UX: unified Line + Symbol tabs for scatter/line curves, visual curve highlighting when selected, wheel zoom & drag pan, Esc/Delete tool shortcuts, expanded Plot Property Panel, BackingStore rendering, and refined DataPickerTool crosshair/navigation behavior.
+- **Tables & Spreadsheets:**
+  - Table Conditional Formatting (Column menu / context menu): Color Scale palettes (`BlueWhiteRed`, `GreenYellowRed`, `Viridis`, `Heat`), Greater / Less / Between / Equal rules, Z-score & IQR outlier highlighting, Empty/Invalid highlighting, cached O(1) cell coloring, and `.sciprj` XML persistence.
+  - Non-destructive Quick AutoFilter Bar (`Ctrl+Shift+L` or Table > Quick AutoFilter Bar): filter visible rows by column (`contains`, `==`, `!=`, `>`, `>=`, `<`, `<=`, `between`, `nonempty`, `empty`, `zscore`) with frozen-column synchronization and one-click "Mask Hidden" (single Undo step).
+  - Auto-Recalculate dependency graph (DAG) for table formulas, Table Find & Replace (`Ctrl+F`), Freeze Leading Columns, Pivot Table (`plugins/tabletools`), Sparklines in table column headers, `Ctrl+D` fill-down and Ctrl+wheel table zoom, and Origin-like multi-column header / Unit / Comment editing with preserved cell focus.
+- **Publication Export:**
+  - Multi-panel PGFPlots export using `\usepgfplotslibrary{groupplots}`, plus Axis Breaks (`discontinuity=parallel`), Data Labels (`nodes near coords`), Box/Violin plots, Spectrograms with colorbar, Reference Item labels, and Zoom Inset frames.
+  - Standalone offline Interactive HTML5 export (SVG + vanilla JS, zero external network dependencies): hover crosshair/tooltip, wheel zoom, drag pan, Shift+drag box zoom, clickable legend, Light/Dark theme switch, SVG/PNG download, multi-panel grids, axis breaks, box/violin, and spectrogram hover.
+- **Scientific Data Import & Excel Export (`plugins/dataimport`):**
+  - Import MATLAB (`.mat` v4/v5/v6/v7 and v7.3 HDF5), NetCDF (`.nc`/`.cdf` NetCDF-3 and NetCDF-4 with CF `units`, `_FillValue`, `scale_factor`, `add_offset`), NASA FITS 4.0 (`.fits`/`.fit`/`.fts`, including gzipped FITS: Primary/IMAGE HDUs, `BINTABLE`, and ASCII `TABLE`), and JSON / NDJSON (`.json`, `.ndjson`, `.jsonl`).
+  - File > Export Tables to Excel (.xlsx)...: pure-Python multi-sheet OOXML `.xlsx` exporter (styled headers, optional units row, native Excel dates/times, auto column widths, optional skip of masked cells, >26 columns). In Python: `scidavisImport.export_xlsx(...)`.
+- **Scientific Analysis Plugins:**
+  - `plugins/modeling`: 2D Surface Fitting (2D Gaussian, Rotated Elliptical Gaussian, 2D Lorentzian, Plane, Quadratic, and safe-AST custom `z = f(x, y)` on Matrices or XYZ Tables) and Coupled ODE System Solver (`RK45`, `DOP853`, `Radau`, `BDF` with physics/kinetics/epidemic presets) + experimental ODE Parameter Fitting with Jacobian uncertainties.
+  - `plugins/statlab`: Hypothesis Tests (1-sample/2-sample/paired t-test, one-way ANOVA, normality tests), Correlation Matrix, PCA, Pair Plot, 2D KDE Density + Marginals with 68%/95% HPD contours, and Corner / Triangle posterior plots.
+  - `plugins/spectral`: STFT Spectrogram, Continuous Wavelet Transform (CWT), Welch PSD, Savitzky-Golay / Hilbert envelope, and spectral peak analysis.
+  - `plugins/fitlab` & `plugins/datatools`: MCMC posterior sampling & Corner plot, Curve Math (arithmetic/differentiation/resampling between curves).
+- **Security & Reliability Hardening:**
+  - Update checker: strict release tag validation, exact portable archive matching, GitHub HTTPS host verification, and SHA-256 checksum verification before applying updates.
+  - Plugin installer: zip entry count/size caps, symlink and `..` path-traversal rejection, atomic backup/restore on plugin update, and explicit trust confirmation dialog naming plugin and author; plugin paths appended rather than prepended to `sys.path`.
+  - Crash handler & scripting: System32-only `dbghelp.dll` loading, clamped wide-char buffers, per-user crash fallback directory, `QPointer`-guarded `MuParserScript` column cache, sanitized `PythonScript` `__doit__` kwargs, RPN bounds/stack checks in native `scidavis_symreg`, private `QTemporaryDir` and control-char sanitization in `GnuplotExport`, and `GSL_EINVAL` / `dof <= 0` safeguards in `Fit`.
+
 === Release 3.6.1 - 2026-12-28 ===
 - Errors can be drawn as a filled band instead of bars: "Draw as a filled band" when they are added, or "Filled band" and "Opacity" on the Error Bars page of Plot Details. The band lies under its curve and is exported to gnuplot and pgfplots too. Older versions open such projects and show bars. In Python: `layer.addErrorBars("T_y", t, "err", band=True, opacity=25)`.
 - Zoom Inset, in the toolbar of graphs and the Tools menu: draw a frame around a part of the graph, and a small layer with the same curves shows it enlarged, in the emptiest corner. The frame on the graph follows the axes of the inset; the inset keeps its axes when the data change and its place when layers are arranged. In Python: `graph.addInset(layer, x1, x2, y1, y2)`.
