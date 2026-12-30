@@ -244,6 +244,12 @@ class Column: AbstractAspect
 		void setUnit(const QString &unit);
 		bool autoRecalculate() const;
 		void setAutoRecalculate(bool on);
+		int conditionalFormatRule() const;
+		void setConditionalFormat(int rule, double v1 = 0.0, double v2 = 0.0,
+		                          const QColor &color = QColor("#ffd6d6"),
+		                          const QString &palette = QString("BlueWhiteRed")) /KeywordArgs="Optional"/;
+		void clearConditionalFormat();
+		QColor conditionalBackgroundColor(int row) const;
 		void setPlotDesignation(QString pd);
 %MethodCode
 		int mode_code = SciDAVis::enumStringToValue(*a0, "PlotDesignation");
@@ -676,6 +682,14 @@ public:
 %End
 	int replaceInTable(const QString& pattern, const QString& replacement, bool caseSensitive = false,
 	                   bool regex = false, bool numeric = false, bool selectionOnly = false) /KeywordArgs="Optional"/;
+	void showFilterBar();
+	void hideFilterBar();
+	bool isFilterBarVisible() const;
+	int applyQuickFilter(const QString& colName, const QString& op, const QString& value = QString());
+	void clearQuickFilter();
+	int visibleRowCount() const;
+	bool isRowFiltered(int row) const;
+	int maskFilteredRows();
 
 private:
   Table(const Table&);

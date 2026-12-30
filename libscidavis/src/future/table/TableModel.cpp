@@ -33,6 +33,7 @@
 #include "table/TableModel.h"
 #include <QString>
 #include <QBrush>
+#include <QBrush>
 #include <QGuiApplication>
 #include <QPalette>
 #include <QIcon>
@@ -117,9 +118,19 @@ QVariant TableModel::data(const QModelIndex &index, int role) const
 
         return QVariant(col_ptr->asStringColumn()->textAt(row) + postfix);
     }
+    case Qt::BackgroundRole: {
+        if (col_ptr->hasConditionalFormat()) {
+            const QColor bg = col_ptr->conditionalBackgroundColor(row);
+            if (bg.isValid())
+                return QBrush(bg);
+        }
+        return QVariant();
+    }
     case Qt::ForegroundRole: {
         if (col_ptr->isMasked(row))
             return QGuiApplication::palette().color(QPalette::Disabled, QPalette::Text);
+        if (col_ptr->hasConditionalFormat() && col_ptr->conditionalBackgroundColor(row).isValid())
+            return QColor(17, 24, 39);
         return QVariant(); // use the table palette (the text colour follows the theme)
     }
     case MaskingRole:

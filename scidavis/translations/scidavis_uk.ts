@@ -16792,6 +16792,102 @@ floating point values
         <source>Unfreeze Columns</source>
         <translation>Відкріпити стовпці</translation>
     </message>
+    <message>
+        <source>Conditional Formatting...</source>
+        <translation>Умовне форматування...</translation>
+    </message>
+    <message>
+        <source>Highlight cells by color scale, numeric condition, or outlier rule</source>
+        <translation>Підсвічування комірок за колірною шкалою, числовою умовою або правилом викидів</translation>
+    </message>
+    <message>
+        <source>Quick AutoFilter Bar</source>
+        <translation>Панель швидкого фільтра</translation>
+    </message>
+    <message>
+        <source>Show or hide the non-destructive inline row filter bar (Ctrl+Shift+L)</source>
+        <translation>Показати або сховати вбудовану панель фільтрації рядків (Ctrl+Shift+L)</translation>
+    </message>
+    <message>
+        <source>Conditional Formatting</source>
+        <translation>Умовне форматування</translation>
+    </message>
+    <message>
+        <source>None (Clear Formatting)</source>
+        <translation>Немає (очистити форматування)</translation>
+    </message>
+    <message>
+        <source>Color Scale (Heatmap)</source>
+        <translation>Колірна шкала (теплова карта)</translation>
+    </message>
+    <message>
+        <source>Greater Than (&gt;)</source>
+        <translation>Більше (&gt;)</translation>
+    </message>
+    <message>
+        <source>Less Than (&lt;)</source>
+        <translation>Менше (&lt;)</translation>
+    </message>
+    <message>
+        <source>Between (Value 1 .. Value 2)</source>
+        <translation>Між (Значення 1 .. Значення 2)</translation>
+    </message>
+    <message>
+        <source>Equal To (=)</source>
+        <translation>Дорівнює (=)</translation>
+    </message>
+    <message>
+        <source>Outliers (|Z-score| &gt; k)</source>
+        <translation>Викиди (|Z-оцінка| &gt; k)</translation>
+    </message>
+    <message>
+        <source>Outliers (IQR * k)</source>
+        <translation>Викиди (IQR × k)</translation>
+    </message>
+    <message>
+        <source>Empty / Invalid / NaN</source>
+        <translation>Порожні / Недійсні / NaN</translation>
+    </message>
+    <message>
+        <source>Blue - White - Red</source>
+        <translation>Синій — Білий — Червоний</translation>
+    </message>
+    <message>
+        <source>Green - Yellow - Red</source>
+        <translation>Зелений — Жовтий — Червоний</translation>
+    </message>
+    <message>
+        <source>Heat</source>
+        <translation>Теплова</translation>
+    </message>
+    <message>
+        <source>Select Highlight Color</source>
+        <translation>Виберіть колір підсвічування</translation>
+    </message>
+    <message>
+        <source>Rule:</source>
+        <translation>Правило:</translation>
+    </message>
+    <message>
+        <source>Color scale palette:</source>
+        <translation>Палітра колірної шкали:</translation>
+    </message>
+    <message>
+        <source>Value 1 / Threshold (k):</source>
+        <translation>Значення 1 / Поріг (k):</translation>
+    </message>
+    <message>
+        <source>Value 2 (Between upper):</source>
+        <translation>Значення 2 (верхня межа):</translation>
+    </message>
+    <message>
+        <source>Highlight color:</source>
+        <translation>Колір підсвічування:</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Очистити</translation>
+    </message>
 </context>
 <context>
     <name>PlotDialog</name>
@@ -17215,6 +17311,89 @@ floating point values
     <message>
         <source>Add panel labels (a), (b), (c)...</source>
         <translation>Додати мітки панелей (a), (b), (c)...</translation>
+    </message>
+</context>
+<context>
+    <name>TableView</name>
+    <message>
+        <source>Filter:</source>
+        <translation>Фільтр:</translation>
+    </message>
+    <message>
+        <source>Contains</source>
+        <translation>Містить</translation>
+    </message>
+    <message>
+        <source>Equals (=)</source>
+        <translation>Дорівнює (=)</translation>
+    </message>
+    <message>
+        <source>Not equal (!=)</source>
+        <translation>Не дорівнює (!=)</translation>
+    </message>
+    <message>
+        <source>Greater (&gt;)</source>
+        <translation>Більше (&gt;)</translation>
+    </message>
+    <message>
+        <source>Greater or equal (&gt;=)</source>
+        <translation>Більше або дорівнює (&gt;=)</translation>
+    </message>
+    <message>
+        <source>Less (&lt;)</source>
+        <translation>Менше (&lt;)</translation>
+    </message>
+    <message>
+        <source>Less or equal (&lt;=)</source>
+        <translation>Менше або дорівнює (&lt;=)</translation>
+    </message>
+    <message>
+        <source>Between (lo..hi)</source>
+        <translation>Між (від..до)</translation>
+    </message>
+    <message>
+        <source>Non-empty</source>
+        <translation>Непорожні</translation>
+    </message>
+    <message>
+        <source>Empty / NaN</source>
+        <translation>Порожні / NaN</translation>
+    </message>
+    <message>
+        <source>Outliers (|z| &gt; k)</source>
+        <translation>Викиди (|z| &gt; k)</translation>
+    </message>
+    <message>
+        <source>Value, lo..hi, or z-threshold...</source>
+        <translation>Значення, від..до або поріг z...</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Застосувати</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Очистити</translation>
+    </message>
+    <message>
+        <source>Mask Hidden</source>
+        <translation>Замаскувати сховані</translation>
+    </message>
+    <message>
+        <source>Mask currently hidden rows so plots and fits exclude them</source>
+        <translation>Замаскувати сховані рядки, щоб виключити їх із графіків та апроксимацій</translation>
+    </message>
+    <message>
+        <source>Masked %1 hidden row(s)</source>
+        <translation>Замасковано %1 схованих рядків</translation>
+    </message>
+    <message>
+        <source>Showing %1 / %2</source>
+        <translation>Показано %1 / %2</translation>
+    </message>
+    <message>
+        <source>%1: mask filtered-out rows</source>
+        <translation>%1: замаскувати відфільтровані рядки</translation>
     </message>
 </context>
 </TS>

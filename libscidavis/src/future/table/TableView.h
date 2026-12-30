@@ -83,6 +83,7 @@ signals:
     void fillDownRequested();
     void findRequested(bool replace);
     void findNextRequested(bool forward);
+    void filterRequested();
     void fontZoomChanged();
 
 protected slots:
@@ -134,6 +135,15 @@ public:
     //! Replace all matching cells in one undoable step; returns number of replacements
     int replaceInTable(const QString &pattern, const QString &replacement, bool caseSensitive = false,
                        bool regex = false, bool numeric = false, bool selectionOnly = false);
+    //! Inline non-destructive Quick AutoFilter bar (hides rows without deleting data)
+    void showFilterBar();
+    void hideFilterBar();
+    bool isFilterBarVisible() const;
+    int applyQuickFilter(const QString &colName, const QString &op, const QString &value);
+    void clearQuickFilter();
+    int visibleRowCount() const;
+    bool isRowFiltered(int row) const;
+    int maskFilteredRows();
     //! Apply what is typed in the header or on the description page, before the project is saved
     void applyTypedDescription();
 
@@ -335,12 +345,20 @@ protected:
     QCheckBox *d_find_numeric = nullptr;
     QCheckBox *d_find_sel_only = nullptr;
     QLabel *d_find_status = nullptr;
+    //! Inline Quick AutoFilter bar widget
+    QWidget *d_filter_bar = nullptr;
+    QComboBox *d_filter_col = nullptr;
+    QComboBox *d_filter_op = nullptr;
+    QLineEdit *d_filter_val = nullptr;
+    QLabel *d_filter_status = nullptr;
     //! Frozen leading columns overlay view
     QTableView *d_frozen_view = nullptr;
     TableDoubleHeaderView *d_frozen_header = nullptr;
     int d_frozen_columns = 0;
 
     void initFindBar(QWidget *parent);
+    void initFilterBar(QWidget *parent);
+    void refreshFilterColumns();
     void initFrozenView();
     void syncFrozenColumns();
     void updateFrozenTableGeometry();

@@ -47,6 +47,10 @@
 #include <QStringList>
 #include "ApplicationWindow.h"
 #include <QtDebug>
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <vector>
 
 #include <stdexcept>
 using namespace std;
@@ -1021,4 +1025,145 @@ QString Column::Private::name() const
 QString Column::Private::comment() const
 {
     return d_owner->comment();
+}
+
+void Column::Private::setConditionalFormat(int rule, double v1, double v2, const QColor &color,
+                                           const QString &palette)
+{
+    d_cf_rule = qBound(0, rule, int(Column::CFInvalidOrEmpty));
+    d_cf_v1 = v1;
+    d_cf_v2 = v2;
+    d_cf_color = color.isValid() ? color : QColor("#ffd6d6");
+    d_cf_palette = palette.isEmpty() ? QStringLiteral("BlueWhiteRed") : palette;
+    d_cf_stats_valid = false;
+}
+
+void Column::Private::ensureConditionalStats() const
+{
+    if (d_cf_stats_valid)
+        return;
+    d_cf_stats_valid = true;
+    d_cf_min = 0.0;
+    d_cf_max = 1.0;
+    d_cf_mean = 0.0;
+    d_cf_sd = 0.0;
+    d_cf_q1 = 0.0;
+    d_cf_q3 = 0.0;
+    if (d_data_type != SciDAVis::TypeDouble)
+        return;
+
+    const int n = rowCount();
+    std::vector<double> vals;
+    vals.reserve(n);
+    double sum = 0.0;
+    for (int r = 0; r < n; ++r) {
+        if (isInvalid(r))
+            continue;
+        const double v = valueAt(r);
+        if (std::isfinite(v)) {
+            vals.push_back(v);
+            sum += v;
+        }
+    }
+    if (vals.empty())
+        return;
+    std::sort(vals.begin(), vals.end());
+    d_cf_min = vals.front();
+    d_cf_max = vals.back();
+    d_cf_mean = sum / double(vals.size());
+    if (vals.size() > 1) {
+        double sq = 0.0;
+        for (double v : vals) {
+            const double d = v - d_cf_mean;
+            sq += d * d;
+        }
+        d_cf_sd = std::sqrt(sq / double(vals.size() - 1));
+    }
+    auto quant = [&](double p) {
+        const double idx = p * double(vals.size() - 1);
+        const size_t lo = static_cast<size_t>(std::floor(idx));
+        const size_t hi = qMin(vals.size() - 1, lo + 1);
+        const double frac = idx - double(lo);
+        return vals[lo] * (1.0 - frac) + vals[hi] * frac;
+    };
+    d_cf_q1 = quant(0.25);
+    d_cf_q3 = quant(0.75);
+}
+
+static QColor lerpColor3(const QColor &a, const QColor &b, const QColor &c, double t)
+{
+    t = qBound(0.0, t, 1.0);
+    auto mix = [](const QColor &c1, const QColor &c2, double f) {
+        return QColor(qRound(c1.red() + f * (c2.red() - c1.red())),
+                      qRound(c1.green() + f * (c2.green() - c1.green())),
+                      qRound(c1.blue() + f * (c2.blue() - c1.blue())));
+    };
+    return (t <= 0.5) ? mix(a, b, t * 2.0) : mix(b, c, (t - 0.5) * 2.0);
+}
+
+QColor Column::Private::conditionalBackgroundColor(int row) const
+{
+    if (d_cf_rule == Column::CFNone)
+        return QColor();
+
+    const bool inv = (row < 0 || row >= rowCount() || isInvalid(row));
+    if (d_cf_rule == Column::CFInvalidOrEmpty) {
+        if (inv)
+            return d_cf_color;
+        if (d_data_type == SciDAVis::TypeQString && textAt(row).trimmed().isEmpty())
+            return d_cf_color;
+        if (d_data_type == SciDAVis::TypeDouble && !std::isfinite(valueAt(row)))
+            return d_cf_color;
+        return QColor();
+    }
+
+    if (inv || d_data_type != SciDAVis::TypeDouble)
+        return QColor();
+    const double v = valueAt(row);
+    if (!std::isfinite(v))
+        return QColor();
+
+    switch (d_cf_rule) {
+    case Column::CFColorScale: {
+        ensureConditionalStats();
+        const double span = d_cf_max - d_cf_min;
+        const double t = (span > 0.0) ? ((v - d_cf_min) / span) : 0.5;
+        if (d_cf_palette == QLatin1String("GreenYellowRed"))
+            return lerpColor3(QColor("#b8e6b8"), QColor("#fff6b3"), QColor("#f7b2b2"), t);
+        if (d_cf_palette == QLatin1String("Viridis"))
+            return lerpColor3(QColor("#c5b4e3"), QColor("#8dd3c7"), QColor("#fff2a6"), t);
+        if (d_cf_palette == QLatin1String("Heat"))
+            return lerpColor3(QColor("#fff7dc"), QColor("#fdbe85"), QColor("#f07058"), t);
+        return lerpColor3(QColor("#a6cee3"), QColor("#f8fafc"), QColor("#fb9a99"), t);
+    }
+    case Column::CFGreaterThan:
+        return (v > d_cf_v1) ? d_cf_color : QColor();
+    case Column::CFLessThan:
+        return (v < d_cf_v1) ? d_cf_color : QColor();
+    case Column::CFBetween: {
+        const double lo = qMin(d_cf_v1, d_cf_v2);
+        const double hi = qMax(d_cf_v1, d_cf_v2);
+        return (v >= lo && v <= hi) ? d_cf_color : QColor();
+    }
+    case Column::CFEqualTo:
+        return (std::fabs(v - d_cf_v1) <= 1e-9 * qMax(1.0, std::fabs(d_cf_v1))) ? d_cf_color
+                                                                                : QColor();
+    case Column::CFOutliersZScore: {
+        ensureConditionalStats();
+        const double k = (d_cf_v1 > 0.0) ? d_cf_v1 : 2.5;
+        if (d_cf_sd > 0.0 && std::fabs(v - d_cf_mean) / d_cf_sd > k)
+            return d_cf_color;
+        return QColor();
+    }
+    case Column::CFOutliersIQR: {
+        ensureConditionalStats();
+        const double k = (d_cf_v1 > 0.0) ? d_cf_v1 : 1.5;
+        const double iqr = d_cf_q3 - d_cf_q1;
+        if (v < d_cf_q1 - k * iqr || v > d_cf_q3 + k * iqr)
+            return d_cf_color;
+        return QColor();
+    }
+    default:
+        return QColor();
+    }
 }

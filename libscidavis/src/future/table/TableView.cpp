@@ -167,6 +167,8 @@ void TableView::init()
     tableContainerLayout->setContentsMargins(0, 0, 0, 0);
     initFindBar(tableContainer);
     tableContainerLayout->addWidget(d_find_bar);
+    initFilterBar(tableContainer);
+    tableContainerLayout->addWidget(d_filter_bar);
 
     d_view_widget = new TableViewWidget(tableContainer);
     auto &settings = ApplicationWindow::getSettings();
@@ -179,6 +181,7 @@ void TableView::init()
     connect(d_view_widget, SIGNAL(advanceCell()), this, SLOT(advanceCell()));
     connect(d_view_widget, SIGNAL(fillDownRequested()), this, SLOT(fillSelectionDown()));
     connect(d_view_widget, &TableViewWidget::findRequested, this, &TableView::showFindBar);
+    connect(d_view_widget, &TableViewWidget::filterRequested, this, &TableView::showFilterBar);
     connect(d_view_widget, &TableViewWidget::findNextRequested, this, [this](bool forward) {
         if (d_find_edit && !d_find_edit->text().isEmpty()) {
             int count = 0, idx = 0;
@@ -2159,6 +2162,9 @@ void TableView::syncFrozenColumns()
         if (c < d_frozen_columns)
             d_frozen_view->setColumnWidth(c, d_view_widget->columnWidth(c));
     }
+    const int rows = d_table->rowCount();
+    for (int r = 0; r < rows; ++r)
+        d_frozen_view->setRowHidden(r, d_view_widget->isRowHidden(r));
     d_frozen_view->setFont(d_view_widget->font());
     d_frozen_view->verticalHeader()->setDefaultSectionSize(
             d_view_widget->verticalHeader()->defaultSectionSize());
@@ -2184,6 +2190,295 @@ void TableView::updateFrozenTableGeometry()
     const int h = d_view_widget->viewport()->height() + d_horizontal_header->height();
     d_frozen_view->setGeometry(x, y, qMin(width + 2, maxW), h);
     d_frozen_view->verticalScrollBar()->setValue(d_view_widget->verticalScrollBar()->value());
+}
+
+void TableView::initFilterBar(QWidget *parent)
+{
+    d_filter_bar = new QWidget(parent);
+    d_filter_bar->setObjectName(QStringLiteral("tableFilterBar"));
+    auto *row = new QHBoxLayout(d_filter_bar);
+    row->setContentsMargins(6, 4, 6, 4);
+    row->setSpacing(6);
+
+    row->addWidget(new QLabel(tr("Filter:"), d_filter_bar));
+
+    d_filter_col = new QComboBox(d_filter_bar);
+    d_filter_col->setMinimumWidth(110);
+    row->addWidget(d_filter_col);
+
+    d_filter_op = new QComboBox(d_filter_bar);
+    d_filter_op->addItem(tr("Contains"), QStringLiteral("contains"));
+    d_filter_op->addItem(tr("Equals (=)"), QStringLiteral("=="));
+    d_filter_op->addItem(tr("Not equal (!=)"), QStringLiteral("!="));
+    d_filter_op->addItem(tr("Greater (>)"), QStringLiteral(">"));
+    d_filter_op->addItem(tr("Greater or equal (>=)"), QStringLiteral(">="));
+    d_filter_op->addItem(tr("Less (<)"), QStringLiteral("<"));
+    d_filter_op->addItem(tr("Less or equal (<=)"), QStringLiteral("<="));
+    d_filter_op->addItem(tr("Between (lo..hi)"), QStringLiteral("between"));
+    d_filter_op->addItem(tr("Non-empty"), QStringLiteral("nonempty"));
+    d_filter_op->addItem(tr("Empty / NaN"), QStringLiteral("empty"));
+    d_filter_op->addItem(tr("Outliers (|z| > k)"), QStringLiteral("zscore"));
+    row->addWidget(d_filter_op);
+
+    d_filter_val = new QLineEdit(d_filter_bar);
+    d_filter_val->setPlaceholderText(tr("Value, lo..hi, or z-threshold..."));
+    d_filter_val->setClearButtonEnabled(true);
+    row->addWidget(d_filter_val, 1);
+
+    auto *btnApply = new QPushButton(tr("Apply"), d_filter_bar);
+    auto *btnClear = new QPushButton(tr("Clear"), d_filter_bar);
+    auto *btnMask = new QPushButton(tr("Mask Hidden"), d_filter_bar);
+    btnMask->setToolTip(tr("Mask currently hidden rows so plots and fits exclude them"));
+    auto *btnClose = new QToolButton(d_filter_bar);
+    btnClose->setText(QStringLiteral("×"));
+    btnClose->setAutoRaise(true);
+
+    d_filter_status = new QLabel(d_filter_bar);
+    row->addWidget(btnApply);
+    row->addWidget(btnClear);
+    row->addWidget(btnMask);
+    row->addWidget(d_filter_status);
+    row->addWidget(btnClose);
+
+    auto runApply = [this]() {
+        if (!d_filter_col || !d_filter_op || !d_filter_val)
+            return;
+        applyQuickFilter(d_filter_col->currentText(), d_filter_op->currentData().toString(),
+                         d_filter_val->text());
+    };
+    connect(btnApply, &QPushButton::clicked, this, runApply);
+    connect(d_filter_val, &QLineEdit::returnPressed, this, runApply);
+    connect(btnClear, &QPushButton::clicked, this, &TableView::clearQuickFilter);
+    connect(btnMask, &QPushButton::clicked, this, [this]() {
+        const int n = maskFilteredRows();
+        if (d_filter_status)
+            d_filter_status->setText(tr("Masked %1 hidden row(s)").arg(n));
+    });
+    connect(btnClose, &QToolButton::clicked, this, &TableView::hideFilterBar);
+    connect(d_filter_op, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() {
+        const QString op = d_filter_op->currentData().toString();
+        d_filter_val->setEnabled(op != QLatin1String("nonempty") && op != QLatin1String("empty"));
+    });
+
+    d_filter_bar->hide();
+}
+
+void TableView::refreshFilterColumns()
+{
+    if (!d_filter_col || !d_table)
+        return;
+    const QString prev = d_filter_col->currentText();
+    d_filter_col->clear();
+    for (int c = 0; c < d_table->columnCount(); ++c) {
+        if (Column *col = d_table->column(c))
+            d_filter_col->addItem(col->name());
+    }
+    const int idx = d_filter_col->findText(prev);
+    if (idx >= 0) {
+        d_filter_col->setCurrentIndex(idx);
+    } else {
+        const int selCol = firstSelectedColumn(false);
+        if (selCol >= 0 && selCol < d_filter_col->count())
+            d_filter_col->setCurrentIndex(selCol);
+    }
+}
+
+void TableView::showFilterBar()
+{
+    if (!d_filter_bar)
+        return;
+    refreshFilterColumns();
+    d_filter_bar->show();
+    if (d_filter_val && d_filter_val->isEnabled()) {
+        d_filter_val->setFocus();
+        d_filter_val->selectAll();
+    }
+    if (d_filter_status && d_table)
+        d_filter_status->setText(
+                tr("Showing %1 / %2").arg(visibleRowCount()).arg(d_table->rowCount()));
+}
+
+void TableView::hideFilterBar()
+{
+    if (d_filter_bar)
+        d_filter_bar->hide();
+    if (d_view_widget)
+        d_view_widget->setFocus();
+}
+
+bool TableView::isFilterBarVisible() const
+{
+    return d_filter_bar && d_filter_bar->isVisible();
+}
+
+int TableView::applyQuickFilter(const QString &colName, const QString &op, const QString &value)
+{
+    if (!d_table || !d_view_widget)
+        return 0;
+    Column *col = d_table->column(colName);
+    if (!col) {
+        for (int c = 0; c < d_table->columnCount(); ++c) {
+            if (Column *cand = d_table->column(c); cand && cand->name() == colName) {
+                col = cand;
+                break;
+            }
+        }
+    }
+    if (!col)
+        return visibleRowCount();
+
+    const int nRows = d_table->rowCount();
+    const QString opLow = op.trimmed().toLower();
+    const QString valTrim = value.trimmed();
+
+    bool okNum = false;
+    const double numTarget = valTrim.toDouble(&okNum);
+    double loVal = 0.0, hiVal = 0.0;
+    bool okRange = false;
+    if (opLow == QLatin1String("between")) {
+        const QStringList parts = valTrim.split(QStringLiteral(".."));
+        if (parts.size() == 2) {
+            bool ok1 = false, ok2 = false;
+            loVal = parts[0].trimmed().toDouble(&ok1);
+            hiVal = parts[1].trimmed().toDouble(&ok2);
+            okRange = ok1 && ok2;
+            if (okRange && loVal > hiVal)
+                std::swap(loVal, hiVal);
+        }
+    }
+
+    double mean = 0.0, sd = 0.0;
+    if (opLow == QLatin1String("zscore") && col->dataType() == SciDAVis::TypeDouble) {
+        double sum = 0.0;
+        int cnt = 0;
+        for (int r = 0; r < nRows; ++r) {
+            if (!col->isInvalid(r) && std::isfinite(col->valueAt(r))) {
+                sum += col->valueAt(r);
+                ++cnt;
+            }
+        }
+        if (cnt > 1) {
+            mean = sum / double(cnt);
+            double sq = 0.0;
+            for (int r = 0; r < nRows; ++r) {
+                if (!col->isInvalid(r) && std::isfinite(col->valueAt(r))) {
+                    const double d = col->valueAt(r) - mean;
+                    sq += d * d;
+                }
+            }
+            sd = std::sqrt(sq / double(cnt - 1));
+        }
+    }
+
+    int shown = 0;
+    for (int r = 0; r < nRows; ++r) {
+        const bool inv = (r >= col->rowCount() || col->isInvalid(r));
+        const QString txt = inv ? QString() : col->asStringColumn()->textAt(r);
+        const bool isNum = !inv && col->dataType() == SciDAVis::TypeDouble
+                && std::isfinite(col->valueAt(r));
+        const double num = isNum ? col->valueAt(r) : 0.0;
+
+        bool keep = true;
+        if (opLow == QLatin1String("nonempty")) {
+            keep = !inv && !txt.trimmed().isEmpty();
+        } else if (opLow == QLatin1String("empty")) {
+            keep = inv || txt.trimmed().isEmpty();
+        } else if (opLow == QLatin1String("contains")) {
+            keep = valTrim.isEmpty() || txt.contains(valTrim, Qt::CaseInsensitive);
+        } else if (opLow == QLatin1String("==") || opLow == QLatin1String("=")) {
+            if (isNum && okNum)
+                keep = std::fabs(num - numTarget) <= 1e-9 * qMax(1.0, std::fabs(numTarget));
+            else
+                keep = (txt.compare(valTrim, Qt::CaseInsensitive) == 0);
+        } else if (opLow == QLatin1String("!=")) {
+            if (isNum && okNum)
+                keep = std::fabs(num - numTarget) > 1e-9 * qMax(1.0, std::fabs(numTarget));
+            else
+                keep = (txt.compare(valTrim, Qt::CaseInsensitive) != 0);
+        } else if (opLow == QLatin1String(">")) {
+            keep = isNum && okNum && (num > numTarget);
+        } else if (opLow == QLatin1String(">=")) {
+            keep = isNum && okNum && (num >= numTarget);
+        } else if (opLow == QLatin1String("<")) {
+            keep = isNum && okNum && (num < numTarget);
+        } else if (opLow == QLatin1String("<=")) {
+            keep = isNum && okNum && (num <= numTarget);
+        } else if (opLow == QLatin1String("between")) {
+            keep = isNum && okRange && (num >= loVal && num <= hiVal);
+        } else if (opLow == QLatin1String("zscore")) {
+            const double k = (okNum && numTarget > 0.0) ? numTarget : 2.5;
+            keep = isNum && sd > 0.0 && (std::fabs(num - mean) / sd > k);
+        }
+
+        d_view_widget->setRowHidden(r, !keep);
+        if (d_frozen_view)
+            d_frozen_view->setRowHidden(r, !keep);
+        if (keep)
+            ++shown;
+    }
+
+    if (d_filter_status)
+        d_filter_status->setText(tr("Showing %1 / %2").arg(shown).arg(nRows));
+    return shown;
+}
+
+void TableView::clearQuickFilter()
+{
+    if (!d_table || !d_view_widget)
+        return;
+    const int nRows = d_table->rowCount();
+    for (int r = 0; r < nRows; ++r) {
+        d_view_widget->setRowHidden(r, false);
+        if (d_frozen_view)
+            d_frozen_view->setRowHidden(r, false);
+    }
+    if (d_filter_val)
+        d_filter_val->clear();
+    if (d_filter_status)
+        d_filter_status->setText(tr("Showing %1 / %2").arg(nRows).arg(nRows));
+}
+
+int TableView::visibleRowCount() const
+{
+    if (!d_table || !d_view_widget)
+        return 0;
+    int shown = 0;
+    const int nRows = d_table->rowCount();
+    for (int r = 0; r < nRows; ++r)
+        if (!d_view_widget->isRowHidden(r))
+            ++shown;
+    return shown;
+}
+
+bool TableView::isRowFiltered(int row) const
+{
+    if (!d_table || !d_view_widget || row < 0 || row >= d_table->rowCount())
+        return false;
+    return d_view_widget->isRowHidden(row);
+}
+
+int TableView::maskFilteredRows()
+{
+    if (!d_table || !d_view_widget)
+        return 0;
+    QVector<int> hiddenRows;
+    const int nRows = d_table->rowCount();
+    for (int r = 0; r < nRows; ++r)
+        if (d_view_widget->isRowHidden(r))
+            hiddenRows << r;
+    if (hiddenRows.isEmpty())
+        return 0;
+
+    d_table->beginMacro(tr("%1: mask filtered-out rows").arg(d_table->name()));
+    for (int c = 0; c < d_table->columnCount(); ++c) {
+        Column *col = d_table->column(c);
+        if (!col)
+            continue;
+        for (int r : hiddenRows)
+            col->setMasked(r, true);
+    }
+    d_table->endMacro();
+    return hiddenRows.size();
 }
 
 /* ================== TableViewWidget ================ */
@@ -2213,6 +2508,8 @@ bool TableViewWidget::event(QEvent *event)
         auto *ke = static_cast<QKeyEvent *>(event);
         if ((ke->modifiers() == Qt::ControlModifier
              && (ke->key() == Qt::Key_F || ke->key() == Qt::Key_H))
+            || (ke->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier)
+                && ke->key() == Qt::Key_L)
             || ke->key() == Qt::Key_F3) {
             event->accept();
             return true;
@@ -2237,6 +2534,12 @@ void TableViewWidget::keyPressEvent(QKeyEvent *event)
     }
     if (event->key() == Qt::Key_H && event->modifiers() == Qt::ControlModifier) {
         emit findRequested(true);
+        event->accept();
+        return;
+    }
+    if (event->key() == Qt::Key_L
+        && event->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier)) {
+        emit filterRequested();
         event->accept();
         return;
     }

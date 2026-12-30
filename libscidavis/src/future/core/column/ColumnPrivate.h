@@ -148,6 +148,16 @@ public:
     bool autoRecalculate() const { return d_auto_recalc; }
     //! Enable or disable automatic formula recalculation
     void setAutoRecalculate(bool on);
+
+    int conditionalFormatRule() const { return d_cf_rule; }
+    double conditionalFormatValue1() const { return d_cf_v1; }
+    double conditionalFormatValue2() const { return d_cf_v2; }
+    QColor conditionalFormatColor() const { return d_cf_color; }
+    QString conditionalFormatPalette() const { return d_cf_palette; }
+    void setConditionalFormat(int rule, double v1, double v2, const QColor &color,
+                              const QString &palette);
+    void invalidateConditionalStats() const { d_cf_stats_valid = false; }
+    QColor conditionalBackgroundColor(int row) const;
     //! Clear the whole column
     void clear();
     //! Return the data pointer
@@ -348,6 +358,20 @@ private:
     QString d_unit;
     //! Whether formulas on this column recalculate automatically when upstream columns change
     bool d_auto_recalc = false;
+    //! Conditional formatting settings & lazily cached stats
+    int d_cf_rule = 0;
+    double d_cf_v1 = 0.0;
+    double d_cf_v2 = 0.0;
+    QColor d_cf_color = QColor("#ffd6d6");
+    QString d_cf_palette = QStringLiteral("BlueWhiteRed");
+    mutable bool d_cf_stats_valid = false;
+    mutable double d_cf_min = 0.0;
+    mutable double d_cf_max = 1.0;
+    mutable double d_cf_mean = 0.0;
+    mutable double d_cf_sd = 0.0;
+    mutable double d_cf_q1 = 0.0;
+    mutable double d_cf_q3 = 0.0;
+    void ensureConditionalStats() const;
     //! The owner column
     Column *d_owner;
     //@}

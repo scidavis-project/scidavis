@@ -51,6 +51,12 @@
 #include <QDialog>
 #include <QMenuBar>
 #include <QClipboard>
+#include <QColorDialog>
+#include <QComboBox>
+#include <QDialogButtonBox>
+#include <QDoubleSpinBox>
+#include <QFormLayout>
+#include <QPushButton>
 #include <QToolBar>
 #include <QtDebug>
 #include <QMimeData>
@@ -452,6 +458,10 @@ QList<Column *> Table::copyOfRows(const QBitArray &rows) const
         dst->setComment(src->comment());
         dst->setUnit(src->unit());
         dst->setAutoRecalculate(src->autoRecalculate());
+        if (src->hasConditionalFormat())
+            dst->setConditionalFormat(src->conditionalFormatRule(), src->conditionalFormatValue1(),
+                                      src->conditionalFormatValue2(), src->conditionalFormatColor(),
+                                      src->conditionalFormatPalette());
         copyFormat(src, dst);
         result << dst;
     }
@@ -1280,6 +1290,8 @@ bool Table::fillProjectMenu(QMenu *menu)
     menu->addAction(action_dimensions_dialog);
     menu->addSeparator();
     menu->addAction(action_find_replace);
+    menu->addAction(action_quick_filter);
+    menu->addAction(action_conditional_format);
     menu->addAction(action_toggle_freeze_columns);
     menu->addAction(action_go_to_cell);
     if (action_edit_description->text() != tr("Edit Column &Description"))
@@ -1438,6 +1450,16 @@ void Table::createActions()
             tr("Freeze or unfreeze leading column(s) while scrolling horizontally"));
     actionManager()->addAction(action_toggle_freeze_columns, "toggle_freeze_columns");
 
+    action_conditional_format = new QAction(tr("Conditional Formatting..."), this);
+    action_conditional_format->setToolTip(
+            tr("Highlight cells by color scale, numeric condition, or outlier rule"));
+    actionManager()->addAction(action_conditional_format, "conditional_format");
+
+    action_quick_filter = new QAction(tr("Quick AutoFilter Bar"), this);
+    action_quick_filter->setToolTip(
+            tr("Show or hide the non-destructive inline row filter bar (Ctrl+Shift+L)"));
+    actionManager()->addAction(action_quick_filter, "quick_filter");
+
     icon_temp = new QIcon(themeIcon("go_to_cell", ":/32x32/go_to_cell.png"));
     action_go_to_cell = new QAction(*icon_temp, tr("&Go to Cell"), this);
     action_go_to_cell->setShortcut(tr("Ctrl+Alt+G"));
@@ -1578,6 +1600,9 @@ void Table::connectActions()
     connect(action_sort_table, SIGNAL(triggered()), this, SLOT(sortTable()));
     connect(action_find_replace, SIGNAL(triggered()), this, SLOT(showFindReplace()));
     connect(action_toggle_freeze_columns, SIGNAL(triggered()), this, SLOT(toggleFreezeColumns()));
+    connect(action_conditional_format, SIGNAL(triggered()), this,
+            SLOT(showConditionalFormatDialog()));
+    connect(action_quick_filter, SIGNAL(triggered()), this, SLOT(toggleQuickFilterBar()));
     connect(action_go_to_cell, SIGNAL(triggered()), this, SLOT(goToCell()));
     connect(action_dimensions_dialog, SIGNAL(triggered()), this, SLOT(dimensionsDialog()));
     connect(action_insert_columns, SIGNAL(triggered()), this, SLOT(insertEmptyColumns()));
@@ -1645,6 +1670,8 @@ void Table::addActionsToView()
     d_view->addAction(action_filter_rows);
     d_view->addAction(action_sort_table);
     d_view->addAction(action_find_replace);
+    d_view->addAction(action_quick_filter);
+    d_view->addAction(action_conditional_format);
     d_view->addAction(action_toggle_freeze_columns);
     d_view->addAction(action_go_to_cell);
     d_view->addAction(action_dimensions_dialog);
@@ -1700,6 +1727,8 @@ void Table::translateActionsStrings()
     action_find_replace->setText(tr("&Find && Replace..."));
     action_toggle_freeze_columns->setText(
             d_frozen_columns > 0 ? tr("Unfreeze Columns") : tr("Freeze Columns"));
+    action_conditional_format->setText(tr("Conditional Formatting..."));
+    action_quick_filter->setText(tr("Quick AutoFilter Bar"));
     action_go_to_cell->setText(tr("&Go to Cell"));
     action_dimensions_dialog->setText(tr("&Dimensions", "table size"));
     action_insert_columns->setText(tr("&Insert Empty Columns"));
@@ -2039,6 +2068,8 @@ QMenu *Table::createColumnMenu(QMenu *append_to)
     connect(menu, SIGNAL(aboutToShow()), this, SLOT(adjustActionNames()));
     menu->addAction(action_toggle_comments);
     menu->addAction(action_toggle_sparklines);
+    menu->addAction(action_conditional_format);
+    menu->addAction(action_quick_filter);
     menu->addAction(action_toggle_freeze_columns);
     menu->addSeparator();
 
@@ -2071,6 +2102,8 @@ QMenu *Table::createTableMenu(QMenu *append_to)
     menu->addAction(action_add_column);
     menu->addSeparator();
     menu->addAction(action_find_replace);
+    menu->addAction(action_quick_filter);
+    menu->addAction(action_conditional_format);
     menu->addAction(action_toggle_freeze_columns);
     menu->addAction(action_go_to_cell);
 
@@ -2164,6 +2197,12 @@ void Table::copy(Table *other)
         new_col->setComment(src_col->comment());
         new_col->setUnit(src_col->unit());
         new_col->setAutoRecalculate(src_col->autoRecalculate());
+        if (src_col->hasConditionalFormat())
+            new_col->setConditionalFormat(src_col->conditionalFormatRule(),
+                                          src_col->conditionalFormatValue1(),
+                                          src_col->conditionalFormatValue2(),
+                                          src_col->conditionalFormatColor(),
+                                          src_col->conditionalFormatPalette());
         new_col->setMaskedIntervals(src_col->maskedIntervals());
         QList<Interval<int>> formulas = src_col->formulaIntervals();
         foreach (Interval<int> iv, formulas)
@@ -2687,6 +2726,8 @@ void Table::adjustActionNames()
     action_toggle_auto_recalc->setChecked(allAuto);
     action_toggle_freeze_columns->setText(
             d_frozen_columns > 0 ? tr("Unfreeze Columns") : tr("Freeze Columns"));
+    action_conditional_format->setText(tr("Conditional Formatting..."));
+    action_quick_filter->setText(tr("Quick AutoFilter Bar"));
 }
 
 void Table::setFrozenColumns(int count)
@@ -2712,6 +2753,131 @@ void Table::toggleFreezeColumns()
         setFrozenColumns(0);
     else if (d_view)
         d_view->freezeCurrentColumns();
+}
+
+void Table::toggleQuickFilterBar()
+{
+    if (!d_view)
+        return;
+    if (d_view->isFilterBarVisible())
+        d_view->hideFilterBar();
+    else
+        d_view->showFilterBar();
+}
+
+void Table::showConditionalFormatDialog()
+{
+    if (!d_view)
+        return;
+    QList<Column *> cols = d_view->selectedColumns(false);
+    if (cols.isEmpty()) {
+        int r = -1, c = -1;
+        d_view->getCurrentCell(&r, &c);
+        if (c >= 0 && c < columnCount())
+            cols << column(c);
+        else if (columnCount() > 0)
+            cols << column(0);
+    }
+    if (cols.isEmpty())
+        return;
+
+    Column *ref = cols.first();
+    QDialog dlg(d_view);
+    dlg.setWindowTitle(tr("Conditional Formatting"));
+    auto *layout = new QVBoxLayout(&dlg);
+    auto *form = new QFormLayout();
+
+    auto *ruleBox = new QComboBox(&dlg);
+    ruleBox->addItem(tr("None (Clear Formatting)"), int(Column::CFNone));
+    ruleBox->addItem(tr("Color Scale (Heatmap)"), int(Column::CFColorScale));
+    ruleBox->addItem(tr("Greater Than (>)"), int(Column::CFGreaterThan));
+    ruleBox->addItem(tr("Less Than (<)"), int(Column::CFLessThan));
+    ruleBox->addItem(tr("Between (Value 1 .. Value 2)"), int(Column::CFBetween));
+    ruleBox->addItem(tr("Equal To (=)"), int(Column::CFEqualTo));
+    ruleBox->addItem(tr("Outliers (|Z-score| > k)"), int(Column::CFOutliersZScore));
+    ruleBox->addItem(tr("Outliers (IQR * k)"), int(Column::CFOutliersIQR));
+    ruleBox->addItem(tr("Empty / Invalid / NaN"), int(Column::CFInvalidOrEmpty));
+    const int curIdx = ruleBox->findData(ref->conditionalFormatRule());
+    ruleBox->setCurrentIndex(curIdx >= 0 ? curIdx : 1);
+
+    auto *palBox = new QComboBox(&dlg);
+    palBox->addItem(tr("Blue - White - Red"), QStringLiteral("BlueWhiteRed"));
+    palBox->addItem(tr("Green - Yellow - Red"), QStringLiteral("GreenYellowRed"));
+    palBox->addItem(QStringLiteral("Viridis"), QStringLiteral("Viridis"));
+    palBox->addItem(tr("Heat"), QStringLiteral("Heat"));
+    const int pIdx = palBox->findData(ref->conditionalFormatPalette());
+    if (pIdx >= 0)
+        palBox->setCurrentIndex(pIdx);
+
+    auto *val1 = new QDoubleSpinBox(&dlg);
+    val1->setRange(-1e12, 1e12);
+    val1->setDecimals(4);
+    val1->setValue(ref->conditionalFormatRule() == Column::CFNone ? 2.5
+                                                                  : ref->conditionalFormatValue1());
+    auto *val2 = new QDoubleSpinBox(&dlg);
+    val2->setRange(-1e12, 1e12);
+    val2->setDecimals(4);
+    val2->setValue(ref->conditionalFormatValue2());
+
+    QColor chosenColor = ref->conditionalFormatColor().isValid() ? ref->conditionalFormatColor()
+                                                                 : QColor("#ffd6d6");
+    auto *colorBtn = new QPushButton(chosenColor.name(), &dlg);
+    auto updateColorBtn = [&]() {
+        colorBtn->setText(chosenColor.name());
+        colorBtn->setStyleSheet(
+                QStringLiteral("background-color: %1; color: #111;").arg(chosenColor.name()));
+    };
+    updateColorBtn();
+    QObject::connect(colorBtn, &QPushButton::clicked, &dlg, [&]() {
+        const QColor c = QColorDialog::getColor(chosenColor, &dlg, tr("Select Highlight Color"));
+        if (c.isValid()) {
+            chosenColor = c;
+            updateColorBtn();
+        }
+    });
+
+    form->addRow(tr("Rule:"), ruleBox);
+    form->addRow(tr("Color scale palette:"), palBox);
+    form->addRow(tr("Value 1 / Threshold (k):"), val1);
+    form->addRow(tr("Value 2 (Between upper):"), val2);
+    form->addRow(tr("Highlight color:"), colorBtn);
+    layout->addLayout(form);
+
+    auto updateFields = [&]() {
+        const int r = ruleBox->currentData().toInt();
+        palBox->setEnabled(r == Column::CFColorScale);
+        val1->setEnabled(r == Column::CFGreaterThan || r == Column::CFLessThan
+                         || r == Column::CFBetween || r == Column::CFEqualTo
+                         || r == Column::CFOutliersZScore || r == Column::CFOutliersIQR);
+        val2->setEnabled(r == Column::CFBetween);
+        colorBtn->setEnabled(r != Column::CFNone && r != Column::CFColorScale);
+    };
+    QObject::connect(ruleBox, QOverload<int>::of(&QComboBox::currentIndexChanged), &dlg,
+                     [&](int) { updateFields(); });
+    updateFields();
+
+    auto *btns = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    auto *clearBtn = btns->addButton(tr("Clear"), QDialogButtonBox::ResetRole);
+    layout->addWidget(btns);
+    QObject::connect(btns, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    QObject::connect(btns, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    QObject::connect(clearBtn, &QPushButton::clicked, &dlg, [&]() {
+        for (Column *col : cols)
+            col->clearConditionalFormat();
+        dlg.reject();
+    });
+
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+
+    const int rule = ruleBox->currentData().toInt();
+    for (Column *col : cols) {
+        if (rule == Column::CFNone)
+            col->clearConditionalFormat();
+        else
+            col->setConditionalFormat(rule, val1->value(), val2->value(), chosenColor,
+                                      palBox->currentData().toString());
+    }
 }
 
 void Table::toggleAutoRecalculate()

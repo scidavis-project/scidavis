@@ -1,0 +1,19 @@
+{
+  "id": "modeling",
+  "name": "2D Surface Fit & ODE Modeling",
+  "version": "1.0.0",
+  "scidavis": "3.6",
+  "author": "Sergii Ponomarenko",
+  "license": "GPL-2.0-or-later",
+  "module": "modeling_plugin",
+  "description": "Fit 2D surfaces z = f(x, y) to matrices or XYZ tables, solve coupled ODE systems (RK45/DOP853/Radau/BDF), and fit ODE parameters to experimental data",
+  "actions": [
+    {
+      "id": "open",
+      "menu": "analysis",
+      "call": "show",
+      "text": "2D Surface Fit && &ODE Modeling...",
+      "tooltip": "Fit 2D surfaces (Gaussian, Lorentzian, Polynomial, Custom) or solve and fit systems of ODEs"
+    }
+  ]
+}

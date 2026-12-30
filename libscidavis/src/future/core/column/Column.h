@@ -35,6 +35,7 @@
 #include "lib/IntervalAttribute.h"
 #include "lib/XmlStreamReader.h"
 #include "core/datatypes/NumericDateTimeBaseFilter.h"
+#include <QColor>
 #include <memory>
 
 class QString;
@@ -161,6 +162,32 @@ public:
     bool autoRecalculate() const;
     //! Enable or disable automatic formula recalculation for this column
     void setAutoRecalculate(bool on);
+
+    //! \name Conditional Formatting
+    //@{
+    enum ConditionalRule {
+        CFNone = 0,
+        CFColorScale = 1,
+        CFGreaterThan = 2,
+        CFLessThan = 3,
+        CFBetween = 4,
+        CFEqualTo = 5,
+        CFOutliersZScore = 6,
+        CFOutliersIQR = 7,
+        CFInvalidOrEmpty = 8
+    };
+    int conditionalFormatRule() const;
+    double conditionalFormatValue1() const;
+    double conditionalFormatValue2() const;
+    QColor conditionalFormatColor() const;
+    QString conditionalFormatPalette() const;
+    bool hasConditionalFormat() const { return conditionalFormatRule() != CFNone; }
+    void setConditionalFormat(int rule, double v1 = 0.0, double v2 = 0.0,
+                              const QColor &color = QColor("#ffd6d6"),
+                              const QString &palette = QStringLiteral("BlueWhiteRed"));
+    void clearConditionalFormat();
+    QColor conditionalBackgroundColor(int row) const;
+    //@}
     //! Clear the whole column
     void clear() override;
     //! This must be called before the column is replaced by another

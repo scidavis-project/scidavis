@@ -305,6 +305,8 @@ public slots:
     void clearSelectedCells();
     void showFindReplace();
     void toggleFreezeColumns();
+    void showConditionalFormatDialog();
+    void toggleQuickFilterBar();
     void goToCell();
     void maskSelection();
     void unmaskSelection();
@@ -482,6 +484,8 @@ private:
     QAction *action_sort_table;
     QAction *action_find_replace;
     QAction *action_toggle_freeze_columns;
+    QAction *action_conditional_format;
+    QAction *action_quick_filter;
     QAction *action_go_to_cell;
     QAction *action_dimensions_dialog;
     QAction *action_formula_mode;

@@ -73,6 +73,8 @@ void Column::init()
     outputFilter()->input(0, this);
     addChild(d_column_private->inputFilter());
     addChild(outputFilter());
+    connect(this, &AbstractColumn::dataChanged, this,
+            [this]() { d_column_private->invalidateConditionalStats(); });
 }
 
 Column::~Column()
@@ -167,6 +169,52 @@ bool Column::autoRecalculate() const
 void Column::setAutoRecalculate(bool on)
 {
     d_column_private->setAutoRecalculate(on);
+}
+
+int Column::conditionalFormatRule() const
+{
+    return d_column_private->conditionalFormatRule();
+}
+
+double Column::conditionalFormatValue1() const
+{
+    return d_column_private->conditionalFormatValue1();
+}
+
+double Column::conditionalFormatValue2() const
+{
+    return d_column_private->conditionalFormatValue2();
+}
+
+QColor Column::conditionalFormatColor() const
+{
+    return d_column_private->conditionalFormatColor();
+}
+
+QString Column::conditionalFormatPalette() const
+{
+    return d_column_private->conditionalFormatPalette();
+}
+
+void Column::setConditionalFormat(int rule, double v1, double v2, const QColor &color,
+                                  const QString &palette)
+{
+    d_column_private->setConditionalFormat(rule, v1, v2, color, palette);
+    emit dataChanged(this);
+}
+
+void Column::clearConditionalFormat()
+{
+    if (d_column_private->conditionalFormatRule() == CFNone)
+        return;
+    d_column_private->setConditionalFormat(CFNone, 0.0, 0.0, QColor("#ffd6d6"),
+                                           QStringLiteral("BlueWhiteRed"));
+    emit dataChanged(this);
+}
+
+QColor Column::conditionalBackgroundColor(int row) const
+{
+    return d_column_private->conditionalBackgroundColor(row);
 }
 
 void Column::clear()
@@ -334,6 +382,13 @@ void Column::save(QXmlStreamWriter *writer) const
         writer->writeAttribute("unit", unit());
     if (autoRecalculate())
         writer->writeAttribute("auto_recalc", "yes");
+    if (hasConditionalFormat()) {
+        writer->writeAttribute("cf_rule", QString::number(conditionalFormatRule()));
+        writer->writeAttribute("cf_v1", QString::number(conditionalFormatValue1(), 'g', 12));
+        writer->writeAttribute("cf_v2", QString::number(conditionalFormatValue2(), 'g', 12));
+        writer->writeAttribute("cf_color", conditionalFormatColor().name());
+        writer->writeAttribute("cf_palette", conditionalFormatPalette());
+    }
     writeCommentElement(writer);
     writer->writeStartElement("input_filter");
     d_column_private->inputFilter()->save(writer);
@@ -453,6 +508,22 @@ bool Column::load(XmlStreamReader *reader)
         setAutoRecalculate(
                 attribs.value(reader->namespaceUri().toString(), "auto_recalc").toString()
                 == QLatin1String("yes"));
+        const QString cfRuleStr =
+                attribs.value(reader->namespaceUri().toString(), "cf_rule").toString();
+        if (!cfRuleStr.isEmpty()) {
+            const int cfRule = cfRuleStr.toInt();
+            const double cfV1 =
+                    attribs.value(reader->namespaceUri().toString(), "cf_v1").toString().toDouble();
+            const double cfV2 =
+                    attribs.value(reader->namespaceUri().toString(), "cf_v2").toString().toDouble();
+            const QColor cfCol(
+                    attribs.value(reader->namespaceUri().toString(), "cf_color").toString());
+            const QString cfPal =
+                    attribs.value(reader->namespaceUri().toString(), "cf_palette").toString();
+            setConditionalFormat(cfRule, cfV1, cfV2, cfCol, cfPal);
+        } else {
+            clearConditionalFormat();
+        }
         setComment("");
         if (rowCount() > 0)
             removeRows(0, rowCount());
