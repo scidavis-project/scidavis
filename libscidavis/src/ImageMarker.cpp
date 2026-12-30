@@ -52,10 +52,10 @@ ImageMarker::ImageMarker(const QString &fn) : d_pos(QPoint(0, 0)), d_x_right(0),
 void ImageMarker::draw(QPainter *p, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
                        const QRectF &) const
 {
-    const int x0 = qRound(xMap.transform(xValue()));
-    const int y0 = qRound(yMap.transform(yValue()));
-    const int x1 = qRound(xMap.transform(d_x_right));
-    const int y1 = qRound(yMap.transform(d_y_bottom));
+    const int x0 = toPixel(xMap, xValue());
+    const int y0 = toPixel(yMap, yValue());
+    const int x1 = toPixel(xMap, d_x_right);
+    const int y1 = toPixel(yMap, d_y_bottom);
 
     p->drawPixmap(QRect(x0, y0, abs(x1 - x0), abs(y1 - y0)), d_pic);
 }
@@ -133,10 +133,10 @@ QRect ImageMarker::rect() const
     const QwtScaleMap &xMap = plot()->canvasMap(xAxis());
     const QwtScaleMap &yMap = plot()->canvasMap(yAxis());
 
-    const int x0 = qRound(xMap.transform(xValue()));
-    const int y0 = qRound(yMap.transform(yValue()));
-    const int x1 = qRound(xMap.transform(d_x_right));
-    const int y1 = qRound(yMap.transform(d_y_bottom));
+    const int x0 = toPixel(xMap, xValue());
+    const int y0 = toPixel(yMap, yValue());
+    const int x1 = toPixel(xMap, d_x_right);
+    const int y1 = toPixel(yMap, d_y_bottom);
 
     return QRect(x0, y0, abs(x1 - x0), abs(y1 - y0));
 }

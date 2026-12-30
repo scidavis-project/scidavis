@@ -28,7 +28,9 @@
  ***************************************************************************/
 #include "ArrowMarker.h"
 #include "LineDialog.h"
+#include "QwtCompat.h"
 
+#include <cmath>
 #include <QPainter>
 #include <QMouseEvent>
 #include <QApplication>
@@ -56,10 +58,10 @@ ArrowMarker::ArrowMarker()
 void ArrowMarker::draw(QPainter *p, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
                        const QRectF &) const
 {
-    const int x0 = qRound(xMap.transform(d_rect.left()));
-    const int y0 = qRound(yMap.transform(d_rect.top()));
-    const int x1 = qRound(xMap.transform(d_rect.right()));
-    const int y1 = qRound(yMap.transform(d_rect.bottom()));
+    const int x0 = toPixel(xMap, d_rect.left());
+    const int y0 = toPixel(yMap, d_rect.top());
+    const int x1 = toPixel(xMap, d_rect.right());
+    const int y1 = toPixel(yMap, d_rect.bottom());
 
     p->save();
     QPen pen = linePen();
@@ -146,13 +148,12 @@ double ArrowMarker::length()
     const QwtScaleMap &xMap = plot()->canvasMap(xAxis());
     const QwtScaleMap &yMap = plot()->canvasMap(yAxis());
 
-    const int x0 = qRound(xMap.transform(d_rect.left()));
-    const int y0 = qRound(yMap.transform(d_rect.top()));
-    const int x1 = qRound(xMap.transform(d_rect.right()));
-    const int y1 = qRound(yMap.transform(d_rect.bottom()));
+    const int x0 = toPixel(xMap, d_rect.left());
+    const int y0 = toPixel(yMap, d_rect.top());
+    const int x1 = toPixel(xMap, d_rect.right());
+    const int y1 = toPixel(yMap, d_rect.bottom());
 
-    double l = sqrt(double((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)));
-    return fabs(l);
+    return std::hypot(x1 - x0, y1 - y0);
 }
 
 double ArrowMarker::dist(int x, int y)
@@ -163,10 +164,10 @@ double ArrowMarker::dist(int x, int y)
     const QwtScaleMap &xMap = plot()->canvasMap(xAxis());
     const QwtScaleMap &yMap = plot()->canvasMap(yAxis());
 
-    const int x0 = qRound(xMap.transform(d_rect.left()));
-    const int y0 = qRound(yMap.transform(d_rect.top()));
-    const int x1 = qRound(xMap.transform(d_rect.right()));
-    const int y1 = qRound(yMap.transform(d_rect.bottom()));
+    const int x0 = toPixel(xMap, d_rect.left());
+    const int y0 = toPixel(yMap, d_rect.top());
+    const int x1 = toPixel(xMap, d_rect.right());
+    const int y1 = toPixel(yMap, d_rect.bottom());
 
     int xmin = qMin(x0, x1);
     int xmax = qMax(x0, x1);
@@ -175,8 +176,7 @@ double ArrowMarker::dist(int x, int y)
 
     if ((x > xmax || x < xmin || xmin == xmax) && (ymax < y || ymin > y || ymin == ymax))
         // return the shortest distance to one of the ends
-        return qMin(sqrt(double((x - x0) * (x - x0) + (y - y0) * (y - y0))),
-                    sqrt(double((x - x1) * (x - x1) + (y - y1) * (y - y1))));
+        return qMin(std::hypot(x - x0, y - y0), std::hypot(x - x1, y - y1));
 
     double d;
     if (x0 == x1)
@@ -357,10 +357,10 @@ QRectF ArrowMarker::boundingRect() const
     const QwtScaleMap &xMap = plot()->canvasMap(xAxis());
     const QwtScaleMap &yMap = plot()->canvasMap(yAxis());
 
-    const int x0 = qRound(xMap.transform(d_rect.left()));
-    const int y0 = qRound(yMap.transform(d_rect.top()));
-    const int x1 = qRound(xMap.transform(d_rect.right()));
-    const int y1 = qRound(yMap.transform(d_rect.bottom()));
+    const int x0 = toPixel(xMap, d_rect.left());
+    const int y0 = toPixel(yMap, d_rect.top());
+    const int x1 = toPixel(xMap, d_rect.right());
+    const int y1 = toPixel(yMap, d_rect.bottom());
 
     return QRectF(
             x0 < x1 ? d_rect.left() : d_rect.right(), y0 < y1 ? d_rect.top() : d_rect.bottom(),

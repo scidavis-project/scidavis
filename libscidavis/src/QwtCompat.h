@@ -36,6 +36,16 @@
 #include <QRectF>
 #include <QVector>
 
+//! The pixel of a value. Zero or less has no place on a logarithmic axis (the map gives -inf or NaN):
+//! it is far away on the side of the small values.
+inline int toPixel(const QwtScaleMap &map, double value)
+{
+    const double limit = 1e6, p = map.transform(value);
+    if (qIsNaN(p))
+        return qRound(map.p1() <= map.p2() ? -limit : limit);
+    return qRound(qBound(-limit, p, limit));
+}
+
 //! A copyable value wrapper around QwtLinearColorMap (which is not copyable in Qwt 6).
 //! Copies are deep and independent; clone() gives Qwt an object it may own.
 class LinearColorMap

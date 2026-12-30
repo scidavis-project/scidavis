@@ -63,8 +63,8 @@ Legend::Legend(Plot *plot) : d_plot(plot), d_frame(0), d_angle(0)
 void Legend::draw(QPainter *p, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
                   const QRectF &) const
 {
-    const int x = qRound(xMap.transform(xValue()));
-    const int y = qRound(yMap.transform(yValue()));
+    const int x = toPixel(xMap, xValue());
+    const int y = toPixel(yMap, yValue());
 
     const int symbolLineLength = symbolsMaxLineLength();
 
@@ -104,8 +104,8 @@ QRect Legend::rect() const
     const QwtScaleMap &xMap = d_plot->canvasMap(xAxis());
     const QwtScaleMap &yMap = d_plot->canvasMap(yAxis());
 
-    const int x = qRound(xMap.transform(xValue()));
-    const int y = qRound(yMap.transform(yValue()));
+    const int x = toPixel(xMap, xValue());
+    const int y = toPixel(yMap, yValue());
 
     int width, height;
     itemsHeight(y, symbolsMaxLineLength(), width, height);
@@ -179,7 +179,7 @@ void Legend::setOriginCoord(double x, double y)
     const QwtScaleMap &xMap = d_plot->canvasMap(xAxis());
     const QwtScaleMap &yMap = d_plot->canvasMap(yAxis());
 
-    d_pos = QPoint(qRound(xMap.transform(x)), qRound(yMap.transform(y)));
+    d_pos = QPoint(toPixel(xMap, x), toPixel(yMap, y));
 }
 
 void Legend::setFont(const QFont &font)
