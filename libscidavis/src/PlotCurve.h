@@ -105,6 +105,8 @@ public:
     void setYColumnName(const QString &name) { setTitle(name); }
 
     Table *table() const { return d_table; };
+    void setTable(Table *t) { d_table = t; };
+    void copyCurveExtras(const DataCurve *other);
 
     int startRow() { return d_start_row; };
     int endRow() { return d_end_row; };
@@ -230,6 +232,7 @@ public:
     int dataLabelPrecision() const { return d_label_precision; }
     void setDataLabelPrecision(int prec);
     bool hasDataLabels() const { return d_label_source != NoLabels; }
+    const QVector<QString> &pointLabels() const { return d_point_labels; }
     QString saveDataLabelsToString(int curveIndex) const;
     //@}
 

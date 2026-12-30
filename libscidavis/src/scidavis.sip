@@ -1440,6 +1440,12 @@ public:
   void plotWaterfall(Table *w, const QStringList &names, double yOffset = 0.0,
                      bool autoOffset = true, bool opaqueFill = false, int startRow = 0,
                      int endRow = -1) /KeywordArgs="Optional"/;
+  int maskPointsInRect(double xMin, double xMax, double yMin, double yMax, bool unmask = false,
+                       int curveIndex = -1) /KeywordArgs="Optional"/;
+  int unmaskAllPoints(int curveIndex = -1);
+  int rebindTable(Table *oldTable, Table *newTable, bool matchByName = true,
+                  bool autoScale = true) /KeywordArgs="Optional"/;
+  bool exportHtml(const QString &fileName);
 
 private:
   Graph(const Graph&);
@@ -1494,6 +1500,7 @@ public:
                     bool keepAspect = true, QPageSize pageSize = QPageSize(QPageSize::Custom));
   void exportFigure(const QString& fileName, double widthMm, double heightMm = 0, bool color = true);
   void exportPgfplots(const QString& fileName);
+  void exportHtml(const QString& fileName);
 
   void print() /PyName=printDialog/;
 private:
@@ -1698,6 +1705,8 @@ public:
   void setPreferences(Graph*) /Deprecated/;
 
   MyWidget* clone(MyWidget*) /Deprecated/;
+  MultiLayer* cloneGraphWithTable(MultiLayer *source, Table *targetTable,
+                                  bool matchByName = true, bool autoScale = true) /KeywordArgs="Optional"/;
 
 private:
   ApplicationWindow(const ApplicationWindow&);

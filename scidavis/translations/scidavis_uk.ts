@@ -16653,6 +16653,50 @@ floating point values
         <source>Paste Curve Style</source>
         <translation>Вставити стиль кривої</translation>
     </message>
+    <message>
+        <source>&amp;Mask Points on Graph</source>
+        <translation>&amp;Маскувати точки на графіку</translation>
+    </message>
+    <message>
+        <source>Drag a rectangle to mask points on the graph (Shift+drag to unmask)</source>
+        <translation>Виділіть прямокутником точки для маскування на графіку (Shift+перетягування — розмаскувати)</translation>
+    </message>
+    <message>
+        <source>Clone with New Data (Batch Plot)...</source>
+        <translation>Клонувати з новими даними (пакетна побудова)...</translation>
+    </message>
+    <message>
+        <source>Clone this graph&apos;s formatting and layout onto one or more other tables</source>
+        <translation>Клонувати оформлення та макет цього графіка на одну або кілька інших таблиць</translation>
+    </message>
+    <message>
+        <source>To Interactive &amp;HTML (.html)...</source>
+        <translation>В інтерактивний &amp;HTML (.html)...</translation>
+    </message>
+    <message>
+        <source>Export to Interactive HTML</source>
+        <translation>Експорт в інтерактивний HTML</translation>
+    </message>
+    <message>
+        <source>Batch Plot</source>
+        <translation>Пакетна побудова</translation>
+    </message>
+    <message>
+        <source>This graph has no table-backed data curves to clone.</source>
+        <translation>Цей графік не містить кривих із таблиць для клонування.</translation>
+    </message>
+    <message>
+        <source>There are no tables available in the project.</source>
+        <translation>У проєкті немає доступних таблиць.</translation>
+    </message>
+    <message>
+        <source>Created combined multi-panel graph for %1 table(s)</source>
+        <translation>Створено об&apos;єднаний багатопанельний графік для %1 таблиць</translation>
+    </message>
+    <message>
+        <source>Cloned graph onto %1 table(s)</source>
+        <translation>Графік клоновано на %1 таблиць</translation>
+    </message>
 </context>
 <context>
     <name>future::Table</name>
@@ -16932,6 +16976,122 @@ floating point values
     <message>
         <source>Link axes scales</source>
         <translation>Зв&apos;язати шкали осей</translation>
+    </message>
+</context>
+<context>
+    <name>MaskPointsTool</name>
+    <message>
+        <source>Drag a rectangle to mask points (Shift+drag to unmask, Esc to finish).</source>
+        <translation>Виділіть прямокутником точки для маскування (Shift+перетягування — розмаскувати, Esc — завершити).</translation>
+    </message>
+    <message>
+        <source>Unmasked %1 point(s) (Shift+drag to unmask more, Ctrl+Z to undo).</source>
+        <translation>Розмасковано %1 точок (Shift+перетягування — ще, Ctrl+Z — скасувати).</translation>
+    </message>
+    <message>
+        <source>Masked %1 point(s) (Shift+drag to unmask, Ctrl+Z to undo).</source>
+        <translation>Замасковано %1 точок (Shift+перетягування — розмаскувати, Ctrl+Z — скасувати).</translation>
+    </message>
+    <message>
+        <source>No masked points in selection.</source>
+        <translation>У виділенні немає замаскованих точок.</translation>
+    </message>
+    <message>
+        <source>No data points in selection (Shift+drag to unmask).</source>
+        <translation>У виділенні немає точок даних (Shift+перетягування — розмаскувати).</translation>
+    </message>
+</context>
+<context>
+    <name>BatchPlotDialog</name>
+    <message>
+        <source>Clone Graph with New Data (Batch Plot)</source>
+        <translation>Клонувати графік із новими даними (пакетна побудова)</translation>
+    </message>
+    <message>
+        <source>(none)</source>
+        <translation>(немає)</translation>
+    </message>
+    <message>
+        <source>Template graph: &lt;b&gt;%1&lt;/b&gt; &amp;nbsp; (source table: &lt;b&gt;%2&lt;/b&gt;)</source>
+        <translation>Графік-шаблон: &lt;b&gt;%1&lt;/b&gt; &amp;nbsp; (вихідна таблиця: &lt;b&gt;%2&lt;/b&gt;)</translation>
+    </message>
+    <message>
+        <source>Filter tables...</source>
+        <translation>Фільтр таблиць...</translation>
+    </message>
+    <message>
+        <source> (current source)</source>
+        <translation> (поточне джерело)</translation>
+    </message>
+    <message>
+        <source>Select All</source>
+        <translation>Вибрати все</translation>
+    </message>
+    <message>
+        <source>Select None</source>
+        <translation>Зняти вибір</translation>
+    </message>
+    <message>
+        <source>By column name (fallback to index)</source>
+        <translation>За назвою стовпця (інакше за індексом)</translation>
+    </message>
+    <message>
+        <source>By column position (index)</source>
+        <translation>За позицією стовпця (індексом)</translation>
+    </message>
+    <message>
+        <source>Column matching:</source>
+        <translation>Зіставлення стовпців:</translation>
+    </message>
+    <message>
+        <source>Auto-scale axes to fit new data</source>
+        <translation>Автомасштаб осей під нові дані</translation>
+    </message>
+    <message>
+        <source>Combine cloned graphs into one multi-panel window</source>
+        <translation>Об&apos;єднати клоновані графіки в одне багатопанельне вікно</translation>
+    </message>
+</context>
+<context>
+    <name>Graph</name>
+    <message>
+        <source>%1: mask points on graph</source>
+        <translation>%1: замаскувати точки на графіку</translation>
+    </message>
+    <message>
+        <source>%1: unmask points on graph</source>
+        <translation>%1: розмаскувати точки на графіку</translation>
+    </message>
+    <message>
+        <source>%1: unmask all points</source>
+        <translation>%1: розмаскувати всі точки</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>Export to Interactive HTML</source>
+        <translation>Експорт в інтерактивний HTML</translation>
+    </message>
+    <message>
+        <source>Interactive HTML (*.html)</source>
+        <translation>Інтерактивний HTML (*.html)</translation>
+    </message>
+    <message>
+        <source>No graph layer to export.</source>
+        <translation>Немає шару графіка для експорту.</translation>
+    </message>
+    <message>
+        <source>No graph to export.</source>
+        <translation>Немає графіка для експорту.</translation>
+    </message>
+    <message>
+        <source>The graph has no layers to export.</source>
+        <translation>У графіку немає шарів для експорту.</translation>
+    </message>
+    <message>
+        <source>The graph has no curves to export.</source>
+        <translation>У графіку немає кривих для експорту.</translation>
     </message>
 </context>
 </TS>

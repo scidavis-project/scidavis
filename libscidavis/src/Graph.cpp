@@ -33,6 +33,7 @@
 #include "SavedFont.h"
 #include "Graph.h"
 #include "GraphUndo.h"
+#include "HtmlExport.h"
 #include "ReferenceItem.h"
 #include "ApplicationWindow.h"
 #include "MyParser.h"
@@ -4942,6 +4943,10 @@ void Graph::copy(ApplicationWindow *parent, Graph *g, bool markers)
 
             c->setAxes(cv->xAxis(), cv->yAxis());
             c->setVisible(cv->isVisible());
+            if (style != Function) {
+                if (auto *dc = dynamic_cast<DataCurve *>(c))
+                    dc->copyCurveExtras(cv);
+            }
 
             QList<QwtPlotCurve *> lst = g->fitCurvesList();
             if (lst.contains((QwtPlotCurve *)it))
@@ -5030,6 +5035,21 @@ void Graph::copy(ApplicationWindow *parent, Graph *g, bool markers)
 
         d_plot->setAxisScaleEngine(i, sc_engine);
         d_plot->setAxisScaleDiv(i, div);
+
+        if (g->d_axis_breaks[i].enabled) {
+            setAxisBreak(i, true, g->d_axis_breaks[i].start, g->d_axis_breaks[i].end,
+                         g->d_axis_breaks[i].pos * 100.0);
+        }
+    }
+
+    for (ReferenceItem *ri : g->d_reference_items) {
+        if (!ri)
+            continue;
+        auto *copyRi = new ReferenceItem(ri->kind(), ri->pos(), ri->pos2(), ri->color(),
+                                         ri->lineWidth(), ri->penStyle(), ri->opacity(),
+                                         ri->label(), ri->referenceAxis());
+        copyRi->setVisible(ri->isVisible());
+        addReferenceItem(copyRi);
     }
 
     drawAxesBackbones(g->drawAxesBackbone);
@@ -6649,4 +6669,522 @@ void Graph::plotWaterfall(Table *w, const QStringList &names, double yOffset, bo
         }
     }
     updatePlot();
+}
+
+namespace {
+
+bool readCurveRowDouble(Column *col, int row, double &out)
+{
+    if (!col || row < 0 || row >= col->rowCount() || col->isInvalid(row))
+        return false;
+    switch (col->columnMode()) {
+    case SciDAVis::ColumnMode::Text:
+        out = static_cast<double>(row + 1);
+        return true;
+    case SciDAVis::ColumnMode::DateTime: {
+        const QDateTime dt = col->dateTimeAt(row);
+        if (!dt.isValid())
+            return false;
+        out = dt.toMSecsSinceEpoch() / 86400000.0 + 2440587.5;
+        return true;
+    }
+    default:
+        out = col->valueAt(row);
+        return std::isfinite(out);
+    }
+}
+
+bool isDataCurveMaskable(const DataCurve *dc)
+{
+    if (!dc || !dc->table())
+        return false;
+    const int t = dc->type();
+    return t != Graph::Function && t != Graph::Pie && t != Graph::Box && t != Graph::Histogram
+            && t != Graph::ErrorBars && t != Graph::VectXYXY && t != Graph::VectXYAM;
+}
+
+QString resolveTargetColumn(Table *src, Table *dst, const QString &fullName, bool matchByName)
+{
+    if (!src || !dst || fullName.isEmpty())
+        return QString();
+    QString bare = fullName;
+    const QString prefix = src->name() + "_";
+    if (bare.startsWith(prefix))
+        bare.remove(0, prefix.size());
+
+    int oldIdx = src->colIndex(fullName);
+    if (oldIdx < 0)
+        oldIdx = src->colIndex(bare);
+
+    if (matchByName) {
+        int dstIdx = dst->colIndex(bare);
+        if (dstIdx >= 0)
+            return dst->colName(dstIdx);
+    }
+    if (oldIdx >= 0 && oldIdx < dst->numCols())
+        return dst->colName(oldIdx);
+    return QString();
+}
+
+} // namespace
+
+int Graph::maskPointsInCanvasRect(const QRect &rect, bool unmask, bool singleClosest,
+                                  int curveIndex)
+{
+    if (!d_plot || rect.isEmpty())
+        return 0;
+
+    struct TargetOp {
+        Table *table;
+        Column *xCol;
+        Column *yCol;
+        DataCurve *curve;
+        int row;
+        double dist2;
+    };
+    QVector<TargetOp> hits;
+    const QPointF center = rect.center();
+
+    const int firstIdx = (curveIndex >= 0 && curveIndex < n_curves) ? curveIndex : 0;
+    const int lastIdx = (curveIndex >= 0 && curveIndex < n_curves) ? curveIndex : (n_curves - 1);
+
+    for (int i = firstIdx; i <= lastIdx; ++i) {
+        QwtPlotItem *item = plotItem(i);
+        if (!item || !item->isVisible() || item->rtti() != QwtPlotItem::Rtti_PlotCurve)
+            continue;
+        auto *dc = dynamic_cast<DataCurve *>(item);
+        if (!isDataCurveMaskable(dc))
+            continue;
+        Table *tbl = dc->table();
+        Column *xCol = tbl->column(dc->xColumnName());
+        Column *yCol = tbl->column(dc->title().text());
+        if (!xCol || !yCol)
+            continue;
+        Column *plotXCol = (dc->type() == HorizontalBars) ? yCol : xCol;
+        Column *plotYCol = (dc->type() == HorizontalBars) ? xCol : yCol;
+
+        const QwtScaleMap xMap = d_plot->canvasMap(dc->xAxis());
+        const QwtScaleMap yMap = d_plot->canvasMap(dc->yAxis());
+        const double yOff = dc->yOffset();
+
+        const int startRow = qMax(0, dc->startRow());
+        int endRow = dc->endRow();
+        if (endRow < 0 || endRow >= tbl->numRows())
+            endRow = tbl->numRows() - 1;
+        endRow = qMin(endRow, qMin(plotXCol->rowCount(), plotYCol->rowCount()) - 1);
+
+        for (int r = startRow; r <= endRow; ++r) {
+            const bool currentlyMasked = xCol->isMasked(r) || yCol->isMasked(r);
+            if (!unmask && currentlyMasked)
+                continue;
+            if (unmask && !currentlyMasked)
+                continue;
+            double xv = 0.0, yv = 0.0;
+            if (!readCurveRowDouble(plotXCol, r, xv) || !readCurveRowDouble(plotYCol, r, yv))
+                continue;
+            yv += yOff;
+            const double px = xMap.transform(xv);
+            const double py = yMap.transform(yv);
+            if (!std::isfinite(px) || !std::isfinite(py))
+                continue;
+            if (rect.contains(QPoint(qRound(px), qRound(py)))) {
+                const double dx = px - center.x();
+                const double dy = py - center.y();
+                hits.append({ tbl, xCol, yCol, dc, r, dx * dx + dy * dy });
+            }
+        }
+    }
+
+    if (hits.isEmpty())
+        return 0;
+
+    if (singleClosest && hits.size() > 1) {
+        auto best = std::min_element(hits.cbegin(), hits.cend(),
+                                     [](const TargetOp &a, const TargetOp &b) {
+                                         return a.dist2 < b.dist2;
+                                     });
+        TargetOp picked = *best;
+        hits.clear();
+        hits.append(picked);
+    }
+
+    QMap<Table *, QVector<TargetOp>> byTable;
+    for (const TargetOp &op : hits)
+        byTable[op.table].append(op);
+
+    int totalChanged = 0;
+    QSet<DataCurve *> touchedCurves;
+    for (auto it = byTable.begin(); it != byTable.end(); ++it) {
+        Table *tbl = it.key();
+        if (tbl && tbl->d_future_table) {
+            tbl->d_future_table->beginMacro(
+                    unmask ? tr("%1: unmask points on graph").arg(tbl->name())
+                           : tr("%1: mask points on graph").arg(tbl->name()));
+        }
+        for (const TargetOp &op : it.value()) {
+            if (unmask) {
+                bool did = false;
+                if (op.yCol->isMasked(op.row)) {
+                    op.yCol->setMasked(op.row, false);
+                    did = true;
+                }
+                if (op.xCol->isMasked(op.row)) {
+                    op.xCol->setMasked(op.row, false);
+                    did = true;
+                }
+                if (did) {
+                    ++totalChanged;
+                    touchedCurves.insert(op.curve);
+                }
+            } else {
+                if (!op.yCol->isMasked(op.row)) {
+                    op.yCol->setMasked(op.row, true);
+                    ++totalChanged;
+                    touchedCurves.insert(op.curve);
+                }
+            }
+        }
+        if (tbl && tbl->d_future_table)
+            tbl->d_future_table->endMacro();
+    }
+
+    for (DataCurve *dc : touchedCurves) {
+        if (dc) {
+            dc->loadData();
+            for (DataCurve *eb : dc->errorBarsList())
+                if (eb)
+                    eb->loadData();
+        }
+    }
+    if (totalChanged > 0) {
+        d_plot->replot();
+        emit modifiedGraph();
+    }
+    return totalChanged;
+}
+
+int Graph::maskPointsInRect(double xMin, double xMax, double yMin, double yMax, bool unmask,
+                            int curveIndex)
+{
+    if (!d_plot)
+        return 0;
+    if (xMin > xMax)
+        std::swap(xMin, xMax);
+    if (yMin > yMax)
+        std::swap(yMin, yMax);
+
+    struct TargetOp {
+        Table *table;
+        Column *xCol;
+        Column *yCol;
+        DataCurve *curve;
+        int row;
+    };
+    QMap<Table *, QVector<TargetOp>> byTable;
+
+    const int firstIdx = (curveIndex >= 0 && curveIndex < n_curves) ? curveIndex : 0;
+    const int lastIdx = (curveIndex >= 0 && curveIndex < n_curves) ? curveIndex : (n_curves - 1);
+
+    for (int i = firstIdx; i <= lastIdx; ++i) {
+        QwtPlotItem *item = plotItem(i);
+        if (!item || !item->isVisible() || item->rtti() != QwtPlotItem::Rtti_PlotCurve)
+            continue;
+        auto *dc = dynamic_cast<DataCurve *>(item);
+        if (!isDataCurveMaskable(dc))
+            continue;
+        Table *tbl = dc->table();
+        Column *xCol = tbl->column(dc->xColumnName());
+        Column *yCol = tbl->column(dc->title().text());
+        if (!xCol || !yCol)
+            continue;
+        Column *plotXCol = (dc->type() == HorizontalBars) ? yCol : xCol;
+        Column *plotYCol = (dc->type() == HorizontalBars) ? xCol : yCol;
+        const double yOff = dc->yOffset();
+
+        const int startRow = qMax(0, dc->startRow());
+        int endRow = dc->endRow();
+        if (endRow < 0 || endRow >= tbl->numRows())
+            endRow = tbl->numRows() - 1;
+        endRow = qMin(endRow, qMin(plotXCol->rowCount(), plotYCol->rowCount()) - 1);
+
+        for (int r = startRow; r <= endRow; ++r) {
+            const bool currentlyMasked = xCol->isMasked(r) || yCol->isMasked(r);
+            if (!unmask && currentlyMasked)
+                continue;
+            if (unmask && !currentlyMasked)
+                continue;
+            double xv = 0.0, yv = 0.0;
+            if (!readCurveRowDouble(plotXCol, r, xv) || !readCurveRowDouble(plotYCol, r, yv))
+                continue;
+            yv += yOff;
+            if (xv >= xMin && xv <= xMax && yv >= yMin && yv <= yMax)
+                byTable[tbl].append({ tbl, xCol, yCol, dc, r });
+        }
+    }
+
+    int totalChanged = 0;
+    QSet<DataCurve *> touchedCurves;
+    for (auto it = byTable.begin(); it != byTable.end(); ++it) {
+        Table *tbl = it.key();
+        if (tbl && tbl->d_future_table) {
+            tbl->d_future_table->beginMacro(
+                    unmask ? tr("%1: unmask points on graph").arg(tbl->name())
+                           : tr("%1: mask points on graph").arg(tbl->name()));
+        }
+        for (const TargetOp &op : it.value()) {
+            if (unmask) {
+                bool did = false;
+                if (op.yCol->isMasked(op.row)) {
+                    op.yCol->setMasked(op.row, false);
+                    did = true;
+                }
+                if (op.xCol->isMasked(op.row)) {
+                    op.xCol->setMasked(op.row, false);
+                    did = true;
+                }
+                if (did) {
+                    ++totalChanged;
+                    touchedCurves.insert(op.curve);
+                }
+            } else if (!op.yCol->isMasked(op.row)) {
+                op.yCol->setMasked(op.row, true);
+                ++totalChanged;
+                touchedCurves.insert(op.curve);
+            }
+        }
+        if (tbl && tbl->d_future_table)
+            tbl->d_future_table->endMacro();
+    }
+
+    for (DataCurve *dc : touchedCurves) {
+        if (dc) {
+            dc->loadData();
+            for (DataCurve *eb : dc->errorBarsList())
+                if (eb)
+                    eb->loadData();
+        }
+    }
+    if (totalChanged > 0) {
+        d_plot->replot();
+        emit modifiedGraph();
+    }
+    return totalChanged;
+}
+
+int Graph::unmaskAllPoints(int curveIndex)
+{
+    if (!d_plot)
+        return 0;
+    const int firstIdx = (curveIndex >= 0 && curveIndex < n_curves) ? curveIndex : 0;
+    const int lastIdx = (curveIndex >= 0 && curveIndex < n_curves) ? curveIndex : (n_curves - 1);
+
+    QMap<Table *, QList<QPair<Column *, DataCurve *>>> colsByTable;
+    for (int i = firstIdx; i <= lastIdx; ++i) {
+        QwtPlotItem *item = plotItem(i);
+        if (!item || item->rtti() != QwtPlotItem::Rtti_PlotCurve)
+            continue;
+        auto *dc = dynamic_cast<DataCurve *>(item);
+        if (!isDataCurveMaskable(dc))
+            continue;
+        Table *tbl = dc->table();
+        if (Column *xCol = tbl->column(dc->xColumnName()))
+            if (!xCol->maskedIntervals().isEmpty())
+                colsByTable[tbl].append({ xCol, dc });
+        if (Column *yCol = tbl->column(dc->title().text()))
+            if (!yCol->maskedIntervals().isEmpty())
+                colsByTable[tbl].append({ yCol, dc });
+    }
+
+    int totalUnmasked = 0;
+    QSet<DataCurve *> touchedCurves;
+    for (auto it = colsByTable.begin(); it != colsByTable.end(); ++it) {
+        Table *tbl = it.key();
+        if (tbl && tbl->d_future_table)
+            tbl->d_future_table->beginMacro(tr("%1: unmask all points").arg(tbl->name()));
+        QSet<Column *> cleared;
+        for (const auto &pair : it.value()) {
+            Column *col = pair.first;
+            if (!col || cleared.contains(col))
+                continue;
+            cleared.insert(col);
+            for (const Interval<int> &iv : col->maskedIntervals())
+                totalUnmasked += iv.size();
+            col->setMaskedIntervals({});
+            touchedCurves.insert(pair.second);
+        }
+        if (tbl && tbl->d_future_table)
+            tbl->d_future_table->endMacro();
+    }
+
+    for (DataCurve *dc : touchedCurves) {
+        if (dc) {
+            dc->loadData();
+            for (DataCurve *eb : dc->errorBarsList())
+                if (eb)
+                    eb->loadData();
+        }
+    }
+    if (totalUnmasked > 0) {
+        d_plot->replot();
+        emit modifiedGraph();
+    }
+    return totalUnmasked;
+}
+
+Table *Graph::primaryDataTable() const
+{
+    if (!d_plot)
+        return nullptr;
+    for (int i = 0; i < n_curves; ++i) {
+        QwtPlotItem *item = d_plot->plotItem(c_keys[i]);
+        if (!item || item->rtti() != QwtPlotItem::Rtti_PlotCurve)
+            continue;
+        auto *dc = dynamic_cast<DataCurve *>(item);
+        if (dc && dc->type() != Function && dc->table())
+            return dc->table();
+    }
+    return nullptr;
+}
+
+int Graph::rebindTable(Table *oldTable, Table *newTable, bool matchByName, bool autoScale)
+{
+    if (!newTable)
+        return 0;
+    Table *srcTable = oldTable ? oldTable : primaryDataTable();
+    if (!srcTable)
+        return 0;
+
+    int rebound = 0;
+    QList<QwtErrorPlotCurve *> deferredErrors;
+    QStringList newBoxLabels;
+    bool hasBoxCurves = false;
+
+    for (int i = 0; i < n_curves; ++i) {
+        QwtPlotItem *item = plotItem(i);
+        if (!item || item->rtti() != QwtPlotItem::Rtti_PlotCurve)
+            continue;
+        auto *dc = dynamic_cast<DataCurve *>(item);
+        if (!dc || dc->type() == Function || dc->table() != srcTable)
+            continue;
+        if (dc->type() == ErrorBars) {
+            deferredErrors.append(static_cast<QwtErrorPlotCurve *>(dc));
+            continue;
+        }
+
+        const QString newY = resolveTargetColumn(srcTable, newTable, dc->title().text(), matchByName);
+        if (newY.isEmpty())
+            continue;
+
+        const bool hadX = !dc->xColumnName().isEmpty();
+        QString newX;
+        if (hadX) {
+            newX = resolveTargetColumn(srcTable, newTable, dc->xColumnName(), matchByName);
+            if (newX.isEmpty())
+                continue;
+        }
+
+        const bool wasFull = dc->isFullRange();
+        const int newStart = wasFull ? 0 : qBound(0, dc->startRow(), qMax(0, newTable->numRows() - 1));
+        const int newEnd = wasFull
+                ? qMax(0, newTable->numRows() - 1)
+                : qBound(newStart, dc->endRow(), qMax(0, newTable->numRows() - 1));
+
+        dc->setTable(newTable);
+        if (hadX)
+            dc->setXColumnName(newX);
+        dc->setTitle(newY);
+
+        if (!dc->colorColumnName().isEmpty()) {
+            const QString nc = resolveTargetColumn(srcTable, newTable, dc->colorColumnName(), matchByName);
+            if (!nc.isEmpty())
+                dc->setColorColumnName(nc);
+        }
+        if (!dc->sizeColumnName().isEmpty()) {
+            const QString ns = resolveTargetColumn(srcTable, newTable, dc->sizeColumnName(), matchByName);
+            if (!ns.isEmpty())
+                dc->setSizeColumnName(ns);
+        }
+        if (!dc->dataLabelColumn().isEmpty()) {
+            const QString nl = resolveTargetColumn(srcTable, newTable, dc->dataLabelColumn(), matchByName);
+            if (!nl.isEmpty())
+                dc->setDataLabelColumn(nl);
+        }
+
+        if (dc->type() == VectXYXY || dc->type() == VectXYAM) {
+            auto *vc = static_cast<VectorCurve *>(dc);
+            const QString e1 = resolveTargetColumn(srcTable, newTable, vc->vectorEndXAColName(), matchByName);
+            const QString e2 = resolveTargetColumn(srcTable, newTable, vc->vectorEndYMColName(), matchByName);
+            if (!e1.isEmpty() && !e2.isEmpty())
+                vc->setVectorEnd(e1, e2);
+        }
+
+        if (dc->type() == Box) {
+            hasBoxCurves = true;
+            QString bare = newY;
+            if (bare.startsWith(newTable->name() + "_"))
+                bare.remove(0, newTable->name().size() + 1);
+            newBoxLabels << bare;
+        }
+
+        dc->setRowRange(newStart, newEnd);
+        ++rebound;
+    }
+
+    for (QwtErrorPlotCurve *er : deferredErrors) {
+        if (!er)
+            continue;
+        const QString newErr = resolveTargetColumn(srcTable, newTable, er->title().text(), matchByName);
+        if (newErr.isEmpty())
+            continue;
+        er->setTable(newTable);
+        er->setTitle(newErr);
+        er->loadData();
+        ++rebound;
+    }
+
+    if (hasBoxCurves && axisType[QwtPlot::xBottom] == AxisType::ColHeader && !newBoxLabels.isEmpty()) {
+        QMap<int, QString> lblMap;
+        for (int k = 0; k < newBoxLabels.size(); ++k)
+            lblMap.insert(k + 1, newBoxLabels[k]);
+        d_plot->setAxisScaleDraw(QwtPlot::xBottom, new QwtTextScaleDraw(lblMap));
+    }
+
+    if (Legend *leg = legend()) {
+        if (leg->text().contains(srcTable->name() + "_") || leg->text().contains("\\l("))
+            leg->setText(legendText());
+    }
+
+    if (rebound > 0) {
+        if (autoScale) {
+            // Re-auto-scale while keeping axis breaks consistent if they no longer fall inside range
+            for (int a = 0; a < QwtPlot::axisCnt; ++a)
+                d_plot->setAxisAutoScale(a);
+            d_plot->replot();
+            for (int a = 0; a < QwtPlot::axisCnt; ++a) {
+                if (d_axis_breaks[a].enabled) {
+                    const QwtScaleDiv div = d_plot->axisScaleDiv(a);
+                    const double lo = qMin(div.lowerBound(), div.upperBound());
+                    const double hi = qMax(div.lowerBound(), div.upperBound());
+                    if (lo < d_axis_breaks[a].start && d_axis_breaks[a].end < hi) {
+                        setAxisBreak(a, true, d_axis_breaks[a].start, d_axis_breaks[a].end,
+                                     d_axis_breaks[a].pos * 100.0);
+                    } else {
+                        clearAxisBreak(a);
+                    }
+                }
+            }
+            d_zoomer[0]->setZoomBase();
+            d_zoomer[1]->setZoomBase();
+            updateScale();
+        } else {
+            d_plot->replot();
+        }
+        emit modifiedGraph();
+    }
+    return rebound;
+}
+
+bool Graph::exportHtml(const QString &fileName)
+{
+    return HtmlExport::write(this, fileName);
 }

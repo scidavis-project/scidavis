@@ -120,6 +120,8 @@ void DataCurve::updateColumnNames(const QString &oldName, const QString &newName
             d_color_column = newName + d_color_column.mid(oldName.length());
         if (d_size_column.startsWith(oldName + "_"))
             d_size_column = newName + d_size_column.mid(oldName.length());
+        if (d_label_column.startsWith(oldName + "_"))
+            d_label_column = newName + d_label_column.mid(oldName.length());
     } else {
         if (title().text() == oldName)
             setTitle(newName);
@@ -129,7 +131,40 @@ void DataCurve::updateColumnNames(const QString &oldName, const QString &newName
             d_color_column = newName;
         if (d_size_column == oldName)
             d_size_column = newName;
+        if (d_label_column == oldName)
+            d_label_column = newName;
     }
+}
+
+void DataCurve::copyCurveExtras(const DataCurve *other)
+{
+    if (!other)
+        return;
+    d_color_column = other->d_color_column;
+    d_size_column = other->d_size_column;
+    d_color_palette = other->d_color_palette;
+    d_color_auto = other->d_color_auto;
+    d_color_min = other->d_color_min;
+    d_color_max = other->d_color_max;
+    d_size_min = other->d_size_min;
+    d_size_max = other->d_size_max;
+    d_show_colorbar = other->d_show_colorbar;
+    d_color_values = other->d_color_values;
+    d_size_values = other->d_size_values;
+
+    d_label_source = other->d_label_source;
+    d_label_column = other->d_label_column;
+    d_label_offset_x = other->d_label_offset_x;
+    d_label_offset_y = other->d_label_offset_y;
+    d_label_rotation = other->d_label_rotation;
+    d_label_font = other->d_label_font;
+    d_label_color = other->d_label_color;
+    d_label_halo = other->d_label_halo;
+    d_label_skip_overlap = other->d_label_skip_overlap;
+    d_label_precision = other->d_label_precision;
+    d_point_labels = other->d_point_labels;
+
+    d_y_offset = other->d_y_offset;
 }
 
 bool DataCurve::updateData(Table *t, const QString &colName)

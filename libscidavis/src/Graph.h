@@ -867,6 +867,19 @@ public:
                        bool autoOffset = true, bool opaqueFill = false, int startRow = 0,
                        int endRow = -1);
     //@}
+
+    //! \name Interactive Point Masking, Batch Rebinding, and HTML Export
+    //@{
+    int maskPointsInCanvasRect(const QRect &rect, bool unmask = false, bool singleClosest = false,
+                               int curveIndex = -1);
+    int maskPointsInRect(double xMin, double xMax, double yMin, double yMax, bool unmask = false,
+                         int curveIndex = -1);
+    int unmaskAllPoints(int curveIndex = -1);
+    Table *primaryDataTable() const;
+    int rebindTable(Table *oldTable, Table *newTable, bool matchByName = true,
+                    bool autoScale = true);
+    bool exportHtml(const QString &fileName);
+    //@}
 signals:
     void axisScaleChanged(Graph *source, int axis);
 

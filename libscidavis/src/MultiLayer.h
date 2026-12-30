@@ -186,6 +186,7 @@ public slots:
     void exportFigure(const QString &fileName, double widthMm, double heightMm, bool color = true);
     //! Active layer -> standalone pgfplots .tex (+ <name>_<n>.dat tables).
     void exportPgfplots(const QString &fileName);
+    void exportHtml(const QString &fileName);
     void exportVector(const QString &fileName, int res = 0, bool color = true,
                       bool keepAspect = true, QPageSize pageSize = QPageSize(QPageSize::Custom),
                       QPageLayout::Orientation orientation = QPageLayout::Portrait);

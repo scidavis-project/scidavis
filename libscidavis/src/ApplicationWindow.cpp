@@ -64,6 +64,9 @@
 #include "BoxCurve.h"
 #include "GnuplotExport.h"
 #include "PgfplotsExport.h"
+#include "HtmlExport.h"
+#include "MaskPointsTool.h"
+#include "BatchPlotDialog.h"
 #include "AxesDialog.h"
 #include "LineDialog.h"
 #include "TextDialog.h"
@@ -612,6 +615,8 @@ void ApplicationWindow::initToolBars()
         menu_export->addSeparator();
         menu_export->addAction(tr("To &pgfplots (.tex)..."), this, SLOT(exportPgfplots()))
                 ->setObjectName("expPgf");
+        menu_export->addAction(tr("To Interactive &HTML (.html)..."), this, SLOT(exportHtml()))
+                ->setObjectName("expHtml");
         menu_export->addAction(tr("To &gnuplot script..."), this, SLOT(exportGnuplot()))
                 ->setObjectName("expGnuplot");
         QToolButton *btn_export = new QToolButton(this);
@@ -772,6 +777,11 @@ void ApplicationWindow::initToolBars()
     btnRemovePoints->setActionGroup(dataTools);
     btnRemovePoints->setCheckable(true);
     btnRemovePoints->setIcon(themeIcon("gomme", ":/gomme.xpm"));
+
+    btnMaskPoints = new QAction(tr("&Mask Points on Graph"), this);
+    btnMaskPoints->setActionGroup(dataTools);
+    btnMaskPoints->setCheckable(true);
+    btnMaskPoints->setIcon(themeIcon("mask", ":/mask.xpm"));
 
     connect(dataTools, SIGNAL(triggered(QAction *)), this, SLOT(pickDataTool(QAction *)));
 
@@ -1023,6 +1033,8 @@ void ApplicationWindow::initMainMenu()
     exportPlot->addSeparator();
     exportPlot->addAction(tr("To &pgfplots (.tex)..."), this, SLOT(exportPgfplots()))
             ->setObjectName("menuPgf");
+    exportPlot->addAction(tr("To Interactive &HTML (.html)..."), this, SLOT(exportHtml()))
+            ->setObjectName("menuHtml");
     exportPlot->addAction(tr("To &gnuplot script..."), this, SLOT(exportGnuplot()))
             ->setObjectName("menuGnuplot");
     exportPlot->addAction(tr("&Open in gnuplot"), this, SLOT(openInGnuplot()))
@@ -1131,6 +1143,7 @@ void ApplicationWindow::initMainMenu()
         actionPasteFormatCurves->setEnabled(has);
         actionApplyFormatAllGraphs->setEnabled(has);
     });
+    graph->addAction(actionBatchPlot);
     graph->addSeparator();
     addPluginPlace(graph, "graph");
 
@@ -1287,6 +1300,7 @@ void ApplicationWindow::initPlotDataMenu()
 
     plotDataMenu->addAction(btnMovePoints);
     plotDataMenu->addAction(btnRemovePoints);
+    plotDataMenu->addAction(btnMaskPoints);
 }
 
 void ApplicationWindow::initPlotMenu()
@@ -1562,6 +1576,9 @@ void ApplicationWindow::customToolBars(MyWidget *w)
                         break;
                     case PlotToolInterface::Inset:
                         btnInset->setChecked(true);
+                        break;
+                    case PlotToolInterface::MaskPoints:
+                        btnMaskPoints->setChecked(true);
                         break;
                     default:
                         btnPointer->setChecked(true);
@@ -6566,9 +6583,19 @@ void ApplicationWindow::exportPgfplots()
 {
     MultiLayer *ml = qobject_cast<MultiLayer *>(currentWindow());
     if (ml && ml->activeGraph())
-        PgfplotsExport::exportDialog(ml->activeGraph(), this);
+        PgfplotsExport::exportDialog(ml, this);
     else
         QMessageBox::information(this, tr("Export to pgfplots"), tr("Select a 2D graph first."));
+}
+
+void ApplicationWindow::exportHtml()
+{
+    MultiLayer *ml = qobject_cast<MultiLayer *>(currentWindow());
+    if (ml && ml->activeGraph())
+        HtmlExport::exportDialog(ml, this);
+    else
+        QMessageBox::information(this, tr("Export to Interactive HTML"),
+                                 tr("Select a 2D graph first."));
 }
 
 void ApplicationWindow::exportGnuplot()
@@ -7964,6 +7991,36 @@ void ApplicationWindow::removePoints()
             break;
         }
     }
+}
+
+void ApplicationWindow::maskPoints()
+{
+    if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
+        return;
+
+    MultiLayer *plot = static_cast<MultiLayer *>(currentWindow());
+    if (plot->isEmpty()) {
+        QMessageBox::warning(this, tr("Warning"),
+                             tr("<h4>There are no plot layers available in this window.</h4>"
+                                "<p><h4>Please add a layer and try again!</h4>"));
+        btnPointer->setChecked(true);
+        return;
+    }
+
+    Graph *g = plot->activeGraph();
+    if (!g || !g->validCurvesDataSize()) {
+        btnPointer->setChecked(true);
+        return;
+    }
+
+    if (g->isPiePlot()) {
+        QMessageBox::warning(this, tr("Warning"),
+                             tr("This functionality is not available for pie plots!"));
+        btnPointer->setChecked(true);
+        return;
+    }
+
+    g->setActiveTool(new MaskPointsTool(g, this, d_status_info, SLOT(setText(const QString &))));
 }
 
 void ApplicationWindow::movePoints()
@@ -9990,6 +10047,10 @@ void ApplicationWindow::showGraphContextMenu()
         QMenu *exports = cm.addMenu(tr("E&xport"));
         exports->addAction(tr("&Layer"), this, SLOT(exportLayer()));
         exports->addAction(tr("&Window"), this, SLOT(exportGraph()));
+        exports->addSeparator();
+        exports->addAction(tr("To &pgfplots (.tex)..."), this, SLOT(exportPgfplots()));
+        exports->addAction(tr("To Interactive &HTML (.html)..."), this, SLOT(exportHtml()));
+        cm.addAction(actionBatchPlot);
 
         QMenu *prints = cm.addMenu(tr("&Print"));
         prints->setIcon(themeIcon("fileprint", ":/fileprint.xpm"));
@@ -10121,6 +10182,10 @@ void ApplicationWindow::showLayerButtonContextMenu()
         QMenu *exports = cm.addMenu(tr("E&xport"));
         exports->addAction(tr("&Layer"), this, SLOT(exportLayer()));
         exports->addAction(tr("&Window"), this, SLOT(exportGraph()));
+        exports->addSeparator();
+        exports->addAction(tr("To &pgfplots (.tex)..."), this, SLOT(exportPgfplots()));
+        exports->addAction(tr("To Interactive &HTML (.html)..."), this, SLOT(exportHtml()));
+        cm.addAction(actionBatchPlot);
 
         QMenu *prints = cm.addMenu(tr("&Print"));
         prints->setIcon(themeIcon("fileprint", ":/fileprint.xpm"));
@@ -12417,6 +12482,8 @@ void ApplicationWindow::pickDataTool(QAction *action)
             alreadyActive = (action == btnPicker);
         } else if (t->rtti() == PlotToolInterface::Inset) {
             alreadyActive = (action == btnInset);
+        } else if (t->rtti() == PlotToolInterface::MaskPoints) {
+            alreadyActive = (action == btnMaskPoints);
         }
     }
 
@@ -12447,6 +12514,8 @@ void ApplicationWindow::pickDataTool(QAction *action)
         movePoints();
     else if (action == btnRemovePoints)
         removePoints();
+    else if (action == btnMaskPoints)
+        maskPoints();
     else if (action == btnZoomIn)
         zoomIn();
     else if (action == btnZoomOut)
@@ -13323,6 +13392,9 @@ void ApplicationWindow::createActions()
     connect(actionApplyFormatAllGraphs, SIGNAL(triggered()), this,
             SLOT(applyGraphFormatToAll()));
 
+    actionBatchPlot = new QAction(tr("Clone with New Data (Batch Plot)..."), this);
+    connect(actionBatchPlot, SIGNAL(triggered()), this, SLOT(showBatchPlotDialog()));
+
     actionAutomaticLayout =
             new QAction(themeIcon("auto_layout", ":/auto_layout.xpm"), tr("Automatic Layout"), this);
     connect(actionAutomaticLayout, SIGNAL(triggered()), this, SLOT(autoArrangeLayers()));
@@ -13950,6 +14022,9 @@ void ApplicationWindow::translateActionsStrings()
     actionPasteFormatColors->setText(tr("Colors && Background"));
     actionPasteFormatCurves->setText(tr("Curve Styles"));
     actionApplyFormatAllGraphs->setText(tr("Apply to All Graphs"));
+    actionBatchPlot->setText(tr("Clone with New Data (Batch Plot)..."));
+    actionBatchPlot->setToolTip(
+            tr("Clone this graph's formatting and layout onto one or more other tables"));
 
     actionAutomaticLayout->setText(tr("Automatic Layout"));
     actionAutomaticLayout->setToolTip(tr("Automatic Layout"));
@@ -13967,10 +14042,14 @@ void ApplicationWindow::translateActionsStrings()
         a->setText(tr("All graphs") + "...");
     if (auto *a = findChild<QAction *>("expPgf"))
         a->setText(tr("To &pgfplots (.tex)..."));
+    if (auto *a = findChild<QAction *>("expHtml"))
+        a->setText(tr("To Interactive &HTML (.html)..."));
     if (auto *a = findChild<QAction *>("expGnuplot"))
         a->setText(tr("To &gnuplot script..."));
     if (auto *a = findChild<QAction *>("menuPgf"))
         a->setText(tr("To &pgfplots (.tex)..."));
+    if (auto *a = findChild<QAction *>("menuHtml"))
+        a->setText(tr("To Interactive &HTML (.html)..."));
     if (auto *a = findChild<QAction *>("menuGnuplot"))
         a->setText(tr("To &gnuplot script..."));
     if (auto *a = findChild<QAction *>("menuOpenGnuplot"))
@@ -14262,6 +14341,10 @@ void ApplicationWindow::translateActionsStrings()
     btnRemovePoints->setText(tr("Remove &Bad Data Points..."));
     btnRemovePoints->setShortcut(tr("Alt+B"));
     btnRemovePoints->setToolTip(tr("Remove data points"));
+
+    btnMaskPoints->setText(tr("&Mask Points on Graph"));
+    btnMaskPoints->setToolTip(
+            tr("Drag a rectangle to mask points on the graph (Shift+drag to unmask)"));
 
     actionAddText->setText(tr("Add &Text"));
     actionAddText->setToolTip(tr("Add Text"));
@@ -17271,6 +17354,115 @@ void ApplicationWindow::applyGraphFormatToAll()
         }
     }
     statusBar()->showMessage(tr("Format applied to %1 graph layer(s)").arg(count), 4000);
+}
+
+MultiLayer *ApplicationWindow::cloneGraphWithTable(MultiLayer *source, Table *targetTable,
+                                                   bool matchByName, bool autoScale)
+{
+    if (!source || !targetTable)
+        return nullptr;
+    Table *srcTable = nullptr;
+    for (QWidget *w : source->graphPtrs()) {
+        if (auto *g = static_cast<Graph *>(w)) {
+            if (Table *t = g->primaryDataTable()) {
+                srcTable = t;
+                break;
+            }
+        }
+    }
+    if (!srcTable)
+        return nullptr;
+
+    const QString baseName = QString("%1_%2").arg(source->name(), targetTable->name());
+    MultiLayer *nw = multilayerPlot(generateUniqueName(baseName));
+    if (!nw)
+        return nullptr;
+    nw->copy(this, source);
+    for (QWidget *w : nw->graphPtrs()) {
+        if (auto *g = static_cast<Graph *>(w))
+            g->rebindTable(srcTable, targetTable, matchByName, autoScale);
+    }
+    modifiedProject();
+    return nw;
+}
+
+void ApplicationWindow::showBatchPlotDialog()
+{
+    auto *source = qobject_cast<MultiLayer *>(currentWindow());
+    if (!source) {
+        QMessageBox::information(this, tr("Batch Plot"), tr("Select a 2D graph first."));
+        return;
+    }
+    Table *srcTable = nullptr;
+    for (QWidget *w : source->graphPtrs()) {
+        if (auto *g = static_cast<Graph *>(w)) {
+            if (Table *t = g->primaryDataTable()) {
+                srcTable = t;
+                break;
+            }
+        }
+    }
+    if (!srcTable) {
+        QMessageBox::information(this, tr("Batch Plot"),
+                                 tr("This graph has no table-backed data curves to clone."));
+        return;
+    }
+
+    QList<Table *> allTables;
+    for (MyWidget *w : windowsList()) {
+        if (auto *t = qobject_cast<Table *>(w))
+            allTables << t;
+    }
+    if (allTables.isEmpty()) {
+        QMessageBox::information(this, tr("Batch Plot"),
+                                 tr("There are no tables available in the project."));
+        return;
+    }
+
+    BatchPlotDialog dlg(source, allTables, srcTable, this);
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+
+    const QList<Table *> chosen = dlg.selectedTables();
+    if (chosen.isEmpty())
+        return;
+
+    const bool matchByName = dlg.matchByName();
+    const bool autoScale = dlg.autoScaleAxes();
+
+    if (dlg.combineIntoSingleGraph()) {
+        MultiLayer *combined =
+                multilayerPlot(generateUniqueName(QString("%1_Batch").arg(source->name())));
+        if (!combined)
+            return;
+        for (Table *t : chosen) {
+            for (QWidget *w : source->graphPtrs()) {
+                auto *srcLayer = static_cast<Graph *>(w);
+                if (!srcLayer)
+                    continue;
+                Graph *dstLayer = combined->addLayer();
+                dstLayer->copy(this, srcLayer);
+                dstLayer->rebindTable(srcTable, t, matchByName, autoScale);
+                if (dstLayer->plotWidget()->title().text().isEmpty())
+                    dstLayer->setTitle(t->name());
+            }
+        }
+        int rows = 1, cols = 1;
+        combined->findBestLayout(rows, cols);
+        combined->setRows(rows);
+        combined->setCols(cols);
+        combined->arrangeLayers(true, false);
+        modifiedProject();
+        statusBar()->showMessage(
+                tr("Created combined multi-panel graph for %1 table(s)").arg(chosen.size()), 4000);
+    } else {
+        int created = 0;
+        for (Table *t : chosen) {
+            if (cloneGraphWithTable(source, t, matchByName, autoScale))
+                ++created;
+        }
+        statusBar()->showMessage(tr("Cloned graph onto %1 table(s)").arg(created), 4000);
+    }
 }
 
 static bool pickColorBubbleColumns(Table *table, bool bubbleMode, QString &xCol, QString &yCol,

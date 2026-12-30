@@ -49,6 +49,7 @@
 
 #include <QSvgGenerator>
 #include "PgfplotsExport.h"
+#include "HtmlExport.h"
 #include <QSvgRenderer>
 #include <QBuffer>
 #include <QPdfWriter>
@@ -981,7 +982,14 @@ void MultiLayer::exportFigure(const QString &fileName, double widthMm, double he
 void MultiLayer::exportPgfplots(const QString &fileName)
 {
     QString err;
-    if (!active_graph || !PgfplotsExport::write(active_graph, fileName, &err))
+    if (!PgfplotsExport::writeMultiLayer(this, fileName, &err))
+        QMessageBox::critical(this, tr("Export Error"), err.isEmpty() ? tr("No layer") : err);
+}
+
+void MultiLayer::exportHtml(const QString &fileName)
+{
+    QString err;
+    if (!HtmlExport::writeMultiLayer(this, fileName, &err))
         QMessageBox::critical(this, tr("Export Error"), err.isEmpty() ? tr("No layer") : err);
 }
 

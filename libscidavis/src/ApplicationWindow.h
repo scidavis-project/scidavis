@@ -481,7 +481,8 @@ public slots:
     //@{
     void exportLayer();
     void exportGraph();
-    void exportPgfplots();  //!< active layer -> standalone pgfplots .tex + data tables
+    void exportPgfplots();  //!< active layer / multi-layer -> standalone pgfplots .tex + data tables
+    void exportHtml();      //!< active graph -> standalone interactive HTML5 document
     void exportGnuplot();   //!< active layer -> .plt + .dat
     void openInGnuplot();   //!< active layer -> gnuplot window
     void exportAllGraphs();
@@ -686,6 +687,7 @@ public slots:
     void defineErrorBars(const QString &curveName, const QString &errColumnName, int direction, bool band = false);
     void movePoints();
     void removePoints();
+    void maskPoints();
 
     //! \name Event Handlers
     //@{
@@ -776,6 +778,9 @@ public slots:
     void showReferenceLinesDialog();
     void showLinkAxesDialog();
     void copyGraphFormat();
+    void showBatchPlotDialog();
+    MultiLayer *cloneGraphWithTable(MultiLayer *source, Table *targetTable,
+                                    bool matchByName = true, bool autoScale = true);
     void pasteGraphFormatAll();
     void pasteGraphFormatAxes();
     void pasteGraphFormatFonts();
@@ -1276,6 +1281,7 @@ private:
     QAction *actionShowExplorer, *actionShowLog, *actionAddLayer, *actionShowLayerDialog,
             *actionAutomaticLayout, *actionReferenceLines, *actionLinkAxes,
             *actionCopyFormat, *actionPasteFormatAll, *actionPasteFormatAxes,
+            *actionBatchPlot,
             *actionPasteFormatFonts, *actionPasteFormatColors, *actionPasteFormatCurves,
             *actionApplyFormatAllGraphs;
     QMenu *pasteFormatMenu = nullptr;
@@ -1427,7 +1433,7 @@ private:
     QAction *actionAnimate, *actionPerspective, *actionFitFrame, *actionResetRotation;
 
     QActionGroup *dataTools;
-    QAction *btnCursor, *btnSelect, *btnPicker, *btnRemovePoints, *btnMovePoints;
+    QAction *btnCursor, *btnSelect, *btnPicker, *btnRemovePoints, *btnMovePoints, *btnMaskPoints;
     QAction *btnZoomIn, *btnZoomOut, *btnInset, *btnPointer, *btnLine, *btnArrow;
 
     QActionGroup *coord;
