@@ -44,7 +44,7 @@ FOLDER = os.path.join(QtCore.QCoreApplication.applicationDirPath(), "update")
 DUMMY_SHA = "0" * 64
 
 
-def release(tag, asset="/small.zip", notes="", asset_name=None, url=None, sha256=DUMMY_SHA):
+def release(tag, asset="/small.zip", notes="", asset_name=None, url=None, sha256=DUMMY_SHA, digest=None):
     ver = tag[1:] if tag.startswith("v") else tag
     name = asset_name if asset_name is not None else ("SciDAVis-%s-win64-portable.zip" % ver)
     dl = url if url is not None else (HERE + asset)
@@ -53,7 +53,7 @@ def release(tag, asset="/small.zip", notes="", asset_name=None, url=None, sha256
         body = (body + ("\n" if body else "") + "SHA-256: " + sha256)
     ANSWER.update(code=200, body=json.dumps({"tag_name": tag, "body": body, "assets": [
         {"name": "notes.txt", "browser_download_url": HERE + "/notes"},
-        {"name": name, "browser_download_url": dl}]}).encode())
+        dict({"name": name, "browser_download_url": dl}, **({"digest": digest} if digest else {}))]}).encode())
 
 
 def wait_for(ms):
@@ -135,6 +135,14 @@ def tests():
             got = search("Download and install", ms=1200)
             check(label + ": Download button disabled (no download requested)",
                   len(got) == 1 and all(p == "/latest" for p, _ in asked), (got, asked))
+        # The notes have no checksum, but GitHub counts it for each file
+        release("v9.1", "/big.zip", sha256="", digest="sha256:" + DUMMY_SHA)
+        got = search("Download and install", ms=5000, works=[lambda d: None])
+        check("the checksum of GitHub is used", len(got) == 2 and "SHA-256" in got[1], got)
+        check("and nothing is left", files() == before, (before, files()))
+        release("v9.1", "/big.zip", sha256="", digest="md5:" + DUMMY_SHA)
+        got = search("Download and install", ms=1200)
+        check("another kind of checksum is not taken", len(got) == 1, got)
         release("v9.1", "/slow.zip")
         asked.clear(); answers[:] = ["Download and install"]
 

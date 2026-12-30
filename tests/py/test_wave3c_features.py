@@ -25,6 +25,11 @@ def wait(ms=30):
     QTest.qWait(ms)
 
 
+def table_action(t, part):
+    """A command of the table: its actions belong to the view inside the window."""
+    return next((a for w in t.findChildren(W.QWidget) for a in w.actions() if part in a.text().replace("&", "")), None)
+
+
 def activate(win):
     win.show()
     area = M.app.findChild(W.QMdiArea)
@@ -160,6 +165,148 @@ def tests():
         check("hideFilterBar hides bar", not t.isFilterBarVisible())
 
     @case
+    def hidden_rows_are_not_edited():
+        def table(name):
+            t = M.newTable(name, 2, 6)
+            t.setCol(1, [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+            t.setCol(2, [1.0, 0.0, 1.0, 0.0, 1.0, 0.0])
+            activate(t)
+            t.applyQuickFilter("2", "==", "1")
+            v = [v for v in t.findChildren(W.QTableView) if v.objectName() != "frozenColumnsView"][0]
+            return t, v
+
+        def pick(v, r0, r1):
+            m = v.model()
+            v.setCurrentIndex(m.index(r0, 0))
+            v.selectionModel().select(QtCore.QItemSelection(m.index(r0, 0), m.index(r1, 0)),
+                                      QtCore.QItemSelectionModel.SelectionFlag.ClearAndSelect)
+            v.setFocus()
+
+        def command(slot):
+            QtCore.QMetaObject.invokeMethod(M.app, slot, QtCore.Qt.ConnectionType.DirectConnection)
+            wait()
+        rows = lambda t: column(t, 1)
+        K, C = QtCore.Qt.Key, QtCore.Qt.KeyboardModifier.ControlModifier
+        clip = W.QApplication.clipboard()
+
+        t, v = table("HiddenA")
+        check("three rows are shown", t.visibleRowCount() == 3, t.visibleRowCount())
+        pick(v, 0, 5)
+        QTest.keyClick(v, K.Key_D, C)
+        check("Ctrl+D fills only the shown rows", rows(t) == [1, 2, 1, 4, 1, 6], rows(t))
+        command("undo")
+        pick(v, 0, 5)
+        QTest.keyClick(v, K.Key_Delete)
+        check("Delete clears only the shown rows", [t.cell(1, r) for r in (2, 4, 6)] == [2, 4, 6] and rows(t)[0] != 1, rows(t))
+        command("undo")
+        pick(v, 0, 5)
+        command("copySelection")
+        check("only the shown rows are copied", clip.text().split() == ["1", "3", "5"], clip.text())
+        clip.setText("10\n30\n50")
+        pick(v, 0, 5)
+        command("pasteSelection")
+        check("lines are pasted into the shown rows", rows(t) == [10, 2, 30, 4, 50, 6], rows(t))
+        command("undo")
+        check("Undo of the paste", rows(t) == [1, 2, 3, 4, 5, 6], rows(t))
+        check("nothing is replaced in a hidden row", t.replaceInTable("2", "20") == 0 and rows(t)[1] == 2, rows(t))
+        check("a hidden row is not found", not t.findInTable("4"))
+        t.showFilterBar()
+        t.hideFilterBar()
+        check("no hidden rows without the filter bar", t.visibleRowCount() == 6, t.visibleRowCount())
+
+        t = M.newTable("HiddenB", 2, 6)
+        t.setCol(1, [3.0, 1.0, 2.0, 6.0, 5.0, 4.0])
+        t.setCol(2, [1.0, 0.0, 1.0, 0.0, 1.0, 0.0])
+        t.applyQuickFilter("2", "==", "1")
+        shown = lambda: [t.cell(1, r + 1) for r in range(6) if not t.isRowFiltered(r)]
+        check("shown before sorting", shown() == [3, 2, 5], shown())
+        t.sortColumns(("1", "2"), 1, 0, "1")             # together
+        wait()
+        check("the same rows are shown after sorting", shown() == [2, 3, 5], (shown(), rows(t)))
+        activate(t)
+        command("undo")
+        check("and after Undo", shown() == [3, 2, 5], (shown(), rows(t)))
+        command("redo")
+        check("and after Redo", shown() == [2, 3, 5], (shown(), rows(t)))
+
+    @case
+    def equal_for_small_numbers():
+        t = M.newTable("SmallEq", 1, 4)
+        t.setCol(1, [1e-12, 2e-12, 3e-12, 4e-12])
+        check("== 2e-12 shows one row", t.applyQuickFilter("1", "==", "2e-12") == 1, t.visibleRowCount())
+        check("!= 2e-12 shows three rows", t.applyQuickFilter("1", "!=", "2e-12") == 3, t.visibleRowCount())
+        t.clearQuickFilter()
+        c = t.column(0)
+        c.setConditionalFormat(5, 2e-12, 0.0, QtGui.QColor("#ffd6d6"))
+        found = [c.conditionalBackgroundColor(i).isValid() for i in range(4)]
+        check("the colour of values equal to 2e-12", found == [False, True, False, False], found)
+        c.clearConditionalFormat()
+        n = t.replaceInTable("2e-12", "7", False, False, True, False)
+        check("one number is replaced", n == 1 and column(t, 1) == [1e-12, 7, 3e-12, 4e-12], (n, column(t, 1)))
+
+    @case
+    def number_of_rows_and_formulas():
+        def command(slot):
+            QtCore.QMetaObject.invokeMethod(M.app, slot, QtCore.Qt.ConnectionType.DirectConnection)
+            wait()
+        t = M.newTable("RowsF", 2, 4)
+        t.setCol(1, [1.0, 2.0, 3.0, 4.0])
+        set_formula(t, 2, 'col("1")*2')
+        t.setAutoRecalculate(2, True)
+        wait()
+        activate(t)
+        t.setNumRows(6)
+        wait()
+        t.setCell(1, 5, 50.0)
+        wait()
+        check("a new row is calculated", t.numRows() == 6 and t.cell(2, 5) == 100, column(t, 2))
+        command("undo")
+        command("undo")
+        check("Undo takes the new rows away", t.numRows() == 4 and column(t, 2) == [2, 4, 6, 8], (t.numRows(), column(t, 2)))
+        command("redo")
+        command("redo")
+        check("Redo gives them back", t.numRows() == 6 and t.cell(2, 5) == 100, (t.numRows(), column(t, 2)))
+
+        t = M.newTable("RowsP", 2, 4)
+        t.setCol(1, [1.0, 2.0, 3.0, 4.0])
+        t.setCol(2, [0.0, 0.0, 70.0, 80.0])
+        t.column(1).setFormula(0, 'col("1")*2')
+        t.setAutoRecalculate(2, True)
+        t.recalculateAll()
+        wait()
+        t.setNumRows(5)
+        wait()
+        check("a formula of one row leaves the typed values", column(t, 2)[2:4] == [70, 80] and t.cell(2, 1) == 2, column(t, 2))
+
+    @case
+    def dialog_of_colours_keeps_small_numbers():
+        t = M.newTable("CondDlg", 1, 4)
+        t.setCol(1, [1e-7, 2e-7, 3e-7, 4e-7])
+        c = t.column(0)
+        c.setConditionalFormat(4, 1.5e-7, 3.5e-7, QtGui.QColor("#ffd6d6"))
+        activate(t)
+        select_columns(t, [1])
+        seen = []
+
+        def press():
+            d = W.QApplication.activeModalWidget()
+            boxes = d.findChildren(W.QDoubleSpinBox)
+            seen.append([b.text() for b in boxes])
+            boxes[0].selectAll()
+            QTest.keyClicks(boxes[0], "2.5e-7")
+            d.findChild(W.QDialogButtonBox).button(W.QDialogButtonBox.StandardButton.Ok).click()
+        QtCore.QTimer.singleShot(300, press)
+        act = table_action(t, "Conditional Formatting")
+        check("the command", act is not None)
+        if act is not None:
+            act.trigger()
+            wait(60)
+            check("1.5e-7 is shown", seen and [float(s) for s in seen[0]] == [1.5e-7, 3.5e-7], seen)
+            check("2.5e-7 is typed, the other value stays",
+                  (c.conditionalFormatValue1(), c.conditionalFormatValue2()) == (2.5e-7, 3.5e-7),
+                  (c.conditionalFormatValue1(), c.conditionalFormatValue2()))
+
+    @case
     def modeling_2d_surface_fit():
         import modeling_plugin as mod
 
@@ -216,6 +363,39 @@ def tests():
         )
         near("custom surface a", res_c["params"]["a"], 1.5, 1e-3)
         near("custom surface c", res_c["params"]["c"], 3.0, 1e-3)
+
+    @case
+    def modeling_in_any_units():
+        import modeling_plugin as mod
+        rng = np.random.default_rng(1)
+        X, Y = [a.ravel() for a in np.meshgrid(np.linspace(-3, 3, 15), np.linspace(-3, 3, 15))]
+        noise = rng.normal(0, 0.02, X.size)
+        want = None
+        for s, h in ((1, 1), (1e-9, 1), (1, 1e-12), (1e6, 1)):
+            t = M.newTable("UnitS", 3, X.size)
+            t.setNames(["x", "y", "z"])
+            t.setCol(1, X * s)
+            t.setCol(2, Y * s)
+            t.setCol(3, (0.1 + 2 * np.exp(-((X - .5) ** 2 / 2 + (Y + .4) ** 2 / 4)) + noise) * h)
+            for m in ("gauss2d", "lorentz2d", "gauss2d_rot"):
+                r = mod.surface_fit(t, model=m, x_col="x", y_col="y", z_col="z", make_outputs=False)
+                got = {k: v / (h if k in ("z0", "A") else 1 if k == "theta" else s) for k, v in r["params"].items()}
+                if s == h == 1:
+                    want = dict(want or {}, **{m: got})
+                check("%s, x*%g z*%g" % (m, s, h), all(abs(got[k] - v) < 1e-4 for k, v in want[m].items()), (got, want[m]))
+        near("the true width", want["gauss2d"]["sx"], 1, 0.02)
+
+        tt = np.linspace(0, 5, 30)
+        for s, tm in ((1, 1), (1e-12, 1), (1, 1e-9), (1, 1e6)):
+            r = mod.solve_ode(["y"], ["-k*y"], [s], (0, 5 * tm), {"k": 0.6 / tm}, make_outputs=False)
+            worst = np.abs(r["y"][0] / s - np.exp(-0.6 * r["t"] / tm)).max()
+            check("solution, y*%g t*%g" % (s, tm), worst < 1e-6, worst)
+            t = M.newTable("UnitO", 2, 30)
+            t.setNames(["t", "y"])
+            t.setCol(1, tt * tm)
+            t.setCol(2, 10 * s * np.exp(-0.6 * tt))
+            r = mod.fit_ode(t, "t", "y", ["y"], ["-k*y"], [10 * s], {"k": 0.3 / tm}, ["k"], make_outputs=False)
+            check("fit of the equation, y*%g t*%g" % (s, tm), abs(r["params"]["k"] * tm - 0.6) < 1e-5, r["params"])
 
     @case
     def modeling_ode_solver_and_fit():

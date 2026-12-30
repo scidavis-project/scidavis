@@ -9,6 +9,7 @@
 
 #include <QUndoStack>
 #include <cmath>
+#include <limits>
 
 static ApplicationWindow *findAppForGraph(Graph *g)
 {
@@ -19,6 +20,13 @@ static ApplicationWindow *findAppForGraph(Graph *g)
     return nullptr;
 }
 
+bool GraphAxesSnapshot::samePlace(double a, double b, double axisLength)
+{
+    const double rounding = 4.0 * std::numeric_limits<double>::epsilon()
+            * qMax(std::abs(a), std::abs(b));
+    return std::abs(a - b) <= qMax(1e-9 * std::abs(axisLength), rounding);
+}
+
 bool GraphAxesSnapshot::operator==(const GraphAxesSnapshot &o) const
 {
     for (int i = 0; i < QwtPlot::axisCnt; ++i) {
@@ -26,11 +34,9 @@ bool GraphAxesSnapshot::operator==(const GraphAxesSnapshot &o) const
         const auto &b = o.axes[i];
         if (a.logScale != b.logScale || a.inverted != b.inverted || a.autoScale != b.autoScale)
             return false;
-        if (std::abs(a.lower - b.lower) > 1e-12 * qMax(1.0, qMax(std::abs(a.lower), std::abs(b.lower))))
-            return false;
-        if (std::abs(a.upper - b.upper) > 1e-12 * qMax(1.0, qMax(std::abs(a.upper), std::abs(b.upper))))
-            return false;
-        if (std::abs(a.userStep - b.userStep) > 1e-12 * qMax(1.0, qMax(std::abs(a.userStep), std::abs(b.userStep))))
+        const double length = qMin(std::abs(a.upper - a.lower), std::abs(b.upper - b.lower));
+        if (!samePlace(a.lower, b.lower, length) || !samePlace(a.upper, b.upper, length)
+            || !samePlace(a.userStep, b.userStep, qMin(a.userStep, b.userStep)))
             return false;
     }
     return true;
@@ -91,17 +97,25 @@ GraphStateCommand::GraphStateCommand(Graph *graph, const QString &before, const 
     d_timer.start();
 }
 
-void GraphStateCommand::apply(const QString &state)
+void GraphStateCommand::setAxisLinks(const AxisLinks &before, const AxisLinks &after)
+{
+    d_links_before = before;
+    d_links_after = after;
+}
+
+void GraphStateCommand::apply(const QString &state, const AxisLinks &links)
 {
     if (!d_graph)
         return;
+    if (!links.isEmpty())
+        d_graph->setAxisLinks(links);
     if (ApplicationWindow *app = findAppForGraph(d_graph))
         app->restoreGraphState(d_graph, state);
 }
 
 void GraphStateCommand::undo()
 {
-    apply(d_before);
+    apply(d_before, d_links_before);
 }
 
 void GraphStateCommand::redo()
@@ -110,7 +124,7 @@ void GraphStateCommand::redo()
         d_first = false;
         return;
     }
-    apply(d_after);
+    apply(d_after, d_links_after);
 }
 
 bool GraphStateCommand::mergeWith(const QUndoCommand *other)
@@ -123,6 +137,7 @@ bool GraphStateCommand::mergeWith(const QUndoCommand *other)
     if (d_timer.elapsed() > 1000)
         return false;
     d_after = o->d_after;
+    d_links_after = o->d_links_after;
     d_timer.restart();
     return true;
 }
@@ -134,6 +149,7 @@ GraphUndoScope::GraphUndoScope(Graph *graph, const QString &text, int mergeId)
         if (ApplicationWindow *app = findAppForGraph(d_graph)) {
             if (app->undoStack()) {
                 d_before = d_graph->saveToString(false);
+                d_links_before = d_graph->axisLinks();
                 d_active = true;
             }
         }
@@ -145,11 +161,14 @@ GraphUndoScope::~GraphUndoScope()
     if (!d_active || !d_graph || d_graph->isRestoringUndo())
         return;
     const QString after = d_graph->saveToString(false);
-    if (after == d_before)
+    const GraphStateCommand::AxisLinks links = d_graph->axisLinks();
+    if (after == d_before && links == d_links_before)
         return;
     if (ApplicationWindow *app = findAppForGraph(d_graph)) {
         if (QUndoStack *stack = app->undoStack()) {
-            stack->push(new GraphStateCommand(d_graph, d_before, after, d_text, d_merge_id));
+            auto *command = new GraphStateCommand(d_graph, d_before, after, d_text, d_merge_id);
+            command->setAxisLinks(d_links_before, links);
+            stack->push(command);
         }
     }
 }

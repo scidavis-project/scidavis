@@ -14,17 +14,16 @@ import math
 import numpy as np
 from PyQt6 import QtCore, QtGui, QtWidgets
 
+import scidavisPluginMath as pm
 import scidavisPlugins as sp
 import scidavisPluginUi as ui
 import scidavisTables as st
 
 try:
     from scipy import integrate as _integrate
-    from scipy import optimize as _optimize
     HAS_SCIPY = True
 except Exception:
     _integrate = None
-    _optimize = None
     HAS_SCIPY = False
 
 T, N = sp.translator(__file__), sp.mark
@@ -175,8 +174,8 @@ def _surface_model_spec(model, x, y, z, custom_expr="", param_names=None, p0=Non
     peak_idx = int(np.argmax(np.abs(z - z0_est)))
     amp_est = float(z[peak_idx] - z0_est) or (zmax - zmin) or 1.0
     x0_est, y0_est = float(x[peak_idx]), float(y[peak_idx])
-    sx_est = max(float(np.std(x)) * 0.4, 1e-3)
-    sy_est = max(float(np.std(y)) * 0.4, 1e-3)
+    sx_est = float(np.std(x)) * 0.4 or 1.0      # no absolute least value: x may be in metres
+    sy_est = float(np.std(y)) * 0.4 or 1.0
 
     if model == "gauss2d":
         names = ["z0", "A", "x0", "y0", "sx", "sy"]
@@ -192,7 +191,17 @@ def _surface_model_spec(model, x, y, z, custom_expr="", param_names=None, p0=Non
             xr = (X - x0) * ct + (Y - y0) * st_
             yr = -(X - x0) * st_ + (Y - y0) * ct
             return z0 + A * np.exp(-0.5 * ((xr / sx) ** 2 + (yr / sy) ** 2))
-        guess = [z0_est, amp_est, x0_est, y0_est, sx_est, sy_est, 0.0]
+        # the angle of a round peak is not defined, so the start is the ellipse of the data above a third
+        angle = 0.0
+        w = np.clip(np.abs(z - z0_est) / abs(amp_est) - 0.3, 0.0, None)
+        if int(np.sum(w > 0)) >= 3:
+            dx, dy = x - np.average(x, weights=w), y - np.average(y, weights=w)
+            cxx, cyy, cxy = (float(np.average(q, weights=w)) for q in (dx * dx, dy * dy, dx * dy))
+            half, mid = math.hypot(0.5 * (cxx - cyy), cxy), 0.5 * (cxx + cyy)
+            if mid - half > 1e-6 * mid:
+                sx_est, sy_est = 1.5 * math.sqrt(mid + half), 1.5 * math.sqrt(mid - half)
+                angle = 0.5 * math.atan2(2 * cxy, cxx - cyy)
+        guess = [z0_est, amp_est, x0_est, y0_est, sx_est, sy_est, angle]
     elif model == "lorentz2d":
         names = ["z0", "A", "x0", "y0", "wx", "wy"]
         def fn(xy, z0, A, x0, y0, wx, wy):
@@ -233,6 +242,20 @@ def _surface_model_spec(model, x, y, z, custom_expr="", param_names=None, p0=Non
     return names, fn, guess
 
 
+class _SurfaceModel:
+    """fn((x, y), *p) as the model of pm.fit_surface_2d"""
+
+    def __init__(self, names, fn):
+        self._names, self._fn = names, fn
+
+    def names(self):
+        return list(self._names)
+
+    def __call__(self, x, y, **p):
+        with np.errstate(all="ignore"):
+            return self._fn((x, y), *[p[n] for n in self._names])
+
+
 def surface_fit(source, model="gauss2d", x_col=None, y_col=None, z_col=None, err_col=None,
                 custom_expr="", param_names=None, p0=None, grid_n=36, make_outputs=True):
     """Fit a 2D surface z = f(x, y) to a Matrix or XYZ Table."""
@@ -243,10 +266,16 @@ def surface_fit(source, model="gauss2d", x_col=None, y_col=None, z_col=None, err
     if len(x) < len(names):
         raise ValueError(T("Not enough data points (%d) for %d parameters.", len(x), len(names)))
 
-    popt, pcov = _optimize.curve_fit(
-        fn, (x, y), z, p0=guess, sigma=sig, absolute_sigma=(sig is not None), maxfev=15000
-    )
-    perr = np.sqrt(np.maximum(np.diag(pcov), 0.0)) if np.all(np.isfinite(pcov)) else np.full(len(popt), math.nan)
+    fit = pm.fit_surface_2d(_SurfaceModel(names, fn), x, y, z,
+                            [{"name": nm, "value": v} for nm, v in zip(names, guess)], err=sig)
+    if not fit.converged:
+        raise RuntimeError(fit.message)
+    popt, perr = fit.values.copy(), np.where(np.isfinite(fit.errors), fit.errors, math.nan)
+    for i, nm in enumerate(names if model != "custom" else ()):
+        if nm in ("sx", "sy", "wx", "wy"):
+            popt[i] = abs(popt[i])      # only the square is in the formula
+        elif nm == "theta":
+            popt[i] = math.remainder(popt[i], math.pi)
     z_fit = np.asarray(fn((x, y), *popt), dtype=float)
     resid = z - z_fit
     n = len(z)
@@ -377,6 +406,25 @@ def _parse_kv_params(text):
     return out
 
 
+def _integrate_ode(rhs, t_span, y0, t_eval, method, rtol, peak=None):
+    """(solution of solve_ivp, sizes of the states). The absolute error is a part of the size of each state:
+    a fixed number would be greater than a concentration of 1e-12 or a length of 1e-9."""
+    y0 = np.asarray(y0, dtype=float)
+    known = peak is not None
+    if not known:
+        peak = np.where(y0 != 0.0, np.abs(y0), float(np.max(np.abs(y0))) or 1.0)
+    for _ in range(3):
+        sol = _integrate.solve_ivp(rhs, t_span, y0, t_eval=t_eval, method=method, rtol=rtol, atol=1e-2 * rtol * peak)
+        if known or not sol.success or sol.y.size == 0:
+            break
+        real = np.max(np.abs(sol.y), axis=1)
+        real = np.where(real > 0.0, real, peak)
+        if np.all(peak <= 10.0 * real):
+            break
+        peak = np.minimum(peak, real)
+    return sol, peak
+
+
 def solve_ode(states, rhs_exprs, y0, t_span, params=None, n_points=200, method="RK45",
               make_outputs=True, name="ODESolution"):
     """Numerically integrate a coupled ODE system dy/dt = f(t, y; params)."""
@@ -399,8 +447,7 @@ def solve_ode(states, rhs_exprs, y0, t_span, params=None, n_points=200, method="
 
     t0, t1 = float(t_span[0]), float(t_span[1])
     t_eval = np.linspace(t0, t1, max(2, int(n_points)))
-    sol = _integrate.solve_ivp(rhs, (t0, t1), [float(v) for v in y0], t_eval=t_eval,
-                               method=method, rtol=1e-7, atol=1e-9)
+    sol, _ = _integrate_ode(rhs, (t0, t1), [float(v) for v in y0], t_eval, method, 1e-7)
     if not sol.success:
         raise RuntimeError(T("ODE solver failed: %s", sol.message))
 
@@ -466,8 +513,13 @@ def fit_ode(table, t_col, obs_cols, states, rhs_exprs, y0, params, fit_params,
     compiled = [_compile_safe_expr(expr, allowed) for expr in rhs_exprs]
     y0_vec = [float(v) for v in y0]
     t_span = (float(t_obs[0]), float(t_obs[-1]))
+    y_all = np.concatenate([y_obs[st_name] for st_name in obs_map])
+    ss_tot = float(np.sum((y_all - np.mean(y_all)) ** 2))
+    size = math.sqrt(ss_tot) or float(np.linalg.norm(y_all)) or 1.0
+    peak = None     # the sizes of the states, the same for all parameters: the error must not jump
 
     def _simulate(theta, t_grid):
+        nonlocal peak
         env_base = dict(params)
         for nm, val in zip(fit_params, theta):
             env_base[nm] = float(val)
@@ -477,7 +529,9 @@ def fit_ode(table, t_col, obs_cols, states, rhs_exprs, y0, params, fit_params,
             for nm, val in zip(states, y):
                 env[nm] = float(val)
             return [float(fn(env)) for fn in compiled]
-        sol = _integrate.solve_ivp(rhs, t_span, y0_vec, t_eval=t_grid, method=method, rtol=1e-6, atol=1e-8)
+        sol, sizes = _integrate_ode(rhs, t_span, y0_vec, t_grid, method, 1e-7, peak)
+        if peak is None and sol.success:
+            peak = sizes
         if not sol.success or sol.y.shape[1] != len(t_grid):
             return None
         return sol.y
@@ -485,33 +539,27 @@ def fit_ode(table, t_col, obs_cols, states, rhs_exprs, y0, params, fit_params,
     def residuals(theta):
         sim = _simulate(theta, t_obs)
         if sim is None:
-            return np.full(len(t_obs) * len(obs_map), 1e6, dtype=float)
+            return np.full(len(t_obs) * len(obs_map), 1e3 * size, dtype=float)
         parts = []
         for st_name in obs_map:
             parts.append(sim[obs_indices[st_name]] - y_obs[st_name])
         return np.concatenate(parts)
 
     x0 = np.array([float(params[nm]) for nm in fit_params], dtype=float)
-    bnds = bounds if bounds is not None else (-np.inf, np.inf)
-    res = _optimize.least_squares(residuals, x0, bounds=bnds, max_nfev=400)
+    lo, hi = (np.broadcast_to(np.asarray(b, dtype=float), x0.shape)
+              for b in (bounds if bounds is not None else (-np.inf, np.inf)))
+    res = pm.solve_least_squares(residuals, x0, lo, hi, size, noisy=True)
     popt = res.x
     rvec = res.fun
     n_obs = len(rvec)
     p = len(fit_params)
     ss_res = float(np.sum(rvec ** 2))
-    y_all = np.concatenate([y_obs[st_name] for st_name in obs_map])
-    ss_tot = float(np.sum((y_all - np.mean(y_all)) ** 2))
     r2 = 1.0 - ss_res / ss_tot if ss_tot > 0.0 else 1.0
     rmse = math.sqrt(ss_res / max(1, n_obs))
 
     # Parameter standard errors from Jacobian (J^T J)^-1 * s^2
-    try:
-        J = res.jac
-        s2 = ss_res / max(1, n_obs - p)
-        cov = np.linalg.pinv(J.T @ J) * s2
-        perr = np.sqrt(np.maximum(np.diag(cov), 0.0))
-    except Exception:
-        perr = np.full(p, math.nan)
+    cov, singular = pm.covariance(res.jac)
+    perr = np.full(p, math.nan) if singular else np.sqrt(np.diag(cov) * ss_res / max(1, n_obs - p))
 
     fitted_params = dict(params)
     for nm, val in zip(fit_params, popt):
@@ -637,10 +685,8 @@ class ModelingDialog(QtWidgets.QDialog):
         self.ode_method.addItems(["RK45", "DOP853", "Radau", "BDF"])
 
         trange = QtWidgets.QHBoxLayout()
-        self.ode_t0 = QtWidgets.QDoubleSpinBox()
-        self.ode_t0.setRange(-1e9, 1e9); self.ode_t0.setDecimals(4)
-        self.ode_t1 = QtWidgets.QDoubleSpinBox()
-        self.ode_t1.setRange(-1e9, 1e9); self.ode_t1.setDecimals(4); self.ode_t1.setValue(10.0)
+        self.ode_t0 = ui.NumberBox(0.0)
+        self.ode_t1 = ui.NumberBox(10.0)
         self.ode_npts = QtWidgets.QSpinBox()
         self.ode_npts.setRange(10, 5000); self.ode_npts.setValue(200)
         trange.addWidget(QtWidgets.QLabel("t0:")); trange.addWidget(self.ode_t0)

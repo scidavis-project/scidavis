@@ -79,7 +79,9 @@ void TableSetNumberOfRowsCmd::redo()
 
 void TableSetNumberOfRowsCmd::undo()
 {
+    d_private_obj.d_undoing_row_count = true;
     d_private_obj.setRowCount(d_old_rows);
+    d_private_obj.d_undoing_row_count = false;
 }
 
 ///////////////////////////////////////////////////////////////////////////

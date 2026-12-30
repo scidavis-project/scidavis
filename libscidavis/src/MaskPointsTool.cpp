@@ -24,27 +24,6 @@
 
 namespace {
 
-bool extractColumnDouble(Column *col, int row, double &out)
-{
-    if (!col || row < 0 || row >= col->rowCount() || col->isInvalid(row))
-        return false;
-    switch (col->columnMode()) {
-    case SciDAVis::ColumnMode::Text:
-        out = static_cast<double>(row + 1);
-        return true;
-    case SciDAVis::ColumnMode::DateTime: {
-        const QDateTime dt = col->dateTimeAt(row);
-        if (!dt.isValid())
-            return false;
-        out = dt.toMSecsSinceEpoch() / 86400000.0 + 2440587.5;
-        return true;
-    }
-    default:
-        out = col->valueAt(row);
-        return std::isfinite(out);
-    }
-}
-
 bool isMaskableCurve(const PlotCurve *pc)
 {
     if (!pc)
@@ -96,15 +75,13 @@ void MaskedPointsOverlay::draw(QPainter *painter, const QwtScaleMap &, const Qwt
 
         const QwtScaleMap xMap = plot->canvasMap(dc->xAxis());
         const QwtScaleMap yMap = plot->canvasMap(dc->yAxis());
-        const double yOff = dc->yOffset();
 
         for (int r = startRow; r <= endRow; ++r) {
             if (!xCol->isMasked(r) && !yCol->isMasked(r))
                 continue;
             double xv = 0.0, yv = 0.0;
-            if (!extractColumnDouble(xCol, r, xv) || !extractColumnDouble(yCol, r, yv))
+            if (!Graph::curveRowPosition(dc, xCol, yCol, r, xv, yv))
                 continue;
-            yv += yOff;
             const double px = xMap.transform(xv);
             const double py = yMap.transform(yv);
             if (!std::isfinite(px) || !std::isfinite(py) || !canvasRect.contains(px, py))

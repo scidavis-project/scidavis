@@ -124,6 +124,25 @@ def tests():
         check("polar PNG exported", os.path.exists(png) and os.path.getsize(png) > 200)
         check("polar HTML exported", os.path.exists(html) and os.path.getsize(html) > 2000)
 
+        # The project is read back as it was drawn
+        c = l.curve(0)
+        c.setPen(QtGui.QPen(QtGui.QColor("#00aa00"), 2.5))
+        c.setSymbolLook(9, QtGui.QColor("#ff00ff"))
+        g.resize(600, 500)
+        l.replot()
+        wait(60)
+        before = g.grab().toImage()
+        M.rootFolder().save(proj)
+        M.app.appendProject(proj)
+        wait(60)
+        again = [w for w in M.app.windows() if w.inherits("MultiLayer")][-1]
+        again.resize(600, 500)
+        wait(60)
+        check("another window", again is not g and again.activeLayer().isPolarPlot(), again.name())
+        check("polar plot of the saved project is the same picture", again.grab().toImage() == before)
+        again.confirmClose(False)
+        again.close()
+
         # Menu action check
         activate(t)
         select_columns(t, [2])
@@ -270,6 +289,25 @@ def tests():
         # Lower triangle panels: (1,0)=4, (2,0)=7, (2,1)=8 -> 68% + 95% contours
         lower_ok = all(mlc.layer(idx).numCurves() >= 2 for idx in (4, 7, 8))
         check("corner_plot lower triangle panels have 68%/95% contours", lower_ok)
+
+        # The contours of small and large numbers are those of ordinary ones (powers of two: no rounding)
+        def contours(sx, sy):
+            xg, yg, Z = sl._kde_2d(samples[:, 0] * sx, samples[:, 1] * sy, 32)
+            return [[(xs / sx, ys / sy) for xs, ys in sl._extract_contours(xg, yg, Z, level)] for level in sl._hpd_thresholds(Z)]
+        one = contours(1.0, 1.0)
+        check("both levels have a contour", len(one) == 2 and all(one), [len(c) for c in one])
+        for sx, sy in ((2.0 ** -30, 1.0), (2.0 ** -40, 2.0 ** -40), (2.0 ** 30, 2.0 ** 40)):
+            got = contours(sx, sy)
+            same = [len(c) for c in got] == [len(c) for c in one] and all(
+                a[0].shape == b[0].shape and np.allclose(a[0], b[0], rtol=1e-6) and np.allclose(a[1], b[1], rtol=1e-6)
+                for c, d in zip(got, one) for a, b in zip(c, d))
+            check("contours, x of %.1g, y of %.1g" % (sx, sy), same, [[len(q[0]) for q in c] for c in got])
+
+        # All values are the same: a narrow peak at the value, whatever its size is
+        for v in (5.0, 1e-9, -3e12, 0.0):
+            xg, d = sl._kde_1d(np.full(20, v), 200)
+            area, width = float(np.sum(d) * (xg[1] - xg[0])), float(np.ptp(xg))
+            check("density of 20 values %g" % v, abs(area - 1) < .01 and width <= max(2 * abs(v), 1.0 if v == 0 else 0), (area, width))
 
         # Verify dialog exposes both new actions
         dlg = sl.StatLabDialog(M.app)

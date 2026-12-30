@@ -45,6 +45,7 @@
 
 #include <QAbstractItemView>
 #include <QApplication>
+#include <QBitArray>
 #include <QCheckBox>
 #include <QLineEdit>
 #include <QRegularExpression>
@@ -1396,8 +1397,12 @@ int TableView::selectedRowCount(bool full)
     return count;
 }
 
+// Rows hidden by the quick filter are never selected: a drag over the visible rows takes them too,
+// and a command would change cells that nobody sees.
 bool TableView::isRowSelected(int row, bool full)
 {
+    if (d_view_widget->isRowHidden(row))
+        return false;
     if (full)
         return d_view_widget->selectionModel()->isRowSelected(row, QModelIndex());
     else
@@ -1486,7 +1491,7 @@ bool TableView::hasMultiSelection()
 bool TableView::isCellSelected(int row, int col)
 {
     if (!d_table || row < 0 || col < 0 || row >= d_table->rowCount()
-        || col >= d_table->columnCount())
+        || col >= d_table->columnCount() || d_view_widget->isRowHidden(row))
         return false;
 
     return d_view_widget->selectionModel()->isSelected(d_model->index(row, col));
@@ -1663,10 +1668,20 @@ void TableView::fillSelectionDown()
 
     d_table->beginMacro(tr("%1: fill selection down").arg(d_table->name()));
     for (const QItemSelectionRange &r : sel) {
-        const int srcRow = (r.bottom() > r.top()) ? r.top() : (r.top() - 1);
-        const int firstDst = (r.bottom() > r.top()) ? (r.top() + 1) : r.top();
-        const int lastDst = r.bottom();
-        if (srcRow < 0 || firstDst > lastDst)
+        // only the rows that are seen: the quick filter may have hidden some of them
+        QVector<int> seen;
+        for (int row = r.top(); row <= r.bottom() && row < d_table->rowCount(); ++row)
+            if (!d_view_widget->isRowHidden(row))
+                seen << row;
+        if (seen.isEmpty())
+            continue;
+        int srcRow = seen.first();
+        if (seen.size() > 1)
+            seen.removeFirst();
+        else // one cell takes the value above it
+            for (--srcRow; srcRow >= 0 && d_view_widget->isRowHidden(srcRow);)
+                --srcRow;
+        if (srcRow < 0)
             continue;
         for (int c = r.left(); c <= r.right() && c < d_table->columnCount(); ++c) {
             Column *col = d_table->column(c);
@@ -1686,16 +1701,20 @@ void TableView::fillSelectionDown()
                                          || mode == SciDAVis::ColumnMode::Day))
                     ? col->dateTimeAt(srcRow)
                     : QDateTime();
-            for (int row = firstDst; row <= lastDst && row < d_table->rowCount(); ++row) {
-                if (invalid) {
-                    col->setInvalid(row, true);
-                } else if (mode == SciDAVis::ColumnMode::Numeric) {
-                    col->setValueAt(row, numVal);
-                } else if (mode == SciDAVis::ColumnMode::Text) {
-                    col->setTextAt(row, textVal);
-                } else {
-                    col->setDateTimeAt(row, dtVal);
-                }
+            for (int i = 0; i < seen.size();) { // neighbours together: each command copies the column
+                const int first = seen.at(i);
+                int n = 1;
+                while (i + n < seen.size() && seen.at(i + n) == first + n)
+                    ++n;
+                if (invalid)
+                    col->setInvalid(Interval<int>(first, first + n - 1), true);
+                else if (mode == SciDAVis::ColumnMode::Numeric)
+                    col->replaceValues(first, QVector<qreal>(n, numVal));
+                else if (mode == SciDAVis::ColumnMode::Text)
+                    col->replaceTexts(first, QStringList(n, textVal));
+                else
+                    col->replaceDateTimes(first, QList<QDateTime>(n, dtVal));
+                i += n;
             }
         }
     }
@@ -1871,22 +1890,23 @@ bool TableView::cellMatchesQuery(int row, int col, const QString &pattern, bool 
             if (op == QLatin1String("<=")) return v <= rhs;
             if (op == QLatin1String(">"))  return v > rhs;
             if (op == QLatin1String("<"))  return v < rhs;
-            if (op == QLatin1String("!=")) return std::abs(v - rhs) > 1e-9 * qMax(1.0, std::abs(rhs));
-            return std::abs(v - rhs) <= 1e-9 * qMax(1.0, std::abs(rhs));
+            return Column::sameNumber(v, rhs) == (op != QLatin1String("!="));
         }
         bool ok = false;
         const double target = q.toDouble(&ok);
         if (!ok)
             return false;
-        return std::abs(v - target) <= 1e-9 * qMax(1.0, std::abs(target));
+        return Column::sameNumber(v, target);
     }
 
     if (pattern.isEmpty())
         return false;
     if (regex) {
-        QRegularExpression re(pattern,
-                              caseSensitive ? QRegularExpression::NoPatternOption
-                                            : QRegularExpression::CaseInsensitiveOption);
+        static QRegularExpression re; // compiled once for all cells of a search
+        const auto options = caseSensitive ? QRegularExpression::NoPatternOption
+                                           : QRegularExpression::CaseInsensitiveOption;
+        if (re.pattern() != pattern || re.patternOptions() != options)
+            re = QRegularExpression(pattern, options);
         return re.isValid() && re.match(text).hasMatch();
     }
     return text.contains(pattern, caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive);
@@ -1906,6 +1926,8 @@ bool TableView::findInTable(const QString &pattern, bool forward, bool caseSensi
     const int cols = d_table->columnCount();
     QVector<QPair<int, int>> matches;
     for (int r = 0; r < rows; ++r) {
+        if (d_view_widget->isRowHidden(r))
+            continue;
         for (int c = 0; c < cols; ++c) {
             if (selectionOnly && !isCellSelected(r, c))
                 continue;
@@ -2004,6 +2026,8 @@ int TableView::replaceInTable(const QString &pattern, const QString &replacement
     const int cols = d_table->columnCount();
     QVector<QPair<int, int>> hits;
     for (int r = 0; r < rows; ++r) {
+        if (d_view_widget->isRowHidden(r))
+            continue;
         for (int c = 0; c < cols; ++c) {
             if (selectionOnly && !isCellSelected(r, c))
                 continue;
@@ -2300,6 +2324,7 @@ void TableView::showFilterBar()
 
 void TableView::hideFilterBar()
 {
+    clearQuickFilter(); // without the bar nothing would tell that rows are hidden
     if (d_filter_bar)
         d_filter_bar->hide();
     if (d_view_widget)
@@ -2326,6 +2351,8 @@ int TableView::applyQuickFilter(const QString &colName, const QString &op, const
     }
     if (!col)
         return visibleRowCount();
+    d_quick_filter = { op, value };
+    d_quick_filter_column = col;
 
     const int nRows = d_table->rowCount();
     const QString opLow = op.trimmed().toLower();
@@ -2387,12 +2414,12 @@ int TableView::applyQuickFilter(const QString &colName, const QString &op, const
             keep = valTrim.isEmpty() || txt.contains(valTrim, Qt::CaseInsensitive);
         } else if (opLow == QLatin1String("==") || opLow == QLatin1String("=")) {
             if (isNum && okNum)
-                keep = std::fabs(num - numTarget) <= 1e-9 * qMax(1.0, std::fabs(numTarget));
+                keep = Column::sameNumber(num, numTarget);
             else
                 keep = (txt.compare(valTrim, Qt::CaseInsensitive) == 0);
         } else if (opLow == QLatin1String("!=")) {
             if (isNum && okNum)
-                keep = std::fabs(num - numTarget) > 1e-9 * qMax(1.0, std::fabs(numTarget));
+                keep = !Column::sameNumber(num, numTarget);
             else
                 keep = (txt.compare(valTrim, Qt::CaseInsensitive) != 0);
         } else if (opLow == QLatin1String(">")) {
@@ -2426,6 +2453,7 @@ void TableView::clearQuickFilter()
 {
     if (!d_table || !d_view_widget)
         return;
+    d_quick_filter.clear();
     const int nRows = d_table->rowCount();
     for (int r = 0; r < nRows; ++r) {
         d_view_widget->setRowHidden(r, false);
@@ -2436,6 +2464,17 @@ void TableView::clearQuickFilter()
         d_filter_val->clear();
     if (d_filter_status)
         d_filter_status->setText(tr("Showing %1 / %2").arg(nRows).arg(nRows));
+}
+
+void TableView::reapplyQuickFilter()
+{
+    if (d_quick_filter.isEmpty())
+        return;
+    const QStringList rule = d_quick_filter;
+    if (d_quick_filter_column)
+        applyQuickFilter(d_quick_filter_column->name(), rule[0], rule[1]);
+    else // the column was removed
+        clearQuickFilter();
 }
 
 int TableView::visibleRowCount() const
@@ -2461,12 +2500,11 @@ int TableView::maskFilteredRows()
 {
     if (!d_table || !d_view_widget)
         return 0;
-    QVector<int> hiddenRows;
-    const int nRows = d_table->rowCount();
-    for (int r = 0; r < nRows; ++r)
-        if (d_view_widget->isRowHidden(r))
-            hiddenRows << r;
-    if (hiddenRows.isEmpty())
+    QBitArray hidden(d_table->rowCount());
+    for (int r = 0; r < hidden.size(); ++r)
+        hidden.setBit(r, d_view_widget->isRowHidden(r));
+    const int count = int(hidden.count(true));
+    if (count == 0)
         return 0;
 
     d_table->beginMacro(tr("%1: mask filtered-out rows").arg(d_table->name()));
@@ -2474,11 +2512,11 @@ int TableView::maskFilteredRows()
         Column *col = d_table->column(c);
         if (!col)
             continue;
-        for (int r : hiddenRows)
-            col->setMasked(r, true);
+        const QBitArray masked = future::Table::rowBits(col->maskedIntervals(), hidden.size());
+        col->setMaskedIntervals(future::Table::rowIntervals(masked | hidden));
     }
     d_table->endMacro();
-    return hiddenRows.size();
+    return count;
 }
 
 /* ================== TableViewWidget ================ */

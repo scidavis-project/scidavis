@@ -54,7 +54,7 @@
 #include <QColorDialog>
 #include <QComboBox>
 #include <QDialogButtonBox>
-#include <QDoubleSpinBox>
+#include "NumberBox.h"
 #include <QFormLayout>
 #include <QPushButton>
 #include <QToolBar>
@@ -339,6 +339,17 @@ void Table::clearMasks()
     RESET_CURSOR;
 }
 
+bool Table::isUndoingRowCount() const
+{
+    return d_table_private.d_undoing_row_count;
+}
+
+void Table::reapplyQuickFilter()
+{
+    if (d_view)
+        d_view->reapplyQuickFilter();
+}
+
 QBitArray Table::rowBits(const QList<Interval<int>> &intervals, int rows)
 {
     QBitArray bits(rows);
@@ -551,6 +562,8 @@ void Table::copySelection()
     QString output_str;
 
     for (int r = 0; r < rows; r++) {
+        if (d_view->isRowFiltered(first_row + r))
+            continue; // hidden by the quick filter; the first and the last rows are seen
         for (int c = 0; c < cols; c++) {
             Column *col_ptr = column(first_col + c);
             if (d_view->isCellSelected(first_row + r, first_col + c)) {
@@ -657,7 +670,10 @@ void Table::pasteIntoSelection(const bool isTransposed)
             d_view->setCellSelected(current_row, current_col);
             first_col = current_col;
             first_row = current_row;
-            last_row = first_row + input_row_count - 1;
+            last_row = first_row - 1;
+            for (int seen = 0; seen < input_row_count;)
+                if (!d_view->isRowFiltered(++last_row))
+                    seen++;
             last_col = first_col + input_col_count - 1;
             // resize the table if necessary
             if (last_col >= columnCount()) {
@@ -675,16 +691,21 @@ void Table::pasteIntoSelection(const bool isTransposed)
             d_view->setCellsSelected(first_row, first_col, last_row, last_col);
         }
 
-        rows = last_row - first_row + 1;
+        QList<int> targets; // the rows hidden by the quick filter stay as they are
+        for (int row = first_row; row <= last_row; row++)
+            if (!d_view->isRowFiltered(row))
+                targets << row;
+        const bool someHidden = targets.size() <= last_row - first_row;
+        rows = targets.size();
         cols = last_col - first_col + 1;
         if ((d_view->formulaModeActive()) || (d_view->hasMultiSelection())) {
             for (int r = 0; r < rows && r < input_row_count; r++) {
                 for (int c = 0; c < cols && c < input_col_count; c++) {
-                    if (d_view->isCellSelected(first_row + r, first_col + c)
+                    if (d_view->isCellSelected(targets.at(r), first_col + c)
                         && (c < cell_texts.at(r).count())) {
                         Column *col_ptr = d_table_private.column(first_col + c);
-                        col_ptr->setFormula(first_row + r, cell_texts.at(r).at(c));
-                        col_ptr->setInvalid(first_row + r, false);
+                        col_ptr->setFormula(targets.at(r), cell_texts.at(r).at(c));
+                        col_ptr->setInvalid(targets.at(r), false);
                     }
                 }
             }
@@ -718,7 +739,11 @@ void Table::pasteIntoSelection(const bool isTransposed)
                                 break;
                             }
                 }
-                col_ptr->asStringColumn()->replaceTexts(first_row, cols_texts.at(c).mid(0, rows));
+                if (someHidden)
+                    for (int r = 0; r < rows && r < input_row_count; r++)
+                        col_ptr->asStringColumn()->setTextAt(targets.at(r), cols_texts.at(c).at(r));
+                else
+                    col_ptr->asStringColumn()->replaceTexts(first_row, cols_texts.at(c).mid(0, rows));
             }
         }
 
@@ -2290,6 +2315,7 @@ void Table::sortColumns(Column *leading, QList<Column *> cols, bool ascending)
 
     WAIT_CURSOR;
     beginMacro(tr("%1: sort column(s)").arg(name()));
+    exec(new TableRefilterCmd(this, true));
 
     auto reorderColumn = [](Column *col, const QVector<int> &order) {
         const int rows = order.size();
@@ -2443,6 +2469,7 @@ void Table::sortColumns(Column *leading, QList<Column *> cols, bool ascending)
         for (int i = 0; i < cols.size(); i++)
             reorderColumn(cols.at(i), order);
     }
+    exec(new TableRefilterCmd(this, false));
     endMacro();
     RESET_CURSOR;
 } // end of sortColumns()
@@ -2809,14 +2836,10 @@ void Table::showConditionalFormatDialog()
     if (pIdx >= 0)
         palBox->setCurrentIndex(pIdx);
 
-    auto *val1 = new QDoubleSpinBox(&dlg);
-    val1->setRange(-1e12, 1e12);
-    val1->setDecimals(4);
+    auto *val1 = new NumberBox(&dlg);
     val1->setValue(ref->conditionalFormatRule() == Column::CFNone ? 2.5
                                                                   : ref->conditionalFormatValue1());
-    auto *val2 = new QDoubleSpinBox(&dlg);
-    val2->setRange(-1e12, 1e12);
-    val2->setDecimals(4);
+    auto *val2 = new NumberBox(&dlg);
     val2->setValue(ref->conditionalFormatValue2());
 
     QColor chosenColor = ref->conditionalFormatColor().isValid() ? ref->conditionalFormatColor()

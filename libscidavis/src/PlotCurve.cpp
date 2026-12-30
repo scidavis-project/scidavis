@@ -165,13 +165,15 @@ void DataCurve::copyCurveExtras(const DataCurve *other)
     d_point_labels = other->d_point_labels;
 
     d_y_offset = other->d_y_offset;
+    setBaseline(other->baseline());
+    setZ(other->z());
 }
 
 bool DataCurve::updateData(Table *t, const QString &colName)
 {
     if (d_table != t
         || (colName != title().text() && colName != d_x_column && colName != d_color_column
-            && colName != d_size_column))
+            && colName != d_size_column && colName != d_label_column))
         return false;
 
     loadData();
@@ -317,6 +319,17 @@ bool DataCurve::loadData()
 
     setData(points[0].data(), points[1].data(), points[0].size());
 
+    loadPointMapping();
+    rebuildDataLabels();
+
+    foreach (DataCurve *c, d_error_bars)
+        c->loadData();
+
+    return true;
+}
+
+void DataCurve::loadPointMapping()
+{
     d_color_values.clear();
     if (!d_color_column.isEmpty() && d_table) {
         Column *c_col = d_table->column(d_color_column);
@@ -362,12 +375,15 @@ bool DataCurve::loadData()
     }
 
     updateColorBar();
-    rebuildDataLabels();
+}
 
-    foreach (DataCurve *c, d_error_bars)
-        c->loadData();
-
-    return true;
+QString DataCurve::fullColumnName(const QString &name) const
+{
+    const QString given = name.trimmed();
+    if (given.isEmpty() || !d_table)
+        return given;
+    const int col = d_table->colIndex(given);
+    return col >= 0 ? d_table->colName(col) : given;
 }
 
 void DataCurve::setDataLabelSource(int src)
@@ -378,11 +394,7 @@ void DataCurve::setDataLabelSource(int src)
 
 void DataCurve::setDataLabelColumn(const QString &colName)
 {
-    QString resolved = colName.trimmed();
-    if (!resolved.isEmpty() && d_table && !d_table->column(resolved)
-        && d_table->column(d_table->name() + "_" + resolved))
-        resolved = d_table->name() + "_" + resolved;
-    d_label_column = resolved;
+    d_label_column = fullColumnName(colName);
     rebuildDataLabels();
 }
 
@@ -396,6 +408,8 @@ void DataCurve::setYOffset(double dy)
 {
     if (d_y_offset == dy)
         return;
+    if (d_y_offset != 0.0 && baseline() == d_y_offset)
+        setBaseline(dy); // the filled area of a waterfall goes with its curve
     d_y_offset = dy;
     loadData();
 }
@@ -612,21 +626,13 @@ QwtLinearColorMap *DataCurve::createColorMap(const QString &paletteName)
 
 void DataCurve::setColorColumnName(const QString &colName)
 {
-    QString resolved = colName.trimmed();
-    if (!resolved.isEmpty() && d_table && !d_table->column(resolved)
-        && d_table->column(d_table->name() + "_" + resolved))
-        resolved = d_table->name() + "_" + resolved;
-    d_color_column = resolved;
+    d_color_column = fullColumnName(colName);
     loadData();
 }
 
 void DataCurve::setSizeColumnName(const QString &colName)
 {
-    QString resolved = colName.trimmed();
-    if (!resolved.isEmpty() && d_table && !d_table->column(resolved)
-        && d_table->column(d_table->name() + "_" + resolved))
-        resolved = d_table->name() + "_" + resolved;
-    d_size_column = resolved;
+    d_size_column = fullColumnName(colName);
     loadData();
 }
 
@@ -686,7 +692,7 @@ void DataCurve::updateColorBar()
                 p->setAxisTitle(QwtPlot::yRight, titleText);
             }
         }
-    } else if (d_color_column.isEmpty() || !d_show_colorbar) {
+    } else {
         // Only turn off colorbar if no other item on this plot needs yRight colorbar
         bool otherUsesBar = false;
         for (QwtPlotItem *it : p->itemList()) {

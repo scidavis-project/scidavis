@@ -265,6 +265,10 @@ public:
     void renameInRowFilter(const QString &before, const QString &now);
     //! New columns with the contents of these rows
     QList<Column *> copyOfRows(const QBitArray &rows) const;
+    //! Whether the signal about rows comes from an undo: the columns are not yet as they were
+    bool isUndoingRowCount() const;
+    //! Apply the quick filter of the view again, if there is one
+    void reapplyQuickFilter();
     static QBitArray rowBits(const QList<Interval<int>> &intervals, int rows);
     static QList<Interval<int>> rowIntervals(const QBitArray &bits);
     //@}
@@ -588,6 +592,8 @@ public:
         int columnCount() const { return d_column_count; }
         //! Return the number of rows in the table
         int rowCount() const { return d_row_count; }
+        //! The number of rows is being changed by an undo: the columns are not yet as they were
+        bool d_undoing_row_count = false;
         //! Set the number of rows of the table
         void setRowCount(int count);
         //! Return the full column header string

@@ -219,6 +219,25 @@ def _collect_mat_entry(prefix, val, sets):
     sets[prefix] = val
 
 
+def _collect_mat73(f, sets, h5py):
+    """Datasets of a MATLAB v7.3 file; a cell array holds references to its values in #refs#."""
+    def visit(name, obj):
+        if name.startswith("#refs#") or name.startswith("#subsystem#"):
+            return
+        if not isinstance(obj, h5py.Dataset) or obj.shape is None or "MATLAB_empty" in obj.attrs:
+            return                      # of an empty array the file has the dimensions, not values
+        if h5py.check_ref_dtype(obj.dtype) is None:
+            sets[name] = _Mat73Dataset(obj)
+            return
+        values = np.empty(obj.shape, dtype=object)
+        for place, ref in np.ndenumerate(obj[()]):
+            target = f[ref] if ref else None
+            if isinstance(target, h5py.Dataset) and "MATLAB_empty" not in target.attrs:
+                values[place] = np.squeeze(np.asarray(_Mat73Dataset(target)))
+        _collect_mat_entry(name, np.squeeze(values.T), sets)
+    f.visititems(visit)
+
+
 def load_matlab_source(path, import_failed_cls):
     """Open a MATLAB .mat file (v4/v5/v6/v7 via scipy.io or v7.3 via h5py).
     Returns (file_handle_or_None, sets_dict).
@@ -236,12 +255,7 @@ def load_matlab_source(path, import_failed_cls):
         f = h5py.File(path, "r")
         sets = {}
 
-        def visit(name, obj):
-            if name.startswith("#refs#") or name.startswith("#subsystem#"):
-                return
-            if isinstance(obj, h5py.Dataset) and obj.shape is not None:
-                sets[name] = _Mat73Dataset(obj)
-        f.visititems(visit)
+        _collect_mat73(f, sets, h5py)
         return f, sets
 
     try:
@@ -257,12 +271,7 @@ def load_matlab_source(path, import_failed_cls):
         f = h5py.File(path, "r")
         sets = {}
 
-        def visit2(name, obj):
-            if name.startswith("#refs#") or name.startswith("#subsystem#"):
-                return
-            if isinstance(obj, h5py.Dataset) and obj.shape is not None:
-                sets[name] = _Mat73Dataset(obj)
-        f.visititems(visit2)
+        _collect_mat73(f, sets, h5py)
         return f, sets
     except Exception as exc:
         raise import_failed_cls(T("This is not a valid MATLAB file, or the file is damaged: %s", str(exc))) from None
@@ -523,14 +532,17 @@ class FitsSource:
     def shape(self, name):
         e = self.sets[name]
         if e["kind"] in ("PRIMARY", "IMAGE"):
-            return tuple(reversed(e["dims"]))
+            sh = tuple(reversed(e["dims"]))
+            while len(sh) > 2 and sh[0] == 1:       # axes of length one: frequency, polarization ...
+                sh = sh[1:]
+            return sh
         if e["kind"] == "BINTABLE":
             nrows = e["dims"][1] if len(e["dims"]) >= 2 else 0
             ncols = 0
             for f in e["fields"]:
                 if f["code"] in ("P", "Q") or f["repeat"] == 0:
                     continue
-                if f["code"] in ("A", "X"):
+                if f["code"] == "A":
                     ncols += 1
                 elif f["code"] in ("C", "M"):
                     ncols += 2 * f["repeat"]
@@ -558,8 +570,13 @@ class FitsSource:
             return self._read_bintable(e, limit=limit)
         return self._read_ascii_table(e, limit=limit)
 
+    def _whole(self, buf, nbytes):
+        if len(buf) < nbytes:
+            raise self._ImportFailed(T("This is not a valid FITS file, or the file is damaged."))
+        return buf
+
     def _read_image(self, name, e, limit=None, wide=False):
-        sh = tuple(reversed(e["dims"]))
+        sh = self.shape(name)
         if len(sh) > 2:
             raise self._ImportFailed(T("%s has %d dimensions; only one or two can be imported.", name, len(sh)))
         if len(sh) == 2 and sh[1] > 2000 and not wide:
@@ -573,7 +590,7 @@ class FitsSource:
         nbytes = nrows * ncols * item_sz
         with self._open() as fh:
             fh.seek(e["offset"])
-            buf = fh.read(nbytes)
+            buf = self._whole(fh.read(nbytes), nbytes)
         arr = np.frombuffer(buf, dtype=dt_str)
         arr = arr.reshape((nrows, ncols)) if len(sh) == 2 else arr.reshape((nrows,))
         cards = e["cards"]
@@ -599,7 +616,7 @@ class FitsSource:
         nrows = total_rows if not limit else min(total_rows, int(limit))
         with self._open() as fh:
             fh.seek(e["offset"])
-            buf = fh.read(nrows * row_bytes)
+            buf = self._whole(fh.read(nrows * row_bytes), nrows * row_bytes)
         columns = []
         for f in e["fields"]:
             code, rep = f["code"], f["repeat"]
@@ -621,8 +638,9 @@ class FitsSource:
                 nbytes = (rep + 7) // 8
                 fmt = f"({nbytes},)u1" if nbytes > 1 else "u1"
                 rec_dt = np.dtype({"names": ["v"], "formats": [fmt], "offsets": [f["offset"]], "itemsize": row_bytes})
-                raw = np.frombuffer(buf, dtype=rec_dt)["v"]
-                columns += self._array_columns(cname, raw, unit)
+                raw = np.frombuffer(buf, dtype=rec_dt)["v"].reshape(nrows, nbytes)
+                bits = np.unpackbits(raw, axis=1)[:, :rep].astype(float)
+                columns += self._array_columns(cname, bits if rep > 1 else bits[:, 0], unit)
             elif code in _FITS_BIN_DTYPE:
                 base_dt = _FITS_BIN_DTYPE[code][0]
                 fmt = f"({rep},){base_dt}" if rep > 1 else base_dt
@@ -647,7 +665,7 @@ class FitsSource:
         tfields = int(cards.get("TFIELDS", 0))
         with self._open() as fh:
             fh.seek(e["offset"])
-            buf = fh.read(nrows * row_bytes)
+            buf = self._whole(fh.read(nrows * row_bytes), nrows * row_bytes)
         lines = [buf[i * row_bytes:(i + 1) * row_bytes].decode("ascii", "replace") for i in range(nrows)]
         columns = []
         for k in range(1, tfields + 1):
@@ -688,6 +706,13 @@ def _is_scalar(v):
     return v is None or isinstance(v, (bool, int, float, str))
 
 
+def _number(v):
+    try:
+        return float(v)
+    except OverflowError:       # an integer of more than 308 digits
+        return math.copysign(math.inf, v)
+
+
 def _json_column(name, values, column_fn):
     """Build a scidavisTables.Column from a list of JSON scalar values."""
     cleaned = []
@@ -697,7 +722,7 @@ def _json_column(name, values, column_fn):
         elif isinstance(v, bool):
             cleaned.append(float(v))
         elif isinstance(v, (int, float)):
-            cleaned.append(float(v))
+            cleaned.append(_number(v))
         elif isinstance(v, str):
             cleaned.append(v)
         else:
@@ -721,14 +746,18 @@ class JsonSource:
         base = os.path.splitext(os.path.basename(self.path))[0] or "data"
         ext = os.path.splitext(self.path)[1].lower()
         try:
-            with open(self.path, "r", encoding="utf-8-sig") as fh:
-                raw_text = fh.read()
-        except OSError as exc:
+            with open(self.path, "rb") as fh:
+                raw = fh.read()
+            raw_text = raw.decode("utf-8-sig" if raw[:3] == b"\xef\xbb\xbf" else json.detect_encoding(raw))
+        except (OSError, UnicodeDecodeError) as exc:
             raise self._ImportFailed(T("The file cannot be read: %s", str(exc))) from None
 
         data = None
         if ext in (".ndjson", ".jsonl"):
-            data = self._parse_ndjson(raw_text)
+            try:
+                data = self._parse_ndjson(raw_text)
+            except ValueError as exc:
+                raise self._ImportFailed(T("This is not a valid JSON file: %s", str(exc))) from None
         else:
             try:
                 data = json.loads(raw_text)
@@ -842,7 +871,7 @@ class JsonSource:
                 for i, r in enumerate(body):
                     for j, v in enumerate(r):
                         if v is not None:
-                            arr[i, j] = float(v)
+                            arr[i, j] = _number(v)
                 if wide:
                     return self._Frame([], arr)
                 return self._Frame(self._array_columns(posixpath.basename(name) or name, arr), arr)

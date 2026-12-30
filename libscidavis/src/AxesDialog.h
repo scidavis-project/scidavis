@@ -114,9 +114,9 @@ protected:
     ColorButton *boxColorMinor;
     ColorButton *boxColorMajor;
     ColorButton *boxCanvasColor;
-    QSpinBox *boxWidthMajor;
+    QDoubleSpinBox *boxWidthMajor;
     QComboBox *boxTypeMinor;
-    QSpinBox *boxWidthMinor;
+    QDoubleSpinBox *boxWidthMinor;
     QCheckBox *boxXLine;
     QCheckBox *boxYLine;
     QListWidget *axesGridList;

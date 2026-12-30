@@ -56,10 +56,10 @@ ArrowMarker::ArrowMarker()
 void ArrowMarker::draw(QPainter *p, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
                        const QRectF &) const
 {
-    const int x0 = xMap.transform(d_rect.left());
-    const int y0 = yMap.transform(d_rect.top());
-    const int x1 = xMap.transform(d_rect.right());
-    const int y1 = yMap.transform(d_rect.bottom());
+    const int x0 = qRound(xMap.transform(d_rect.left()));
+    const int y0 = qRound(yMap.transform(d_rect.top()));
+    const int x1 = qRound(xMap.transform(d_rect.right()));
+    const int y1 = qRound(yMap.transform(d_rect.bottom()));
 
     p->save();
     QPen pen = linePen();
@@ -146,10 +146,10 @@ double ArrowMarker::length()
     const QwtScaleMap &xMap = plot()->canvasMap(xAxis());
     const QwtScaleMap &yMap = plot()->canvasMap(yAxis());
 
-    const int x0 = xMap.transform(d_rect.left());
-    const int y0 = yMap.transform(d_rect.top());
-    const int x1 = xMap.transform(d_rect.right());
-    const int y1 = yMap.transform(d_rect.bottom());
+    const int x0 = qRound(xMap.transform(d_rect.left()));
+    const int y0 = qRound(yMap.transform(d_rect.top()));
+    const int x1 = qRound(xMap.transform(d_rect.right()));
+    const int y1 = qRound(yMap.transform(d_rect.bottom()));
 
     double l = sqrt(double((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)));
     return fabs(l);
@@ -163,10 +163,10 @@ double ArrowMarker::dist(int x, int y)
     const QwtScaleMap &xMap = plot()->canvasMap(xAxis());
     const QwtScaleMap &yMap = plot()->canvasMap(yAxis());
 
-    const int x0 = xMap.transform(d_rect.left());
-    const int y0 = yMap.transform(d_rect.top());
-    const int x1 = xMap.transform(d_rect.right());
-    const int y1 = yMap.transform(d_rect.bottom());
+    const int x0 = qRound(xMap.transform(d_rect.left()));
+    const int y0 = qRound(yMap.transform(d_rect.top()));
+    const int x1 = qRound(xMap.transform(d_rect.right()));
+    const int y1 = qRound(yMap.transform(d_rect.bottom()));
 
     int xmin = qMin(x0, x1);
     int xmax = qMax(x0, x1);
@@ -357,10 +357,10 @@ QRectF ArrowMarker::boundingRect() const
     const QwtScaleMap &xMap = plot()->canvasMap(xAxis());
     const QwtScaleMap &yMap = plot()->canvasMap(yAxis());
 
-    const int x0 = xMap.transform(d_rect.left());
-    const int y0 = yMap.transform(d_rect.top());
-    const int x1 = xMap.transform(d_rect.right());
-    const int y1 = yMap.transform(d_rect.bottom());
+    const int x0 = qRound(xMap.transform(d_rect.left()));
+    const int y0 = qRound(yMap.transform(d_rect.top()));
+    const int x1 = qRound(xMap.transform(d_rect.right()));
+    const int y1 = qRound(yMap.transform(d_rect.bottom()));
 
     return QRectF(
             x0 < x1 ? d_rect.left() : d_rect.right(), y0 < y1 ? d_rect.top() : d_rect.bottom(),

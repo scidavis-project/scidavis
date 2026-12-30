@@ -457,8 +457,8 @@ def _kde_1d(vals, grid_n=80):
     q25, q75 = np.percentile(v, [25.0, 75.0])
     iqr = float(q75 - q25)
     sigma = min(sd, iqr / 1.34) if (sd > 0.0 and iqr > 0.0) else max(sd, iqr / 1.34)
-    h = 0.9 * sigma * (len(v) ** (-0.2)) if sigma > 0.0 else max(abs(vmin) * 0.05, 0.1)
-    pad = max(1.8 * h, 0.08 * (vmax - vmin)) if vmax > vmin else max(h, 1.0)
+    h = 0.9 * sigma * (len(v) ** (-0.2)) if sigma > 0.0 else abs(vmin) * 0.05 or 0.1
+    pad = max(1.8 * h, 0.08 * (vmax - vmin)) if vmax > vmin else 4 * h
     xg = np.linspace(vmin - pad, vmax + pad, grid_n)
     diff = (xg[:, None] - v[None, :]) / h
     dens = np.mean(np.exp(-0.5 * diff * diff), axis=1) / (h * math.sqrt(2.0 * math.pi))
@@ -472,9 +472,9 @@ def _kde_2d(x, y, grid_n=48):
     sx = float(np.std(x, ddof=1)) if len(x) > 1 else 1.0
     sy = float(np.std(y, ddof=1)) if len(y) > 1 else 1.0
     if sx <= 0.0:
-        sx = 1.0
+        sx = abs(float(x[0])) * 0.05 or 1.0
     if sy <= 0.0:
-        sy = 1.0
+        sy = abs(float(y[0])) * 0.05 or 1.0
     pad_x = max(0.6 * sx, 0.12 * (float(np.max(x)) - float(np.min(x))))
     pad_y = max(0.6 * sy, 0.12 * (float(np.max(y)) - float(np.min(y))))
     xg = np.linspace(float(np.min(x)) - pad_x, float(np.max(x)) + pad_x, grid_n)
@@ -490,8 +490,8 @@ def _kde_2d(x, y, grid_n=48):
             Z = None
     if Z is None:
         # Pure-NumPy product Gaussian KDE fallback (works even for degenerate/collinear data)
-        hx = max(1e-6, 1.06 * sx * (len(x) ** (-0.2)))
-        hy = max(1e-6, 1.06 * sy * (len(y) ** (-0.2)))
+        hx = 1.06 * sx * (len(x) ** (-0.2))
+        hy = 1.06 * sy * (len(y) ** (-0.2))
         kx = np.exp(-0.5 * ((xg[:, None] - x[None, :]) / hx) ** 2)  # (G, N)
         ky = np.exp(-0.5 * ((yg[:, None] - y[None, :]) / hy) ** 2)  # (G, N)
         Z = (ky @ kx.T) / (len(x) * 2.0 * math.pi * hx * hy)
@@ -517,11 +517,10 @@ def _extract_contours(xg, yg, Z, level):
     """Pure-NumPy marching-squares contour extractor returning stitched polylines [(xs, ys), ...]."""
     ny, nx = Z.shape
     segs = []
-    eps = 1e-12
 
     def interp(x0, y0, v0, x1, y1, v1):
         dv = v1 - v0
-        t = (level - v0) / dv if abs(dv) > eps else 0.5
+        t = (level - v0) / dv if dv else 0.5
         t = min(1.0, max(0.0, t))
         return (x0 + t * (x1 - x0), y0 + t * (y1 - y0))
 
@@ -562,8 +561,8 @@ def _extract_contours(xg, yg, Z, level):
         return []
 
     # Stitch segments into ordered chains using quantized endpoints
-    scale_x = max(float(xg[-1] - xg[0]), 1e-12)
-    scale_y = max(float(yg[-1] - yg[0]), 1e-12)
+    scale_x = float(xg[-1] - xg[0]) or 1.0
+    scale_y = float(yg[-1] - yg[0]) or 1.0
 
     def key(pt):
         return (int(round(pt[0] / scale_x * 1e6)), int(round(pt[1] / scale_y * 1e6)))
@@ -881,10 +880,7 @@ class StatLabDialog(QtWidgets.QDialog):
         self.test_kind.addItem(T("Normality (Shapiro-Wilk & Kolmogorov-Smirnov)"), "norm")
         self.col_a = QtWidgets.QComboBox()
         self.col_b = QtWidgets.QComboBox()
-        self.popmean = QtWidgets.QDoubleSpinBox()
-        self.popmean.setRange(-1e12, 1e12)
-        self.popmean.setDecimals(6)
-        self.popmean.setValue(0.0)
+        self.popmean = ui.NumberBox(0.0)
         tf.addRow(T("Test"), self.test_kind)
         tf.addRow(T("Column 1"), self.col_a)
         tf.addRow(T("Column 2"), self.col_b)

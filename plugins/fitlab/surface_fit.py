@@ -61,8 +61,8 @@ def guess_surface(formula, x, y, z):
     k = int(np.argmax(np.abs(z - z_med)))
     x0, y0 = float(x[k]), float(y[k])
     amp = float(z[k] - z_med)
-    sx = max(float(np.ptp(x)) / 4.0, 1e-3)
-    sy = max(float(np.ptp(y)) / 4.0, 1e-3)
+    sx = float(np.ptp(x)) / 4.0 or 1.0      # no absolute least value: x may be in metres
+    sy = float(np.ptp(y)) / 4.0 or 1.0
     if formula == SURFACE_MODELS[0][1]:  # Plane
         A = np.column_stack([np.ones_like(x), x, y])
         c, *_ = np.linalg.lstsq(A, z, rcond=None)
@@ -144,11 +144,16 @@ class SurfacePreview(QtWidgets.QWidget):
 
 def _to_grid(x, y, z, bins=32):
     """Project scattered (x, y, z) or structured grid into a 2D array for preview."""
-    ux = np.unique(np.round(x, 10))
-    uy = np.unique(np.round(y, 10))
+    def lines(v):
+        """numbers of the lines of a grid, whatever its step is: values differ by rounding only"""
+        lo, span = float(np.min(v)), float(np.ptp(v)) or 1.0
+        return np.round((v - lo) / span, 9)
+
+    gx, gy = lines(x), lines(y)
+    ux, uy = np.unique(gx), np.unique(gy)
     if len(ux) * len(uy) == len(z) and 2 <= len(ux) <= 256 and 2 <= len(uy) <= 256:
-        ix = np.searchsorted(ux, np.round(x, 10))
-        iy = np.searchsorted(uy, np.round(y, 10))
+        ix = np.searchsorted(ux, gx)
+        iy = np.searchsorted(uy, gy)
         g = np.full((len(uy), len(ux)), np.nan)
         g[iy, ix] = z
         return g

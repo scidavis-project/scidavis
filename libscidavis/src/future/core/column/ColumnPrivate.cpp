@@ -1146,8 +1146,7 @@ QColor Column::Private::conditionalBackgroundColor(int row) const
         return (v >= lo && v <= hi) ? d_cf_color : QColor();
     }
     case Column::CFEqualTo:
-        return (std::fabs(v - d_cf_v1) <= 1e-9 * qMax(1.0, std::fabs(d_cf_v1))) ? d_cf_color
-                                                                                : QColor();
+        return Column::sameNumber(v, d_cf_v1) ? d_cf_color : QColor();
     case Column::CFOutliersZScore: {
         ensureConditionalStats();
         const double k = (d_cf_v1 > 0.0) ? d_cf_v1 : 2.5;

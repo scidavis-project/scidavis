@@ -247,6 +247,11 @@ public:
     void setMasked(int row, bool mask = true);
     //! Mask exactly these rows, in one step
     void setMaskedIntervals(const QList<Interval<int>> &intervals);
+    //! Whether two numbers are the same but for rounding, whatever their scale is
+    static bool sameNumber(double a, double b)
+    {
+        return a == b || qAbs(a - b) <= 1e-9 * qMax(qAbs(a), qAbs(b));
+    }
     //! Exactly these rows have no value, in one step
     void setInvalidIntervals(const QList<Interval<int>> &intervals);
     //@}

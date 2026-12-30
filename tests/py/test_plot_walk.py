@@ -87,6 +87,32 @@ def canvas_point(layer, canvas, x_val, y_val):
 
 def tests():
     @case
+    def small_offset_of_a_curve():
+        """The Y offset 3e-7 is shown as it is, and another setting of the page does not make a zero of it."""
+        ml = M.plot(make_table("Off"), ("2",), 0)
+        ml.show()
+        activate(ml)
+        layer = ml.activeLayer()
+        layer.setCurveYOffset(0, 3e-7)
+        call("showPlotDialog", INT(1))
+        Q.qWait(60)
+        d = find_plot_dialog()
+        box = d.findChild(W.QDoubleSpinBox, "boxYOffset")
+        for tabs in d.findChildren(W.QTabWidget):
+            for i in range(tabs.count()):
+                if tabs.widget(i).isAncestorOf(box):
+                    tabs.setCurrentIndex(i)
+                    page = tabs.widget(i)
+        Q.qWait(20)
+        check("the offset in the dialog", abs(box.value() - 3e-7) < 1e-18 and float(box.text()) == 3e-7, box.text())
+        other = page.findChildren(W.QSpinBox)[0]
+        other.setValue(other.value() + 1)
+        Q.qWait(20)
+        check("the offset after another setting", abs(layer.curveYOffset(0) - 3e-7) < 1e-18, layer.curveYOffset(0))
+        d.close()
+        ml.confirmClose(False); ml.close()
+
+    @case
     def scatter_has_line_tab_and_switches():
         t = make_table("Ps")
         ml = M.plot(t, ("2", "3"), 1)  # Scatter

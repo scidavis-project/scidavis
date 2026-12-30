@@ -48,12 +48,13 @@ AxisBreakTransform::AxisBreakTransform(double lo, double hi, double breakStart, 
       d_pos_frac(qBound(0.15, posFrac, 0.85)),
       d_gap_frac(qBound(0.015, gapFrac, 0.12))
 {
+    const double least = 1e-6 * (d_hi - d_lo); // of this axis: the data may be 1e-9 long
     if (d_break_start <= d_lo)
-        d_break_start = d_lo + 1e-6 * qMax(1.0, d_hi - d_lo);
+        d_break_start = d_lo + least;
     if (d_break_end >= d_hi)
-        d_break_end = d_hi - 1e-6 * qMax(1.0, d_hi - d_lo);
+        d_break_end = d_hi - least;
     if (d_break_end <= d_break_start)
-        d_break_end = d_break_start + 1e-6 * qMax(1.0, d_hi - d_lo);
+        d_break_end = d_break_start + least;
     d_left_span = qMax(0.05, d_pos_frac - 0.5 * d_gap_frac);
     d_right_start = qMin(0.95, d_pos_frac + 0.5 * d_gap_frac);
     d_right_span = qMax(0.05, 1.0 - d_right_start);
@@ -119,7 +120,7 @@ QwtScaleDiv AxisBreakScaleEngine::divideScale(double x1, double x2, int maxMajor
     const QwtScaleDiv d2 = lin.divideScale(d_break_end, hi, majRight, maxMinorSteps, stepSize);
 
     QList<double> ticks[QwtScaleDiv::NTickTypes];
-    const double eps = 1e-9 * qMax(1.0, hi - lo);
+    const double eps = 1e-9 * (hi - lo);
     for (int t = 0; t < QwtScaleDiv::NTickTypes; ++t) {
         QList<double> merged;
         for (double v : d1.ticks(t)) {

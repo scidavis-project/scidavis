@@ -53,5 +53,7 @@
  "Data from the row": "Дані з рядка",
  "Import": "Імпорт",
  "Data files": "Файли даних",
- "none": "немає"
+ "none": "немає",
+ "The table %s is too large for a sheet of Excel: 1048576 rows and 16384 columns at most.": "Таблиця %s завелика для аркуша Excel: щонайбільше 1048576 рядків і 16384 стовпців.",
+ "The text in column %s, row %d is too long for a cell of Excel (32767 characters).": "Текст у стовпці %s, рядку %d задовгий для клітинки Excel (32767 знаків)."
 }

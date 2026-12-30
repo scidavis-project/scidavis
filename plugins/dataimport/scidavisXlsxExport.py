@@ -92,19 +92,20 @@ def _sanitize_sheet_name(name, used):
 
 
 def _xml_text(s):
-    """Escape XML special characters and strip illegal XML 1.0 control characters."""
-    cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", str(s))
+    """Escape XML special characters and strip characters that XML 1.0 does not have."""
+    cleaned = re.sub("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", "", str(s))
     return escape(cleaned)
 
 
 def _excel_serial(value):
-    """Convert datetime.datetime to (excel_serial, style_id)."""
+    """Convert datetime.datetime to (excel_serial, style_id); the number is below 1 for a date before 1900,
+    which Excel does not have."""
     if value.date() == TIME_ONLY:
         secs = value.hour * 3600 + value.minute * 60 + value.second + value.microsecond / 1e6
         return secs / 86400.0, 5
     delta = value - dt.datetime(1899, 12, 30)
     serial = delta.days + (delta.seconds + delta.microseconds / 1e6) / 86400.0
-    if serial < 60.0:
+    if serial < 61.0:       # Excel has a 29 February 1900: the days before it are one less
         serial -= 1.0
     style = 3 if (value.hour == 0 and value.minute == 0 and value.second == 0 and value.microsecond == 0) else 4
     return serial, style
@@ -144,6 +145,9 @@ def _sheet_xml(table, sst, include_units=True, skip_masked=False):
     nrows = int(table.numRows())
     cols = [st.read_column(table, j + 1) for j in range(ncols)]
     has_units = include_units and any(c.unit for c in cols)
+    if nrows + 1 + has_units > 1048576 or ncols > 16384:
+        raise ValueError(T("The table %s is too large for a sheet of Excel: 1048576 rows and 16384 columns at most.",
+                           table.name()))
     widths = [max(len(c.name or ""), len(c.unit or ""), 8) for c in cols]
 
     rows_xml = []
@@ -187,10 +191,16 @@ def _sheet_xml(table, sst, include_units=True, skip_masked=False):
             elif c.kind == "d":
                 if isinstance(v, dt.datetime):
                     ser, style = _excel_serial(v)
-                    cells.append(f'<c r="{ref}" s="{style}"><v>{ser:.15g}</v></c>')
+                    if ser < 1.0 and style != 5:
+                        cells.append(f'<c r="{ref}" t="s"><v>{sst.add(v.isoformat(sep=" "))}</v></c>')
+                    else:
+                        cells.append(f'<c r="{ref}" s="{style}"><v>{ser:.15g}</v></c>')
                     widths[j] = max(widths[j], 19 if style == 4 else 11)
             else:
                 if v is not None and str(v) != "":
+                    if len(str(v)) > 32767:
+                        raise ValueError(T("The text in column %s, row %d is too long for a cell of Excel (32767 characters).",
+                                           c.name, i + 1))
                     si = sst.add(v)
                     cells.append(f'<c r="{ref}" t="s"><v>{si}</v></c>')
                     widths[j] = max(widths[j], min(40, len(str(v))))

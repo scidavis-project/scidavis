@@ -11575,9 +11575,24 @@ void ApplicationWindow::restoreGraphState(Graph *g, const QString &state)
 
     d_file_version = savedVersion;
     g->setRestoringUndo(prevRestoring);
+    g->notifyScales(); // the signals were blocked, the layers linked to this one have not followed
     g->notifyChanges();
     if (propertyPanel)
         propertyPanel->refresh();
+}
+
+//! The part of a <PolarCurve> or <TernaryCurve> line after the range of rows (not in 3.6)
+static void restoreSymbolLook(QwtPlotCurve *c, const QStringList &f)
+{
+    auto *pc = dynamic_cast<PlotCurve *>(c);
+    if (!pc || f.size() < 19)
+        return;
+    Symbol sym = pc->symbol();
+    sym.setPen(QPen(QColor(f[13]), f[14].toDouble()));
+    sym.setBrush(f[15] == "-1" ? QBrush() : QBrush(QColor(f[15])));
+    pc->setSymbol(sym);
+    pc->setAxes(f[16].toInt(), f[17].toInt());
+    pc->setVisible(f[18].toInt() != 0);
 }
 
 void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *plot, Graph *ag,
@@ -11685,6 +11700,39 @@ void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *p
                         dc->setYOffset(fList[2].toDouble());
                 }
             }
+        } else if (s.startsWith("<CurveStack>\t")) {
+            const QStringList f = s.split('\t');
+            if (ag && f.size() >= 4)
+                if (auto *dc = dynamic_cast<DataCurve *>(ag->plotItem(f[1].toInt()))) {
+                    dc->setBaseline(f[2].toDouble());
+                    dc->setZ(f[3].toDouble());
+                }
+        } else if (s.startsWith("<CurveWidths>\t")) {
+            const QStringList f = s.split('\t');
+            if (ag && f.size() >= 4)
+                if (auto *pc = dynamic_cast<PlotCurve *>(ag->plotItem(f[1].toInt()))) {
+                    QPen line = pc->pen();
+                    line.setWidthF(f[2].toDouble());
+                    pc->setPen(line);
+                    Symbol sym = pc->symbol();
+                    QPen edge = sym.pen();
+                    edge.setWidthF(f[3].toDouble());
+                    sym.setPen(edge);
+                    pc->setSymbol(sym);
+                }
+        } else if (s.startsWith("<GridWidths>\t")) {
+            const QStringList f = s.split('\t');
+            Grid *grid = ag ? ag->grid() : nullptr;
+            if (grid && f.size() >= 5) {
+                QPen pens[4] = { grid->majPenX(), grid->minPenX(), grid->majPenY(),
+                                 grid->minPenY() };
+                for (int i = 0; i < 4; ++i)
+                    pens[i].setWidthF(f[i + 1].toDouble());
+                grid->setMajPenX(pens[0]);
+                grid->setMinPenX(pens[1]);
+                grid->setMajPenY(pens[2]);
+                grid->setMinPenY(pens[3]);
+            }
         } else if (s.startsWith("<BoxExtra>\t")) {
             if (ag) {
                 const QStringList fList = s.split('\t');
@@ -11718,8 +11766,13 @@ void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *p
                         const int symSz = f[10].toInt();
                         Symbol sym(symSt, QBrush(pen.color()), QPen(pen.color(), 1),
                                    QSize(symSz, symSz));
+                        const int before = ag->curves();
                         ag->insertPolarCurve(tbl, thCol, rCol, deg, pen, style, sym,
                                              f[11].toInt(), f[12].toInt());
+                        if (ag->curves() > before) {
+                            restoreSymbolLook(ag->curve(before), f);
+                            curveID++;
+                        }
                     }
                 }
             }
@@ -11749,8 +11802,13 @@ void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *p
                         const int symSz = f[10].toInt();
                         Symbol sym(symSt, QBrush(pen.color()), QPen(pen.color().darker(120), 1),
                                    QSize(symSz, symSz));
+                        const int before = ag->curves();
                         ag->insertTernaryCurve(tbl, aCol, bCol, cCol, pen, style, sym,
                                                f[11].toInt(), f[12].toInt());
+                        if (ag->curves() > before) {
+                            restoreSymbolLook(ag->curve(before), f);
+                            curveID++;
+                        }
                     }
                 }
             }
@@ -16731,18 +16789,23 @@ void ApplicationWindow::searchForUpdates()
         }
         const QString ver = tag.startsWith('v') ? tag.mid(1) : tag;
         const QString expectedAsset = QString("SciDAVis-%1-win64-portable.zip").arg(ver);
-        QString url;
+        QString url, digest;
         foreach (const QJsonValue &v, o.value("assets").toArray()) {
             const QJsonObject asset = v.toObject();
             if (asset.value("name").toString().compare(expectedAsset, Qt::CaseInsensitive) == 0) {
                 const QString candidate = asset.value("browser_download_url").toString();
                 if (isAllowedUpdateUrl(QUrl(candidate)))
                     url = candidate;
+                digest = asset.value("digest").toString(); // "sha256:..."
                 break;
             }
         }
         const QString notes = o.value("body").toString();
-        const QString expectedSha256 = extractExpectedSha256(notes, expectedAsset);
+        QString expectedSha256 = extractExpectedSha256(notes, expectedAsset);
+        if (expectedSha256.isEmpty()) { // not written in the notes: GitHub counts it for each file
+            static const QRegularExpression shaRe(QStringLiteral("^sha256:([0-9a-fA-F]{64})$"));
+            expectedSha256 = shaRe.match(digest).captured(1).toLower();
+        }
         updateFound(tag, url, notes, expectedSha256, silent);
     });
 }

@@ -124,7 +124,7 @@ void PolarGridItem::draw(QPainter *painter, const QwtScaleMap &xMap, const QwtSc
         painter->setPen(major ? QPen(d_grid_color.darker(120), 1.0, Qt::SolidLine) : ringPen);
         painter->drawLine(center, outer);
 
-        const QString lbl = d_degrees ? QStringLiteral("%1\xC2\xB0").arg(deg)
+        const QString lbl = d_degrees ? QStringLiteral("%1\u00B0").arg(deg)
                                       : QString::fromUtf8(kRadLabels[i]);
         const QRect tb = fm.boundingRect(lbl);
         const double pad = 12.0;
@@ -307,8 +307,34 @@ bool PolarCurve::loadData()
     d_index_to_row = rows;
     d_max_radius = (rMax > 0.0) ? rMax : 1.0;
     setData(xs.data(), ys.data(), xs.size());
+    loadPointMapping();
     rebuildDataLabels();
     return true;
+}
+
+bool PolarCurve::rowPosition(int row, double &x, double &y) const
+{
+    Column *thCol = d_table ? d_table->column(d_x_column) : nullptr;
+    Column *rCol = d_table ? d_table->column(title().text()) : nullptr;
+    if (!thCol || !rCol || row < 0 || thCol->isInvalid(row) || rCol->isInvalid(row))
+        return false;
+    const double angle = thCol->valueAt(row) * (d_degrees ? kPi / 180.0 : 1.0);
+    x = rCol->valueAt(row) * std::cos(angle);
+    y = rCol->valueAt(row) * std::sin(angle);
+    return std::isfinite(x) && std::isfinite(y);
+}
+
+//! What a line of a project has after the range of rows: the look of the symbols, axes, visibility
+static QString symbolToString(const Symbol &sym, const QwtPlotCurve *c)
+{
+    return QStringLiteral("\t%1\t%2\t%3\t%4\t%5\t%6\n")
+            .arg(sym.pen().color().name(QColor::HexArgb))
+            .arg(sym.pen().widthF())
+            .arg(sym.brush().style() == Qt::NoBrush ? QStringLiteral("-1")
+                                                    : sym.brush().color().name(QColor::HexArgb))
+            .arg(c->xAxis())
+            .arg(c->yAxis())
+            .arg(c->isVisible() ? 1 : 0);
 }
 
 QString PolarCurve::savePolarToString() const
@@ -316,7 +342,7 @@ QString PolarCurve::savePolarToString() const
     if (!d_table)
         return QString();
     const Symbol sym = symbol();
-    return QString("<PolarCurve>\t%1\t%2\t%3\t%4\t%5\t%6\t%7\t%8\t%9\t%10\t%11\t%12\n")
+    return QString("<PolarCurve>\t%1\t%2\t%3\t%4\t%5\t%6\t%7\t%8\t%9\t%10\t%11\t%12")
             .arg(d_table->name(), d_x_column, title().text())
             .arg(d_degrees ? 1 : 0)
             .arg(pen().color().name(QColor::HexArgb))
@@ -326,7 +352,8 @@ QString PolarCurve::savePolarToString() const
             .arg(int(sym.style()))
             .arg(sym.size().width())
             .arg(d_start_row)
-            .arg(d_end_row);
+            .arg(d_end_row)
+            + symbolToString(sym, this);
 }
 
 // ---- TernaryCurve -------------------------------------------------------------------------------
@@ -342,7 +369,7 @@ bool TernaryCurve::updateData(Table *t, const QString &colName)
 {
     if (d_table != t
         || (colName != title().text() && colName != d_x_column && colName != d_c_column
-            && colName != d_color_column && colName != d_size_column))
+            && colName != d_color_column && colName != d_size_column && colName != d_label_column))
         return false;
     loadData();
     return true;
@@ -412,8 +439,24 @@ bool TernaryCurve::loadData()
 
     d_index_to_row = rows;
     setData(xs.data(), ys.data(), xs.size());
+    loadPointMapping();
     rebuildDataLabels();
     return true;
+}
+
+bool TernaryCurve::rowPosition(int row, double &x, double &y) const
+{
+    Column *a = d_table ? d_table->column(title().text()) : nullptr;
+    Column *b = d_table ? d_table->column(d_x_column) : nullptr;
+    Column *c = d_table ? d_table->column(d_c_column) : nullptr;
+    if (!a || !b || !c || row < 0 || a->isInvalid(row) || b->isInvalid(row) || c->isInvalid(row))
+        return false;
+    const double sum = a->valueAt(row) + b->valueAt(row) + c->valueAt(row);
+    if (!(sum > 0.0))
+        return false;
+    y = a->valueAt(row) / sum * kSqrt3Over2;
+    x = c->valueAt(row) / sum + 0.5 * a->valueAt(row) / sum;
+    return std::isfinite(x) && std::isfinite(y);
 }
 
 QString TernaryCurve::saveTernaryToString() const
@@ -421,7 +464,7 @@ QString TernaryCurve::saveTernaryToString() const
     if (!d_table)
         return QString();
     const Symbol sym = symbol();
-    return QString("<TernaryCurve>\t%1\t%2\t%3\t%4\t%5\t%6\t%7\t%8\t%9\t%10\t%11\t%12\n")
+    return QString("<TernaryCurve>\t%1\t%2\t%3\t%4\t%5\t%6\t%7\t%8\t%9\t%10\t%11\t%12")
             .arg(d_table->name(), title().text(), d_x_column, d_c_column)
             .arg(pen().color().name(QColor::HexArgb))
             .arg(pen().widthF(), 0, 'g', 4)
@@ -430,5 +473,6 @@ QString TernaryCurve::saveTernaryToString() const
             .arg(int(sym.style()))
             .arg(sym.size().width())
             .arg(d_start_row)
-            .arg(d_end_row);
+            .arg(d_end_row)
+            + symbolToString(sym, this);
 }

@@ -191,6 +191,11 @@ public:
     void setSymbolSizeRange(double lo, double hi);
 
     bool showColorBar() const { return d_show_colorbar; }
+    //! The right axis is the colour bar of this curve
+    bool ownsColorBar() const
+    {
+        return d_show_colorbar && !d_color_column.isEmpty() && !d_color_values.isEmpty();
+    }
     void setShowColorBar(bool on);
 
     bool hasPointMapping() const { return !d_color_column.isEmpty() || !d_size_column.isEmpty(); }
@@ -252,6 +257,10 @@ protected:
     void drawDataLabels(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
                         const QRectF &canvasRect, int from, int to) const;
     void rebuildDataLabels();
+    //! The values that give the points their colours and sizes, see #d_index_to_row
+    void loadPointMapping();
+    //! The name with the table before it: only such names are told by the table when data change
+    QString fullColumnName(const QString &name) const;
 
     //! The data source table.
     Table *d_table;

@@ -31,6 +31,8 @@
 #define TABLEVIEW_H
 
 #include <QWidget>
+#include <QPointer>
+#include <QStringList>
 #include <QTableView>
 #include <QMessageBox>
 #include <QHeaderView>
@@ -144,6 +146,8 @@ public:
     int visibleRowCount() const;
     bool isRowFiltered(int row) const;
     int maskFilteredRows();
+    //! Hide the rows again by the same rule: after a sort the values are in other rows
+    void reapplyQuickFilter();
     //! Apply what is typed in the header or on the description page, before the project is saved
     void applyTypedDescription();
 
@@ -351,6 +355,9 @@ protected:
     QComboBox *d_filter_op = nullptr;
     QLineEdit *d_filter_val = nullptr;
     QLabel *d_filter_status = nullptr;
+    //! The rule that hides rows now: the operator and the value, empty if none; and its column
+    QStringList d_quick_filter;
+    QPointer<Column> d_quick_filter_column;
     //! Frozen leading columns overlay view
     QTableView *d_frozen_view = nullptr;
     TableDoubleHeaderView *d_frozen_header = nullptr;

@@ -46,7 +46,8 @@ def _interp_curve(x, y, gx, method="linear"):
     """Interpolate (x, y) onto gx; values outside [x[0], x[-1]] become NaN."""
     gx = np.asarray(gx, float)
     out = np.full(gx.shape, np.nan, float)
-    inside = (gx >= x[0] - 1e-12 * max(1.0, abs(x[0]))) & (gx <= x[-1] + 1e-12 * max(1.0, abs(x[-1])))
+    rounding = 1e-12 * max(abs(x[0]), abs(x[-1]))
+    inside = (gx >= x[0] - rounding) & (gx <= x[-1] + rounding)
     if not inside.any():
         return out
     qx = np.clip(gx[inside], x[0], x[-1])
@@ -294,11 +295,8 @@ class CurveMathDialog(QtWidgets.QDialog):
         self.use_scalar = QtWidgets.QCheckBox(T("Use constant scalar for B"))
         self.use_scalar.setObjectName("arithUseScalar")
         form_b.addRow(self.use_scalar)
-        self.scalar_val = QtWidgets.QDoubleSpinBox()
+        self.scalar_val = ui.NumberBox(1.0)
         self.scalar_val.setObjectName("arithScalar")
-        self.scalar_val.setRange(-1e12, 1e12)
-        self.scalar_val.setDecimals(6)
-        self.scalar_val.setValue(1.0)
         self.scalar_val.setEnabled(False)
         form_b.addRow(T("Scalar B:"), self.scalar_val)
         self.pick_b = ui.ColumnPicker(form_b, [("x", "X", 0), ("y", "Y", 2 if len(self._first_table_cols()) > 2 else 1)], self)

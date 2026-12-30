@@ -265,7 +265,8 @@ def stft_spectrogram(t, y, window="hann", nperseg=64, overlap=0.75, db=True):
         times = np.asarray(times, dtype=float)
         mag = np.column_stack(cols) if cols else np.zeros((len(f), 1), dtype=float)
 
-    S = 20.0 * np.log10(np.maximum(mag, 1e-12)) if db else mag
+    # the floor is a part of the greatest value: a signal of 1e-12 A has a spectrum too
+    S = 20.0 * np.log10(np.maximum(mag, 1e-12 * float(np.max(mag)) or 1e-300)) if db else mag
     return {"times": np.asarray(times, dtype=float), "freqs": np.asarray(f, dtype=float),
             "S": np.asarray(S, dtype=float), "fs": fs}
 

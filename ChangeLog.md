@@ -29,6 +29,14 @@
   - Update checker: strict release tag validation, exact portable archive matching, GitHub HTTPS host verification, and SHA-256 checksum verification before applying updates.
   - Plugin installer: zip entry count/size caps, symlink and `..` path-traversal rejection, atomic backup/restore on plugin update, and explicit trust confirmation dialog naming plugin and author; plugin paths appended rather than prepended to `sys.path`.
   - Crash handler & scripting: System32-only `dbghelp.dll` loading, clamped wide-char buffers, per-user crash fallback directory, `QPointer`-guarded `MuParserScript` column cache, sanitized `PythonScript` `__doit__` kwargs, RPN bounds/stack checks in native `scidavis_symreg`, private `QTemporaryDir` and control-char sanitization in `GnuplotExport`, and `GSL_EINVAL` / `dof <= 0` safeguards in `Fit`.
+- Fixes: fits in the Fit Workbench, areas of peaks and their errors do not depend on the units any more: a line 1e-9 wide, a current of 1e-12, or a narrow line at a Julian date is fitted like any other.
+- Fixes: LOWESS gave a flat line for X values like 1e-9 and for seconds since 1970.
+- Fixes: Error Propagation: the error was wrong for a large value with a small error (a date, a phase).
+- Fixes: only looking at the page Grid of "Axes and Grid" rounded the widths of the grid lines and mixed those of X and Y. The widths can have a fraction now.
+- Fixes: the legend of a pie lost its coloured boxes when the project was opened again.
+- Fixes: legends, arrows and pictures could move by a pixel when a project was saved and opened.
+- Fixes: the names at the axis of a box plot are those of its columns and stand at their boxes.
+- Fixes: Python: pies, histograms, bars, boxes and vectors plotted by the short name of a column (`"2"`) were not in the saved project.
 
 === Release 3.6.1 - 2026-12-28 ===
 - Errors can be drawn as a filled band instead of bars: "Draw as a filled band" when they are added, or "Filled band" and "Opacity" on the Error Bars page of Plot Details. The band lies under its curve and is exported to gnuplot and pgfplots too. Older versions open such projects and show bars. In Python: `layer.addErrorBars("T_y", t, "err", band=True, opacity=25)`.

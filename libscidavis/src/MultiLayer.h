@@ -226,6 +226,8 @@ signals:
     void showRightAxisTitleDialog();
     void showMarkerPopupMenu();
     void modifiedPlot();
+    //! A layer was added, removed or chosen
+    void activeGraphChanged();
     void cursorInfo(const QString &);
     void showImageDialog();
     void showLineDialog();

@@ -182,7 +182,7 @@ def lowess_fit(x, y, frac=0.3, iters=2, max_anchors=1500):
 			xm = (w * xw).sum() / sw
 			ym = (w * yw).sum() / sw
 			sxx = (w * (xw - xm) ** 2).sum()
-			if sxx <= 1e-12 * max(1.0, abs(xm)) ** 2:
+			if sxx <= 1e-24 * sw * xm * xm:		# the same x but for rounding, for 1e-9 as for a date
 				fa[j] = ym
 			else:
 				fa[j] = ym + (w * (xw - xm) * (yw - ym)).sum() / sxx * (xi - xm)

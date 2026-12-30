@@ -238,8 +238,8 @@ QList<ExportBox> exportBoxes(Graph *g)
             if (iqr > 0.0)
                 sigma = qMin(sd, iqr / 1.34);
             double h = 0.9 * sigma * std::pow(double(size), -0.2);
-            if (!(h > 0.0) || !std::isfinite(h))
-                h = qMax((eb.maxVal - eb.minVal) * 0.1, 1e-6);
+            if (!(h > 0.0) || !std::isfinite(h)) // all values are the same
+                h = eb.maxVal != 0.0 ? 0.05 * std::abs(eb.maxVal) : 1e-6;
 
             const int nGrid = 48;
             const double y0 = eb.minVal - 1.5 * h;
@@ -304,9 +304,10 @@ QList<ExportSpectrogram> exportSpectrograms(Graph *g)
         es.xMax = m->xEnd();
         es.yMin = m->yStart();
         es.yMax = m->yEnd();
-        if (es.xMin > es.xMax)
+        const bool mirrorX = es.xMin > es.xMax, mirrorY = es.yMin > es.yMax;
+        if (mirrorX)
             std::swap(es.xMin, es.xMax);
-        if (es.yMin > es.yMax)
+        if (mirrorY)
             std::swap(es.yMin, es.yMax);
 
         es.rows = nr;
@@ -316,10 +317,9 @@ QList<ExportSpectrogram> exportSpectrograms(Graph *g)
         double zhi = -std::numeric_limits<double>::infinity();
         for (int r = 0; r < nr; ++r) {
             for (int c = 0; c < nc; ++c) {
-                // Matrix row 0 corresponds to yEnd (top) or yStart depending on MatrixData:
-                // MatrixData maps y in [yStart, yEnd] to row = (y - yStart)/dy, so row 0 is yStart
+                // row 0 of the matrix begins at yStart (see MatrixData), row 0 here at the smaller y
                 const double v = m->cell(r, c);
-                es.zValues[r * nc + c] = v;
+                es.zValues[(mirrorY ? nr - 1 - r : r) * nc + (mirrorX ? nc - 1 - c : c)] = v;
                 if (std::isfinite(v)) {
                     zlo = qMin(zlo, v);
                     zhi = qMax(zhi, v);

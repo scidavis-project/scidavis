@@ -459,7 +459,7 @@ def pivoted(t, row_keys, col_key, value_col, agg="mean"):
     fn = STATS[agg]
     used_names = {c.name for c in result}
     for ck in col_order:
-        label = ("%g" % ck) if isinstance(ck, float) else str(ck)
+        label = ("%.12g" % ck) if isinstance(ck, float) else str(ck)
         cname = "%s_%s" % (vcol.name, label)
         if cname in used_names:
             k = 2

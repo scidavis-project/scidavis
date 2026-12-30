@@ -201,14 +201,11 @@ bool collectLayer(Graph *g, const QFileInfo &fi, const QString &base, int &curve
         d << "x y z\n";
         for (int ri = 0; ri < outRows; ++ri) {
             const int r = rIdx[ri];
-            const double yv = es.rows > 1
-                    ? es.yMin + (es.yMax - es.yMin) * double(r) / double(es.rows - 1)
-                    : 0.5 * (es.yMin + es.yMax);
+            // "matrix plot" wants the middle of each cell
+            const double yv = es.yMin + (es.yMax - es.yMin) * (r + 0.5) / es.rows;
             for (int ci = 0; ci < outCols; ++ci) {
                 const int c = cIdx[ci];
-                const double xv = es.cols > 1
-                        ? es.xMin + (es.xMax - es.xMin) * double(c) / double(es.cols - 1)
-                        : 0.5 * (es.xMin + es.xMax);
+                const double xv = es.xMin + (es.xMax - es.xMin) * (c + 0.5) / es.cols;
                 double zv = es.zValues[r * es.cols + c];
                 if (!std::isfinite(zv))
                     zv = es.zMin;
@@ -806,8 +803,18 @@ bool writeMultiLayer(MultiLayer *ml, const QString &texPath, QString *err)
         if (!ld.extraDrawCommands.isEmpty())
             o << ld.extraDrawCommands.join('\n') << "\n";
     }
-    o << "\\end{groupplot}\n"
-      << "\\end{tikzpicture}\n"
+    o << "\\end{groupplot}\n";
+    // the right and top axes, each over its panel
+    for (int i = 0; i < layers.size(); ++i)
+        for (const QString &sec : layers[i].secondaryAxisBlocks) {
+            const QString begin = QStringLiteral("\\begin{axis}[\n");
+            o << begin
+              << QString("  at={(group c%1r%2.south west)},\n  anchor=south west,\n")
+                         .arg(i % cols + 1)
+                         .arg(i / cols + 1)
+              << sec.mid(begin.size());
+        }
+    o << "\\end{tikzpicture}\n"
       << "\\end{document}\n";
     o.flush();
     if (f.error() != QFileDevice::NoError)

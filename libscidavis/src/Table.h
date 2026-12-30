@@ -132,6 +132,7 @@ public slots:
     void setNumCols(int cols);
     void handleChange();
     void handleRowChange();
+    void handleRowsInserted(int first, int count);
     void handleColumnChange(int, int);
     void handleColumnChange(int, int, int, int);
     void handleColumnsAboutToBeRemoved(int, int);
@@ -324,6 +325,12 @@ protected slots:
 private:
     QHash<const AbstractAspect *, QString> d_stored_column_labels;
     bool d_auto_recalculating = false;
+    //! The number of rows has changed, the automatic columns have not followed yet
+    bool d_rows_changed = false;
+    //! Automatic columns whose one formula covered all rows before rows were added
+    QList<QPointer<Column>> d_grown_columns;
+    //! Give the added rows of automatic columns their formula and calculate them
+    void followRowCount();
 };
 
 #endif

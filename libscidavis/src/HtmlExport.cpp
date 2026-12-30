@@ -765,9 +765,9 @@ function buildPanel(layer, idx){
         const lg = el("g", {"font-size": c.labelPt || 9, "font-family": "sans-serif"}, plotG);
         for(let i = 0; i < c.x.length; i++){
           const txt = c.labels[i]; if(!txt) continue;
-          const px = cx.fwd(c.x[i]) + (c.labelDx || 0), py = cy.fwd(c.y[i]) + (c.labelDy || -8);
+          const px = cx.fwd(c.x[i]) + c.labelDx, py = cy.fwd(c.y[i]) + c.labelDy;
           if(!Number.isFinite(px) || !Number.isFinite(py)) continue;
-          const attrs = {x:px, y:py, fill: dark ? fg : (c.labelColor || fg), "text-anchor":"middle"};
+          const attrs = {x:px, y:py, fill: dark ? fg : (c.labelColor || fg), "text-anchor":"middle", "dominant-baseline":"central"};
           if(c.labelRot) attrs.transform = `rotate(${c.labelRot} ${px} ${py})`;
           if(c.labelHalo){ attrs.stroke = canvasBg; attrs["stroke-width"] = 2.5; attrs["paint-order"] = "stroke"; }
           const t = el("text", attrs, lg);
@@ -1007,7 +1007,7 @@ bool writeHtmlDoc(const QJsonObject &root, const QString &title, const QString &
     QString json = QString::fromUtf8(QJsonDocument(root).toJson(QJsonDocument::Compact));
     // Prevent breaking out of <script> tag
     json.replace(QStringLiteral("</"), QStringLiteral("<\\/"));
-    json.replace(QStringLiteral("<!--"), QStringLiteral("<\\!--"));
+    json.replace(QStringLiteral("<!--"), QStringLiteral("\\u003c!--"));
 
     QString head = QString::fromUtf8(kHtmlHead);
     head.replace(QStringLiteral("%TITLE%"), title.toHtmlEscaped());

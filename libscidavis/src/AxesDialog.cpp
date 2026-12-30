@@ -46,7 +46,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
-#include <QDoubleSpinBox>
+#include "NumberBox.h"
 #include <QTabWidget>
 #include <QLayout>
 #include <QMessageBox>
@@ -183,17 +183,13 @@ void AxesDialog::initScalesPage()
     boxBreakGroup->setChecked(false);
     QGridLayout *breakLayout = new QGridLayout(boxBreakGroup);
     breakLayout->addWidget(new QLabel(tr("Break From")), 0, 0);
-    boxBreakStart = new QDoubleSpinBox();
+    boxBreakStart = new NumberBox();
     boxBreakStart->setObjectName(QStringLiteral("boxBreakStart"));
-    boxBreakStart->setRange(-1e15, 1e15);
-    boxBreakStart->setDecimals(6);
     boxBreakStart->setSingleStep(0.1);
     breakLayout->addWidget(boxBreakStart, 0, 1);
     breakLayout->addWidget(new QLabel(tr("Break To")), 1, 0);
-    boxBreakEnd = new QDoubleSpinBox();
+    boxBreakEnd = new NumberBox();
     boxBreakEnd->setObjectName(QStringLiteral("boxBreakEnd"));
-    boxBreakEnd->setRange(-1e15, 1e15);
-    boxBreakEnd->setDecimals(6);
     boxBreakEnd->setSingleStep(0.1);
     breakLayout->addWidget(boxBreakEnd, 1, 1);
     breakLayout->addWidget(new QLabel(tr("Position (%)")), 2, 0);
@@ -295,13 +291,15 @@ void AxesDialog::initGridPage()
 
     rightLayout->addWidget(new QLabel(tr("Thickness")), 3, 0);
 
-    boxWidthMajor = new QSpinBox();
-    boxWidthMajor->setRange(1, 20);
+    boxWidthMajor = new QDoubleSpinBox();
+    boxWidthMajor->setRange(0, 20);
+    boxWidthMajor->setSingleStep(0.1);
     boxWidthMajor->setValue(1);
     rightLayout->addWidget(boxWidthMajor, 3, 1);
 
-    boxWidthMinor = new QSpinBox();
-    boxWidthMinor->setRange(1, 20);
+    boxWidthMinor = new QDoubleSpinBox();
+    boxWidthMinor->setRange(0, 20);
+    boxWidthMinor->setSingleStep(0.1);
     boxWidthMinor->setValue(1);
     boxWidthMinor->setDisabled(true);
     rightLayout->addWidget(boxWidthMinor, 3, 2);
@@ -369,8 +367,8 @@ void AxesDialog::initGridPage()
     connect(boxColorMinor, SIGNAL(changed(QColor)), this, SLOT(updateGrid()));
     connect(boxTypeMajor, SIGNAL(activated(int)), this, SLOT(updateGrid()));
     connect(boxTypeMinor, SIGNAL(activated(int)), this, SLOT(updateGrid()));
-    connect(boxWidthMajor, SIGNAL(valueChanged(int)), this, SLOT(updateGrid()));
-    connect(boxWidthMinor, SIGNAL(valueChanged(int)), this, SLOT(updateGrid()));
+    connect(boxWidthMajor, SIGNAL(valueChanged(double)), this, SLOT(updateGrid()));
+    connect(boxWidthMinor, SIGNAL(valueChanged(double)), this, SLOT(updateGrid()));
     connect(boxXLine, SIGNAL(clicked()), this, SLOT(updatePlot()));
     connect(boxYLine, SIGNAL(clicked()), this, SLOT(updatePlot()));
 }
@@ -1072,6 +1070,8 @@ void AxesDialog::showGridOptions(int axis)
 
     disconnect(boxMajorGrid, SIGNAL(toggled(bool)), this, SLOT(majorGridEnabled(bool)));
     disconnect(boxMinorGrid, SIGNAL(toggled(bool)), this, SLOT(minorGridEnabled(bool)));
+    // the values are only shown here: updateGrid() would write them half of one axis, half of the other
+    const QSignalBlocker b1(boxColorMajor), b2(boxColorMinor), b3(boxWidthMajor), b4(boxWidthMinor);
 
     if (axis == 1) {
         boxMajorGrid->setChecked(grd->xEnabled());
@@ -1086,12 +1086,12 @@ void AxesDialog::showGridOptions(int axis)
         QPen majPenX = grd->majPenX();
         boxTypeMajor->setCurrentIndex(majPenX.style() - 1);
         boxColorMajor->setColor(majPenX.color());
-        boxWidthMajor->setValue(majPenX.width());
+        boxWidthMajor->setValue(majPenX.widthF());
 
         QPen minPenX = grd->minPenX();
         boxTypeMinor->setCurrentIndex(minPenX.style() - 1);
         boxColorMinor->setColor(minPenX.color());
-        boxWidthMinor->setValue(minPenX.width());
+        boxWidthMinor->setValue(minPenX.widthF());
     } else if (axis == 0) {
         boxMajorGrid->setChecked(grd->yEnabled());
         boxMinorGrid->setChecked(grd->yMinEnabled());
@@ -1105,12 +1105,12 @@ void AxesDialog::showGridOptions(int axis)
         QPen majPenY = grd->majPenY();
         boxTypeMajor->setCurrentIndex(majPenY.style() - 1);
         boxColorMajor->setColor(majPenY.color());
-        boxWidthMajor->setValue(majPenY.width());
+        boxWidthMajor->setValue(majPenY.widthF());
 
         QPen minPenY = grd->minPenY();
         boxTypeMinor->setCurrentIndex(minPenY.style() - 1);
         boxColorMinor->setColor(minPenY.color());
-        boxWidthMinor->setValue(minPenY.width());
+        boxWidthMinor->setValue(minPenY.widthF());
     }
 
     bool majorOn = boxMajorGrid->isChecked();

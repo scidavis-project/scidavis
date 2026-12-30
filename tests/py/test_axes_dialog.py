@@ -357,6 +357,36 @@ def tests():
             check(name + ": the angle", s["LabelsRotation"] == ["45", "45" if which in (TOP, RIGHT) else "0"], s["LabelsRotation"])
 
     @case
+    def small_break():
+        """A break of the axis at 2e-7 is shown as it is, and Apply without a change leaves it."""
+        for s in (1e-7, 1e5):
+            w = graph(table("Brk", [s * k for k in range(1, 9)], list(range(8))))
+            l = w.activeLayer()
+            l.setScale(2, 1 * s, 8 * s)
+            l.setAxisBreak(2, True, 2.25 * s, 5 * s, 40)
+
+            def work(d):
+                d.show("Scale", BOTTOM)
+                box = [d.d.findChild(W.QDoubleSpinBox, "boxBreak" + n) for n in ("Start", "End")]
+                seen = [b.value() for b in box] + [b.text() for b in box]
+                d.apply()
+                return seen
+            seen = dialog(w, work)
+            check("x of %g: the dialog shows the break" % s, same(seen[0] / s, 2.25) and same(seen[1] / s, 5) and same(float(seen[2]) / s, 2.25), seen)
+            check("x of %g: Apply leaves it" % s, l.hasAxisBreak(2) and same(l.axisBreakStart(2) / s, 2.25) and same(l.axisBreakEnd(2) / s, 5) and not messages,
+                  (l.axisBreakStart(2), l.axisBreakEnd(2), messages))
+
+            def change(d):
+                d.show("Scale", BOTTOM)
+                line = d.d.findChild(W.QDoubleSpinBox, "boxBreakStart").findChild(W.QLineEdit)
+                line.selectAll()
+                Q.keyClicks(line, "%g" % (3 * s))
+                d.apply()
+            dialog(w, change)
+            check("x of %g: a number is typed" % s, same(l.axisBreakStart(2) / s, 3), l.axisBreakStart(2))
+            w.confirmClose(False); w.close()
+
+    @case
     def by_mouse():
         """A double click on an axis opens the page of the scale for this axis."""
         w = graph()

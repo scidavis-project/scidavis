@@ -53,5 +53,7 @@
  "Data from the row": "Данные со строки",
  "Import": "Импорт",
  "Data files": "Файлы данных",
- "none": "нет"
+ "none": "нет",
+ "The table %s is too large for a sheet of Excel: 1048576 rows and 16384 columns at most.": "Таблица %s слишком велика для листа Excel: не больше 1048576 строк и 16384 столбцов.",
+ "The text in column %s, row %d is too long for a cell of Excel (32767 characters).": "Текст в столбце %s, строке %d слишком длинный для ячейки Excel (32767 знаков)."
 }

@@ -95,7 +95,7 @@ QList<Table *> BatchPlotDialog::selectedTables() const
     QList<Table *> out;
     for (int i = 0; i < d_table_list->count(); ++i) {
         QListWidgetItem *item = d_table_list->item(i);
-        if (item->checkState() == Qt::Checked) {
+        if (item->checkState() == Qt::Checked && !item->isHidden()) { // hidden by the filter
             const int idx = item->data(Qt::UserRole).toInt();
             if (idx >= 0 && idx < d_tables.size() && d_tables.at(idx))
                 out << d_tables.at(idx);

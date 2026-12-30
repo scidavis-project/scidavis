@@ -38,7 +38,7 @@ def tests():
         all_kept("Plot details", lambda: call("showGeneralPlotDialog"), 30, skip=("Apply to all", "Keep aspect"))
         all_kept("Layer geometry", lambda: call("showPlotGeometryDialog"), 4, skip=("Keep aspect",))
         # Step without a value, the number of ticks (Qwt rounds it), an empty formula: axes_by_hand()
-        all_kept("Axes and Grid", lambda: call("showAxisDialog"), 20, skip=("'Step'", "QSpinBox 7", "'Type'", "'Formula'", "Apply to all"))
+        all_kept("Axes and Grid", lambda: call("showAxisDialog"), 20, skip=("'Step'", "QSpinBox 5", "'Type'", "'Formula'", "Apply to all"))
 
     @case
     def axes_by_hand():

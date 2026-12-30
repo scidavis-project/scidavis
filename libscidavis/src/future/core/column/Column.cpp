@@ -73,8 +73,10 @@ void Column::init()
     outputFilter()->input(0, this);
     addChild(d_column_private->inputFilter());
     addChild(outputFilter());
-    connect(this, &AbstractColumn::dataChanged, this,
-            [this]() { d_column_private->invalidateConditionalStats(); });
+    const auto forget = [this]() { d_column_private->invalidateConditionalStats(); };
+    connect(this, &AbstractColumn::dataChanged, this, forget);
+    connect(this, &AbstractColumn::rowsInserted, this, forget);
+    connect(this, &AbstractColumn::rowsRemoved, this, forget);
 }
 
 Column::~Column()
@@ -785,11 +787,15 @@ QString ColumnStringIO::textAt(int row) const
 
 void ColumnStringIO::setTextAt(int row, const QString &value)
 {
+    // The filter takes the text from textAt() of this object. It must be over before the column tells that
+    // its data have changed: a curve or a formula that reads the column then would get this text in every row.
+    Column typed(QStringLiteral("tmp"), d_owner->columnMode());
     d_setting = true;
     d_to_set = value;
-    d_owner->copy(d_owner->d_column_private->inputFilter()->output(0), 0, row, 1);
+    typed.copy(d_owner->d_column_private->inputFilter()->output(0), 0, 0, 1);
     d_setting = false;
     d_to_set.clear();
+    d_owner->copy(&typed, 0, row, 1);
 }
 
 bool ColumnStringIO::copy(const AbstractColumn *other)

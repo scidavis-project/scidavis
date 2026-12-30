@@ -6,6 +6,7 @@
   5. Spectral Analysis (Welch PSD, Lomb-Scargle, STFT, 2D FFT) & Statistics/Multivariate (Tests, Corr, PCA, Pair Plot)
   6. Randomized monkey stress test across all new features
 """
+import json
 import math
 import os
 import random
@@ -298,6 +299,14 @@ def test_table_features():
         piv_n = tt.pivot(t, "Sample", "Cond", "Val", agg="n", name="PivCount")
         check("pivot count S1 Cold == 2", abs(piv_n.cell("Val_Cold", 1) - 2.0) < 1e-9)
 
+        big = make_table("PivBig", {"Id": [1.0, 1.0, 2.0, 2.0], "Run": [1000001.0, 1000002.0, 1000001.0, 1000002.0],
+                                    "Val": [1.0, 2.0, 3.0, 4.0]})
+        piv_b = tt.pivot(big, "Id", "Run", "Val", agg="mean", name="PivBigOut")
+        names = [piv_b.colName(c) for c in range(1, piv_b.numCols() + 1)]
+        check("long numbers are not cut in the names of columns", names == ["Id", "Val_1000001", "Val_1000002"], names)
+        check("and stand over their values", [piv_b.cell(c, 2) for c in (2, 3)] == [3.0, 4.0])
+        cleanup_windows([piv_b, big])
+
         # Open PivotDialog & run via UI
         dlg = tt.show_pivot()
         Q.qWait(40)
@@ -366,6 +375,17 @@ def test_publication_plots():
         Q.qWait(40)
         check("labeled graph renders cleanly", not g.grab().isNull())
 
+        def labels():
+            path = tmpfile("labels.html")
+            l.exportHtml(path)
+            s = open(path, encoding="utf-8").read()
+            return json.loads(s[s.index('type="application/json">') + 24:s.index("</script>")])["layers"][0]["curves"][0]["labels"]
+        check("the labels", labels()[:2] == ["P1", "P2"], labels()[:2])
+        t.setText(5, 1, "first")
+        Q.qWait(40)
+        check("the labels follow their column", labels()[:2] == ["first", "P2"], labels()[:2])
+        t.setText(5, 1, "P1")
+
         # Violin + Box + Jitter
         gv = M.newGraph("ViolinG")
         lv = gv.activeLayer()
@@ -426,6 +446,11 @@ def test_spectral_and_statlab():
         # STFT Spectrogram
         st_res = spc.stft_spectrogram(t, y, nperseg=64, overlap=0.75, db=True)
         check("STFT matrix 2D finite", st_res["S"].ndim == 2 and np.all(np.isfinite(st_res["S"])))
+        for s in (2.0 ** -40, 2.0 ** -60, 2.0 ** 40):       # powers of two: no rounding
+            S = spc.stft_spectrogram(t, y * s, nperseg=64, overlap=0.75, db=True)["S"]
+            check("STFT of a signal of %.1g has the same picture" % s, np.allclose(S - S.max(), st_res["S"] - st_res["S"].max(), atol=1e-3),
+                  float(np.ptp(S)))
+        check("STFT of zeros", bool(np.all(np.isfinite(spc.stft_spectrogram(t, y * 0.0, nperseg=64, db=True)["S"]))))
 
         # 2D FFT
         xx, yy = np.meshgrid(np.linspace(0, 1, 32), np.linspace(0, 1, 32))

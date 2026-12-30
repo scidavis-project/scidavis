@@ -46,7 +46,7 @@ public slots:
         updateBoundingRect();
     };
 
-    Qt::BrushStyle pattern() { return QwtPlotCurve::brush().style(); };
+    Qt::BrushStyle pattern() const { return QwtPlotCurve::brush().style(); };
     void setBrushStyle(const Qt::BrushStyle &style);
 
     void setFirstColor(int index) { d_first_color = index; };

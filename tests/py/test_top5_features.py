@@ -48,6 +48,38 @@ def close_all_dialogs():
     Q.qWait(40)
 
 
+def grid_box(g):
+    """"Grid X" of the property panel, with the graph as the active window."""
+    for area in M.app.findChildren(W.QMdiArea):
+        area.setActiveSubWindow(g)
+    call("showPropertyPanel", QtCore.Q_ARG(bool, True))
+    box = M.app.findChild(W.QDockWidget, "propertyDock").findChild(W.QCheckBox, "gridX")
+    check("the panel is for the graph " + g.name(), box.isEnabled())
+    return box
+
+
+def edit_and_undo(g):
+    """An edit of the graph and Undo: the graph is made again from its description."""
+    grid_box(g).click()
+    Q.qWait(40)
+    call("undo")
+    Q.qWait(60)
+
+
+def picture(g):
+    Q.qWait(40)
+    i = g.grab().toImage().convertToFormat(QtGui.QImage.Format.Format_RGB32)
+    p = i.constBits()
+    p.setsize(i.sizeInBytes())
+    return np.frombuffer(bytes(p), np.uint8).reshape(i.height(), i.width(), 4)[:, :, :3].astype(int)
+
+
+def same_picture(name, before, g):
+    after = picture(g)
+    n = -1 if after.shape != before.shape else int((np.abs(after - before) > 24).any(axis=2).sum())
+    check(name, n == 0, "%d pixels are different" % n)
+
+
 def send_wheel(widget, pos, delta_y, mod=MOD.NoModifier):
     pt = QtCore.QPointF(float(pos.x()), float(pos.y()))
     gpos = QtCore.QPointF(widget.mapToGlobal(pos))
@@ -140,23 +172,132 @@ def tests():
         check("redo deleted curve again", layer.numCurves() == 1, layer.numCurves())
 
         # PropertyPanel edit -> Undo
-        dock = M.app.findChild(W.QDockWidget, "propertyPanelDock")
-        if dock:
-            dock.setVisible(True)
-            Q.qWait(50)
-            gx = dock.findChild(W.QCheckBox, "gridX")
-            if gx:
-                was = gx.isChecked()
-                gx.click()
-                Q.qWait(60)
-                check("PropertyPanel toggled gridX", gx.isChecked() != was)
-                call("undo")
-                Q.qWait(80)
-                check("undo reverted PropertyPanel gridX", gx.isChecked() == was, (gx.isChecked(), was))
-            dock.setVisible(False)
+        gx = grid_box(g)
+        was = gx.isChecked()
+        gx.click()
+        Q.qWait(60)
+        check("PropertyPanel toggled gridX", gx.isChecked() != was)
+        call("undo")
+        Q.qWait(80)
+        check("undo reverted PropertyPanel gridX", gx.isChecked() == was, (gx.isChecked(), was))
+        call("showPropertyPanel", QtCore.Q_ARG(bool, False))
 
         g.confirmClose(False); g.close()
         t.confirmClose(False); t.close()
+
+    @case
+    def graph_undo_keeps_what_was_not_edited():
+        x = np.linspace(0, 10, 40)
+        t = M.newTable("KeepT", 6, 40)
+        for i, v in enumerate((x, np.sin(x), np.cos(x), np.sin(2 * x), 2 * x, x + 1)):
+            t.setCol(i + 1, v)
+        opened = []
+        call("showPropertyPanel", QtCore.Q_ARG(bool, True))     # the windows have their final size
+
+        def graph(how, size=(600, 500)):
+            g = M.newGraph()
+            g.show()
+            how(g.activeLayer())
+            g.resize(*size)
+            opened.append(g)
+            Q.qWait(60)
+            return g, g.activeLayer()
+
+        g, l = graph(lambda l: l.insertCurve(t, "KeepT_1", "KeepT_2", 1))
+        l.curve(0).setPen(QtGui.QPen(QtGui.QColor("blue"), 1.5))
+        l.setCurveColorMap(0, "5")
+        l.setCurveSymbolSizeColumn(0, "6")
+        l.setCurveDataLabels(0, 1)
+        Q.qWait(40)
+        before = picture(g)
+        edit_and_undo(g)
+        same_picture("colours, sizes and labels by a column stay after Undo", before, g)
+        check("the width 1.5 stays after Undo", l.curve(0).pen().widthF() == 1.5, l.curve(0).pen().widthF())
+        before = picture(g)
+        t.setCell(5, 6, 500.0)
+        check("a new value in the column of colours is drawn", (picture(g) != before).any())
+
+        for opaque in (False, True):
+            g, l = graph(lambda l: l.plotWaterfall(t, ["2", "3", "4"], 0.8, False, opaque))
+            before = picture(g)
+            edit_and_undo(g)
+            same_picture("waterfall (opaque %s) after Undo" % opaque, before, g)
+            check("its curves", l.numCurves() == 3, l.numCurves())
+
+        g, l = graph(lambda l: l.plotViolinDiagram(t, ["2", "3"]))
+        before = picture(g)
+        edit_and_undo(g)
+        same_picture("violins after Undo", before, g)
+
+        # the legend: its place to a pixel, the colours of a pie beside the names
+        for name, kind in (("line", 0), ("pie", 5), ("drop lines", 6), ("spline", 7), ("boxes", 13)):
+            g = M.plot(t, ("KeepT_2", "KeepT_3"), kind)
+            opened.append(g)
+            g.resize(600, 500)
+            Q.qWait(60)
+            before = picture(g)
+            edit_and_undo(g)
+            same_picture("%s after Undo" % name, before, g)
+
+        # a curve of a script has the short name of its column
+        g, l = graph(lambda l: (l.insertCurve(t, "1", "2", 0), l.insertCurve(t, "1", "3", 0)))
+        edit_and_undo(g)
+        check("curves with short names stay after Undo", l.curvesList() == ["KeepT_2", "KeepT_3"], l.curvesList())
+
+        # an axis break and a zoom
+        g, l = graph(lambda l: l.insertCurve(t, "KeepT_1", "KeepT_2", 0))
+        l.setAxisBreak(2, True, 3.0, 6.0)
+        l.replot()
+        before = picture(g)
+        send_wheel(l.canvas(), l.canvas().rect().center(), 120)
+        check("zoomed", (picture(g) != before).any())
+        call("undo")
+        same_picture("the axis break after Undo of a zoom", before, g)
+
+        # links between the axes of layers
+        g, a = graph(lambda l: l.insertCurve(t, "KeepT_1", "KeepT_2", 0))
+        b = g.addLayer()
+        b.insertCurve(t, "KeepT_1", "KeepT_3", 0)
+        b.linkAxis(2, a)
+        edit_and_undo(g)
+        check("the link stays after Undo", b.linkedSourceLayer(2) is not None)
+        for w in opened:
+            w.confirmClose(False); w.close()
+        t.confirmClose(False); t.close()
+        call("showPropertyPanel", QtCore.Q_ARG(bool, False))
+
+    @case
+    def graph_undo_of_small_numbers():
+        x = np.linspace(0, 10, 40)
+        for s in (1, 1e-9, 1e-13):
+            t = M.newTable("SmallT", 2, 40)
+            t.setCol(1, x * s)
+            t.setCol(2, np.sin(x) * s)
+            g = M.plot(t, ("2",), 0)
+            Q.qWait(60)
+            l = g.activeLayer()
+            lo, hi = axis_bounds(l, 2)
+            send_wheel(l.canvas(), l.canvas().rect().center(), 120)
+            one = axis_bounds(l, 2)
+            check("x of %g: zoomed" % s, one[1] < hi, (one, hi))
+            Q.qWait(1100)                               # after a second it is another step
+            send_wheel(l.canvas(), l.canvas().rect().center(), 120)
+            call("undo")
+            now = axis_bounds(l, 2)
+            check("x of %g: the second zoom is undone" % s, abs(now[1] - one[1]) < 1e-3 * s, (now, one))
+            call("undo")
+            now = axis_bounds(l, 2)
+            check("x of %g: the first zoom is undone" % s, abs(now[1] - hi) < 1e-3 * s, (now, hi))
+            b = g.addLayer()
+            b.insertCurve(t, "1", "2", 0)
+            b.linkAxis(2, l)
+            l.setScale(2, 2 * s, 5 * s)
+            l.replot()
+            Q.qWait(40)
+            now = axis_bounds(b, 2)
+            check("x of %g: a linked axis follows" % s, abs(now[0] - 2 * s) < 1e-6 * s and abs(now[1] - 5 * s) < 1e-6 * s, now)
+            g.confirmClose(False); g.close()
+            t.confirmClose(False); t.close()
 
     # =========================================================================
     # 2. Reference Lines & Shaded Regions + Linked Axes
@@ -228,6 +369,22 @@ def tests():
         Q.qWait(80)
         check("undo reverted ReferenceDialog add", layer.referenceItemCount() == 4,
               layer.referenceItemCount())
+
+        # all digits of a position are in the dialog: a line at a Julian date must not move
+        layer.addReferenceLine(False, 2460000.123456, QtGui.QColor("#d62728"), 1, 2, "date")
+        shown = []
+
+        def look():
+            dlg = [w for w in W.QApplication.topLevelWidgets() if w.objectName() == "ReferenceDialog" and w.isVisible()][0]
+            lst = dlg.findChild(W.QListWidget, "referenceList")
+            lst.setCurrentRow(lst.count() - 1)
+            shown.append(dlg.findChild(W.QLineEdit, "refPos").text())
+            dlg.accept()
+        QtCore.QTimer.singleShot(150, look)
+        call("showReferenceLinesDialog")
+        Q.qWait(80)
+        check("the position with all its digits", shown == ["2460000.123456"], shown)
+        layer.removeReferenceItem(layer.referenceItemCount() - 1)
 
         layer.removeReferenceItem(0)
         check("removeReferenceItem decremented count", layer.referenceItemCount() == 3,

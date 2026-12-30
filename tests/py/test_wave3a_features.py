@@ -92,6 +92,30 @@ def tests():
         check("unmaskAllPoints brings all 20 back", n_back == 20, n_back)
 
     @case
+    def mask_many_points():
+        """Two curves with the same X: a row counts once for each curve, and all of it is one step of Undo."""
+        n = 4000
+        t = M.newTable("MaskMany", 3, n)
+        t.setCol(1, [float(i) for i in range(n)])
+        t.setCol(2, [float(i % 100) for i in range(n)])
+        t.setCol(3, [float(i % 100) + 1000.0 for i in range(n)])
+        g = M.plot(t, ("2", "3"), 1)
+        layer = g.activeLayer()
+        wait(40)
+        masked = lambda c: [r for r in range(n) if t.column(c).isMasked(r)]
+        want = [r for r in range(1000, 3001) if r % 100 < 50]
+        got = layer.maskPointsInRect(1000.0, 3000.0, -1.0, 49.5, False)
+        check("the points of the first curve in the frame", got == len(want) and masked("2") == want, (got, len(want)))
+        check("nothing of the second curve", masked("3") == [], len(masked("3")))
+        activate(t)
+        invoke_app("undo")
+        check("one step of Undo", masked("2") == [], len(masked("2")))
+        both = layer.maskPointsInRect(1000.0, 3000.0, -1.0, 2000.0, False)
+        check("both curves", both == 2 * 2001 and len(masked("2")) == len(masked("3")) == 2001, both)
+        back = layer.maskPointsInRect(1000.0, 1999.0, -1.0, 2000.0, True)
+        check("a part of them back", back == 2 * 1000 and masked("2") == masked("3") == list(range(2000, 3001)), back)
+
+    @case
     def mask_points_tool_ui_and_escape():
         t = M.newTable("MaskUiT", 2, 12)
         for i in range(12):
@@ -227,6 +251,27 @@ def tests():
                 newest = M.app.windows()[-1]
                 check("combined graph has multiple layers", newest.numLayers() >= 2, newest.numLayers())
 
+            # tables that the filter hides are not plotted, though they are checked
+            activate(g)
+            before = {w.name() for w in M.app.windows()}
+            seen = []
+
+            def filtered():
+                dlg = W.QApplication.activeModalWidget()
+                if dlg is None:
+                    return
+                dlg.findChildren(W.QLineEdit)[0].setText("BatchDstPos")
+                lst = dlg.findChildren(W.QListWidget)[0]
+                seen.append([lst.item(i).text() for i in range(lst.count()) if not lst.item(i).isHidden()])
+                dlg.accept()
+            QtCore.QTimer.singleShot(80, filtered)
+            act.trigger()
+            wait(120)
+            new = [w for w in M.app.windows() if w.name() not in before]
+            check("the filter leaves one table", seen == [["BatchDstPos"]], seen)
+            check("one graph, of the table that is shown", len(new) == 1 and "BatchDstPos_Ycol" in new[0].activeLayer().curveNames(),
+                  [(w.name(), w.activeLayer().curveNames()) for w in new])
+
     @case
     def pgfplots_upgraded_single_and_multilayer():
         t = M.newTable("PgfT", 3, 12)
@@ -284,11 +329,41 @@ def tests():
         check("spectrogram tex contains matrix plot and colorbar",
               "matrix plot*" in txt_s and "colorbar" in txt_s and "colormap=" in txt_s)
 
+        # A cell stands where the program draws it: its middle, also when the coordinates of the matrix go down
+        small = M.newMatrix("PgfSmall", 2, 4)
+        for r in range(2):
+            for c in range(4):
+                small.setCell(r + 1, c + 1, 10.0 * r + c)
+
+        def cells(name, *coordinates):
+            small.setCoordinates(*coordinates)
+            g = M.app.plotColorMap(small)
+            wait(30)
+            g.exportPgfplots(tmpfile(name + ".tex"))
+            page = tmpfile(name + ".html")
+            g.activeLayer().exportHtml(page)
+            g.confirmClose(False)
+            g.close()
+            rows = [l.split() for l in open(tmpfile(name + "_map1.dat"), encoding="utf-8").read().splitlines()[1:] if l]
+            sp = extract_html_json(open(page, encoding="utf-8").read())["layers"][0]["spectrograms"][0]
+            return {(float(x), float(y)): float(z) for x, y, z in rows}, sp["z"]
+        got, z = cells("w3a_cells", 0, 8, 0, 2)
+        want = {(1 + 2 * c, .5 + r): 10 * r + c for r in range(2) for c in range(4)}
+        check("the middles of the cells", got == want, got)
+        check("the same in the page", z == [0, 1, 2, 3, 10, 11, 12, 13], z)
+        got, z = cells("w3a_mirrored", 8, 0, 2, 0)
+        want = {(7 - 2 * c, 1.5 - r): 10 * r + c for r in range(2) for c in range(4)}
+        check("coordinates that go down", got == want, got)
+        check("the same in the page, coordinates that go down", z == [13, 12, 11, 10, 3, 2, 1, 0], z)
+
         # 4. Multi-panel MultiLayer -> groupplots
         g_ml = M.plot(t, "2", 2)
         g_ml.addLayer()
         l2 = g_ml.layer(2)
         l2.insertCurve(t, "3", 2)
+        l2.insertCurve(t, "2", 0)
+        l2.enableAxis(1)
+        l2.setCurveAxes(1, 2, 1)
         g_ml.setCols(2)
         g_ml.setRows(1)
         g_ml.arrangeLayers(True)
@@ -301,6 +376,10 @@ def tests():
         check("multi-panel has group size=2 by 1", "group size=2 by 1" in txt_ml)
         check("multi-panel has 2 nextgroupplot blocks", txt_ml.count("\\nextgroupplot[") == 2,
               txt_ml.count("\\nextgroupplot["))
+
+        check("the curve of the right axis has its own axis over the second panel",
+              txt_ml.count("\\addplot") == 3 and "at={(group c2r1.south west)}" in txt_ml and "axis y line*=right" in txt_ml,
+              txt_ml[-900:])
 
         # 5. pdflatex compile verification if TeXLive is installed
         pdflatex = r"D:\Programs\LaTeX\TeXLive\2026\bin\windows\pdflatex.exe"
@@ -330,7 +409,7 @@ def tests():
         # 1. Single layer with special XSS characters, data labels, axis break, reference line
         g = M.plot(t, "2", 2)
         l = g.activeLayer()
-        l.setTitle("Test </script><img onerror=1> Plot")
+        l.setTitle("Test </script><img onerror=1> <!-- <script> Plot")
         l.setCurveDataLabels(0, 1, "", 0, -8, 0, True, True)
         l.setAxisBreak(0, True, 4.0, 8.0, 50.0)
         l.addReferenceLine(True, 6.0, QtGui.QColor("#00aa44"), 2, 2, "Limit")
@@ -348,7 +427,8 @@ def tests():
         data = extract_html_json(txt)
         check("JSON has 1 layer", len(data["layers"]) == 1)
         lay = data["layers"][0]
-        check("JSON preserves XSS title safely as text", "</script>" in lay["title"])
+        check("JSON preserves XSS title safely as text", "</script>" in lay["title"] and "<!-- <script>" in lay["title"], lay["title"])
+        check("no comment is opened inside the script", "<!--" not in txt)
         check("JSON has curve data", len(lay["curves"]) == 1 and len(lay["curves"][0]["x"]) == 10)
         check("JSON has point labels", len(lay["curves"][0].get("labels", [])) == 10)
         check("JSON has y axis break", "break" in lay["y"])

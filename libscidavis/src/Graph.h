@@ -803,7 +803,16 @@ public:
         QPointer<Graph> source;
         int sourceAxis = QwtPlot::xBottom;
         QString formula;
+        bool operator==(const AxisLink &o) const
+        {
+            return source == o.source && sourceAxis == o.sourceAxis && formula == o.formula;
+        }
     };
+    //! The links of the four axes
+    QVector<AxisLink> axisLinks() const;
+    void setAxisLinks(const QVector<AxisLink> &links);
+    //! The layers whose axes are linked to this one follow it
+    void notifyScales();
     void linkAxis(int targetAxis, Graph *source, int sourceAxis = -1,
                   const QString &formula = QString());
     void unlinkAxis(int targetAxis);
@@ -876,6 +885,9 @@ public:
     //@{
     int maskPointsInCanvasRect(const QRect &rect, bool unmask = false, bool singleClosest = false,
                                int curveIndex = -1);
+    //! Where the plot has the point of a row, whether it is excluded or not (columns as on the axes)
+    static bool curveRowPosition(const DataCurve *dc, Column *xCol, Column *yCol, int row, double &x,
+                                 double &y);
     int maskPointsInRect(double xMin, double xMax, double yMin, double yMax, bool unmask = false,
                          int curveIndex = -1);
     int unmaskAllPoints(int curveIndex = -1);
@@ -1012,6 +1024,13 @@ private:
     QList<ReferenceItem *> d_reference_items;
     AxisLink d_axis_links[QwtPlot::axisCnt];
     AxisBreak d_axis_breaks[QwtPlot::axisCnt];
+    //! The engine of an axis from `lo` to `hi`, with the break of the axis `breakOf` when it is inside
+    QwtScaleEngine *newScaleEngine(int axis, double lo, double hi, bool log, int breakOf = -1);
+    //! The columns of the boxes by their places on the axis
+    QMap<int, QString> boxLabels(Table *table);
+    //! Automatic scales; polar and ternary plots and colour bars have scales of their own
+    void autoScaleAxes();
+    void fitPolarScale();
     PolarGridItem *d_polar_grid = nullptr;
     TernaryGridItem *d_ternary_grid = nullptr;
 };

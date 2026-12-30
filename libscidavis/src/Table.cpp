@@ -59,6 +59,8 @@
 #include <QProgressDialog>
 #include <QFile>
 #include <QTemporaryFile>
+#include <QTimer>
+#include <utility>
 #include <vector>
 #include <iostream>
 using namespace std;
@@ -138,7 +140,8 @@ void Table::init()
             SLOT(handleColumnsAboutToBeRemoved(int, int)));
     connect(d_future_table, SIGNAL(columnsRemoved(int, int)), this,
             SLOT(handleColumnsRemoved(int, int)));
-    connect(d_future_table, SIGNAL(rowsInserted(int, int)), this, SLOT(handleRowChange()));
+    connect(d_future_table, SIGNAL(rowsInserted(int, int)), this,
+            SLOT(handleRowsInserted(int, int)));
     connect(d_future_table, SIGNAL(rowsRemoved(int, int)), this, SLOT(handleRowChange()));
     connect(d_future_table, SIGNAL(dataChanged(int, int, int, int)), this,
             SLOT(handleColumnChange(int, int, int, int)));
@@ -198,34 +201,61 @@ void Table::handleColumnsRemoved(int first, int count)
         emit removedCol(colName(i));
 }
 
-void Table::handleRowChange()
+void Table::handleRowsInserted(int first, int count)
 {
-    for (int i = 0; i < numCols(); i++)
-        emit modifiedData(this, colName(i));
-    if (!d_auto_recalculating && d_future_table) {
-        bool anyAuto = false;
-        const int rows = rowCount();
-        const bool prevUndo = d_future_table->isUndoable();
-        d_future_table->setUndoable(false);
+    Q_UNUSED(count);
+    // the formulas are as they were with the old number of rows, or an undo brings them back
+    if (d_future_table && !d_future_table->isUndoingRowCount())
         for (int c = 0; c < numCols(); ++c) {
             Column *col_ptr = column(c);
             if (!col_ptr || !col_ptr->autoRecalculate())
                 continue;
             const QList<Interval<int>> ivs = col_ptr->formulaIntervals();
-            if (ivs.isEmpty())
-                continue;
-            anyAuto = true;
-            if (rows > 0 && ivs.size() == 1 && ivs.first().start() == 0
-                && ivs.first().end() < rows - 1) {
-                const QString f = col_ptr->formula(0);
-                if (!f.isEmpty())
-                    col_ptr->setFormula(Interval<int>(0, rows - 1), f);
-            }
+            if (first > 0 && ivs.size() == 1 && ivs.first().start() == 0
+                && ivs.first().end() >= first - 1 && !d_grown_columns.contains(col_ptr))
+                d_grown_columns << col_ptr;
         }
-        d_future_table->setUndoable(prevUndo);
-        if (anyAuto)
-            recalculateAll();
-    }
+    handleRowChange();
+}
+
+void Table::handleRowChange()
+{
+    for (int i = 0; i < numCols(); i++)
+        emit modifiedData(this, colName(i));
+    if (d_auto_recalculating || !d_future_table || d_rows_changed)
+        return;
+    // Not now: this may be the middle of a command or of its undo, where some columns already have
+    // the new rows and others do not, and a calculated column would get them twice.
+    d_rows_changed = true;
+    QTimer::singleShot(0, this, &Table::followRowCount);
+}
+
+void Table::followRowCount()
+{
+    if (!d_rows_changed || !d_future_table)
+        return;
+    d_rows_changed = false;
+    const auto grown = std::exchange(d_grown_columns, {});
+    const int rows = rowCount();
+    const bool prevUndo = d_future_table->isUndoable();
+    d_future_table->setUndoable(false);
+    d_auto_recalculating = true; // all at the end
+    for (const QPointer<Column> &col_ptr : grown)
+        if (col_ptr && rows > 0 && !col_ptr->formula(0).isEmpty())
+            col_ptr->setFormula(Interval<int>(0, rows - 1), QString(col_ptr->formula(0)));
+    d_auto_recalculating = false;
+    d_future_table->setUndoable(prevUndo);
+    recalculateDependents(QSet<int>());
+}
+
+//! A formula that reaches below the last row of the table would lengthen the table
+static void cutToRows(Column *col, int rows)
+{
+    int last = col->rowCount();
+    for (const Interval<int> &iv : col->formulaIntervals())
+        last = qMax(last, iv.end() + 1);
+    if (last > rows)
+        col->removeRows(rows, last - rows);
 }
 
 void Table::setBackgroundColor(const QColor &col)
@@ -645,8 +675,7 @@ void Table::recalculateDependents(const QSet<int> &changedCols)
         Column *col_ptr = column(col);
         if (!col_ptr)
             continue;
-        if (col_ptr->rowCount() < rows)
-            col_ptr->insertRows(col_ptr->rowCount(), rows - col_ptr->rowCount());
+        cutToRows(col_ptr, rows);
         recalculate(col, false);
     }
     d_future_table->setUndoable(prevUndo);
@@ -655,7 +684,10 @@ void Table::recalculateDependents(const QSet<int> &changedCols)
 
 void Table::recalculateAll()
 {
-    recalculateDependents(QSet<int>());
+    if (d_rows_changed)
+        followRowCount();
+    else
+        recalculateDependents(QSet<int>());
 }
 
 bool Table::recalculate(int col, bool only_selected_rows)
@@ -1402,6 +1434,7 @@ void Table::setNumRows(int rows)
 {
     if (d_future_table)
         d_future_table->setRowCount(rows);
+    followRowCount(); // a script reads the cells at once
 }
 
 void Table::setNumCols(int cols)

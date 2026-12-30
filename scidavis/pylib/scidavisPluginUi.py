@@ -232,6 +232,42 @@ class PlotView(QtWidgets.QWidget):
 NONE = N("(none)")
 
 
+class NumberBox(QtWidgets.QDoubleSpinBox):
+    """A field for a number of any size: QDoubleSpinBox has a fixed count of decimals and makes 0.0000 of 1e-7."""
+
+    _begun = QtCore.QRegularExpression(r"^\s*[+-]?\d*\.?\d*([eE][+-]?\d*)?\s*$")
+
+    def __init__(self, value=0.0, parent=None):
+        super().__init__(parent)
+        self.setDecimals(323)
+        self.setRange(-1e300, 1e300)
+        self.setMinimumWidth(self.fontMetrics().horizontalAdvance("-0.00000e+000") + 30)
+        self.setValue(value)
+
+    def textFromValue(self, v):
+        return "%.15g" % v
+
+    def valueFromText(self, text):
+        try:
+            return float(text)
+        except ValueError:
+            return 0.0
+
+    def validate(self, text, pos):
+        State = QtGui.QValidator.State
+        try:
+            if "_" not in text and self.minimum() <= float(text) <= self.maximum():
+                return State.Acceptable, text, pos
+        except ValueError:
+            pass
+        return (State.Intermediate if self._begun.match(text).hasMatch() else State.Invalid), text, pos
+
+    def stepBy(self, steps):
+        v = self.value()
+        step = self.singleStep() if v == 0 else 10.0 ** (math.floor(math.log10(abs(v))) - 1)
+        self.setValue(float("%.12g" % (v + steps * step)))
+
+
 class ColumnPicker(QtCore.QObject):
     """Rows "Table" and one row for each role in a QFormLayout. roles = [(key, label, default 0-based
     column or None for an optional column)]. changed() is emitted after each choice."""

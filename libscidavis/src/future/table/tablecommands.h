@@ -167,4 +167,29 @@ private:
     const QString d_old, d_new;
 };
 
+//! Hides the rows of the quick filter again when the rows have changed places
+/**
+ * One goes before the commands that move the rows and acts in undo(), the other goes after them and
+ * acts in redo(): both find the values where they are to stay.
+ */
+class TableRefilterCmd : public QUndoCommand
+{
+public:
+    TableRefilterCmd(future::Table *table, bool before) : d_table(table), d_before(before) { }
+    void redo() override
+    {
+        if (!d_before)
+            d_table->reapplyQuickFilter();
+    }
+    void undo() override
+    {
+        if (d_before)
+            d_table->reapplyQuickFilter();
+    }
+
+private:
+    future::Table *d_table;
+    const bool d_before;
+};
+
 #endif // ifndef TABLE_COMMANDS_H

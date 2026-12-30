@@ -205,6 +205,28 @@ def tests():
         tt73 = si.load(p73, "title")
         check("mat v7.3 decodes UTF-16 char array", tt73.text(1, 1) == "SciDAVis", tt73.text(1, 1))
 
+        # Cell arrays: the values are in #refs#; of an empty array the file has only the dimensions
+        pc = tmpfile("cells_v73.mat")
+        with h5py.File(pc, "w") as hf:
+            refs = hf.create_group("#refs#")
+
+            def cell(name, kind, arrays):
+                c = hf.create_dataset(name, (len(arrays), 1), dtype=h5py.ref_dtype)
+                c.attrs["MATLAB_class"] = b"cell"
+                for i, a in enumerate(arrays):
+                    d = refs.create_dataset("%s%d" % (name, i), data=a)
+                    d.attrs["MATLAB_class"] = kind
+                    c[i, 0] = d.ref
+            cell("numbers", b"double", [np.array([[v]]) for v in (1.5, 2.5, 3.5)])
+            cell("words", b"char", [np.array([[ord(c)] for c in s], dtype=np.uint16) for s in ("abc", "de")])
+            e = hf.create_dataset("nothing", data=np.array([0, 0], dtype=np.uint64))
+            e.attrs["MATLAB_class"] = b"double"
+            e.attrs["MATLAB_empty"] = np.uint8(1)
+        check("mat v7.3 cells: what is in the file", set(si.sources(pc)) == {"numbers", "words"}, si.sources(pc))
+        check("mat v7.3 cells of numbers", list(si.load(pc, "numbers").col(1)) == [1.5, 2.5, 3.5])
+        tw = si.load(pc, "words")
+        check("mat v7.3 cells of texts", [tw.text(1, r) for r in (1, 2)] == ["abc", "de"], [tw.text(1, r) for r in (1, 2)])
+
         # 3. Corrupted .mat raises ImportFailed
         bad = tmpfile("broken.mat")
         open(bad, "wb").write(b"not a matlab file at all")
@@ -333,6 +355,35 @@ def tests():
         tgz = si.load(pgz, "CATALOG")
         check("gzipped .fits reads BINTABLE identically", tgz.numRows() == 3 and tgz.text(4, 1) == "DESI-1")
 
+        # An image with axes of length one, a column of bits, a file that was not copied to the end
+        card = lambda k, v: ("%-8s= %20s" % (k, "T" if v is True else "'%s'" % v if isinstance(v, str) else v)).ljust(80).encode()
+        block = lambda b: b.ljust((len(b) + 2879) // 2880 * 2880, b" ")
+        hdu = lambda cards, data=b"": block(b"".join(card(k, v) for k, v in cards) + b"END".ljust(80)) + block(data)
+        cube = hdu([("SIMPLE", True), ("BITPIX", -32), ("NAXIS", 4), ("NAXIS1", 4), ("NAXIS2", 3), ("NAXIS3", 1), ("NAXIS4", 1)],
+                   np.arange(12, dtype=">f4").tobytes())
+        p = tmpfile("cube.fits")
+        open(p, "wb").write(cube)
+        m = si.load(p, matrix=True)
+        check("a 4 x 3 x 1 x 1 image is a matrix", (m.numRows(), m.numCols(), m.cell(3, 4)) == (3, 4, 11), (m.numRows(), m.numCols()))
+        rows = b"".join(struct.pack(">BH", i, 0b1010000000000000 >> i) for i in range(3))
+        bits = hdu([("SIMPLE", True), ("BITPIX", 8), ("NAXIS", 0)]) + hdu(
+            [("XTENSION", "BINTABLE"), ("BITPIX", 8), ("NAXIS", 2), ("NAXIS1", 3), ("NAXIS2", 3), ("PCOUNT", 0), ("GCOUNT", 1),
+             ("TFIELDS", 2), ("TFORM1", "B"), ("TFORM2", "10X"), ("TTYPE1", "n"), ("TTYPE2", "flags")], rows)
+        p2 = tmpfile("bits.fits")
+        open(p2, "wb").write(bits)
+        t = si.load(p2)
+        check("a column for each bit", t.names()[:4] == ["n", "flags_1", "flags_2", "flags_3"] and t.numCols() == 11, t.names())
+        check("the bits", [t.cell(c, 1) for c in range(2, 6)] == [1, 0, 1, 0] and [t.cell(c, 2) for c in range(2, 6)] == [0, 1, 0, 1],
+              [[t.cell(c, r) for c in range(2, 6)] for r in (1, 2)])
+        for name, data, matrix in (("image", cube[:2880 + 20], True), ("table", bits[:2 * 2880 + 4], False)):
+            p = tmpfile("cut.fits")
+            open(p, "wb").write(data)
+            try:
+                si.load(p, matrix=matrix)
+                check("a cut %s is refused" % name, False, "accepted")
+            except si.ImportFailed as e:
+                check("a cut %s is refused" % name, "damaged" in str(e), e)
+
         # Corrupted FITS rejected
         bad = tmpfile("bad.fits")
         open(bad, "wb").write(b"NOT FITS" * 500)
@@ -385,6 +436,24 @@ def tests():
         open(p_nd, "w", encoding="utf-8").write('{"k": 1, "v": 10.5}\n{"k": 2, "v": 20.5, "flag": true}\n')
         tnd = si.load(p_nd)
         check("NDJSON columns & sparse key", tnd.names() == ["k", "v", "flag"] and tnd.column(2).isInvalid(0) and tnd.cell(3, 2) == 1.0)
+
+        # A number that does not fit, other encodings
+        p_big = tmpfile("big.json")
+        open(p_big, "w").write('{"a": [1, 1%s, 3], "b": [1, 2, 3]}' % ("0" * 400))
+        tb = si.load(p_big)
+        check("JSON integer of 400 digits", tb.cell(1, 1) == 1 and tb.cell(1, 3) == 3 and tb.cell(2, 2) == 2, [tb.text(1, r) for r in (1, 2, 3)])
+        p_16 = tmpfile("utf16.json")
+        open(p_16, "wb").write('{"a": ["тест", "б"]}'.encode("utf-16"))
+        t16 = si.load(p_16)
+        check("JSON in UTF-16", [t16.text(1, r) for r in (1, 2)] == ["тест", "б"], [t16.text(1, r) for r in (1, 2)])
+        for name, data in (("cp1251.json", '{"a": ["тест"]}'.encode("cp1251")), ("cut.ndjson", b'{"a": 1}\n{"a": ')):
+            p = tmpfile(name)
+            open(p, "wb").write(data)
+            try:
+                si.load(p)
+                check(name + " is refused", False, "accepted")
+            except si.ImportFailed as e:
+                check(name + " is refused", True, e)
 
         # 5. Invalid JSON raises ValueError
         bad = tmpfile("bad.json")
@@ -461,6 +530,29 @@ def tests():
 
         rt2 = si.load(saved, "Wide30")
         check("round-trip 30 columns (A..AD)", rt2.numCols() == 30 and rt2.names()[-1] == "C30" and rt2.cell(30, 2) == 300.0)
+
+        # What Excel does not have: dates before 1900, some characters, more than 1048576 rows
+        import scidavisTables as st
+        days = [dt.datetime(1900, 2, 28), dt.datetime(1900, 3, 1), dt.datetime(1850, 5, 6), dt.datetime(2026, 12, 30, 12, 30)]
+        t3 = st.make_table("Limits", [st.Column("day", "d", days, role="X"),
+                                      st.Column("text", "t", ["a\ufffeb", "x\x01y", "", "ok"], role="Y")])
+        saved = si.export_xlsx(t3, tmpfile("limits.xlsx"))
+        with zipfile.ZipFile(saved) as zf:
+            sheet = zf.read("xl/worksheets/sheet1.xml").decode("utf-8")
+            strings = zf.read("xl/sharedStrings.xml").decode("utf-8")
+        from xml.etree import ElementTree
+        ElementTree.fromstring(strings)
+        check("characters that XML does not have are left out", "<t>ab</t>" in strings and "<t>xy</t>" in strings, strings[-300:])
+        check("28 February 1900 is day 59, 1 March is 61", "<v>59</v>" in sheet and "<v>61</v>" in sheet, sheet[-600:])
+        check("a date of 1850 is a text", "<t>1850-05-06 00:00:00</t>" in strings, strings[-300:])
+        big = M.newTable("TooLong", 1, 1048576)
+        try:
+            si.export_xlsx(big, tmpfile("big.xlsx"))
+            check("a table longer than a sheet is refused", False, "written")
+        except ValueError as e:
+            check("a table longer than a sheet is refused", "1048576" in str(e), e)
+        big.confirmClose(False)
+        big.close()
 
         # Dialog & File menu action smoke check
         dlg = si.ExportXlsxDialog([t1, t2], active_table=t1, parent=M.app)

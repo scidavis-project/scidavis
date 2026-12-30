@@ -203,8 +203,9 @@ def propagate(expr, values, errors, method="linear", samples=20000, seed=1):
         return np.broadcast_to(f, shape).copy(), out.reshape(shape)
     var = np.zeros(shape)
     for n in names:
-        # the step is small against both the value and its error, yet far above rounding
-        h = np.maximum(np.abs(vals[n]) * 6e-6, 1e-3 * errs[n])
+        # a small part of the error, but far above rounding: a part of the value would be too much for
+        # a large value with a small error (a date, a phase, a wave number)
+        h = np.maximum(np.abs(vals[n]) * 3e-9, 1e-3 * errs[n])
         h = np.where(h > 0, h, 6e-6)
         up, dn = dict(vals), dict(vals)
         up[n], dn[n] = vals[n] + h, vals[n] - h
@@ -214,6 +215,102 @@ def propagate(expr, values, errors, method="linear", samples=20000, seed=1):
 
 
 # ---- least squares -------------------------------------------------------------------------------
+def _reach(residuals, base, q, j, lo, hi, size, noise):
+    """How far parameter j can go, to a factor of ten, before the model changes much or not evenly any more:
+    a part of the width of a line for its position, a part of the value for an amplitude."""
+    def change(t):
+        p = q.copy()
+        p[j] = q[j] + t if q[j] + t <= hi[j] else q[j] - t
+        if p[j] < lo[j]:
+            return np.inf
+        try:
+            with np.errstate(all="ignore"):
+                d = residuals(p) - base
+                d = math.sqrt(d @ d)
+        except (ValueError, ArithmeticError):
+            return np.inf
+        return d if math.isfinite(d) else np.inf
+
+    t = abs(q[j]) or (0.1 * (hi[j] - lo[j]) if math.isfinite(hi[j] - lo[j]) else 1.0)
+    d = change(t)
+    for _ in range(30):
+        if d > 1e-3 * size:
+            break
+        more = change(10 * t)
+        if more > 0.1 * size or (d > noise * size and more < 3 * d):
+            break
+        t, d = 10 * t, more
+    for _ in range(60):
+        less = change(t / 10)
+        if d <= 0.1 * size and (d >= 3 * less or less <= noise * size):
+            break
+        t, d = t / 10, less
+    return t
+
+
+def solve_least_squares(residuals, start, lo, hi, size, noisy=False):
+    """Least squares that does not depend on the units: a line 1e-9 wide is fitted as one of width 1, and a
+    narrow line far from zero as one at zero. The step of a derivative is therefore a part of what the model
+    itself shows (_reach) and not of the value of the parameter, which says nothing about the width of a line.
+
+    size: the length of the vector of data, in the units of the residuals; noisy: the model is the result of
+    a solver, with errors above rounding. Returns the solution of scipy, .jac is the exact one at .x, .steps
+    are those of the derivatives."""
+    from scipy.optimize import least_squares
+    size = float(size) if size > 0 and math.isfinite(size) else 1.0
+    part, noise = (1e-2, 1e-6) if noisy else (1e-3, 1e-9)
+    bounded = bool(np.isfinite(lo).any() or np.isfinite(hi).any())
+    h = None
+
+    def steps(q):
+        base = residuals(q)
+        return np.array([part * _reach(residuals, base, q, j, lo, hi, size, noise) for j in range(len(q))])
+
+    def jac(q):
+        columns = []
+        for j in range(len(q)):
+            up, dn = q.copy(), q.copy()
+            up[j] = min(q[j] + h[j], hi[j])
+            dn[j] = max(q[j] - h[j], lo[j])
+            a, b = residuals(up), residuals(dn)
+            if not np.isfinite(a).all():        # the end of the domain of the function: from one side
+                up, a = q, residuals(q)
+            if not np.isfinite(b).all():
+                dn, b = q, residuals(q)
+            d = up[j] - dn[j]
+            columns.append((a - b) / d if d > 0 else np.zeros(len(a)))
+        return np.column_stack(columns)
+
+    q = np.array(start, float)
+    h = steps(q)
+    for _ in range(4):
+        # relative to the data: the limits of scipy for the gradient are absolute numbers
+        sol = least_squares(lambda p: residuals(p) / size, q, jac=lambda p: jac(p) / size, bounds=(lo, hi) if bounded else (-np.inf, np.inf),
+                            method="trf" if bounded else "lm", x_scale="jac",
+                            xtol=1e-12, ftol=1e-12, gtol=1e-12, max_nfev=20000)
+        before, h, q = h, steps(sol.x), sol.x
+        if not (np.abs(np.log10(h / before)) > 1.5).any():
+            break                               # else the steps were not those for this place
+    sol.jac = jac(sol.x)
+    sol.fun = residuals(sol.x)
+    sol.cost = 0.5 * float(sol.fun @ sol.fun)
+    sol.steps = h
+    return sol
+
+
+def covariance(J):
+    """(covariance, singular) from the SVD of the Jacobian: two parameters that do the same are seen, and a
+    direction without information gives infinite errors."""
+    norm = np.sqrt((J ** 2).sum(axis=0))
+    singular = bool(not np.isfinite(J).all() or (norm == 0).any())
+    if not singular:
+        _, s, vt = np.linalg.svd(J / norm, full_matrices=False)
+        singular = bool(s[-1] <= 1e-9 * s[0])
+    if singular:
+        return np.full((J.shape[1], J.shape[1]), np.inf), True
+    return (vt.T / s ** 2) @ vt / np.outer(norm, norm), False
+
+
 class FitResult:
     """names, values, errors (nan for fixed ones), cov (of the free parameters), chi2, dof, r2 ...
     params(i): the parameters of data set i; band(i, x): (y, sigma of the curve)."""
@@ -230,14 +327,14 @@ class FitResult:
         y = self.predict(i, x)
         J = np.zeros((x.size, len(self.free)))
         for k, j in enumerate(self.free):
-            h = max(abs(self.full[j]) * getattr(self.model, "step", 1e-6), 1e-3 * self.errors[j] if np.isfinite(self.errors[j]) else 0, 1e-12)
+            h = self.steps[k]
             keep = self.full[j]
-            self.full[j] = keep + h
+            self.full[j] = more = keep + h
             up = self.predict(i, x)
-            self.full[j] = keep - h
+            self.full[j] = less = keep - h
             dn = self.predict(i, x)
             self.full[j] = keep
-            J[:, k] = (up - dn) / (2 * h)
+            J[:, k] = (up - dn) / (more - less)
         s2 = np.einsum("ij,jk,ik->i", J, self.cov, J)
         return y, np.sqrt(np.maximum(s2, 0))
 
@@ -253,9 +350,7 @@ def fit_models(formula, data, params, scale_errors=None):
     "shared": bool, "fixed": bool, "min", "max"}, ...]. Parameters that are not shared get a value for
     each data set (named a_1, a_2 ...). With errors the residuals are weighted by 1/err.
     scale_errors: multiply the parameter errors by sqrt(chi2/dof); default: only without err columns."""
-    from scipy.optimize import least_squares
     model = Expression(formula) if isinstance(formula, str) else formula
-    step = getattr(model, "step", None)
     pnames = [p["name"] for p in params]
     missing = [n for n in model.names() if n != "x" and n not in pnames]
     if missing:
@@ -308,41 +403,22 @@ def fit_models(formula, data, params, scale_errors=None):
     start = np.clip(full[free], lo[free], hi[free])
     if not np.isfinite(residuals(start)).all():
         raise ValueError("the function has no finite value for the initial parameters")
-    bounded = np.isfinite(lo[free]).any() or np.isfinite(hi[free]).any()
-    sol = least_squares(residuals, start, bounds=(lo[free], hi[free]) if bounded else (-np.inf, np.inf),
-                        method="trf" if bounded else "lm", x_scale="jac" if bounded else 1.0,
-                        diff_step=step, xtol=1e-12, ftol=1e-12, gtol=1e-12, max_nfev=20000)
+    ally = np.concatenate([(y - np.average(y, weights=1 / e ** 2)) / e for _, y, e in sets])
+    sol = solve_least_squares(residuals, start, lo[free], hi[free], np.linalg.norm(ally), hasattr(model, "step"))
     r.full[free] = sol.x
+    r.steps = sol.steps
     r.converged = bool(sol.success)
     r.message = sol.message
     r.chi2 = float(2 * sol.cost)
     r.dof = npts - len(free)
     r.weighted = all(weighted)
-    # covariance from the SVD of the Jacobian (central differences: the one of the solver is too rough
-    # to see that two parameters do the same); a direction without information gives infinite errors
-    J = np.empty((npts, len(free)))
-    for k, j in enumerate(free):
-        h = max(abs(r.full[j]) * (step or 1e-5), 1e-8)
-        q = r.full[free]
-        up, dn = q.copy(), q.copy()
-        up[k] += h
-        dn[k] -= h
-        J[:, k] = (residuals(up) - residuals(dn)) / (2 * h)
-        r.full[free] = q
-    norm = np.sqrt((J ** 2).sum(axis=0))
-    r.singular = bool(not np.isfinite(J).all() or (norm == 0).any())
-    if not r.singular:
-        _, s, vt = np.linalg.svd(J / norm, full_matrices=False)
-        r.singular = bool(s[-1] <= 1e-9 * s[0])
-    r.cov = (np.full((len(free), len(free)), np.inf) if r.singular
-             else (vt.T / s ** 2) @ vt / np.outer(norm, norm))
+    r.cov, r.singular = covariance(sol.jac)
     r.scaled = (not r.weighted) if scale_errors is None else bool(scale_errors)
     if r.scaled and not r.singular:
         r.cov = r.cov * (r.chi2 / r.dof if r.dof > 0 else np.nan)
     r.errors = np.full(len(full), np.nan)
     r.errors[free] = np.sqrt(np.diag(r.cov))
     r.values = r.full.copy()
-    ally = np.concatenate([(y - np.average(y, weights=1 / e ** 2)) / e for _, y, e in sets])
     r.r2 = 1 - r.chi2 / float(ally @ ally) if ally @ ally > 0 else float("nan")
     r.sets = sets
     r.lo, r.hi = lo, hi
@@ -629,7 +705,7 @@ def fit_peaks(x, y, peaks, kind="gauss", baseline=1, err=None):
         g = np.zeros(step)
         for k in range(step):
             d = np.zeros(step)
-            d[k] = max(abs(q[k]) * 1e-6, 1e-12)
+            d[k] = abs(q[k]) * 1e-6 or 1e-12
             g[k] = (f(q + d) - f(q - d)) / (2 * d[k])
         c = r.cov[i * step:(i + 1) * step, i * step:(i + 1) * step]
         return f(q), math.sqrt(max(0.0, g @ c @ g)) if np.isfinite(c).all() else float("nan")
@@ -773,8 +849,10 @@ def run_mcmc(fit_result, n_walkers=32, n_steps=500, burn_in=150, seed=42, a=2.0,
     step_scale = np.where(
         np.isfinite(r.errors[r.free]) & (r.errors[r.free] > 0),
         0.5 * r.errors[r.free],
-        np.maximum(np.abs(center) * 1e-2, 1e-4),
+        np.where(center != 0, np.abs(center) * 1e-2, 1e-4),
     )
+    # inside the limits, by a part of the spread: a fixed 1e-9 would be far away for a parameter of 1e-12
+    margin = 1e-3 * np.minimum(step_scale, np.where(np.isfinite(hi - lo), hi - lo, np.inf))
     pos = np.empty((n_walkers, ndim), float)
     logp = np.empty(n_walkers, float)
     try:
@@ -788,7 +866,6 @@ def run_mcmc(fit_result, n_walkers=32, n_steps=500, burn_in=150, seed=42, a=2.0,
                     delta = rng.normal(0.0, shrink * step_scale, size=ndim)
                 cand = center + delta
                 if np.isfinite(lo).any() or np.isfinite(hi).any():
-                    margin = np.minimum(1e-9, 0.01 * np.where(np.isfinite(hi - lo), hi - lo, 1.0))
                     cand = np.clip(cand, lo + margin, hi - margin)
                 lp = log_prob(cand)
                 if math.isfinite(lp):
@@ -848,7 +925,6 @@ class SurfaceFitResult:
 
 def fit_surface_2d(formula, x, y, z, params, err=None, scale_errors=None):
     """Fit z = f(x, y; params) by nonlinear least squares with SVD Jacobian covariance."""
-    from scipy.optimize import least_squares
     model = Expression(formula) if isinstance(formula, str) else formula
     pnames = [p["name"] for p in params]
     missing = [n for n in model.names() if n not in ("x", "y") and n not in pnames]
@@ -898,10 +974,9 @@ def fit_surface_2d(formula, x, y, z, params, err=None, scale_errors=None):
     if not np.isfinite(residuals(start)).all():
         raise ValueError("the function has no finite value for the initial parameters")
 
-    bounded = np.isfinite(lo[free]).any() or np.isfinite(hi[free]).any()
-    sol = least_squares(residuals, start, bounds=(lo[free], hi[free]) if bounded else (-np.inf, np.inf),
-                        method="trf" if bounded else "lm", x_scale="jac" if bounded else 1.0,
-                        xtol=1e-12, ftol=1e-12, gtol=1e-12, max_nfev=20000)
+    z_avg = np.average(z, weights=1.0 / e ** 2)
+    ss_tot = float(np.sum(((z - z_avg) / e) ** 2))
+    sol = solve_least_squares(residuals, start, lo[free], hi[free], math.sqrt(ss_tot))
     r.values[free] = sol.x
     r.converged = bool(sol.success)
     r.message = sol.message
@@ -909,29 +984,12 @@ def fit_surface_2d(formula, x, y, z, params, err=None, scale_errors=None):
     r.dof = len(x) - len(free)
     r.weighted = weighted
 
-    J = np.empty((len(x), len(free)), float)
-    for k, j in enumerate(free):
-        h = max(abs(r.values[j]) * 1e-5, 1e-8)
-        q = r.values[free].copy()
-        up, dn = q.copy(), q.copy()
-        up[k] += h
-        dn[k] -= h
-        J[:, k] = (residuals(up) - residuals(dn)) / (2.0 * h)
-        r.values[free] = q
-    norm = np.sqrt((J ** 2).sum(axis=0))
-    r.singular = bool(not np.isfinite(J).all() or (norm == 0).any())
-    if not r.singular:
-        _, s, vt = np.linalg.svd(J / norm, full_matrices=False)
-        r.singular = bool(s[-1] <= 1e-9 * s[0])
-    r.cov = (np.full((len(free), len(free)), np.inf) if r.singular
-             else (vt.T / s ** 2) @ vt / np.outer(norm, norm))
+    r.cov, r.singular = covariance(sol.jac)
     r.scaled = (not weighted) if scale_errors is None else bool(scale_errors)
     if r.scaled and not r.singular:
         r.cov = r.cov * (r.chi2 / r.dof if r.dof > 0 else np.nan)
     r.errors = np.full(len(full), np.nan)
     r.errors[free] = np.sqrt(np.diag(r.cov))
-    z_avg = np.average(z, weights=1.0 / e ** 2)
-    ss_tot = float(np.sum(((z - z_avg) / e) ** 2))
     r.r2 = 1.0 - r.chi2 / ss_tot if ss_tot > 0 else float("nan")
     r.x, r.y, r.z, r.err = x, y, z, e
     r.predicted = r.predict(x, y)

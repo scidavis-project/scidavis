@@ -255,7 +255,7 @@ void BoxCurve::drawViolin(QPainter *painter, const QwtScaleMap &xMap, const QwtS
     double spread = (iqr > 0.0 && sd > 0.0) ? qMin(sd, iqr / 1.34) : qMax(sd, iqr / 1.34);
     if (spread <= 0.0)
         spread = (vmax > vmin) ? (vmax - vmin) * 0.25 : 1.0;
-    const double bw = qMax(1e-12, 0.9 * spread * std::pow(double(size), -0.2));
+    const double bw = 0.9 * spread * std::pow(double(size), -0.2); // spread is above zero
 
     const int nGrid = 64;
     const double span = (vmax > vmin) ? (vmax - vmin) : 1.0;

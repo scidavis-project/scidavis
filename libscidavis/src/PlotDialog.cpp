@@ -71,7 +71,7 @@
 #include "SavedFont.h"
 #include <QShortcut>
 #include <QKeySequence>
-#include <QDoubleSpinBox>
+#include "NumberBox.h"
 #include <QMenu>
 #include <QDateTime>
 
@@ -933,10 +933,8 @@ void PlotDialog::initLabelsPage()
     gl->addWidget(boxLabelSkipOverlap, 8, 0, 1, 2);
 
     gl->addWidget(new QLabel(tr("Y Offset (Waterfall)")), 9, 0);
-    boxYOffset = new QDoubleSpinBox();
+    boxYOffset = new NumberBox();
     boxYOffset->setObjectName(QStringLiteral("boxYOffset"));
-    boxYOffset->setRange(-1e12, 1e12);
-    boxYOffset->setDecimals(4);
     boxYOffset->setValue(0.0);
     gl->addWidget(boxYOffset, 9, 1);
 

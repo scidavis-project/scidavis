@@ -896,6 +896,16 @@ void Graph::setLabelsTextFormat(int axis, Table *table, const QString &columnNam
     setLabelsTextFormat(axis, col, 0, col->rowCount() - 1);
 }
 
+QMap<int, QString> Graph::boxLabels(Table *table)
+{
+    QMap<int, QString> labels; // the boxes stand at 1, 2, ... and not at the numbers of their columns
+    for (int i = 0; i < n_curves; ++i)
+        if (auto *box = dynamic_cast<BoxCurve *>(plotItem(i)); box && box->table() == table)
+            if (const int col = table->colIndex(box->title().text()); col >= 0)
+                labels.insert(qRound(box->x(0)), table->colLabel(col));
+    return labels;
+}
+
 void Graph::setLabelsColHeaderFormat(int axis, Table *table)
 {
     if (!table)
@@ -904,10 +914,11 @@ void Graph::setLabelsColHeaderFormat(int axis, Table *table)
     axisType[axis] = AxisType::ColHeader;
     axesFormatInfo[axis] = table->name();
 
-    QMap<int, QString> list;
-    for (int col = 0; col < table->columnCount(); col++)
-        if (table->colPlotDesignation(col) == SciDAVis::Y)
-            list.insert(col, table->colLabel(col));
+    QMap<int, QString> list = boxLabels(table);
+    if (list.isEmpty())
+        for (int col = 0; col < table->columnCount(); col++)
+            if (table->colPlotDesignation(col) == SciDAVis::Y)
+                list.insert(col, table->colLabel(col));
     QwtTextScaleDraw *sd = new QwtTextScaleDraw(
             *static_cast<const ScaleDraw *>(d_plot->axisScaleDraw(axis)), list);
     sd->enableComponent(QwtAbstractScaleDraw::Labels, true);
@@ -1304,6 +1315,9 @@ void Graph::updateSecondaryAxis(int axis)
             Spectrogram *sp = (Spectrogram *)it;
             if (sp->colorScaleAxis() == axis)
                 return;
+        } else if (axis == QwtPlot::yRight) { // the axis shows the colours of the points
+            if (auto *dc = dynamic_cast<DataCurve *>(it); dc && dc->ownsColorBar())
+                return;
         }
 
         if ((axis == QwtPlot::yRight && it->yAxis() == QwtPlot::yRight)
@@ -1321,11 +1335,10 @@ void Graph::updateSecondaryAxis(int axis)
     QwtScaleEngine *se = d_plot->axisScaleEngine(a);
     const QwtScaleDiv *sd = &d_plot->axisScaleDiv(a);
 
-    QwtScaleEngine *sc_engine = 0;
-    if (isLogEngine(se))
-        sc_engine = new QwtLogScaleEngine(10);
-    else if (!isLogEngine(se))
-        sc_engine = new QwtLinearScaleEngine();
+    // the ticks are those of the main axis: with its break they are at the same places
+    QwtScaleEngine *sc_engine = newScaleEngine(axis, qMin(sd->lowerBound(), sd->upperBound()),
+                                               qMax(sd->lowerBound(), sd->upperBound()),
+                                               isLogEngine(se), a);
 
     if (se->testAttribute(QwtScaleEngine::Inverted))
         sc_engine->setAttribute(QwtScaleEngine::Inverted);
@@ -1343,10 +1356,57 @@ void Graph::updateSecondaryAxis(int axis)
     scale->setMinBorderDist(start, end);
 }
 
+QwtScaleEngine *Graph::newScaleEngine(int axis, double lo, double hi, bool log, int breakOf)
+{
+    const AxisBreak &brk = d_axis_breaks[breakOf < 0 ? axis : breakOf];
+    const bool useBreak = !log && brk.enabled && lo < brk.start && brk.start < brk.end
+            && brk.end < hi;
+    if (auto *sd = dynamic_cast<ScaleDraw *>(d_plot->axisScaleDraw(axis)))
+        sd->setAxisBreak(useBreak, brk.start, brk.end);
+    if (log)
+        return new QwtLogScaleEngine(10);
+    if (useBreak)
+        return new AxisBreakScaleEngine(lo, hi, brk.start, brk.end, brk.pos);
+    return new QwtLinearScaleEngine();
+}
+
+void Graph::fitPolarScale()
+{
+    double rMax = 0.0;
+    for (int i = 0; i < n_curves; ++i)
+        if (auto *pc = dynamic_cast<PolarCurve *>(plotItem(i)))
+            rMax = qMax(rMax, pc->maxRadius());
+    if (!d_polar_grid || !(rMax > 0.0))
+        return;
+    d_polar_grid->setRMax(rMax);
+    const double lim = rMax * 1.18;
+    d_plot->setAxisScale(QwtPlot::xBottom, -lim, lim);
+    d_plot->setAxisScale(QwtPlot::yLeft, -lim, lim);
+}
+
+void Graph::autoScaleAxes()
+{
+    if (d_polar_grid) {
+        fitPolarScale();
+        return;
+    }
+    if (d_ternary_grid) {
+        d_plot->setAxisScale(QwtPlot::xBottom, -0.18, 1.18);
+        d_plot->setAxisScale(QwtPlot::yLeft, -0.16, 1.04);
+        return;
+    }
+    bool colorBar = false;
+    for (int i = 0; i < n_curves; ++i)
+        if (auto *dc = dynamic_cast<DataCurve *>(plotItem(i)))
+            colorBar = colorBar || dc->ownsColorBar();
+    for (int i = 0; i < QwtPlot::axisCnt; i++)
+        if (!colorBar || i != QwtPlot::yRight)
+            d_plot->setAxisAutoScale(i);
+}
+
 void Graph::setAutoScale()
 {
-    for (int i = 0; i < QwtPlot::axisCnt; i++)
-        d_plot->setAxisAutoScale(i);
+    autoScaleAxes();
 
     d_plot->replot();
     d_zoomer[0]->setZoomBase();
@@ -1359,22 +1419,7 @@ void Graph::setAutoScale()
 void Graph::setScale(int axis, double start, double end, double step, int majorTicks,
                      int minorTicks, int type, bool inverted)
 {
-    const double lo = qMin(start, end);
-    const double hi = qMax(start, end);
-    const AxisBreak &brk = d_axis_breaks[axis];
-    const bool useBreak = (!type && brk.enabled && lo < brk.start && brk.start < brk.end
-                           && brk.end < hi);
-
-    QwtScaleEngine *sc_engine = 0;
-    if (type)
-        sc_engine = new QwtLogScaleEngine(10);
-    else if (useBreak)
-        sc_engine = new AxisBreakScaleEngine(lo, hi, brk.start, brk.end, brk.pos);
-    else
-        sc_engine = new QwtLinearScaleEngine();
-
-    if (auto *sd = dynamic_cast<ScaleDraw *>(d_plot->axisScaleDraw(axis)))
-        sd->setAxisBreak(useBreak, brk.start, brk.end);
+    QwtScaleEngine *sc_engine = newScaleEngine(axis, qMin(start, end), qMax(start, end), type);
 
     int max_min_intervals = minorTicks;
     if (minorTicks == 1)
@@ -1962,10 +2007,8 @@ void Graph::updateCurvesData(Table *w, const QString &colName)
         if (isPiePlot())
             updatePlot();
         else {
-            if (m_autoscale) {
-                for (int i = 0; i < QwtPlot::axisCnt; i++)
-                    d_plot->setAxisAutoScale(i);
-            }
+            if (m_autoscale)
+                autoScaleAxes();
             d_plot->replot();
         }
     }
@@ -3183,6 +3226,13 @@ bool Graph::addErrorBars(const QString &xColName, const QString &yColName, Table
     return true;
 }
 
+//! "Table1_2" of "2": a project file has nothing else to find the table by
+static QString fullColumnName(Table *w, const QString &name)
+{
+    const int col = w->colIndex(name);
+    return col >= 0 ? w->colName(col) : name;
+}
+
 void Graph::plotPie(Table *w, const QString &name, const QPen &pen, int brush, int size,
                     int firstColor, int startRow, int endRow, bool visible)
 {
@@ -3244,7 +3294,7 @@ void Graph::plotPie(Table *w, const QString &name, int startRow, int endRow)
         return;
     Y.resize(size);
 
-    QwtPieCurve *pieCurve = new QwtPieCurve(w, name, startRow, endRow);
+    QwtPieCurve *pieCurve = new QwtPieCurve(w, fullColumnName(w, name), startRow, endRow);
     pieCurve->setData(Y.data(), Y.data(), size);
 
     c_keys.resize(++n_curves);
@@ -3311,7 +3361,7 @@ bool Graph::plotHistogram(Table *w, QStringList names, int startRow, int endRow)
         if (!col_ptr || col_ptr->columnMode() != SciDAVis::ColumnMode::Numeric)
             continue;
 
-        QwtHistogram *c = new QwtHistogram(w, col, startRow, endRow);
+        QwtHistogram *c = new QwtHistogram(w, fullColumnName(w, col), startRow, endRow);
         c->loadData();
         c->setStyle(QwtPlotCurve::UserCurve);
 
@@ -3436,6 +3486,7 @@ bool Graph::insertCurve(Table *w, const QString &xColName, const QString &yColNa
 {
     if (!w)
         return false;
+    const QString xName = fullColumnName(w, xColName), yName = fullColumnName(w, yColName);
     DataCurve *c = 0;
 
     switch (style) {
@@ -3451,15 +3502,15 @@ bool Graph::insertCurve(Table *w, const QString &xColName, const QString &yColNa
     case Function:
         return false;
     case VerticalBars:
-        c = new QwtBarCurve(QwtBarCurve::Vertical, w, xColName, yColName, startRow, endRow);
+        c = new QwtBarCurve(QwtBarCurve::Vertical, w, xName, yName, startRow, endRow);
         c->setStyle(QwtPlotCurve::UserCurve);
         break;
     case HorizontalBars:
-        c = new QwtBarCurve(QwtBarCurve::Horizontal, w, xColName, yColName, startRow, endRow);
+        c = new QwtBarCurve(QwtBarCurve::Horizontal, w, xName, yName, startRow, endRow);
         c->setStyle(QwtPlotCurve::UserCurve);
         break;
     default:
-        c = new DataCurve(w, xColName, yColName, startRow, endRow);
+        c = new DataCurve(w, xName, yName, startRow, endRow);
         break;
     };
 
@@ -3473,7 +3524,7 @@ bool Graph::insertCurve(Table *w, const QString &xColName, const QString &yColNa
     if (!c->loadData())
         return false;
 
-    addLegendItem(yColName);
+    addLegendItem(yName);
     updatePlot();
 
     return true;
@@ -3488,12 +3539,15 @@ void Graph::plotVectorCurve(Table *w, const QStringList &colList, int style, int
     if (endRow < 0)
         endRow = w->numRows() - 1;
 
+    QStringList names;
+    for (const QString &name : colList)
+        names << fullColumnName(w, name);
     VectorCurve *v = 0;
     if (style == VectXYAM)
-        v = new VectorCurve(VectorCurve::XYAM, w, colList[0], colList[1], colList[2], colList[3],
+        v = new VectorCurve(VectorCurve::XYAM, w, names[0], names[1], names[2], names[3],
                             startRow, endRow);
     else
-        v = new VectorCurve(VectorCurve::XYXY, w, colList[0], colList[1], colList[2], colList[3],
+        v = new VectorCurve(VectorCurve::XYXY, w, names[0], names[1], names[2], names[3],
                             startRow, endRow);
 
     if (!v)
@@ -3508,7 +3562,7 @@ void Graph::plotVectorCurve(Table *w, const QStringList &colList, int style, int
     c_keys.resize(n_curves);
     c_keys[n_curves - 1] = d_plot->insertCurve(v);
 
-    addLegendItem(colList[1]);
+    addLegendItem(names[1]);
     updatePlot();
 }
 
@@ -3536,10 +3590,8 @@ void Graph::updateVectorsLayout(int curve, const QColor &color, int width, int a
 
 void Graph::updatePlot()
 {
-    if (m_autoscale && !zoomOn() && d_active_tool == NULL) {
-        for (int i = 0; i < QwtPlot::axisCnt; i++)
-            d_plot->setAxisAutoScale(i);
-    }
+    if (m_autoscale && !zoomOn() && d_active_tool == NULL)
+        autoScaleAxes();
 
     d_plot->replot();
     updateMarkersBoundingRect();
@@ -4368,12 +4420,30 @@ QString Graph::saveToString(bool saveAsTemplate)
                     s += dc->saveDataLabelsToString(i);
                 if (dc->yOffset() != 0.0)
                     s += dc->saveYOffsetToString(i);
+                if (dc->type() != ErrorBars && (dc->baseline() != 0.0 || dc->z() != 20.0))
+                    s += QStringLiteral("<CurveStack>\t%1\t%2\t%3\n")
+                                 .arg(QString::number(i), QString::number(dc->baseline(), 'g', 15),
+                                      QString::number(dc->z(), 'g', 6));
+            }
+            // the line of the curve has whole numbers, as older versions expect
+            if (auto *pc = dynamic_cast<PlotCurve *>(plotItem(i))) {
+                const double line = pc->pen().widthF(), edge = pc->symbol().pen().widthF();
+                if (pc->type() != ErrorBars && pc->type() != Polar && pc->type() != Ternary
+                    && (line != std::floor(line) || edge != std::floor(edge)))
+                    s += QStringLiteral("<CurveWidths>\t%1\t%2\t%3\n").arg(i).arg(line).arg(edge);
             }
             if (auto *bc = dynamic_cast<BoxCurve *>(plotItem(i))) {
                 if (bc->showJitterPoints())
                     s += bc->saveBoxExtraToString(i);
             }
         }
+    }
+    if (Grid *g = grid()) {
+        const double w[4] = { g->majPenX().widthF(), g->minPenX().widthF(), g->majPenY().widthF(),
+                              g->minPenY().widthF() };
+        if (std::any_of(w, w + 4, [](double v) { return v != std::floor(v); }))
+            s += QStringLiteral("<GridWidths>\t%1\t%2\t%3\t%4\n")
+                         .arg(w[0]).arg(w[1]).arg(w[2]).arg(w[3]);
     }
     if (d_polar_grid) {
         s += QString("<PolarPlot>\t%1\t%2\n")
@@ -5029,11 +5099,11 @@ void Graph::copy(ApplicationWindow *parent, Graph *g, bool markers)
         if (!se)
             continue;
 
-        QwtScaleEngine *sc_engine = 0;
-        if (isLogEngine(se))
-            sc_engine = new QwtLogScaleEngine(10);
-        else if (!isLogEngine(se))
-            sc_engine = new QwtLinearScaleEngine();
+        d_axis_breaks[i] = g->d_axis_breaks[i];
+        const QwtScaleDiv from = plot->axisScaleDiv(i);
+        QwtScaleEngine *sc_engine = newScaleEngine(i, qMin(from.lowerBound(), from.upperBound()),
+                                                   qMax(from.lowerBound(), from.upperBound()),
+                                                   isLogEngine(se));
 
         int majorTicks = plot->axisMaxMajor(i);
         int minorTicks = plot->axisMaxMinor(i);
@@ -5062,12 +5132,11 @@ void Graph::copy(ApplicationWindow *parent, Graph *g, bool markers)
 
         d_plot->setAxisScaleEngine(i, sc_engine);
         d_plot->setAxisScaleDiv(i, div);
-
-        if (g->d_axis_breaks[i].enabled) {
-            setAxisBreak(i, true, g->d_axis_breaks[i].start, g->d_axis_breaks[i].end,
-                         g->d_axis_breaks[i].pos * 100.0);
-        }
     }
+    if (d_axis_breaks[QwtPlot::xBottom].enabled)
+        updateSecondaryAxis(QwtPlot::xTop);
+    if (d_axis_breaks[QwtPlot::yLeft].enabled)
+        updateSecondaryAxis(QwtPlot::yRight);
 
     for (ReferenceItem *ri : g->d_reference_items) {
         if (!ri)
@@ -5130,7 +5199,9 @@ void Graph::plotBoxDiagram(Table *w, const QStringList &names, int startRow, int
         endRow = w->numRows() - 1;
 
     for (int j = 0; j < (int)names.count(); j++) {
-        BoxCurve *c = new BoxCurve(w, names[j], startRow, endRow);
+        // a script may give the short name of the column, a project needs the name of the table
+        const int col = w->colIndex(names[j]);
+        BoxCurve *c = new BoxCurve(w, col >= 0 ? w->colName(col) : names[j], startRow, endRow);
         c->setData(QwtSingleArrayData(double(j + 1), QVector<double>(), 0));
         c->loadData();
 
@@ -5148,13 +5219,14 @@ void Graph::plotBoxDiagram(Table *w, const QStringList &names, int startRow, int
     if (mrk)
         mrk->setText(legendText());
 
+    const QMap<int, QString> labels = boxLabels(w);
     axisType[QwtPlot::xBottom] = AxisType::ColHeader;
-    d_plot->setAxisScaleDraw(QwtPlot::xBottom, new QwtTextScaleDraw(w->selectedYLabels()));
+    d_plot->setAxisScaleDraw(QwtPlot::xBottom, new QwtTextScaleDraw(labels));
     d_plot->setAxisMaxMajor(QwtPlot::xBottom, names.count() + 1);
     d_plot->setAxisMaxMinor(QwtPlot::xBottom, 0);
 
     axisType[QwtPlot::xTop] = AxisType::ColHeader;
-    d_plot->setAxisScaleDraw(QwtPlot::xTop, new QwtTextScaleDraw(w->selectedYLabels()));
+    d_plot->setAxisScaleDraw(QwtPlot::xTop, new QwtTextScaleDraw(labels));
     d_plot->setAxisMaxMajor(QwtPlot::xTop, names.count() + 1);
     d_plot->setAxisMaxMinor(QwtPlot::xTop, 0);
 
@@ -5585,9 +5657,8 @@ void Graph::applyAxesSnapshot(const GraphAxesSnapshot &snap)
     d_restoring_undo = true;
     for (int i = 0; i < QwtPlot::axisCnt; ++i) {
         const auto &st = snap.axes[i];
-        QwtScaleEngine *eng = st.logScale
-                ? static_cast<QwtScaleEngine *>(new QwtLogScaleEngine(10))
-                : static_cast<QwtScaleEngine *>(new QwtLinearScaleEngine());
+        QwtScaleEngine *eng = newScaleEngine(i, qMin(st.lower, st.upper),
+                                             qMax(st.lower, st.upper), st.logScale);
         if (st.inverted)
             eng->setAttribute(QwtScaleEngine::Inverted, true);
         d_plot->setAxisScaleEngine(i, eng);
@@ -5606,15 +5677,35 @@ void Graph::applyAxesSnapshot(const GraphAxesSnapshot &snap)
             }
         }
     }
+    if (d_axis_breaks[QwtPlot::xBottom].enabled)
+        updateSecondaryAxis(QwtPlot::xTop);
+    if (d_axis_breaks[QwtPlot::yLeft].enabled)
+        updateSecondaryAxis(QwtPlot::yRight);
     d_plot->replot();
     if (!d_texts.isEmpty() || !d_lines.isEmpty() || !d_images.isEmpty()) {
         updateMarkersBoundingRect();
         d_plot->replot();
     }
     d_restoring_undo = prev;
+    notifyScales();
+    emit modifiedGraph();
+}
+
+void Graph::notifyScales()
+{
     for (int i = 0; i < QwtPlot::axisCnt; ++i)
         emit axisScaleChanged(this, i);
-    emit modifiedGraph();
+}
+
+QVector<Graph::AxisLink> Graph::axisLinks() const
+{
+    return QVector<AxisLink>(d_axis_links, d_axis_links + QwtPlot::axisCnt);
+}
+
+void Graph::setAxisLinks(const QVector<AxisLink> &links)
+{
+    for (int i = 0; i < QwtPlot::axisCnt && i < links.size(); ++i)
+        d_axis_links[i] = links[i];
 }
 
 void Graph::pushAxesUndo(const GraphAxesSnapshot &before, const QString &text, int mergeId)
@@ -5838,13 +5929,11 @@ bool Graph::syncAxisFromSource(int targetAxis)
     const bool curLog = isLogEngine(d_plot->axisScaleEngine(targetAxis));
     const bool curInv = curDiv.lowerBound() > curDiv.upperBound();
     if (curLog == targetLog && curInv == targetInverted
-        && std::abs(curDiv.lowerBound() - lo) <= 1e-12 * qMax(1.0, std::abs(lo))
-        && std::abs(curDiv.upperBound() - hi) <= 1e-12 * qMax(1.0, std::abs(hi)))
+        && GraphAxesSnapshot::samePlace(curDiv.lowerBound(), lo, hi - lo)
+        && GraphAxesSnapshot::samePlace(curDiv.upperBound(), hi, hi - lo))
         return false;
 
-    QwtScaleEngine *eng = targetLog
-            ? static_cast<QwtScaleEngine *>(new QwtLogScaleEngine(10))
-            : static_cast<QwtScaleEngine *>(new QwtLinearScaleEngine());
+    QwtScaleEngine *eng = newScaleEngine(targetAxis, qMin(lo, hi), qMax(lo, hi), targetLog);
     if (targetInverted)
         eng->setAttribute(QwtScaleEngine::Inverted, true);
     QwtScaleDiv newDiv = eng->divideScale(qMin(lo, hi), qMax(lo, hi),
@@ -6635,6 +6724,8 @@ bool Graph::setCurveYOffset(int curveIndex, double dy)
         return false;
     dc->setYOffset(dy);
     d_plot->replot();
+    updateSecondaryAxis(QwtPlot::yRight); // the automatic scale of the left axis has changed
+    d_plot->replot();
     emit modifiedGraph();
     return true;
 }
@@ -6746,6 +6837,30 @@ bool readCurveRowDouble(Column *col, int row, double &out)
     }
 }
 
+//! These rows of `col` get or lose their mask in one step: one by one it is quadratic
+void maskRows(Column *col, const QSet<int> &rows, bool mask)
+{
+    if (!col || rows.isEmpty())
+        return;
+    QVector<bool> state(col->rowCount(), false);
+    for (const Interval<int> &iv : col->maskedIntervals())
+        for (int r = qMax(0, iv.start()); r <= qMin(iv.end(), int(state.size()) - 1); ++r)
+            state[r] = true;
+    for (int r : rows)
+        if (r >= 0 && r < state.size())
+            state[r] = mask;
+    QList<Interval<int>> intervals;
+    for (int r = 0; r < state.size(); ++r) {
+        if (!state[r])
+            continue;
+        const int first = r;
+        while (r + 1 < state.size() && state[r + 1])
+            ++r;
+        intervals.append(Interval<int>(first, r));
+    }
+    col->setMaskedIntervals(intervals);
+}
+
 bool isDataCurveMaskable(const DataCurve *dc)
 {
     if (!dc || !dc->table())
@@ -6779,6 +6894,19 @@ QString resolveTargetColumn(Table *src, Table *dst, const QString &fullName, boo
 }
 
 } // namespace
+
+bool Graph::curveRowPosition(const DataCurve *dc, Column *xCol, Column *yCol, int row, double &x,
+                             double &y)
+{
+    if (auto *pc = dynamic_cast<const PolarCurve *>(dc))
+        return pc->rowPosition(row, x, y);
+    if (auto *tc = dynamic_cast<const TernaryCurve *>(dc))
+        return tc->rowPosition(row, x, y);
+    if (!readCurveRowDouble(xCol, row, x) || !readCurveRowDouble(yCol, row, y))
+        return false;
+    y += dc->yOffset();
+    return true;
+}
 
 int Graph::maskPointsInCanvasRect(const QRect &rect, bool unmask, bool singleClosest,
                                   int curveIndex)
@@ -6817,7 +6945,6 @@ int Graph::maskPointsInCanvasRect(const QRect &rect, bool unmask, bool singleClo
 
         const QwtScaleMap xMap = d_plot->canvasMap(dc->xAxis());
         const QwtScaleMap yMap = d_plot->canvasMap(dc->yAxis());
-        const double yOff = dc->yOffset();
 
         const int startRow = qMax(0, dc->startRow());
         int endRow = dc->endRow();
@@ -6832,9 +6959,8 @@ int Graph::maskPointsInCanvasRect(const QRect &rect, bool unmask, bool singleClo
             if (unmask && !currentlyMasked)
                 continue;
             double xv = 0.0, yv = 0.0;
-            if (!readCurveRowDouble(plotXCol, r, xv) || !readCurveRowDouble(plotYCol, r, yv))
+            if (!curveRowPosition(dc, plotXCol, plotYCol, r, xv, yv))
                 continue;
-            yv += yOff;
             const double px = xMap.transform(xv);
             const double py = yMap.transform(yv);
             if (!std::isfinite(px) || !std::isfinite(py))
@@ -6873,29 +6999,18 @@ int Graph::maskPointsInCanvasRect(const QRect &rect, bool unmask, bool singleClo
                     unmask ? tr("%1: unmask points on graph").arg(tbl->name())
                            : tr("%1: mask points on graph").arg(tbl->name()));
         }
+        QHash<Column *, QSet<int>> rows; // two curves may share a column: a row counts once
         for (const TargetOp &op : it.value()) {
-            if (unmask) {
-                bool did = false;
-                if (op.yCol->isMasked(op.row)) {
-                    op.yCol->setMasked(op.row, false);
-                    did = true;
-                }
-                if (op.xCol->isMasked(op.row)) {
-                    op.xCol->setMasked(op.row, false);
-                    did = true;
-                }
-                if (did) {
-                    ++totalChanged;
-                    touchedCurves.insert(op.curve);
-                }
-            } else {
-                if (!op.yCol->isMasked(op.row)) {
-                    op.yCol->setMasked(op.row, true);
-                    ++totalChanged;
-                    touchedCurves.insert(op.curve);
-                }
-            }
+            if (rows.value(op.yCol).contains(op.row))
+                continue;
+            rows[op.yCol].insert(op.row);
+            if (unmask)
+                rows[op.xCol].insert(op.row);
+            ++totalChanged;
+            touchedCurves.insert(op.curve);
         }
+        for (auto r = rows.cbegin(); r != rows.cend(); ++r)
+            maskRows(r.key(), r.value(), !unmask);
         if (tbl && tbl->d_future_table)
             tbl->d_future_table->endMacro();
     }
@@ -6951,7 +7066,6 @@ int Graph::maskPointsInRect(double xMin, double xMax, double yMin, double yMax, 
             continue;
         Column *plotXCol = (dc->type() == HorizontalBars) ? yCol : xCol;
         Column *plotYCol = (dc->type() == HorizontalBars) ? xCol : yCol;
-        const double yOff = dc->yOffset();
 
         const int startRow = qMax(0, dc->startRow());
         int endRow = dc->endRow();
@@ -6966,9 +7080,8 @@ int Graph::maskPointsInRect(double xMin, double xMax, double yMin, double yMax, 
             if (unmask && !currentlyMasked)
                 continue;
             double xv = 0.0, yv = 0.0;
-            if (!readCurveRowDouble(plotXCol, r, xv) || !readCurveRowDouble(plotYCol, r, yv))
+            if (!curveRowPosition(dc, plotXCol, plotYCol, r, xv, yv))
                 continue;
-            yv += yOff;
             if (xv >= xMin && xv <= xMax && yv >= yMin && yv <= yMax)
                 byTable[tbl].append({ tbl, xCol, yCol, dc, r });
         }
@@ -6983,27 +7096,18 @@ int Graph::maskPointsInRect(double xMin, double xMax, double yMin, double yMax, 
                     unmask ? tr("%1: unmask points on graph").arg(tbl->name())
                            : tr("%1: mask points on graph").arg(tbl->name()));
         }
+        QHash<Column *, QSet<int>> rows; // two curves may share a column: a row counts once
         for (const TargetOp &op : it.value()) {
-            if (unmask) {
-                bool did = false;
-                if (op.yCol->isMasked(op.row)) {
-                    op.yCol->setMasked(op.row, false);
-                    did = true;
-                }
-                if (op.xCol->isMasked(op.row)) {
-                    op.xCol->setMasked(op.row, false);
-                    did = true;
-                }
-                if (did) {
-                    ++totalChanged;
-                    touchedCurves.insert(op.curve);
-                }
-            } else if (!op.yCol->isMasked(op.row)) {
-                op.yCol->setMasked(op.row, true);
-                ++totalChanged;
-                touchedCurves.insert(op.curve);
-            }
+            if (rows.value(op.yCol).contains(op.row))
+                continue;
+            rows[op.yCol].insert(op.row);
+            if (unmask)
+                rows[op.xCol].insert(op.row);
+            ++totalChanged;
+            touchedCurves.insert(op.curve);
         }
+        for (auto r = rows.cbegin(); r != rows.cend(); ++r)
+            maskRows(r.key(), r.value(), !unmask);
         if (tbl && tbl->d_future_table)
             tbl->d_future_table->endMacro();
     }
@@ -7328,20 +7432,12 @@ void Graph::setPolarDegrees(bool degrees)
 {
     if (d_polar_grid)
         d_polar_grid->setDegrees(degrees);
-    double rMax = 0.0;
-    for (int i = 0; i < n_curves; ++i) {
-        if (auto *pc = dynamic_cast<PolarCurve *>(plotItem(i))) {
+    for (int i = 0; i < n_curves; ++i)
+        if (auto *pc = dynamic_cast<PolarCurve *>(plotItem(i)))
             pc->setDegrees(degrees);
-            rMax = qMax(rMax, pc->maxRadius());
-        }
-    }
-    if (d_polar_grid && rMax > 0.0) {
-        d_polar_grid->setRMax(rMax);
-        const double lim = rMax * 1.18;
-        setScale(QwtPlot::xBottom, -lim, lim);
-        setScale(QwtPlot::yLeft, -lim, lim);
-    }
+    fitPolarScale();
     d_plot->replot();
+    emit modifiedGraph();
 }
 
 void Graph::restorePolarGrid(bool degrees, double rMax)
@@ -7403,8 +7499,10 @@ void Graph::insertPolarCurve(Table *w, const QString &thetaCol, const QString &r
     c->setPen(pen);
     c->setStyle(style);
     c->setSymbol(sym);
-    if (!c->loadData())
+    if (!c->loadData()) {
+        delete c;
         return;
+    }
     c_keys.resize(++n_curves);
     c_keys[n_curves - 1] = d_plot->insertCurve(c);
     c_type.resize(n_curves);
@@ -7423,8 +7521,10 @@ void Graph::insertTernaryCurve(Table *w, const QString &aCol, const QString &bCo
     c->setPen(pen);
     c->setStyle(style);
     c->setSymbol(sym);
-    if (!c->loadData())
+    if (!c->loadData()) {
+        delete c;
         return;
+    }
     c_keys.resize(++n_curves);
     c_keys[n_curves - 1] = d_plot->insertCurve(c);
     c_type.resize(n_curves);

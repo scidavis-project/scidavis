@@ -78,6 +78,8 @@ public:
     double maxRadius() const { return d_max_radius; }
 
     bool loadData() override;
+    //! Where the plot has the point of this row (also of an excluded one)
+    bool rowPosition(int row, double &x, double &y) const;
     QString savePolarToString() const;
 
 private:
@@ -100,6 +102,8 @@ public:
                            bool updateTableName) override;
     bool loadData() override;
     QString plotAssociation() override;
+    //! Where the plot has the point of this row (also of an excluded one)
+    bool rowPosition(int row, double &x, double &y) const;
     QString saveTernaryToString() const;
 
 private:

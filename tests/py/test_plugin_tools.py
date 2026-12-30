@@ -52,6 +52,32 @@ def tests():
         d.close()
 
     @case
+    def data_tools_in_any_units():
+        """Nanometres and seconds since 1970 are smoothed, interpolated and averaged as numbers near one."""
+        import scidavisTools as st
+        u = np.linspace(0, 10, 80)
+        y = np.sin(u) + rng.normal(0, .1, 80)
+        want = st.lowess_fit(u, y, .3, 2)
+        check("LOWESS follows the data", np.ptp(want) > 1.2, np.ptp(want))
+        for name, x0, s in (("nanometres", 0.0, 1e-9), ("1e-13", 0.0, 1e-13), ("seconds since 1970", 1.7e9, 1.0), ("1e9", 0.0, 1e9)):
+            got = st.lowess_fit(x0 + u * s, y, .3, 2)
+            check("LOWESS, x in " + name, np.allclose(got, want, atol=1e-4), np.abs(got - want).max())
+        for v in (0.0, .1, 1e-9, 1.7e9):
+            got = st.lowess_fit(np.full(10, v), np.arange(10.0), 1.0, 0)
+            check("LOWESS, all x are %g: the mean" % v, np.allclose(got, 4.5), got)
+
+        def average(s, grid):
+            r = st.average_curves([(np.linspace(0, 10, 51) * s, np.linspace(-1, 19, 51)),
+                                   (np.linspace(2, 12, 61) * s, np.linspace(5, 25, 61))], grid=grid, n_points=25)
+            return np.column_stack([r["x"] / s, r["y"], r["err"], r["n"]])
+        for grid in ("overlap", "union", "first"):
+            one = average(1.0, grid)
+            check("the ends of the curves, " + grid, set(one[:, 3]) == ({2.0} if grid == "overlap" else {1.0, 2.0}), one[:, 3])
+            for s in (1e-9, 1e-13, 1e12):
+                got = average(s, grid)
+                check("average, %s, x of %g" % (grid, s), got.shape == one.shape and np.allclose(got, one, atol=1e-6), got[:3])
+
+    @case
     def errors_of_a_formula():
         t = table("Ohm", {"U": [10, 20], "dU": [.1, .1], "I": [2, 4], "dI": [.05, .05]})
         t.column(0).setComment("voltage [V]")

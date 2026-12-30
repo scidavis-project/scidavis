@@ -6,13 +6,15 @@
 #ifndef GRAPHUNDO_H
 #define GRAPHUNDO_H
 
+#include "Graph.h"
+
 #include <QElapsedTimer>
 #include <QPointer>
 #include <QString>
 #include <QUndoCommand>
+#include <QVector>
 #include <qwt_plot.h>
 
-class Graph;
 class QUndoStack;
 
 struct GraphAxesSnapshot
@@ -27,6 +29,9 @@ struct GraphAxesSnapshot
         bool autoScale = false;
     };
     AxisState axes[QwtPlot::axisCnt];
+
+    //! The same place on an axis: compared with the length of the axis, not with 1 (data may be 1e-15)
+    static bool samePlace(double a, double b, double axisLength);
 
     bool operator==(const GraphAxesSnapshot &o) const;
     bool operator!=(const GraphAxesSnapshot &o) const { return !(*this == o); }
@@ -59,8 +64,12 @@ private:
 class GraphStateCommand : public QUndoCommand
 {
 public:
+    using AxisLinks = QVector<Graph::AxisLink>;
+
     GraphStateCommand(Graph *graph, const QString &before, const QString &after,
                       const QString &text, int mergeId = -1);
+    //! The links to the axes of other layers are not a part of the text of one layer
+    void setAxisLinks(const AxisLinks &before, const AxisLinks &after);
 
     void undo() override;
     void redo() override;
@@ -68,11 +77,13 @@ public:
     bool mergeWith(const QUndoCommand *other) override;
 
 private:
-    void apply(const QString &state);
+    void apply(const QString &state, const AxisLinks &links);
 
     QPointer<Graph> d_graph;
     QString d_before;
     QString d_after;
+    AxisLinks d_links_before;
+    AxisLinks d_links_after;
     int d_merge_id = -1;
     bool d_first = true;
     QElapsedTimer d_timer;
@@ -90,6 +101,7 @@ public:
 private:
     QPointer<Graph> d_graph;
     QString d_before;
+    GraphStateCommand::AxisLinks d_links_before;
     QString d_text;
     int d_merge_id = -1;
     bool d_active = false;

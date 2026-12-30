@@ -202,6 +202,7 @@ Graph *MultiLayer::addLayer(int x, int y, int width, int height)
     active_graph = g;
     g->show();
     connectLayer(g);
+    emit activeGraphChanged();
     return g;
 }
 
@@ -340,6 +341,7 @@ void MultiLayer::activateGraph(LayerButton *button)
             gr->setHighlightedCurve(-1);
         }
     }
+    emit activeGraphChanged();
 }
 
 void MultiLayer::setActiveGraph(Graph *g)
@@ -365,6 +367,7 @@ void MultiLayer::setActiveGraph(Graph *g)
             gr->setHighlightedCurve(-1);
         }
     }
+    emit activeGraphChanged();
 }
 
 void MultiLayer::contextMenuEvent(QContextMenuEvent *e)
@@ -515,6 +518,7 @@ void MultiLayer::removeLayer()
 
     if (graphs == 0) {
         active_graph = 0;
+        emit activeGraphChanged();
         return;
     }
 
@@ -529,6 +533,7 @@ void MultiLayer::removeLayer()
         }
     }
 
+    emit activeGraphChanged();
     emit modifiedPlot();
 }
 
@@ -1590,6 +1595,7 @@ void MultiLayer::setLayersNumber(int n)
         graphs = n;
         if (!graphs) {
             active_graph = 0;
+            emit activeGraphChanged();
             return;
         }
 
@@ -1609,6 +1615,7 @@ void MultiLayer::setLayersNumber(int n)
             addLayer();
     }
 
+    emit activeGraphChanged();
     emit modifiedPlot();
 }
 
@@ -1632,6 +1639,13 @@ void MultiLayer::copy(ApplicationWindow *parent, MultiLayer *ml)
         if (const int of = graphsList.indexOf(g->insetOf()); of >= 0)
             g2->setInsetOf(layer(of + 1));
     }
+    for (int i = 0; i < graphsList.count(); i++) // when all the layers are there
+        for (int axis = 0; axis < QwtPlot::axisCnt; ++axis) {
+            auto *g = static_cast<Graph *>(graphsList.at(i));
+            if (const int source = graphsList.indexOf(g->linkedSourceLayer(axis)); source >= 0)
+                layer(i + 1)->linkAxis(axis, layer(source + 1), g->linkedSourceAxis(axis),
+                                       g->linkedFormula(axis));
+        }
     show();
 }
 

@@ -278,6 +278,13 @@ Graph *PlotPropertyPanel::graph() const
 
 void PlotPropertyPanel::setPlot(MultiLayer *m)
 {
+    if (d_plot != m) {
+        if (d_plot)
+            disconnect(d_plot, nullptr, this, nullptr);
+        if (m) // a new window is activated before it gets its layers; another layer may be chosen later
+            connect(m, &MultiLayer::activeGraphChanged, this, &PlotPropertyPanel::refresh,
+                    Qt::QueuedConnection);
+    }
     d_plot = m;
     refresh();
 }
@@ -485,7 +492,9 @@ void PlotPropertyPanel::applyCurve()
     s.setPen(sp);
     if (d_symbolFill->isChecked()) {
         const QColor fillCol = d_symbolFillColor->property("color").value<QColor>();
-        s.setBrush(QBrush(fillCol.isValid() ? fillCol : penCol, Qt::SolidPattern));
+        const Qt::BrushStyle was = s.brush().style(); // a pattern is chosen in Plot Details
+        s.setBrush(QBrush(fillCol.isValid() ? fillCol : penCol,
+                          was == Qt::NoBrush ? Qt::SolidPattern : was));
     } else {
         s.setBrush(Qt::NoBrush);
     }
@@ -554,8 +563,8 @@ void PlotPropertyPanel::applyRange()
     const QwtScaleDiv div = g->plotWidget()->axisScaleDiv(a);
     const bool wasLog = isLogEngine(g->plotWidget()->axisScaleEngine(a));
     bool ok1, ok2;
-    double from = QString(d_from->text()).replace(',', '.').toDouble(&ok1);
-    double to = QString(d_to->text()).replace(',', '.').toDouble(&ok2);
+    double from = d_from->text().trimmed().toDouble(&ok1);
+    double to = d_to->text().trimmed().toDouble(&ok2);
     const bool same = d_from->text() == QString::number(div.lowerBound(), 'g', 8)
             && d_to->text() == QString::number(div.upperBound(), 'g', 8) && wasLog == d_log->isChecked();
     if (same)

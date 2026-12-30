@@ -244,15 +244,8 @@ ReferenceItem *ReferenceItem::fromString(const QString &line)
 
 static bool parseNum(const QString &text, double &out)
 {
-    QString s = text.trimmed();
-    bool ok = false;
-    out = s.toDouble(&ok);
-    if (!ok)
-        out = QLocale().toDouble(s, &ok);
-    if (!ok) {
-        s.replace(',', '.');
-        out = s.toDouble(&ok);
-    }
+    bool ok = false; // the decimal separator is the point in every language
+    out = text.trimmed().toDouble(&ok);
     return ok && std::isfinite(out);
 }
 
@@ -441,8 +434,8 @@ void ReferenceDialog::loadFromItem(const ReferenceItem *item)
     const int axIdx = d_axis->findData(item->referenceAxis());
     if (axIdx >= 0)
         d_axis->setCurrentIndex(axIdx);
-    d_pos->setText(QString::number(item->pos(), 'g', 10));
-    d_pos2->setText(QString::number(item->pos2(), 'g', 10));
+    d_pos->setText(QString::number(item->pos(), 'g', 15)); // a date or 1e6 + 1e-6 must not move
+    d_pos2->setText(QString::number(item->pos2(), 'g', 15));
     d_color->setColor(item->color());
     const int stIdx = d_style->findData(int(item->penStyle()));
     if (stIdx >= 0)
