@@ -104,7 +104,7 @@ public:
     QString yColumnName() { return title().text(); }
     void setYColumnName(const QString &name) { setTitle(name); }
 
-    Table *table() { return d_table; };
+    Table *table() const { return d_table; };
 
     int startRow() { return d_start_row; };
     int endRow() { return d_end_row; };
@@ -196,10 +196,59 @@ public:
     QString saveColorBubbleToString(int curveIndex) const;
     //@}
 
+    //! \name Per-point Data Labels
+    //@{
+    enum LabelSource {
+        NoLabels = 0,
+        YValues = 1,
+        XValues = 2,
+        XYValues = 3,
+        RowNumber = 4,
+        ColumnLabels = 5
+    };
+    int dataLabelSource() const { return d_label_source; }
+    void setDataLabelSource(int src);
+    QString dataLabelColumn() const { return d_label_column; }
+    void setDataLabelColumn(const QString &colName);
+    int dataLabelOffsetX() const { return d_label_offset_x; }
+    int dataLabelOffsetY() const { return d_label_offset_y; }
+    void setDataLabelOffset(int dx, int dy)
+    {
+        d_label_offset_x = dx;
+        d_label_offset_y = dy;
+    }
+    int dataLabelRotation() const { return d_label_rotation; }
+    void setDataLabelRotation(int deg) { d_label_rotation = deg; }
+    QFont dataLabelFont() const { return d_label_font; }
+    void setDataLabelFont(const QFont &f) { d_label_font = f; }
+    QColor dataLabelColor() const { return d_label_color; }
+    void setDataLabelColor(const QColor &c) { d_label_color = c; }
+    bool dataLabelHalo() const { return d_label_halo; }
+    void setDataLabelHalo(bool on) { d_label_halo = on; }
+    bool dataLabelSkipOverlap() const { return d_label_skip_overlap; }
+    void setDataLabelSkipOverlap(bool on) { d_label_skip_overlap = on; }
+    int dataLabelPrecision() const { return d_label_precision; }
+    void setDataLabelPrecision(int prec);
+    bool hasDataLabels() const { return d_label_source != NoLabels; }
+    QString saveDataLabelsToString(int curveIndex) const;
+    //@}
+
+    //! \name Stacked Y-Offset (Waterfall)
+    //@{
+    double yOffset() const { return d_y_offset; }
+    void setYOffset(double dy);
+    QString saveYOffsetToString(int curveIndex) const;
+    //@}
+
 protected:
+    void drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
+                    const QRectF &canvasRect, int from, int to) const override;
     void drawSymbols(QPainter *painter, const QwtSymbol &symbol, const QwtScaleMap &xMap,
                      const QwtScaleMap &yMap, const QRectF &canvasRect, int from,
                      int to) const override;
+    void drawDataLabels(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
+                        const QRectF &canvasRect, int from, int to) const;
+    void rebuildDataLabels();
 
     //! The data source table.
     Table *d_table;
@@ -238,6 +287,20 @@ protected:
     bool d_show_colorbar = true;
     QVector<double> d_color_values;
     QVector<double> d_size_values;
+
+    int d_label_source = NoLabels;
+    QString d_label_column;
+    int d_label_offset_x = 0;
+    int d_label_offset_y = -8;
+    int d_label_rotation = 0;
+    QFont d_label_font;
+    QColor d_label_color = Qt::black;
+    bool d_label_halo = true;
+    bool d_label_skip_overlap = true;
+    int d_label_precision = 4;
+    QVector<QString> d_point_labels;
+
+    double d_y_offset = 0.0;
 
 private:
     bool validCurveType();

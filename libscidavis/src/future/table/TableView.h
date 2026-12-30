@@ -74,12 +74,16 @@ public:
 
 protected:
     //! Overloaded function (cf. Qt documentation)
+    virtual bool event(QEvent *event) override;
     virtual void keyPressEvent(QKeyEvent *event);
     virtual void wheelEvent(QWheelEvent *event);
 
 signals:
     void advanceCell();
     void fillDownRequested();
+    void findRequested(bool replace);
+    void findNextRequested(bool forward);
+    void fontZoomChanged();
 
 protected slots:
     //! Cause a repaint of the header
@@ -113,6 +117,23 @@ public:
     void showSparklines(bool on = true);
     //! Return whether sparklines are currently shown
     bool areSparklinesShown() const;
+    //! Freeze the first N leading columns (0 disables freeze pane)
+    void setFrozenColumns(int count);
+    //! Return the number of currently frozen leading columns
+    int frozenColumns() const { return d_frozen_columns; }
+    //! Open the inline Find / Find & Replace bar
+    void showFindBar(bool showReplace = false);
+    //! Hide the inline Find / Find & Replace bar
+    void hideFindBar();
+    //! Whether the inline Find / Find & Replace bar is visible
+    bool isFindBarVisible() const;
+    //! Find next (or previous) matching cell; returns true if found and selects it
+    bool findInTable(const QString &pattern, bool forward = true, bool caseSensitive = false,
+                     bool regex = false, bool numeric = false, bool selectionOnly = false,
+                     int *matchCount = nullptr, int *matchIndex = nullptr);
+    //! Replace all matching cells in one undoable step; returns number of replacements
+    int replaceInTable(const QString &pattern, const QString &replacement, bool caseSensitive = false,
+                       bool regex = false, bool numeric = false, bool selectionOnly = false);
     //! Apply what is typed in the header or on the description page, before the project is saved
     void applyTypedDescription();
 
@@ -213,6 +234,10 @@ public slots:
     void goToNextColumn();
     void goToPreviousColumn();
     void fillSelectionDown();
+    void openFindBar() { showFindBar(false); }
+    void openFindReplaceBar() { showFindBar(true); }
+    void freezeCurrentColumns();
+    void unfreezeColumns() { setFrozenColumns(0); }
 
 protected slots:
     //! Advance current cell after [Return] or [Enter] was pressed
@@ -300,6 +325,28 @@ protected:
     bool d_comment_dirty = false;
     //! The field that is open in the header
     QPointer<QLineEdit> d_header_edit;
+    //! Inline Find / Find & Replace bar widget
+    QWidget *d_find_bar = nullptr;
+    QWidget *d_replace_row = nullptr;
+    QLineEdit *d_find_edit = nullptr;
+    QLineEdit *d_replace_edit = nullptr;
+    QCheckBox *d_find_case = nullptr;
+    QCheckBox *d_find_regex = nullptr;
+    QCheckBox *d_find_numeric = nullptr;
+    QCheckBox *d_find_sel_only = nullptr;
+    QLabel *d_find_status = nullptr;
+    //! Frozen leading columns overlay view
+    QTableView *d_frozen_view = nullptr;
+    TableDoubleHeaderView *d_frozen_header = nullptr;
+    int d_frozen_columns = 0;
+
+    void initFindBar(QWidget *parent);
+    void initFrozenView();
+    void syncFrozenColumns();
+    void updateFrozenTableGeometry();
+    bool cellMatchesQuery(int row, int col, const QString &pattern, bool caseSensitive, bool regex,
+                          bool numeric, QString *cellTextOut = nullptr) const;
+    bool replaceSingleMatch();
 
     //! Initialization
     void init();

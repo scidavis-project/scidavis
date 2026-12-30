@@ -399,3 +399,157 @@ def show_group():
 
 def show_join():
     return ui.show_once("tabletools.join", lambda: JoinDialog(sp.window()))
+
+
+# ---- pivot table ----------------------------------------------------------------------------------------
+def pivoted(t, row_keys, col_key, value_col, agg="mean"):
+    """Cross-tabulate table t by row_keys x col_key aggregating value_col with agg."""
+    if not row_keys or not col_key or not value_col:
+        raise ValueError(T("Choose row key, column key, and value column."))
+    if agg not in STATS:
+        raise ValueError(T("Unknown: %s", agg))
+    if isinstance(row_keys, (str, int)):
+        row_keys = [row_keys]
+    rcols = [st.read_column(t, k) for k in row_keys]
+    ccol = st.read_column(t, col_key)
+    vcol = st.read_column(t, value_col)
+    if vcol.kind != "n":
+        raise ValueError(T("Column %s has no numbers.", vcol.name))
+
+    rlists = [_keys(c) for c in rcols]
+    clist = _keys(ccol)
+    vals = np.where(vcol.masked, math.nan, vcol.values)
+    out = t.excluded()
+
+    buckets = {}
+    row_first = {}
+    col_seen = {}
+    for i in range(len(clist)):
+        if out[i]:
+            continue
+        rk = tuple(rl[i] for rl in rlists)
+        ck = clist[i]
+        v = float(vals[i])
+        if any(x is None for x in rk) or ck is None or not math.isfinite(v):
+            continue
+        row_first.setdefault(rk, i)
+        col_seen.setdefault(ck, len(col_seen))
+        buckets.setdefault((rk, ck), []).append(v)
+
+    if not row_first or not col_seen:
+        raise ValueError(T("There are no valid rows to pivot."))
+
+    # Order rows & columns cleanly
+    r_places = [{k: n for n, k in enumerate(dict.fromkeys(kl))} if c.kind == "t" else None
+                for c, kl in zip(rcols, rlists)]
+    row_order = sorted(row_first, key=lambda key: [p[k] if p else k for p, k in zip(r_places, key)])
+    if ccol.kind == "t":
+        col_order = list(col_seen.keys())
+    else:
+        col_order = sorted(col_seen.keys())
+
+    first_indices = [row_first[rk] for rk in row_order]
+    result = []
+    for j, rc in enumerate(rcols):
+        c = rc.take(first_indices)
+        c.role = "X" if j == 0 else "noDesignation"
+        c.masked = None
+        result.append(c)
+
+    fn = STATS[agg]
+    used_names = {c.name for c in result}
+    for ck in col_order:
+        label = ("%g" % ck) if isinstance(ck, float) else str(ck)
+        cname = "%s_%s" % (vcol.name, label)
+        if cname in used_names:
+            k = 2
+            while "%s_%d" % (cname, k) in used_names:
+                k += 1
+            cname = "%s_%d" % (cname, k)
+        used_names.add(cname)
+        arr = []
+        for rk in row_order:
+            cell = buckets.get((rk, ck), [])
+            if not cell:
+                arr.append(0.0 if agg == "n" else math.nan)
+            elif agg == "n":
+                arr.append(float(len(cell)))
+            else:
+                arr.append(float(fn(np.array(cell, dtype=float))))
+        result.append(st.Column(cname, "n", np.array(arr, dtype=float),
+                                "" if agg == "n" else vcol.unit, role="Y"))
+    return result, len(row_order), len(col_order)
+
+
+def pivot(t, row_keys, col_key, value_col, agg="mean", name=""):
+    """Create a cross-tabulated pivot table from t."""
+    cols, _, _ = pivoted(t, row_keys, col_key, value_col, agg)
+    return st.make_table(name or (t.name() + "-pivot"), cols)
+
+
+class PivotDialog(QtWidgets.QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("PivotDialog")
+        self.setWindowTitle(T("Pivot Table"))
+        self.resize(440, 290)
+        lay = QtWidgets.QVBoxLayout(self)
+        form = QtWidgets.QFormLayout()
+        lay.addLayout(form)
+
+        self.pick = ui.ColumnPicker(form, [], self)
+        self.row_box = QtWidgets.QComboBox()
+        self.row_box.setObjectName("row_key")
+        self.col_box = QtWidgets.QComboBox()
+        self.col_box.setObjectName("col_key")
+        self.val_box = QtWidgets.QComboBox()
+        self.val_box.setObjectName("val_col")
+        self.agg_box = QtWidgets.QComboBox()
+        self.agg_box.setObjectName("agg")
+        for key, text in STAT_TEXTS:
+            self.agg_box.addItem(T(text), key)
+
+        form.addRow(T("Row key"), self.row_box)
+        form.addRow(T("Column key"), self.col_box)
+        form.addRow(T("Value column"), self.val_box)
+        form.addRow(T("Aggregation"), self.agg_box)
+
+        self.note = _error_line()
+        lay.addWidget(self.note)
+        _buttons(self, T("&Create Pivot"), self.work)
+
+        self.pick.changed.connect(self.fill)
+        self.fill()
+
+    def fill(self):
+        t = self.pick.table()
+        all_names = _names(t, False)
+        num_names = _names(t, True)
+        for box, items in ((self.row_box, all_names), (self.col_box, all_names), (self.val_box, num_names)):
+            box.clear()
+            box.addItems(items)
+        if len(all_names) >= 2:
+            self.col_box.setCurrentIndex(1)
+        if num_names:
+            self.val_box.setCurrentIndex(len(num_names) - 1)
+        self.note.setText("")
+
+    def work(self):
+        t = self.pick.table()
+        if t is None:
+            self.note.setText(T("There is no table."))
+            return
+        try:
+            cols, nrows, ncols = pivoted(t, [self.row_box.currentText()],
+                                         self.col_box.currentText(),
+                                         self.val_box.currentText(),
+                                         self.agg_box.currentData())
+            new = st.make_table(t.name() + "-pivot", cols)
+        except ValueError as e:
+            self.note.setText(str(e))
+            return
+        self.note.setText(T("Table %s: %d rows x %d columns.", new.name(), nrows, ncols))
+
+
+def show_pivot():
+    return ui.show_once("tabletools.pivot", lambda: PivotDialog(sp.window()))

@@ -41,5 +41,16 @@
  "All rows of both tables": "Усі рядки обох таблиць",
  "&Join": "&Об'єднати",
  "The tolerance must be a number, 0 or more.": "Допуск має бути числом, не меншим за 0.",
- "Common column": "Спільний стовпець"
+ "Common column": "Спільний стовпець",
+ "&Pivot Table...": "&Зведена таблиця...",
+ "Cross-tabulate a table by row and column keys with an aggregation (mean, sum, median, count...)": "Зведена таблиця за ключами рядків і стовпців з агрегацією (середнє, сума, медіана, кількість...)",
+ "Pivot Table": "Зведена таблиця",
+ "Row key": "Ключ рядків",
+ "Column key": "Ключ стовпців",
+ "Value column": "Стовпець значень",
+ "Aggregation": "Агрегація",
+ "&Create Pivot": "&Створити зведену",
+ "Choose row key, column key, and value column.": "Виберіть ключ рядків, ключ стовпців і стовпець значень.",
+ "There are no valid rows to pivot.": "Немає коректних рядків для зведеної таблиці.",
+ "Table %s: %d rows x %d columns.": "Таблиця %s: %d рядків × %d стовпців."
 }

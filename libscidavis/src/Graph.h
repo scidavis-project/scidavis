@@ -819,6 +819,54 @@ public:
     QString curveColorColumn(int curveIndex) const;
     QString curveSizeColumn(int curveIndex) const;
     //@}
+
+    //! \name Copy / Paste Graph & Curve Format (Origin-style)
+    //@{
+    enum FormatScope {
+        FormatAxes = 1 << 0,
+        FormatColors = 1 << 1,
+        FormatFonts = 1 << 2,
+        FormatCurves = 1 << 3,
+        FormatAll = FormatAxes | FormatColors | FormatFonts | FormatCurves
+    };
+    void copyFormat(int curveIndex = -1);
+    bool pasteFormat(int scope = FormatAll, int targetCurveIndex = -1);
+    static bool hasCopiedFormat();
+    static void clearCopiedFormat();
+    //@}
+
+    //! \name Axis Break (Origin-style piecewise axis scale)
+    //@{
+    struct AxisBreak
+    {
+        bool enabled = false;
+        double start = 0.0;
+        double end = 0.0;
+        double pos = 0.5; //!< fraction along axis [0.15, 0.85]
+    };
+    void setAxisBreak(int axis, bool enabled, double breakStart, double breakEnd,
+                      double posPercent = 50.0);
+    void clearAxisBreak(int axis);
+    bool hasAxisBreak(int axis) const;
+    double axisBreakStart(int axis) const;
+    double axisBreakEnd(int axis) const;
+    double axisBreakPosition(int axis) const;
+    //@}
+
+    //! \name Curve Data Labels & Stacked Y-Offset (Waterfall) / Violin Helpers
+    //@{
+    bool setCurveDataLabels(int curveIndex, int source, const QString &labelCol = QString(),
+                            int offsetX = 0, int offsetY = -8, int rotation = 0,
+                            bool skipOverlap = true, bool halo = true);
+    int curveDataLabelSource(int curveIndex) const;
+    bool setCurveYOffset(int curveIndex, double dy);
+    double curveYOffset(int curveIndex) const;
+    void plotViolinDiagram(Table *w, const QStringList &names, bool withBox = true,
+                           bool showJitter = false, int startRow = 0, int endRow = -1);
+    void plotWaterfall(Table *w, const QStringList &names, double yOffset = 0.0,
+                       bool autoOffset = true, bool opaqueFill = false, int startRow = 0,
+                       int endRow = -1);
+    //@}
 signals:
     void axisScaleChanged(Graph *source, int axis);
 
@@ -925,5 +973,6 @@ private:
     bool d_restoring_undo = false;
     QList<ReferenceItem *> d_reference_items;
     AxisLink d_axis_links[QwtPlot::axisCnt];
+    AxisBreak d_axis_breaks[QwtPlot::axisCnt];
 };
 #endif // GRAPH_H

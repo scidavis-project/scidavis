@@ -36,6 +36,48 @@
 #include <QMap>
 
 #include <qwt_scale_draw.h>
+#include <qwt_scale_engine.h>
+#include <qwt_transform.h>
+
+//! Piecewise-linear QwtTransform implementing an Origin-style axis break.
+class AxisBreakTransform : public QwtTransform
+{
+public:
+    AxisBreakTransform(double lo, double hi, double breakStart, double breakEnd,
+                       double posFrac = 0.5, double gapFrac = 0.035);
+
+    double transform(double value) const override;
+    double invTransform(double value) const override;
+    QwtTransform *copy() const override;
+
+    double breakStart() const { return d_break_start; }
+    double breakEnd() const { return d_break_end; }
+    double posFrac() const { return d_pos_frac; }
+
+private:
+    double d_lo, d_hi, d_break_start, d_break_end;
+    double d_pos_frac, d_gap_frac;
+    double d_left_span, d_right_start, d_right_span;
+};
+
+//! Scale engine producing separate clean ticks before and after an axis break.
+class AxisBreakScaleEngine : public QwtLinearScaleEngine
+{
+public:
+    AxisBreakScaleEngine(double lo, double hi, double breakStart, double breakEnd,
+                         double posFrac = 0.5, double gapFrac = 0.035);
+
+    QwtScaleDiv divideScale(double x1, double x2, int maxMajorSteps, int maxMinorSteps,
+                            double stepSize = 0.0) const override;
+
+    double breakStart() const { return d_break_start; }
+    double breakEnd() const { return d_break_end; }
+    double posFrac() const { return d_pos_frac; }
+
+private:
+    double d_lo, d_hi, d_break_start, d_break_end;
+    double d_pos_frac, d_gap_frac;
+};
 
 //! Extension to QwtScaleDraw
 class ScaleDraw : public QwtScaleDraw
@@ -68,14 +110,23 @@ public:
     int minorTicksStyle() const { return d_minTicks; };
     void setMinorTicksStyle(TicksStyle type) { d_minTicks = type; };
 
+    void setAxisBreak(bool enabled, double breakStart, double breakEnd);
+    bool hasAxisBreak() const { return d_has_break; }
+    double breakStart() const { return d_break_start; }
+    double breakEnd() const { return d_break_end; }
+
 protected:
     void drawTick(QPainter *p, double value, double len) const override;
+    void drawBackbone(QPainter *p) const override;
 
 private:
     QString formula_string;
     char d_fmt;
     int d_prec;
     int d_minTicks, d_majTicks;
+    bool d_has_break = false;
+    double d_break_start = 0.0;
+    double d_break_end = 0.0;
 };
 
 class QwtTextScaleDraw : public ScaleDraw

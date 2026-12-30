@@ -34,7 +34,111 @@
 #include <QMessageBox>
 
 #include <qwt_painter.h>
+#include <qwt_scale_map.h>
 #include <qwt_text.h>
+#include <QPainter>
+#include <algorithm>
+
+AxisBreakTransform::AxisBreakTransform(double lo, double hi, double breakStart, double breakEnd,
+                                       double posFrac, double gapFrac)
+    : d_lo(qMin(lo, hi)),
+      d_hi(qMax(lo, hi)),
+      d_break_start(qMin(breakStart, breakEnd)),
+      d_break_end(qMax(breakStart, breakEnd)),
+      d_pos_frac(qBound(0.15, posFrac, 0.85)),
+      d_gap_frac(qBound(0.015, gapFrac, 0.12))
+{
+    if (d_break_start <= d_lo)
+        d_break_start = d_lo + 1e-6 * qMax(1.0, d_hi - d_lo);
+    if (d_break_end >= d_hi)
+        d_break_end = d_hi - 1e-6 * qMax(1.0, d_hi - d_lo);
+    if (d_break_end <= d_break_start)
+        d_break_end = d_break_start + 1e-6 * qMax(1.0, d_hi - d_lo);
+    d_left_span = qMax(0.05, d_pos_frac - 0.5 * d_gap_frac);
+    d_right_start = qMin(0.95, d_pos_frac + 0.5 * d_gap_frac);
+    d_right_span = qMax(0.05, 1.0 - d_right_start);
+}
+
+double AxisBreakTransform::transform(double value) const
+{
+    if (value <= d_break_start) {
+        const double span = d_break_start - d_lo;
+        return (span > 0.0) ? ((value - d_lo) / span) * d_left_span : 0.0;
+    }
+    if (value >= d_break_end) {
+        const double span = d_hi - d_break_end;
+        return d_right_start + ((span > 0.0) ? ((value - d_break_end) / span) * d_right_span : 0.0);
+    }
+    const double gap = d_break_end - d_break_start;
+    return d_left_span + ((gap > 0.0) ? ((value - d_break_start) / gap) * (d_right_start - d_left_span) : 0.0);
+}
+
+double AxisBreakTransform::invTransform(double value) const
+{
+    if (value <= d_left_span)
+        return d_lo + (value / d_left_span) * (d_break_start - d_lo);
+    if (value >= d_right_start)
+        return d_break_end + ((value - d_right_start) / d_right_span) * (d_hi - d_break_end);
+    const double t = (value - d_left_span) / (d_right_start - d_left_span);
+    return d_break_start + t * (d_break_end - d_break_start);
+}
+
+QwtTransform *AxisBreakTransform::copy() const
+{
+    return new AxisBreakTransform(d_lo, d_hi, d_break_start, d_break_end, d_pos_frac, d_gap_frac);
+}
+
+AxisBreakScaleEngine::AxisBreakScaleEngine(double lo, double hi, double breakStart, double breakEnd,
+                                           double posFrac, double gapFrac)
+    : d_lo(qMin(lo, hi)),
+      d_hi(qMax(lo, hi)),
+      d_break_start(qMin(breakStart, breakEnd)),
+      d_break_end(qMax(breakStart, breakEnd)),
+      d_pos_frac(qBound(0.15, posFrac, 0.85)),
+      d_gap_frac(qBound(0.015, gapFrac, 0.12))
+{
+    setTransformation(new AxisBreakTransform(d_lo, d_hi, d_break_start, d_break_end,
+                                             d_pos_frac, d_gap_frac));
+}
+
+QwtScaleDiv AxisBreakScaleEngine::divideScale(double x1, double x2, int maxMajorSteps,
+                                              int maxMinorSteps, double stepSize) const
+{
+    const bool inverted = (x1 > x2);
+    const double lo = qMin(x1, x2);
+    const double hi = qMax(x1, x2);
+    if (!(lo < d_break_start && d_break_start < d_break_end && d_break_end < hi))
+        return QwtLinearScaleEngine::divideScale(x1, x2, maxMajorSteps, maxMinorSteps, stepSize);
+
+    const int majTotal = qMax(4, maxMajorSteps);
+    const int majLeft = qMax(2, qRound(majTotal * d_pos_frac));
+    const int majRight = qMax(2, majTotal - majLeft);
+
+    QwtLinearScaleEngine lin;
+    const QwtScaleDiv d1 = lin.divideScale(lo, d_break_start, majLeft, maxMinorSteps, stepSize);
+    const QwtScaleDiv d2 = lin.divideScale(d_break_end, hi, majRight, maxMinorSteps, stepSize);
+
+    QList<double> ticks[QwtScaleDiv::NTickTypes];
+    const double eps = 1e-9 * qMax(1.0, hi - lo);
+    for (int t = 0; t < QwtScaleDiv::NTickTypes; ++t) {
+        QList<double> merged;
+        for (double v : d1.ticks(t)) {
+            if (v >= lo - eps && v <= d_break_start + eps)
+                merged.append(v);
+        }
+        for (double v : d2.ticks(t)) {
+            if (v >= d_break_end - eps && v <= hi + eps)
+                merged.append(v);
+        }
+        std::sort(merged.begin(), merged.end());
+        ticks[t] = merged;
+    }
+
+    QwtScaleDiv out(lo, hi, ticks);
+    if (inverted)
+        out.invert();
+    return out;
+}
 
 ScaleDraw::ScaleDraw(const QString &s)
     : formula_string(s), d_fmt('g'), d_prec(4), d_minTicks(Out), d_majTicks(Out)
@@ -45,7 +149,10 @@ ScaleDraw::ScaleDraw(const ScaleDraw &other, const QString &s)
     : QwtScaleDraw(),
       formula_string(s),
       d_minTicks(other.minorTicksStyle()),
-      d_majTicks(other.majorTicksStyle())
+      d_majTicks(other.majorTicksStyle()),
+      d_has_break(other.hasAxisBreak()),
+      d_break_start(other.breakStart()),
+      d_break_end(other.breakEnd())
 {
     // QwtScaleDraw is not copyable in Qwt 6: take over what the old copy carried
     setAlignment(other.alignment());
@@ -120,8 +227,19 @@ void ScaleDraw::labelFormat(char &f, int &prec) const
     prec = d_prec;
 }
 
+void ScaleDraw::setAxisBreak(bool enabled, double breakStart, double breakEnd)
+{
+    d_has_break = enabled && (breakEnd > breakStart);
+    d_break_start = breakStart;
+    d_break_end = breakEnd;
+    invalidateCache();
+}
+
 void ScaleDraw::drawTick(QPainter *p, double value, double len) const
 {
+    if (d_has_break && value > d_break_start && value < d_break_end)
+        return;
+
     QwtScaleDiv scDiv = scaleDiv();
     QList<double> majTicks = scDiv.ticks(QwtScaleDiv::MajorTick);
     if (majTicks.contains(value) && (d_majTicks == In || d_majTicks == None))
@@ -136,6 +254,55 @@ void ScaleDraw::drawTick(QPainter *p, double value, double len) const
         return;
 
     QwtScaleDraw::drawTick(p, value, len);
+}
+
+void ScaleDraw::drawBackbone(QPainter *p) const
+{
+    if (!d_has_break) {
+        QwtScaleDraw::drawBackbone(p);
+        return;
+    }
+
+    const QwtScaleMap &sm = scaleMap();
+    const double p1 = sm.transform(d_break_start);
+    const double p2 = sm.transform(d_break_end);
+    const double a = qMin(p1, p2);
+    const double b = qMax(p1, p2);
+    const QPointF origin = pos();
+    const double len = length();
+    const double slashHalf = 5.0;
+    const double slashTilt = 3.0;
+
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing, true);
+    if (orientation() == Qt::Horizontal) {
+        const double y = origin.y();
+        const double x0 = origin.x();
+        const double x1 = origin.x() + len;
+        const double ca = qBound(x0, a, x1);
+        const double cb = qBound(x0, b, x1);
+        if (ca > x0)
+            QwtPainter::drawLine(p, x0, y, ca, y);
+        if (x1 > cb)
+            QwtPainter::drawLine(p, cb, y, x1, y);
+        // Slanted parallel break slashes at ca and cb
+        QwtPainter::drawLine(p, ca - slashTilt, y + slashHalf, ca + slashTilt, y - slashHalf);
+        QwtPainter::drawLine(p, cb - slashTilt, y + slashHalf, cb + slashTilt, y - slashHalf);
+    } else {
+        const double x = origin.x();
+        const double y0 = origin.y();
+        const double y1 = origin.y() + len;
+        const double ca = qBound(y0, a, y1);
+        const double cb = qBound(y0, b, y1);
+        if (ca > y0)
+            QwtPainter::drawLine(p, x, y0, x, ca);
+        if (y1 > cb)
+            QwtPainter::drawLine(p, x, cb, x, y1);
+        // Slanted parallel break slashes at ca and cb
+        QwtPainter::drawLine(p, x - slashHalf, ca + slashTilt, x + slashHalf, ca - slashTilt);
+        QwtPainter::drawLine(p, x - slashHalf, cb + slashTilt, x + slashHalf, cb - slashTilt);
+    }
+    p->restore();
 }
 
 /*****************************************************************************

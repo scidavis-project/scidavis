@@ -550,6 +550,16 @@ p, li { white-space: pre-wrap; }
          </property>
         </widget>
        </item>
+       <item row="4" column="0" colspan="3">
+        <widget class="QCheckBox" name="auto_recalc_checkbox">
+         <property name="toolTip">
+          <string>Automatically recalculate this column whenever referenced input columns change</string>
+         </property>
+         <property name="text">
+          <string>Auto-recalculate when inputs change</string>
+         </property>
+        </widget>
+       </item>
       </layout>
      </widget>
     </widget>

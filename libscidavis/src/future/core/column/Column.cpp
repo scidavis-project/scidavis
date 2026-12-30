@@ -159,6 +159,16 @@ void Column::setUnit(const QString &value)
         exec(new ColumnSetUnitCmd(d_column_private, unit));
 }
 
+bool Column::autoRecalculate() const
+{
+    return d_column_private->autoRecalculate();
+}
+
+void Column::setAutoRecalculate(bool on)
+{
+    d_column_private->setAutoRecalculate(on);
+}
+
 void Column::clear()
 {
     exec(new ColumnClearCmd(d_column_private));
@@ -322,6 +332,8 @@ void Column::save(QXmlStreamWriter *writer) const
     // an attribute: versions that do not know it skip it without a warning
     if (!unit().isEmpty())
         writer->writeAttribute("unit", unit());
+    if (autoRecalculate())
+        writer->writeAttribute("auto_recalc", "yes");
     writeCommentElement(writer);
     writer->writeStartElement("input_filter");
     d_column_private->inputFilter()->save(writer);
@@ -438,6 +450,9 @@ bool Column::load(XmlStreamReader *reader)
             setPlotDesignation((SciDAVis::PlotDesignation)pd_code);
 
         setUnit(attribs.value(reader->namespaceUri().toString(), "unit").toString());
+        setAutoRecalculate(
+                attribs.value(reader->namespaceUri().toString(), "auto_recalc").toString()
+                == QLatin1String("yes"));
         setComment("");
         if (rowCount() > 0)
             removeRows(0, rowCount());

@@ -41,5 +41,16 @@
  "All rows of both tables": "Все строки обеих таблиц",
  "&Join": "&Объединить",
  "The tolerance must be a number, 0 or more.": "Допуск должен быть числом не меньше 0.",
- "Common column": "Общий столбец"
+ "Common column": "Общий столбец",
+ "&Pivot Table...": "&Сводная таблица...",
+ "Cross-tabulate a table by row and column keys with an aggregation (mean, sum, median, count...)": "Сводная таблица по ключам строк и столбцов с агрегацией (среднее, сумма, медиана, количество...)",
+ "Pivot Table": "Сводная таблица",
+ "Row key": "Ключ строк",
+ "Column key": "Ключ столбцов",
+ "Value column": "Столбец значений",
+ "Aggregation": "Агрегация",
+ "&Create Pivot": "&Создать сводную",
+ "Choose row key, column key, and value column.": "Выберите ключ строк, ключ столбцов и столбец значений.",
+ "There are no valid rows to pivot.": "Нет корректных строк для сводной таблицы.",
+ "Table %s: %d rows x %d columns.": "Таблица %s: %d строк × %d столбцов."
 }

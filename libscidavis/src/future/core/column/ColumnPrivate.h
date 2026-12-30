@@ -144,6 +144,10 @@ public:
     QString unit() const { return d_unit; }
     //! Set the unit of the values
     void setUnit(const QString &unit);
+    //! Return whether the column auto-recalculates its formula when inputs change
+    bool autoRecalculate() const { return d_auto_recalc; }
+    //! Enable or disable automatic formula recalculation
+    void setAutoRecalculate(bool on);
     //! Clear the whole column
     void clear();
     //! Return the data pointer
@@ -342,6 +346,8 @@ private:
     SciDAVis::PlotDesignation d_plot_designation;
     //! The unit of the values
     QString d_unit;
+    //! Whether formulas on this column recalculate automatically when upstream columns change
+    bool d_auto_recalc = false;
     //! The owner column
     Column *d_owner;
     //@}

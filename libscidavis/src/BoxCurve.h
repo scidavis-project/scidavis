@@ -38,7 +38,7 @@
 class BoxCurve : public DataCurve
 {
 public:
-    enum BoxStyle { NoBox, Rect, Diamond, WindBox, Notch };
+    enum BoxStyle { NoBox, Rect, Diamond, WindBox, Notch, Violin, ViolinBox };
     enum Range { None, SD, SE, r25_75, r10_90, r5_95, r1_99, MinMax, UserDef };
 
     BoxCurve(Table *t, QString name = QString(), int startRow = 0, int endRow = -1);
@@ -76,12 +76,20 @@ public:
     int whiskersRangeType() { return w_range; };
     void setWhiskersRange(int type, double coeff);
 
+    bool showJitterPoints() const { return d_show_jitter; }
+    void setShowJitterPoints(bool on) { d_show_jitter = on; }
+    QString saveBoxExtraToString(int curveIndex) const;
+
     virtual bool loadData();
 
 private:
     void drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, const QRectF &canvasRect, int from, int to) const override;
     void drawBox(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, double *dat,
                  int size) const;
+    void drawViolin(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, double *dat,
+                    int size, bool withInnerBox) const;
+    void drawJitterPoints(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
+                          double *dat, int size, int hbw) const;
     using QwtPlotCurve::drawSymbols;
     void drawSymbols(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
                      double *dat, int size) const;
@@ -89,6 +97,7 @@ private:
     QwtSymbol::Style min_style, max_style, mean_style, p99_style, p1_style;
     double b_coeff, w_coeff;
     int b_style, b_width, b_range, w_range;
+    bool d_show_jitter = false;
 };
 
 #endif

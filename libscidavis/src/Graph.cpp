@@ -1357,11 +1357,22 @@ void Graph::setAutoScale()
 void Graph::setScale(int axis, double start, double end, double step, int majorTicks,
                      int minorTicks, int type, bool inverted)
 {
+    const double lo = qMin(start, end);
+    const double hi = qMax(start, end);
+    const AxisBreak &brk = d_axis_breaks[axis];
+    const bool useBreak = (!type && brk.enabled && lo < brk.start && brk.start < brk.end
+                           && brk.end < hi);
+
     QwtScaleEngine *sc_engine = 0;
     if (type)
         sc_engine = new QwtLogScaleEngine(10);
+    else if (useBreak)
+        sc_engine = new AxisBreakScaleEngine(lo, hi, brk.start, brk.end, brk.pos);
     else
         sc_engine = new QwtLinearScaleEngine();
+
+    if (auto *sd = dynamic_cast<ScaleDraw *>(d_plot->axisScaleDraw(axis)))
+        sd->setAxisBreak(useBreak, brk.start, brk.end);
 
     int max_min_intervals = minorTicks;
     if (minorTicks == 1)
@@ -4329,11 +4340,28 @@ QString Graph::saveToString(bool saveAsTemplate)
     for (ReferenceItem *ri : std::as_const(d_reference_items))
         if (ri)
             s += ri->saveToString();
+    for (int ax = 0; ax < QwtPlot::axisCnt; ++ax) {
+        if (d_axis_breaks[ax].enabled && d_axis_breaks[ax].end > d_axis_breaks[ax].start) {
+            s += QString("<AxisBreak>\t%1\t1\t%2\t%3\t%4\n")
+                         .arg(ax)
+                         .arg(QString::number(d_axis_breaks[ax].start, 'g', 15),
+                              QString::number(d_axis_breaks[ax].end, 'g', 15),
+                              QString::number(d_axis_breaks[ax].pos * 100.0, 'g', 6));
+        }
+    }
     if (!saveAsTemplate && !isPiePlot()) {
         for (int i = 0; i < n_curves; ++i) {
             if (auto *dc = dynamic_cast<DataCurve *>(plotItem(i))) {
                 if (dc->hasPointMapping())
                     s += dc->saveColorBubbleToString(i);
+                if (dc->hasDataLabels())
+                    s += dc->saveDataLabelsToString(i);
+                if (dc->yOffset() != 0.0)
+                    s += dc->saveYOffsetToString(i);
+            }
+            if (auto *bc = dynamic_cast<BoxCurve *>(plotItem(i))) {
+                if (bc->showJitterPoints())
+                    s += bc->saveBoxExtraToString(i);
             }
         }
     }
@@ -5584,6 +5612,9 @@ void Graph::clearForRestore()
     for (int ax = 0; ax < QwtPlot::axisCnt; ++ax) {
         if (QwtScaleWidget *sw = d_plot->axisWidget(ax))
             sw->setColorBarEnabled(false);
+        if (auto *sd = dynamic_cast<ScaleDraw *>(d_plot->axisScaleDraw(ax)))
+            sd->setAxisBreak(false, 0.0, 0.0);
+        d_axis_breaks[ax] = AxisBreak();
         d_user_step[ax] = 0.0;
         axisType[ax] = AxisType::Numeric;
         axesFormulas[ax] = QString();
@@ -6111,4 +6142,511 @@ void Graph::deselect()
     scalePicker->deselect();
     titlePicker->setSelected(false);
     setHighlightedCurve(-1);
+}
+
+namespace {
+struct CopiedCurveFormat
+{
+    int curveType = Graph::Line;
+    QwtPlotCurve::CurveStyle curveStyle = QwtPlotCurve::Lines;
+    QPen pen;
+    QBrush brush;
+    Symbol symbol;
+    QString colorPalette;
+    bool showColorBar = true;
+    double sizeMin = 4.0;
+    double sizeMax = 20.0;
+};
+
+struct CopiedGraphFormat
+{
+    bool valid = false;
+    GraphAxesSnapshot axesSnap;
+    QVector<bool> enabledAxes;
+    QList<int> majTicks;
+    QList<int> minTicks;
+    int majTickLen = 9;
+    int minTickLen = 5;
+    int axesLineWidth = 1;
+    bool axesBackbones = true;
+    QList<int> baselines;
+    int labelRotations[QwtPlot::axisCnt] = { 0, 0, 0, 0 };
+    char labelFmt[QwtPlot::axisCnt] = { 'g', 'g', 'g', 'g' };
+    int labelPrec[QwtPlot::axisCnt] = { 4, 4, 4, 4 };
+
+    bool gridX = false, gridY = false, gridXMin = false, gridYMin = false;
+    bool gridZeroX = false, gridZeroY = false;
+    QPen gridMajX, gridMinX, gridMajY, gridMinY;
+    int gridXAxis = QwtPlot::xBottom;
+    int gridYAxis = QwtPlot::yLeft;
+
+    QColor bgColor;
+    QColor canvasColor;
+    bool framed = false;
+    int frameWidth = 1;
+    QColor frameColor;
+    int margin = 5;
+    bool antialiasing = true;
+
+    QFont titleFont;
+    QColor titleColor;
+    QFont axisTitleFonts[QwtPlot::axisCnt];
+    QFont axisNumberFonts[QwtPlot::axisCnt];
+    QColor axisColors[QwtPlot::axisCnt];
+    QColor axisNumColors[QwtPlot::axisCnt];
+    QColor axisTitleColors[QwtPlot::axisCnt];
+
+    bool hasLegendStyle = false;
+    QFont legendFont;
+    QColor legendTextColor;
+    QColor legendBgColor;
+    int legendFrame = 0;
+
+    Graph::AxisBreak axisBreaks[QwtPlot::axisCnt];
+    QVector<CopiedCurveFormat> curves;
+};
+
+CopiedGraphFormat &graphFormatClipboard()
+{
+    static CopiedGraphFormat clip;
+    return clip;
+}
+} // namespace
+
+bool Graph::hasCopiedFormat()
+{
+    return graphFormatClipboard().valid;
+}
+
+void Graph::clearCopiedFormat()
+{
+    graphFormatClipboard() = CopiedGraphFormat();
+}
+
+void Graph::copyFormat(int curveIndex)
+{
+    CopiedGraphFormat clip;
+    clip.valid = true;
+    clip.axesSnap = captureAxesSnapshot();
+    clip.enabledAxes = enabledAxes();
+    clip.majTicks = d_plot->getMajorTicksType();
+    clip.minTicks = d_plot->getMinorTicksType();
+    clip.majTickLen = majorTickLength();
+    clip.minTickLen = minorTickLength();
+    clip.axesLineWidth = d_plot->axesLinewidth();
+    clip.axesBackbones = axesBackbones();
+    clip.baselines = axesBaseline();
+    for (int ax = 0; ax < QwtPlot::axisCnt; ++ax) {
+        clip.labelRotations[ax] = labelsRotation(ax);
+        if (auto *sd = dynamic_cast<ScaleDraw *>(d_plot->axisScaleDraw(ax)))
+            sd->labelFormat(clip.labelFmt[ax], clip.labelPrec[ax]);
+        clip.axisTitleFonts[ax] = axisTitleFont(ax);
+        clip.axisNumberFonts[ax] = axisFont(ax);
+        clip.axisColors[ax] = axisColor(ax);
+        clip.axisNumColors[ax] = axisNumbersColor(ax);
+        clip.axisTitleColors[ax] = axisTitleColor(ax);
+        clip.axisBreaks[ax] = d_axis_breaks[ax];
+    }
+
+    if (Grid *g = grid()) {
+        clip.gridX = g->xEnabled();
+        clip.gridY = g->yEnabled();
+        clip.gridXMin = g->xMinEnabled();
+        clip.gridYMin = g->yMinEnabled();
+        clip.gridZeroX = g->xZeroLineEnabled();
+        clip.gridZeroY = g->yZeroLineEnabled();
+        clip.gridMajX = g->majPenX();
+        clip.gridMinX = g->minPenX();
+        clip.gridMajY = g->majPenY();
+        clip.gridMinY = g->minPenY();
+        clip.gridXAxis = g->xAxis();
+        clip.gridYAxis = g->yAxis();
+    }
+
+    clip.bgColor = d_plot->paletteBackgroundColor();
+    clip.canvasColor = d_plot->canvasBackground().color();
+    clip.framed = framed();
+    clip.frameWidth = canvasFrameWidth();
+    clip.frameColor = canvasFrameColor();
+    clip.margin = d_plot->margin();
+    clip.antialiasing = antialiasing();
+
+    clip.titleFont = d_plot->title().font();
+    clip.titleColor = d_plot->title().color();
+
+    if (Legend *leg = legend()) {
+        clip.hasLegendStyle = true;
+        clip.legendFont = leg->font();
+        clip.legendTextColor = leg->textColor();
+        clip.legendBgColor = leg->backgroundColor();
+        clip.legendFrame = leg->frameStyle();
+    }
+
+    auto captureCurve = [&](int idx) {
+        if (idx < 0 || idx >= n_curves)
+            return;
+        PlotCurve *pc = dynamic_cast<PlotCurve *>(curve(idx));
+        if (!pc)
+            return;
+        CopiedCurveFormat cf;
+        cf.curveType = c_type.value(idx, pc->type());
+        cf.curveStyle = pc->style();
+        cf.pen = pc->pen();
+        cf.brush = pc->brush();
+        cf.symbol = pc->symbol();
+        if (auto *dc = dynamic_cast<DataCurve *>(pc)) {
+            cf.colorPalette = dc->colorPalette();
+            cf.showColorBar = dc->showColorBar();
+            cf.sizeMin = dc->symbolSizeMin();
+            cf.sizeMax = dc->symbolSizeMax();
+        }
+        clip.curves.append(cf);
+    };
+
+    if (curveIndex >= 0) {
+        captureCurve(curveIndex);
+    } else {
+        for (int i = 0; i < n_curves; ++i)
+            captureCurve(i);
+    }
+
+    graphFormatClipboard() = clip;
+}
+
+bool Graph::pasteFormat(int scope, int targetCurveIndex)
+{
+    const CopiedGraphFormat &clip = graphFormatClipboard();
+    if (!clip.valid || scope == 0)
+        return false;
+
+    GraphUndoScope undoScope(this, tr("Paste Format"));
+
+    if (scope & FormatAxes) {
+        enableAxes(clip.enabledAxes);
+        applyAxesSnapshot(clip.axesSnap);
+        for (int ax = 0; ax < QwtPlot::axisCnt; ++ax) {
+            const auto &b = clip.axisBreaks[ax];
+            if (b.enabled && b.end > b.start)
+                setAxisBreak(ax, true, b.start, b.end, b.pos * 100.0);
+            else if (d_axis_breaks[ax].enabled)
+                clearAxisBreak(ax);
+        }
+        setMajorTicksType(clip.majTicks);
+        setMinorTicksType(clip.minTicks);
+        setTicksLength(clip.minTickLen, clip.majTickLen);
+        setAxesLinewidth(clip.axesLineWidth);
+        drawAxesBackbones(clip.axesBackbones);
+        setAxesBaseline(clip.baselines);
+        for (int ax = 0; ax < QwtPlot::axisCnt; ++ax) {
+            setAxisLabelRotation(ax, clip.labelRotations[ax]);
+            if (auto *sd = dynamic_cast<ScaleDraw *>(d_plot->axisScaleDraw(ax)))
+                sd->setLabelFormat(clip.labelFmt[ax], clip.labelPrec[ax]);
+        }
+        if (Grid *g = grid()) {
+            g->enableX(clip.gridX);
+            g->enableY(clip.gridY);
+            g->enableXMin(clip.gridXMin);
+            g->enableYMin(clip.gridYMin);
+            g->enableZeroLineX(clip.gridZeroX);
+            g->enableZeroLineY(clip.gridZeroY);
+            g->setAxes(clip.gridXAxis, clip.gridYAxis);
+            if (!(scope & FormatColors)) {
+                QPen mx = clip.gridMajX;
+                mx.setColor(g->majPenX().color());
+                g->setMajPenX(mx);
+                QPen mnx = clip.gridMinX;
+                mnx.setColor(g->minPenX().color());
+                g->setMinPenX(mnx);
+                QPen my = clip.gridMajY;
+                my.setColor(g->majPenY().color());
+                g->setMajPenY(my);
+                QPen mny = clip.gridMinY;
+                mny.setColor(g->minPenY().color());
+                g->setMinPenY(mny);
+            }
+        }
+    }
+
+    if (scope & FormatColors) {
+        setBackgroundColor(clip.bgColor);
+        setCanvasBackground(clip.canvasColor);
+        drawCanvasFrame(clip.framed, clip.frameWidth, clip.frameColor);
+        setMargin(clip.margin);
+        setAntialiasing(clip.antialiasing, false);
+        setTitleColor(clip.titleColor);
+
+        QStringList axCols, numCols, titleCols;
+        for (int ax = 0; ax < QwtPlot::axisCnt; ++ax) {
+            axCols << clip.axisColors[ax].name();
+            numCols << clip.axisNumColors[ax].name();
+            titleCols << clip.axisTitleColors[ax].name();
+        }
+        setAxesColors(axCols);
+        setAxesNumColors(numCols);
+        setAxesTitleColor(titleCols);
+
+        if (Grid *g = grid()) {
+            if (scope & FormatAxes) {
+                g->setMajPenX(clip.gridMajX);
+                g->setMinPenX(clip.gridMinX);
+                g->setMajPenY(clip.gridMajY);
+                g->setMinPenY(clip.gridMinY);
+            } else {
+                QPen p = g->majPenX();
+                p.setColor(clip.gridMajX.color());
+                g->setMajPenX(p);
+                p = g->minPenX();
+                p.setColor(clip.gridMinX.color());
+                g->setMinPenX(p);
+                p = g->majPenY();
+                p.setColor(clip.gridMajY.color());
+                g->setMajPenY(p);
+                p = g->minPenY();
+                p.setColor(clip.gridMinY.color());
+                g->setMinPenY(p);
+            }
+        }
+        if (clip.hasLegendStyle) {
+            if (Legend *leg = legend()) {
+                leg->setTextColor(clip.legendTextColor);
+                leg->setBackgroundColor(clip.legendBgColor);
+                leg->setFrameStyle(clip.legendFrame);
+            }
+        }
+    }
+
+    if (scope & FormatFonts) {
+        setTitleFont(clip.titleFont);
+        for (int ax = 0; ax < QwtPlot::axisCnt; ++ax) {
+            setAxisTitleFont(ax, clip.axisTitleFonts[ax]);
+            setAxisFont(ax, clip.axisNumberFonts[ax]);
+        }
+        if (clip.hasLegendStyle) {
+            if (Legend *leg = legend())
+                leg->setFont(clip.legendFont);
+        }
+    }
+
+    if ((scope & FormatCurves) && !clip.curves.isEmpty()) {
+        auto isCompatibleXY = [](int t) {
+            return t == Line || t == Scatter || t == LineSymbols || t == Area
+                    || t == VerticalDropLines || t == Spline || t == HorizontalSteps
+                    || t == VerticalSteps;
+        };
+        auto applyToCurve = [&](int idx, const CopiedCurveFormat &cf) {
+            if (idx < 0 || idx >= n_curves)
+                return;
+            PlotCurve *pc = dynamic_cast<PlotCurve *>(curve(idx));
+            if (!pc)
+                return;
+            if (isCompatibleXY(c_type[idx]) && isCompatibleXY(cf.curveType)) {
+                c_type[idx] = cf.curveType;
+                pc->setType(cf.curveType);
+                pc->setStyle(cf.curveStyle);
+            }
+            pc->setPen(cf.pen);
+            pc->setBrush(cf.brush);
+            pc->setSymbol(cf.symbol);
+            if (auto *dc = dynamic_cast<DataCurve *>(pc)) {
+                if (!cf.colorPalette.isEmpty())
+                    dc->setColorPalette(cf.colorPalette);
+                dc->setSymbolSizeRange(cf.sizeMin, cf.sizeMax);
+                if (!dc->colorColumnName().isEmpty())
+                    dc->setShowColorBar(cf.showColorBar);
+            }
+        };
+
+        if (targetCurveIndex >= 0) {
+            applyToCurve(targetCurveIndex, clip.curves.first());
+        } else {
+            for (int i = 0; i < n_curves; ++i)
+                applyToCurve(i, clip.curves[i % clip.curves.size()]);
+        }
+        if (Legend *leg = legend())
+            leg->setText(legendText());
+    }
+
+    d_plot->replot();
+    emit modifiedGraph();
+    return true;
+}
+
+void Graph::setAxisBreak(int axis, bool enabled, double breakStart, double breakEnd,
+                         double posPercent)
+{
+    if (axis < 0 || axis >= QwtPlot::axisCnt)
+        return;
+    AxisBreak &brk = d_axis_breaks[axis];
+    if (!enabled || !std::isfinite(breakStart) || !std::isfinite(breakEnd)
+        || breakEnd <= breakStart) {
+        brk = AxisBreak();
+    } else {
+        brk.enabled = true;
+        brk.start = breakStart;
+        brk.end = breakEnd;
+        brk.pos = qBound(0.15, posPercent / 100.0, 0.85);
+    }
+
+    const QwtScaleDiv div = d_plot->axisScaleDiv(axis);
+    const double lo = qMin(div.lowerBound(), div.upperBound());
+    const double hi = qMax(div.lowerBound(), div.upperBound());
+    const bool inv = (div.lowerBound() > div.upperBound())
+            || (d_plot->axisScaleEngine(axis)
+                && d_plot->axisScaleEngine(axis)->testAttribute(QwtScaleEngine::Inverted));
+    const int scaleType = isLogEngine(d_plot->axisScaleEngine(axis)) ? 1 : 0;
+    setScale(axis, lo, hi, d_user_step.value(axis, 0.0), d_plot->axisMaxMajor(axis),
+             d_plot->axisMaxMinor(axis), scaleType, inv);
+    d_plot->replot();
+    emit modifiedGraph();
+}
+
+void Graph::clearAxisBreak(int axis)
+{
+    setAxisBreak(axis, false, 0.0, 0.0, 50.0);
+}
+
+bool Graph::hasAxisBreak(int axis) const
+{
+    if (axis < 0 || axis >= QwtPlot::axisCnt)
+        return false;
+    return d_axis_breaks[axis].enabled;
+}
+
+double Graph::axisBreakStart(int axis) const
+{
+    if (axis < 0 || axis >= QwtPlot::axisCnt)
+        return 0.0;
+    return d_axis_breaks[axis].start;
+}
+
+double Graph::axisBreakEnd(int axis) const
+{
+    if (axis < 0 || axis >= QwtPlot::axisCnt)
+        return 0.0;
+    return d_axis_breaks[axis].end;
+}
+
+double Graph::axisBreakPosition(int axis) const
+{
+    if (axis < 0 || axis >= QwtPlot::axisCnt)
+        return 50.0;
+    return d_axis_breaks[axis].pos * 100.0;
+}
+
+bool Graph::setCurveDataLabels(int curveIndex, int source, const QString &labelCol, int offsetX,
+                               int offsetY, int rotation, bool skipOverlap, bool halo)
+{
+    auto *dc = dynamic_cast<DataCurve *>(plotItem(curveIndex));
+    if (!dc)
+        return false;
+    dc->setDataLabelColumn(labelCol);
+    dc->setDataLabelOffset(offsetX, offsetY);
+    dc->setDataLabelRotation(rotation);
+    dc->setDataLabelSkipOverlap(skipOverlap);
+    dc->setDataLabelHalo(halo);
+    dc->setDataLabelSource(source);
+    d_plot->replot();
+    emit modifiedGraph();
+    return true;
+}
+
+int Graph::curveDataLabelSource(int curveIndex) const
+{
+    auto *dc = dynamic_cast<DataCurve *>(const_cast<Graph *>(this)->plotItem(curveIndex));
+    return dc ? dc->dataLabelSource() : int(DataCurve::NoLabels);
+}
+
+bool Graph::setCurveYOffset(int curveIndex, double dy)
+{
+    auto *dc = dynamic_cast<DataCurve *>(plotItem(curveIndex));
+    if (!dc)
+        return false;
+    dc->setYOffset(dy);
+    d_plot->replot();
+    emit modifiedGraph();
+    return true;
+}
+
+double Graph::curveYOffset(int curveIndex) const
+{
+    auto *dc = dynamic_cast<DataCurve *>(const_cast<Graph *>(this)->plotItem(curveIndex));
+    return dc ? dc->yOffset() : 0.0;
+}
+
+void Graph::plotViolinDiagram(Table *w, const QStringList &names, bool withBox, bool showJitter,
+                              int startRow, int endRow)
+{
+    plotBoxDiagram(w, names, startRow, endRow);
+    const int firstIdx = qMax(0, n_curves - int(names.size()));
+    for (int j = firstIdx; j < n_curves; ++j) {
+        if (auto *bc = dynamic_cast<BoxCurve *>(plotItem(j))) {
+            bc->setBoxStyle(withBox ? BoxCurve::ViolinBox : BoxCurve::Violin);
+            bc->setShowJitterPoints(showJitter);
+            QColor fill = bc->pen().color();
+            fill.setAlpha(85);
+            bc->setBrush(QBrush(fill, Qt::SolidPattern));
+        }
+    }
+    updatePlot();
+}
+
+void Graph::plotWaterfall(Table *w, const QStringList &names, double yOffset, bool autoOffset,
+                          bool opaqueFill, int startRow, int endRow)
+{
+    if (!w || names.isEmpty())
+        return;
+    if (endRow < 0)
+        endRow = w->numRows() - 1;
+
+    double step = yOffset;
+    if (autoOffset) {
+        QVector<double> spans;
+        for (const QString &colName : names) {
+            Column *col = w->column(colName);
+            if (!col)
+                continue;
+            double lo = std::numeric_limits<double>::infinity();
+            double hi = -std::numeric_limits<double>::infinity();
+            const int rEnd = qMin(endRow, col->rowCount() - 1);
+            for (int r = qMax(0, startRow); r <= rEnd; ++r) {
+                if (col->isInvalid(r) || col->isMasked(r))
+                    continue;
+                const double v = col->valueAt(r);
+                if (std::isfinite(v)) {
+                    lo = qMin(lo, v);
+                    hi = qMax(hi, v);
+                }
+            }
+            if (std::isfinite(lo) && std::isfinite(hi) && hi > lo)
+                spans.append(hi - lo);
+        }
+        if (!spans.isEmpty()) {
+            std::sort(spans.begin(), spans.end());
+            step = 1.15 * spans[spans.size() / 2];
+        } else {
+            step = 1.0;
+        }
+    }
+
+    const int beforeCurves = n_curves;
+    insertCurvesList(w, names, Line, 1, 0, startRow, endRow);
+    const QColor canvasCol = d_plot->canvasBackground().color().isValid()
+            ? d_plot->canvasBackground().color()
+            : QColor(Qt::white);
+    const int added = n_curves - beforeCurves;
+    for (int k = 0; k < added; ++k) {
+        auto *dc = dynamic_cast<DataCurve *>(plotItem(beforeCurves + k));
+        if (!dc)
+            continue;
+        const double dy = k * step;
+        if (dy != 0.0)
+            dc->setYOffset(dy);
+        if (opaqueFill) {
+            dc->setBaseline(dy);
+            dc->setBrush(QBrush(canvasCol, Qt::SolidPattern));
+            // Higher-index curves sit behind lower-index curves for classic waterfall occlusion
+            dc->setZ(20.0 + double(added - k));
+        }
+    }
+    updatePlot();
 }

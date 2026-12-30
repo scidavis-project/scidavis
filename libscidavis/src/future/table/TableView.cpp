@@ -45,8 +45,11 @@
 
 #include <QAbstractItemView>
 #include <QApplication>
+#include <QCheckBox>
 #include <QLineEdit>
+#include <QRegularExpression>
 #include <QScrollBar>
+#include <cmath>
 #include <functional>
 #include <QComboBox>
 #include <QEvent>
@@ -158,7 +161,14 @@ void TableView::init()
     d_main_layout->setSpacing(0);
     d_main_layout->setContentsMargins(0, 0, 0, 0);
 
-    d_view_widget = new TableViewWidget(this);
+    QWidget *tableContainer = new QWidget(d_main_widget);
+    auto *tableContainerLayout = new QVBoxLayout(tableContainer);
+    tableContainerLayout->setSpacing(0);
+    tableContainerLayout->setContentsMargins(0, 0, 0, 0);
+    initFindBar(tableContainer);
+    tableContainerLayout->addWidget(d_find_bar);
+
+    d_view_widget = new TableViewWidget(tableContainer);
     auto &settings = ApplicationWindow::getSettings();
     settings.beginGroup("[Table]");
     int defaultRowHeight = settings.value("DefaultRowHeight", 20).toInt();
@@ -168,7 +178,21 @@ void TableView::init()
     d_view_widget->setAlternatingRowColors(true);
     connect(d_view_widget, SIGNAL(advanceCell()), this, SLOT(advanceCell()));
     connect(d_view_widget, SIGNAL(fillDownRequested()), this, SLOT(fillSelectionDown()));
-    d_main_layout->addWidget(d_view_widget);
+    connect(d_view_widget, &TableViewWidget::findRequested, this, &TableView::showFindBar);
+    connect(d_view_widget, &TableViewWidget::findNextRequested, this, [this](bool forward) {
+        if (d_find_edit && !d_find_edit->text().isEmpty()) {
+            int count = 0, idx = 0;
+            const bool ok = findInTable(d_find_edit->text(), forward, d_find_case->isChecked(),
+                                        d_find_regex->isChecked(), d_find_numeric->isChecked(),
+                                        d_find_sel_only->isChecked(), &count, &idx);
+            if (d_find_status)
+                d_find_status->setText(ok ? tr("%1 of %2").arg(idx).arg(count) : tr("No matches"));
+        } else {
+            showFindBar(false);
+        }
+    });
+    tableContainerLayout->addWidget(d_view_widget, 1);
+    d_main_layout->addWidget(tableContainer);
 
     d_horizontal_header = new TableDoubleHeaderView();
     d_horizontal_header->setSectionsClickable(true);
@@ -197,13 +221,17 @@ void TableView::init()
     d_view_widget->setItemDelegate(d_delegate);
 
     d_view_widget->setSizePolicy(QSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding));
-    d_main_layout->setStretchFactor(d_view_widget, 1);
+    d_main_layout->setStretchFactor(tableContainer, 1);
 
     setSizePolicy(QSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding));
 
     d_view_widget->setFocusPolicy(Qt::StrongFocus);
+    tableContainer->setFocusPolicy(Qt::StrongFocus);
+    tableContainer->setFocusProxy(d_view_widget);
+    d_main_widget->setFocusProxy(d_view_widget);
     setFocusPolicy(Qt::StrongFocus);
-    setFocus();
+    setFocusProxy(d_view_widget);
+    d_view_widget->setFocus();
     d_view_widget->setCornerButtonEnabled(true);
 
     d_view_widget->setSelectionMode(QAbstractItemView::ExtendedSelection);
@@ -240,6 +268,8 @@ void TableView::init()
 
     this->setWidget(d_main_widget);
     rereadSectionSizes();
+    if (d_table && d_table->frozenColumns() > 0)
+        setFrozenColumns(d_table->frozenColumns());
 
     // keyboard shortcuts
     QShortcut *sel_all =
@@ -304,9 +334,13 @@ void TableView::rereadSectionSizes()
 
     if (d_table) {
         int cols = d_table->columnCount();
-        for (int i = 0; i < cols; i++)
+        for (int i = 0; i < cols; i++) {
             d_horizontal_header->resizeSection(i, d_table->columnWidth(i));
+            if (d_frozen_view)
+                d_frozen_view->setColumnWidth(i, d_table->columnWidth(i));
+        }
     }
+    updateFrozenTableGeometry();
 
     connect(d_horizontal_header, SIGNAL(sectionResized(int, int, int)), this,
             SLOT(handleHorizontalSectionResized(int, int, int)));
@@ -315,6 +349,10 @@ void TableView::rereadSectionSizes()
 void TableView::setColumnWidth(int col, int width)
 {
     d_horizontal_header->resizeSection(col, width);
+    if (d_frozen_view) {
+        d_frozen_view->setColumnWidth(col, width);
+        updateFrozenTableGeometry();
+    }
 }
 
 int TableView::columnWidth(int col) const
@@ -336,6 +374,11 @@ void TableView::handleHorizontalSectionResized(int logicalIndex, int, int newSiz
             for (int i = 0; i < cols; i++)
                 if (isColumnSelected(i, true))
                     d_horizontal_header->resizeSection(i, newSize);
+    }
+
+    if (d_frozen_view && logicalIndex < d_frozen_columns) {
+        d_frozen_view->setColumnWidth(logicalIndex, newSize);
+        updateFrozenTableGeometry();
     }
 
     inside = false;
@@ -558,6 +601,9 @@ void TableView::toggleComments()
 void TableView::showComments(bool on)
 {
     d_horizontal_header->showComments(on);
+    if (d_frozen_header)
+        d_frozen_header->showComments(on);
+    updateFrozenTableGeometry();
     update();
 }
 
@@ -574,6 +620,9 @@ void TableView::toggleSparklines()
 void TableView::showSparklines(bool on)
 {
     d_horizontal_header->showSparklines(on);
+    if (d_frozen_header)
+        d_frozen_header->showSparklines(on);
+    updateFrozenTableGeometry();
     update();
 }
 
@@ -741,6 +790,7 @@ void TableView::setColumnsForControlTabs(const QList<Column *> &cols)
         break;
     }
     ui.formula_box->setPlainText(col_ptr->formula(0));
+    ui.auto_recalc_checkbox->setChecked(col_ptr->autoRecalculate());
 
     d_updating_tabs = prev_updating;
     updateDescriptionControls();
@@ -1472,6 +1522,19 @@ bool TableView::eventFilter(QObject *watched, QEvent *event)
 {
     QHeaderView *v_header = d_view_widget->verticalHeader();
 
+    if ((watched == d_view_widget || watched == d_horizontal_header || watched == v_header)
+        && event->type() == QEvent::Resize) {
+        updateFrozenTableGeometry();
+    }
+    if (d_find_bar && (watched == d_find_edit || watched == d_replace_edit)
+        && event->type() == QEvent::KeyPress) {
+        auto *ke = static_cast<QKeyEvent *>(event);
+        if (ke->key() == Qt::Key_Escape) {
+            hideFindBar();
+            return true;
+        }
+    }
+
     // As in Origin and Excel: a plain click or drag on a column header selects columns; a column is
     // moved only by dragging its header with Alt held down.
     if (watched == d_horizontal_header->viewport() && event->type() == QEvent::MouseButtonPress) {
@@ -1636,6 +1699,493 @@ void TableView::fillSelectionDown()
     d_table->endMacro();
 }
 
+void TableView::initFindBar(QWidget *parent)
+{
+    d_find_bar = new QWidget(parent);
+    d_find_bar->setObjectName(QStringLiteral("tableFindBar"));
+    auto *root = new QVBoxLayout(d_find_bar);
+    root->setContentsMargins(6, 4, 6, 4);
+    root->setSpacing(4);
+
+    auto *findRow = new QHBoxLayout();
+    findRow->setContentsMargins(0, 0, 0, 0);
+    findRow->setSpacing(4);
+
+    findRow->addWidget(new QLabel(tr("Find:"), d_find_bar));
+    d_find_edit = new QLineEdit(d_find_bar);
+    d_find_edit->setObjectName(QStringLiteral("tableFindEdit"));
+    d_find_edit->setPlaceholderText(tr("Text, regex, or numeric (e.g. 1..10, >=5, 1.5 +- 0.1)"));
+    d_find_edit->setClearButtonEnabled(true);
+    d_find_edit->installEventFilter(this);
+    findRow->addWidget(d_find_edit, 1);
+
+    auto *btnPrev = new QToolButton(d_find_bar);
+    btnPrev->setText(tr("Prev"));
+    btnPrev->setToolTip(tr("Find previous match (Shift+F3)"));
+    auto *btnNext = new QToolButton(d_find_bar);
+    btnNext->setText(tr("Next"));
+    btnNext->setToolTip(tr("Find next match (F3 / Enter)"));
+    findRow->addWidget(btnPrev);
+    findRow->addWidget(btnNext);
+
+    d_find_case = new QCheckBox(tr("Case"), d_find_bar);
+    d_find_regex = new QCheckBox(tr("Regex"), d_find_bar);
+    d_find_numeric = new QCheckBox(tr("Numeric"), d_find_bar);
+    d_find_sel_only = new QCheckBox(tr("Selection"), d_find_bar);
+    findRow->addWidget(d_find_case);
+    findRow->addWidget(d_find_regex);
+    findRow->addWidget(d_find_numeric);
+    findRow->addWidget(d_find_sel_only);
+
+    d_find_status = new QLabel(d_find_bar);
+    d_find_status->setMinimumWidth(75);
+    findRow->addWidget(d_find_status);
+
+    auto *btnToggleReplace = new QToolButton(d_find_bar);
+    btnToggleReplace->setText(tr("Replace"));
+    btnToggleReplace->setCheckable(true);
+    findRow->addWidget(btnToggleReplace);
+
+    auto *btnClose = new QToolButton(d_find_bar);
+    btnClose->setText(QStringLiteral("×"));
+    btnClose->setToolTip(tr("Close (Esc)"));
+    findRow->addWidget(btnClose);
+    root->addLayout(findRow);
+
+    d_replace_row = new QWidget(d_find_bar);
+    auto *repLay = new QHBoxLayout(d_replace_row);
+    repLay->setContentsMargins(0, 0, 0, 0);
+    repLay->setSpacing(4);
+    repLay->addWidget(new QLabel(tr("Replace:"), d_replace_row));
+    d_replace_edit = new QLineEdit(d_replace_row);
+    d_replace_edit->setObjectName(QStringLiteral("tableReplaceEdit"));
+    d_replace_edit->installEventFilter(this);
+    repLay->addWidget(d_replace_edit, 1);
+
+    auto *btnReplace = new QPushButton(tr("Replace"), d_replace_row);
+    auto *btnReplaceAll = new QPushButton(tr("Replace All"), d_replace_row);
+    repLay->addWidget(btnReplace);
+    repLay->addWidget(btnReplaceAll);
+    root->addWidget(d_replace_row);
+    d_replace_row->hide();
+    d_find_bar->hide();
+
+    auto runFind = [this](bool forward) {
+        int count = 0, idx = 0;
+        const bool ok = findInTable(d_find_edit->text(), forward, d_find_case->isChecked(),
+                                    d_find_regex->isChecked(), d_find_numeric->isChecked(),
+                                    d_find_sel_only->isChecked(), &count, &idx);
+        d_find_status->setText(ok ? tr("%1 of %2").arg(idx).arg(count) : tr("No matches"));
+    };
+
+    connect(d_find_edit, &QLineEdit::returnPressed, this, [runFind]() { runFind(true); });
+    connect(btnNext, &QToolButton::clicked, this, [runFind]() { runFind(true); });
+    connect(btnPrev, &QToolButton::clicked, this, [runFind]() { runFind(false); });
+    connect(btnClose, &QToolButton::clicked, this, &TableView::hideFindBar);
+    connect(btnToggleReplace, &QToolButton::toggled, d_replace_row, &QWidget::setVisible);
+    connect(btnReplace, &QPushButton::clicked, this, [this, runFind]() {
+        if (replaceSingleMatch())
+            runFind(true);
+    });
+    connect(btnReplaceAll, &QPushButton::clicked, this, [this]() {
+        const int n = replaceInTable(d_find_edit->text(), d_replace_edit->text(),
+                                     d_find_case->isChecked(), d_find_regex->isChecked(),
+                                     d_find_numeric->isChecked(), d_find_sel_only->isChecked());
+        d_find_status->setText(tr("Replaced %1").arg(n));
+    });
+}
+
+void TableView::showFindBar(bool showReplace)
+{
+    if (!d_find_bar)
+        return;
+    d_find_bar->show();
+    if (d_replace_row)
+        d_replace_row->setVisible(showReplace);
+    d_find_edit->setFocus();
+    d_find_edit->selectAll();
+}
+
+void TableView::hideFindBar()
+{
+    if (d_find_bar)
+        d_find_bar->hide();
+    if (d_view_widget)
+        d_view_widget->setFocus();
+}
+
+bool TableView::isFindBarVisible() const
+{
+    return d_find_bar && d_find_bar->isVisible();
+}
+
+bool TableView::cellMatchesQuery(int row, int col, const QString &pattern, bool caseSensitive,
+                                 bool regex, bool numeric, QString *cellTextOut) const
+{
+    if (!d_table || col < 0 || col >= d_table->columnCount() || row < 0 || row >= d_table->rowCount())
+        return false;
+    Column *c = d_table->column(col);
+    if (!c)
+        return false;
+    const QString text = d_table->text(row, col);
+    if (cellTextOut)
+        *cellTextOut = text;
+
+    if (numeric) {
+        if (c->columnMode() != SciDAVis::ColumnMode::Numeric || c->isInvalid(row))
+            return false;
+        const double v = c->valueAt(row);
+        if (!std::isfinite(v))
+            return false;
+        const QString q = pattern.trimmed();
+        if (q.isEmpty())
+            return false;
+
+        static const QRegularExpression reRange(
+                QStringLiteral("^\\s*([+-]?\\d*\\.?\\d+(?:[eE][+-]?\\d+)?)\\s*\\.\\.\\s*([+-]?\\d*\\.?\\d+(?:[eE][+-]?\\d+)?)\\s*$"));
+        static const QRegularExpression reTol(
+                QStringLiteral("^\\s*([+-]?\\d*\\.?\\d+(?:[eE][+-]?\\d+)?)\\s*(?:\\+-|±)\\s*([+-]?\\d*\\.?\\d+(?:[eE][+-]?\\d+)?)\\s*$"));
+        static const QRegularExpression reCmp(
+                QStringLiteral("^\\s*(>=|<=|!=|==|>|<)\\s*([+-]?\\d*\\.?\\d+(?:[eE][+-]?\\d+)?)\\s*$"));
+
+        auto m = reRange.match(q);
+        if (m.hasMatch()) {
+            const double lo = m.captured(1).toDouble();
+            const double hi = m.captured(2).toDouble();
+            return v >= qMin(lo, hi) && v <= qMax(lo, hi);
+        }
+        m = reTol.match(q);
+        if (m.hasMatch()) {
+            const double target = m.captured(1).toDouble();
+            const double tol = std::abs(m.captured(2).toDouble());
+            return std::abs(v - target) <= tol;
+        }
+        m = reCmp.match(q);
+        if (m.hasMatch()) {
+            const QString op = m.captured(1);
+            const double rhs = m.captured(2).toDouble();
+            if (op == QLatin1String(">=")) return v >= rhs;
+            if (op == QLatin1String("<=")) return v <= rhs;
+            if (op == QLatin1String(">"))  return v > rhs;
+            if (op == QLatin1String("<"))  return v < rhs;
+            if (op == QLatin1String("!=")) return std::abs(v - rhs) > 1e-9 * qMax(1.0, std::abs(rhs));
+            return std::abs(v - rhs) <= 1e-9 * qMax(1.0, std::abs(rhs));
+        }
+        bool ok = false;
+        const double target = q.toDouble(&ok);
+        if (!ok)
+            return false;
+        return std::abs(v - target) <= 1e-9 * qMax(1.0, std::abs(target));
+    }
+
+    if (pattern.isEmpty())
+        return false;
+    if (regex) {
+        QRegularExpression re(pattern,
+                              caseSensitive ? QRegularExpression::NoPatternOption
+                                            : QRegularExpression::CaseInsensitiveOption);
+        return re.isValid() && re.match(text).hasMatch();
+    }
+    return text.contains(pattern, caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive);
+}
+
+bool TableView::findInTable(const QString &pattern, bool forward, bool caseSensitive, bool regex,
+                            bool numeric, bool selectionOnly, int *matchCount, int *matchIndex)
+{
+    if (matchCount)
+        *matchCount = 0;
+    if (matchIndex)
+        *matchIndex = 0;
+    if (!d_table || pattern.isEmpty())
+        return false;
+
+    const int rows = d_table->rowCount();
+    const int cols = d_table->columnCount();
+    QVector<QPair<int, int>> matches;
+    for (int r = 0; r < rows; ++r) {
+        for (int c = 0; c < cols; ++c) {
+            if (selectionOnly && !isCellSelected(r, c))
+                continue;
+            if (cellMatchesQuery(r, c, pattern, caseSensitive, regex, numeric))
+                matches.append({ r, c });
+        }
+    }
+    if (matchCount)
+        *matchCount = matches.size();
+    if (matches.isEmpty())
+        return false;
+
+    int curR = -1, curC = -1;
+    getCurrentCell(&curR, &curC);
+
+    int pick = forward ? 0 : (matches.size() - 1);
+    if (curR >= 0 && curC >= 0) {
+        if (forward) {
+            for (int i = 0; i < matches.size(); ++i) {
+                if (matches[i].first > curR
+                    || (matches[i].first == curR && matches[i].second > curC)) {
+                    pick = i;
+                    break;
+                }
+            }
+        } else {
+            for (int i = matches.size() - 1; i >= 0; --i) {
+                if (matches[i].first < curR
+                    || (matches[i].first == curR && matches[i].second < curC)) {
+                    pick = i;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (matchIndex)
+        *matchIndex = pick + 1;
+    goToCell(matches[pick].first, matches[pick].second);
+    return true;
+}
+
+bool TableView::replaceSingleMatch()
+{
+    if (!d_table || !d_find_edit || !d_replace_edit)
+        return false;
+    int r = -1, c = -1;
+    getCurrentCell(&r, &c);
+    const QString pat = d_find_edit->text();
+    const QString rep = d_replace_edit->text();
+    const bool cs = d_find_case->isChecked();
+    const bool rx = d_find_regex->isChecked();
+    const bool num = d_find_numeric->isChecked();
+    QString text;
+    if (r < 0 || c < 0 || !cellMatchesQuery(r, c, pat, cs, rx, num, &text))
+        return findInTable(pat, true, cs, rx, num, d_find_sel_only->isChecked());
+
+    Column *col = d_table->column(c);
+    if (!col)
+        return false;
+    d_table->beginMacro(tr("%1: replace in table").arg(d_table->name()));
+    if (num) {
+        if (rep.trimmed().isEmpty()) {
+            col->setInvalid(r, true);
+        } else {
+            bool ok = false;
+            const double val = rep.trimmed().toDouble(&ok);
+            if (ok)
+                col->setValueAt(r, val);
+            else
+                col->asStringColumn()->setTextAt(r, rep);
+        }
+    } else if (rx) {
+        QRegularExpression re(pat,
+                              cs ? QRegularExpression::NoPatternOption
+                                 : QRegularExpression::CaseInsensitiveOption);
+        QString next = text;
+        next.replace(re, rep);
+        col->asStringColumn()->setTextAt(r, next);
+    } else {
+        QString next = text;
+        next.replace(pat, rep, cs ? Qt::CaseSensitive : Qt::CaseInsensitive);
+        col->asStringColumn()->setTextAt(r, next);
+    }
+    d_table->endMacro();
+    return true;
+}
+
+int TableView::replaceInTable(const QString &pattern, const QString &replacement,
+                              bool caseSensitive, bool regex, bool numeric, bool selectionOnly)
+{
+    if (!d_table || pattern.isEmpty())
+        return 0;
+
+    const int rows = d_table->rowCount();
+    const int cols = d_table->columnCount();
+    QVector<QPair<int, int>> hits;
+    for (int r = 0; r < rows; ++r) {
+        for (int c = 0; c < cols; ++c) {
+            if (selectionOnly && !isCellSelected(r, c))
+                continue;
+            if (cellMatchesQuery(r, c, pattern, caseSensitive, regex, numeric))
+                hits.append({ r, c });
+        }
+    }
+    if (hits.isEmpty())
+        return 0;
+
+    QRegularExpression re;
+    if (regex) {
+        re = QRegularExpression(pattern,
+                                caseSensitive ? QRegularExpression::NoPatternOption
+                                              : QRegularExpression::CaseInsensitiveOption);
+        if (!re.isValid())
+            return 0;
+    }
+
+    d_table->beginMacro(tr("%1: replace all in table").arg(d_table->name()));
+    for (const auto &rc : hits) {
+        Column *col = d_table->column(rc.second);
+        if (!col)
+            continue;
+        const QString text = d_table->text(rc.first, rc.second);
+        if (numeric) {
+            if (replacement.trimmed().isEmpty()) {
+                col->setInvalid(rc.first, true);
+            } else {
+                bool ok = false;
+                const double val = replacement.trimmed().toDouble(&ok);
+                if (ok)
+                    col->setValueAt(rc.first, val);
+                else
+                    col->asStringColumn()->setTextAt(rc.first, replacement);
+            }
+        } else if (regex) {
+            QString next = text;
+            next.replace(re, replacement);
+            col->asStringColumn()->setTextAt(rc.first, next);
+        } else {
+            QString next = text;
+            next.replace(pattern, replacement,
+                         caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive);
+            col->asStringColumn()->setTextAt(rc.first, next);
+        }
+    }
+    d_table->endMacro();
+    return hits.size();
+}
+
+void TableView::initFrozenView()
+{
+    d_frozen_view = new QTableView(d_view_widget);
+    d_frozen_view->setObjectName(QStringLiteral("frozenColumnsView"));
+    d_frozen_view->setModel(d_model);
+    d_frozen_view->setSelectionModel(d_view_widget->selectionModel());
+    d_frozen_view->setItemDelegate(d_delegate);
+    d_frozen_view->setAlternatingRowColors(true);
+    d_frozen_view->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    d_frozen_view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    d_frozen_view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    d_frozen_view->setVerticalScrollMode(d_view_widget->verticalScrollMode());
+    d_frozen_view->verticalHeader()->hide();
+    d_frozen_view->verticalHeader()->setDefaultSectionSize(
+            d_view_widget->verticalHeader()->defaultSectionSize());
+    d_frozen_view->setFrameStyle(QFrame::NoFrame);
+    d_frozen_view->setStyleSheet(
+            QStringLiteral("QTableView#frozenColumnsView { border: none; border-right: 2px solid palette(mid); }"));
+
+    d_frozen_header = new TableDoubleHeaderView(d_frozen_view);
+    d_frozen_header->setSectionsClickable(true);
+    d_frozen_header->setHighlightSections(true);
+    d_frozen_header->setSectionResizeMode(QHeaderView::Interactive);
+    d_frozen_header->setSectionsMovable(false);
+    d_frozen_header->setDefaultSectionSize(future::Table::defaultColumnWidth());
+    d_frozen_header->showComments(d_horizontal_header->areCommentsShown());
+    d_frozen_header->showSparklines(d_horizontal_header->areSparklinesShown());
+    d_frozen_view->setHorizontalHeader(d_frozen_header);
+
+    d_view_widget->viewport()->stackUnder(d_frozen_view);
+
+    // Bidirectional vertical scrollbar & row height sync
+    connect(d_view_widget->verticalScrollBar(), &QScrollBar::valueChanged,
+            d_frozen_view->verticalScrollBar(), &QScrollBar::setValue);
+    connect(d_frozen_view->verticalScrollBar(), &QScrollBar::valueChanged,
+            d_view_widget->verticalScrollBar(), &QScrollBar::setValue);
+    connect(d_view_widget->verticalHeader(), &QHeaderView::sectionResized, this,
+            [this](int logicalIndex, int, int newSize) {
+                if (d_frozen_view)
+                    d_frozen_view->setRowHeight(logicalIndex, newSize);
+            });
+    connect(d_frozen_header, &QHeaderView::sectionResized, this,
+            [this](int logicalIndex, int, int newSize) {
+                if (logicalIndex < d_frozen_columns) {
+                    d_horizontal_header->resizeSection(logicalIndex, newSize);
+                    updateFrozenTableGeometry();
+                }
+            });
+    connect(d_view_widget, &TableViewWidget::fontZoomChanged, this, [this]() {
+        if (!d_frozen_view)
+            return;
+        d_frozen_view->setFont(d_view_widget->font());
+        d_frozen_view->verticalHeader()->setDefaultSectionSize(
+                d_view_widget->verticalHeader()->defaultSectionSize());
+        updateFrozenTableGeometry();
+    });
+    connect(d_model, &QAbstractItemModel::columnsInserted, this, &TableView::syncFrozenColumns);
+    connect(d_model, &QAbstractItemModel::columnsRemoved, this, &TableView::syncFrozenColumns);
+    connect(d_model, &QAbstractItemModel::headerDataChanged, this,
+            [this](Qt::Orientation o, int, int) {
+                if (o == Qt::Horizontal)
+                    updateFrozenTableGeometry();
+            });
+    d_frozen_view->hide();
+}
+
+void TableView::setFrozenColumns(int count)
+{
+    const int maxFreeze = d_table ? qMax(0, d_table->columnCount() - 1) : 0;
+    const int clamped = qBound(0, count, maxFreeze);
+    d_frozen_columns = clamped;
+    if (clamped > 0 && !d_frozen_view)
+        initFrozenView();
+    if (d_table && d_table->frozenColumns() != clamped)
+        d_table->setFrozenColumns(clamped);
+    syncFrozenColumns();
+}
+
+void TableView::freezeCurrentColumns()
+{
+    if (!d_table || d_table->columnCount() <= 1)
+        return;
+    int col = lastSelectedColumn(false);
+    if (col < 0) {
+        int r = -1;
+        getCurrentCell(&r, &col);
+    }
+    const int target = (col >= 0) ? (col + 1) : 1;
+    setFrozenColumns(qMin(target, d_table->columnCount() - 1));
+}
+
+void TableView::syncFrozenColumns()
+{
+    if (!d_frozen_view || !d_table)
+        return;
+    const int cols = d_table->columnCount();
+    if (d_frozen_columns >= cols)
+        d_frozen_columns = qMax(0, cols - 1);
+    if (d_frozen_columns <= 0) {
+        d_frozen_view->hide();
+        return;
+    }
+    for (int c = 0; c < cols; ++c) {
+        d_frozen_view->setColumnHidden(c, c >= d_frozen_columns);
+        if (c < d_frozen_columns)
+            d_frozen_view->setColumnWidth(c, d_view_widget->columnWidth(c));
+    }
+    d_frozen_view->setFont(d_view_widget->font());
+    d_frozen_view->verticalHeader()->setDefaultSectionSize(
+            d_view_widget->verticalHeader()->defaultSectionSize());
+    d_frozen_view->show();
+    updateFrozenTableGeometry();
+}
+
+void TableView::updateFrozenTableGeometry()
+{
+    if (!d_frozen_view || d_frozen_columns <= 0 || !d_table)
+        return;
+    int width = 0;
+    const int cols = qMin(d_frozen_columns, d_table->columnCount());
+    for (int c = 0; c < cols; ++c)
+        width += d_view_widget->columnWidth(c);
+    if (width <= 0) {
+        d_frozen_view->hide();
+        return;
+    }
+    const int x = d_view_widget->verticalHeader()->width() + d_view_widget->frameWidth();
+    const int y = d_view_widget->frameWidth();
+    const int maxW = qMax(0, d_view_widget->viewport()->width());
+    const int h = d_view_widget->viewport()->height() + d_horizontal_header->height();
+    d_frozen_view->setGeometry(x, y, qMin(width + 2, maxW), h);
+    d_frozen_view->verticalScrollBar()->setValue(d_view_widget->verticalScrollBar()->value());
+}
+
 /* ================== TableViewWidget ================ */
 
 void TableViewWidget::selectAll()
@@ -1657,12 +2207,41 @@ void TableViewWidget::updateHeaderGeometry(Qt::Orientation o, int first, int las
     emit horizontalHeader()->geometriesChanged(); // the height of the header may have changed
 }
 
+bool TableViewWidget::event(QEvent *event)
+{
+    if (event->type() == QEvent::ShortcutOverride) {
+        auto *ke = static_cast<QKeyEvent *>(event);
+        if ((ke->modifiers() == Qt::ControlModifier
+             && (ke->key() == Qt::Key_F || ke->key() == Qt::Key_H))
+            || ke->key() == Qt::Key_F3) {
+            event->accept();
+            return true;
+        }
+    }
+    return QTableView::event(event);
+}
+
 void TableViewWidget::keyPressEvent(QKeyEvent *event)
 {
     if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)
         emit advanceCell();
     if (event->key() == Qt::Key_D && event->modifiers() == Qt::ControlModifier) {
         emit fillDownRequested();
+        event->accept();
+        return;
+    }
+    if (event->key() == Qt::Key_F && event->modifiers() == Qt::ControlModifier) {
+        emit findRequested(false);
+        event->accept();
+        return;
+    }
+    if (event->key() == Qt::Key_H && event->modifiers() == Qt::ControlModifier) {
+        emit findRequested(true);
+        event->accept();
+        return;
+    }
+    if (event->key() == Qt::Key_F3) {
+        emit findNextRequested(!(event->modifiers() & Qt::ShiftModifier));
         event->accept();
         return;
     }
@@ -1687,6 +2266,7 @@ void TableViewWidget::wheelEvent(QWheelEvent *event)
                 const int rowH = qMax(16, fontMetrics().height() + 6);
                 verticalHeader()->setDefaultSectionSize(rowH);
                 viewport()->update();
+                emit fontZoomChanged();
             }
         }
         event->accept();

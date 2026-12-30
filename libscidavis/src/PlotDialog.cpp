@@ -117,6 +117,7 @@ PlotDialog::PlotDialog(bool showExtended, QWidget *parent, Qt::WindowFlags fl)
     initAxesPage();
     initLinePage();
     initSymbolsPage();
+    initLabelsPage();
     initHistogramPage();
     initErrorsPage();
     initSpacingPage();
@@ -873,6 +874,87 @@ void PlotDialog::initSymbolsPage()
     connect(boxBubbleMaxSize, SIGNAL(valueChanged(int)), this, SLOT(acceptParams()));
 }
 
+void PlotDialog::initLabelsPage()
+{
+    labelsPage = new QWidget();
+    auto *gl = new QGridLayout(labelsPage);
+
+    gl->addWidget(new QLabel(tr("Label Source")), 0, 0);
+    boxLabelSource = new QComboBox();
+    boxLabelSource->setObjectName(QStringLiteral("boxLabelSource"));
+    boxLabelSource->addItem(tr("None"), int(DataCurve::NoLabels));
+    boxLabelSource->addItem(tr("Y Values"), int(DataCurve::YValues));
+    boxLabelSource->addItem(tr("X Values"), int(DataCurve::XValues));
+    boxLabelSource->addItem(tr("(X, Y) Values"), int(DataCurve::XYValues));
+    boxLabelSource->addItem(tr("Row Number"), int(DataCurve::RowNumber));
+    boxLabelSource->addItem(tr("Column"), int(DataCurve::ColumnLabels));
+    gl->addWidget(boxLabelSource, 0, 1);
+
+    gl->addWidget(new QLabel(tr("Label Column")), 1, 0);
+    boxLabelColumn = new QComboBox();
+    boxLabelColumn->setObjectName(QStringLiteral("boxLabelColumn"));
+    gl->addWidget(boxLabelColumn, 1, 1);
+
+    gl->addWidget(new QLabel(tr("Offset X (px)")), 2, 0);
+    boxLabelOffsetX = new QSpinBox();
+    boxLabelOffsetX->setRange(-200, 200);
+    boxLabelOffsetX->setValue(0);
+    gl->addWidget(boxLabelOffsetX, 2, 1);
+
+    gl->addWidget(new QLabel(tr("Offset Y (px)")), 3, 0);
+    boxLabelOffsetY = new QSpinBox();
+    boxLabelOffsetY->setRange(-200, 200);
+    boxLabelOffsetY->setValue(-8);
+    gl->addWidget(boxLabelOffsetY, 3, 1);
+
+    gl->addWidget(new QLabel(tr("Rotation (deg)")), 4, 0);
+    boxLabelRotation = new QSpinBox();
+    boxLabelRotation->setRange(-180, 180);
+    boxLabelRotation->setValue(0);
+    gl->addWidget(boxLabelRotation, 4, 1);
+
+    gl->addWidget(new QLabel(tr("Precision")), 5, 0);
+    boxLabelPrecision = new QSpinBox();
+    boxLabelPrecision->setRange(1, 12);
+    boxLabelPrecision->setValue(4);
+    gl->addWidget(boxLabelPrecision, 5, 1);
+
+    gl->addWidget(new QLabel(tr("Color")), 6, 0);
+    boxLabelColor = new ColorButton();
+    boxLabelColor->setColor(Qt::black);
+    gl->addWidget(boxLabelColor, 6, 1);
+
+    boxLabelHalo = new QCheckBox(tr("Background halo"));
+    boxLabelHalo->setChecked(true);
+    gl->addWidget(boxLabelHalo, 7, 0, 1, 2);
+
+    boxLabelSkipOverlap = new QCheckBox(tr("Skip overlapping labels"));
+    boxLabelSkipOverlap->setChecked(true);
+    gl->addWidget(boxLabelSkipOverlap, 8, 0, 1, 2);
+
+    gl->addWidget(new QLabel(tr("Y Offset (Waterfall)")), 9, 0);
+    boxYOffset = new QDoubleSpinBox();
+    boxYOffset->setObjectName(QStringLiteral("boxYOffset"));
+    boxYOffset->setRange(-1e12, 1e12);
+    boxYOffset->setDecimals(4);
+    boxYOffset->setValue(0.0);
+    gl->addWidget(boxYOffset, 9, 1);
+
+    gl->setRowStretch(10, 1);
+    privateTabWidget->addTab(labelsPage, tr("Labels"));
+
+    connect(boxLabelSource, SIGNAL(activated(int)), this, SLOT(acceptParams()));
+    connect(boxLabelColumn, SIGNAL(activated(int)), this, SLOT(acceptParams()));
+    connect(boxLabelOffsetX, SIGNAL(valueChanged(int)), this, SLOT(acceptParams()));
+    connect(boxLabelOffsetY, SIGNAL(valueChanged(int)), this, SLOT(acceptParams()));
+    connect(boxLabelRotation, SIGNAL(valueChanged(int)), this, SLOT(acceptParams()));
+    connect(boxLabelPrecision, SIGNAL(valueChanged(int)), this, SLOT(acceptParams()));
+    connect(boxLabelColor, SIGNAL(changed(QColor)), this, SLOT(acceptParams()));
+    connect(boxLabelHalo, SIGNAL(clicked()), this, SLOT(acceptParams()));
+    connect(boxLabelSkipOverlap, SIGNAL(clicked()), this, SLOT(acceptParams()));
+    connect(boxYOffset, SIGNAL(valueChanged(double)), this, SLOT(acceptParams()));
+}
+
 void PlotDialog::initBoxPage()
 {
     QGroupBox *gb1 = new QGroupBox(tr("Box"));
@@ -886,6 +968,8 @@ void PlotDialog::initBoxPage()
     boxType->addItem(tr("Diamond"));
     boxType->addItem(tr("Perc 10, 25, 75, 90"));
     boxType->addItem(tr("Notch"));
+    boxType->addItem(tr("Violin"));
+    boxType->addItem(tr("Violin + Box"));
     gl1->addWidget(boxType, 0, 1);
 
     boxRangeLabel = new QLabel(tr("Range"));
@@ -922,6 +1006,10 @@ void PlotDialog::initBoxPage()
     boxWidth->setRange(0, 100);
     boxWidth->setSingleStep(5);
     gl1->addWidget(boxWidth, 4, 1);
+
+    boxShowJitter = new QCheckBox(tr("Show Jittered Data Points"));
+    boxShowJitter->setObjectName(QStringLiteral("boxShowJitter"));
+    gl1->addWidget(boxShowJitter, 5, 0, 1, 2);
 
     QGroupBox *gb2 = new QGroupBox(tr("Whiskers"));
     QGridLayout *gl2 = new QGridLayout(gb2);
@@ -1588,6 +1676,7 @@ void PlotDialog::insertTabs(int plot_type)
         boxConnect->setEnabled(true);
         privateTabWidget->addTab(linePage, tr("Line"));
         privateTabWidget->addTab(symbolPage, tr("Symbol"));
+        privateTabWidget->addTab(labelsPage, tr("Labels"));
         if (plot_type == Graph::Scatter || plot_type == Graph::LineSymbols)
             privateTabWidget->setCurrentIndex(privateTabWidget->indexOf(symbolPage));
         else
@@ -1596,6 +1685,7 @@ void PlotDialog::insertTabs(int plot_type)
         axesPage->raise();
         linePage->raise();
         symbolPage->raise();
+        labelsPage->raise();
     } else if (plot_type == Graph::VerticalBars || plot_type == Graph::HorizontalBars
                || plot_type == Graph::Histogram) {
         boxConnect->setEnabled(false);
@@ -1633,6 +1723,7 @@ void PlotDialog::clearTabWidget()
     privateTabWidget->removeTab(privateTabWidget->indexOf(axesPage));
     privateTabWidget->removeTab(privateTabWidget->indexOf(linePage));
     privateTabWidget->removeTab(privateTabWidget->indexOf(symbolPage));
+    privateTabWidget->removeTab(privateTabWidget->indexOf(labelsPage));
     privateTabWidget->removeTab(privateTabWidget->indexOf(errorsPage));
     privateTabWidget->removeTab(privateTabWidget->indexOf(histogramPage));
     privateTabWidget->removeTab(privateTabWidget->indexOf(spacingPage));
@@ -1953,6 +2044,36 @@ void PlotDialog::setActiveCurve(CurveTreeItem *item)
             boxBubbleMinSize->setValue(qRound(dc->symbolSizeMin()));
             boxBubbleMaxSize->setValue(qRound(dc->symbolSizeMax()));
         }
+        if (dc && labelsPage && boxLabelSource) {
+            const QSignalBlocker bl1(boxLabelSource);
+            const QSignalBlocker bl2(boxLabelColumn);
+            const QSignalBlocker bl3(boxLabelOffsetX);
+            const QSignalBlocker bl4(boxLabelOffsetY);
+            const QSignalBlocker bl5(boxLabelRotation);
+            const QSignalBlocker bl6(boxLabelPrecision);
+            const QSignalBlocker bl7(boxLabelColor);
+            const QSignalBlocker bl8(boxLabelHalo);
+            const QSignalBlocker bl9(boxLabelSkipOverlap);
+            const QSignalBlocker bl10(boxYOffset);
+            boxLabelColumn->clear();
+            if (Table *tbl = dc->table()) {
+                for (int col = 0; col < tbl->numCols(); ++col)
+                    boxLabelColumn->addItem(tbl->colLabel(col), tbl->colName(col));
+            }
+            const int srcIdx = boxLabelSource->findData(dc->dataLabelSource());
+            boxLabelSource->setCurrentIndex(srcIdx >= 0 ? srcIdx : 0);
+            const int lColIdx = boxLabelColumn->findData(dc->dataLabelColumn());
+            boxLabelColumn->setCurrentIndex(lColIdx >= 0 ? lColIdx : 0);
+            boxLabelColumn->setEnabled(dc->dataLabelSource() == DataCurve::ColumnLabels);
+            boxLabelOffsetX->setValue(dc->dataLabelOffsetX());
+            boxLabelOffsetY->setValue(dc->dataLabelOffsetY());
+            boxLabelRotation->setValue(dc->dataLabelRotation());
+            boxLabelPrecision->setValue(dc->dataLabelPrecision());
+            boxLabelColor->setColor(dc->dataLabelColor());
+            boxLabelHalo->setChecked(dc->dataLabelHalo());
+            boxLabelSkipOverlap->setChecked(dc->dataLabelSkipOverlap());
+            boxYOffset->setValue(dc->yOffset());
+        }
     }
 
     if (curveType == Graph::VerticalBars || curveType == Graph::HorizontalBars
@@ -2023,6 +2144,8 @@ void PlotDialog::setActiveCurve(CurveTreeItem *item)
             boxRange->setCurrentIndex(b->boxRangeType() - 1);
             boxType->setCurrentIndex(b->boxStyle());
             boxWidth->setValue(b->boxWidth());
+            if (boxShowJitter)
+                boxShowJitter->setChecked(b->showJitterPoints());
             setBoxRangeType(boxRange->currentIndex());
             setBoxType(boxType->currentIndex());
             if (b->boxRangeType() == BoxCurve::SD || b->boxRangeType() == BoxCurve::SE)
@@ -2296,11 +2419,29 @@ bool PlotDialog::acceptParams()
                               QSize(size, size));
             b->setSymbol(s);
         }
+    } else if (privateTabWidget->currentWidget() == labelsPage) {
+        auto *dc = dynamic_cast<DataCurve *>(const_cast<QwtPlotItem *>(plotItem));
+        if (dc) {
+            const int src = boxLabelSource->currentData().toInt();
+            boxLabelColumn->setEnabled(src == DataCurve::ColumnLabels);
+            dc->setDataLabelColumn(boxLabelColumn->currentData().toString());
+            dc->setDataLabelOffset(boxLabelOffsetX->value(), boxLabelOffsetY->value());
+            dc->setDataLabelRotation(boxLabelRotation->value());
+            dc->setDataLabelPrecision(boxLabelPrecision->value());
+            dc->setDataLabelColor(boxLabelColor->color());
+            dc->setDataLabelHalo(boxLabelHalo->isChecked());
+            dc->setDataLabelSkipOverlap(boxLabelSkipOverlap->isChecked());
+            dc->setDataLabelSource(src);
+            if (boxYOffset)
+                dc->setYOffset(boxYOffset->value());
+        }
     } else if (privateTabWidget->currentWidget() == boxPage) {
         BoxCurve *b = (BoxCurve *)plotItem;
         if (b) {
             b->setBoxWidth(boxWidth->value());
             b->setBoxStyle(boxType->currentIndex());
+            if (boxShowJitter)
+                b->setShowJitterPoints(boxShowJitter->isChecked());
             if (boxCnt->isVisible())
                 b->setBoxRange(boxRange->currentIndex() + 1, boxCnt->value());
             else
@@ -2443,7 +2584,8 @@ void PlotDialog::setBoxType(int index)
     boxCntLabel->hide();
     boxCnt->hide();
 
-    if (index != BoxCurve::NoBox && index != BoxCurve::WindBox) {
+    if (index != BoxCurve::NoBox && index != BoxCurve::WindBox
+        && index != BoxCurve::Violin && index != BoxCurve::ViolinBox) {
         boxRange->show();
         boxRangeLabel->show();
         int id = boxRange->currentIndex() + 1;

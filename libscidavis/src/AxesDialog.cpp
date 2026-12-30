@@ -46,6 +46,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QDoubleSpinBox>
 #include <QTabWidget>
 #include <QLayout>
 #include <QMessageBox>
@@ -135,7 +136,6 @@ void AxesDialog::initScalesPage()
     btnInvert->setText(tr("Inverted"));
     btnInvert->setChecked(false);
     middleLayout->addWidget(btnInvert, 3, 1);
-
     middleLayout->setRowStretch(4, 1);
 
     QGroupBox *rightBox = new QGroupBox(QString());
@@ -177,7 +177,33 @@ void AxesDialog::initScalesPage()
                                           << "19");
     rightLayout->addWidget(boxMinorValue, 2, 1);
 
-    rightLayout->setRowStretch(3, 1);
+    // Placed after boxMajorValue in rightBox so existing QSpinBox child indices stay intact
+    boxBreakGroup = new QGroupBox(tr("Axis Break"));
+    boxBreakGroup->setCheckable(true);
+    boxBreakGroup->setChecked(false);
+    QGridLayout *breakLayout = new QGridLayout(boxBreakGroup);
+    breakLayout->addWidget(new QLabel(tr("Break From")), 0, 0);
+    boxBreakStart = new QDoubleSpinBox();
+    boxBreakStart->setObjectName(QStringLiteral("boxBreakStart"));
+    boxBreakStart->setRange(-1e15, 1e15);
+    boxBreakStart->setDecimals(6);
+    boxBreakStart->setSingleStep(0.1);
+    breakLayout->addWidget(boxBreakStart, 0, 1);
+    breakLayout->addWidget(new QLabel(tr("Break To")), 1, 0);
+    boxBreakEnd = new QDoubleSpinBox();
+    boxBreakEnd->setObjectName(QStringLiteral("boxBreakEnd"));
+    boxBreakEnd->setRange(-1e15, 1e15);
+    boxBreakEnd->setDecimals(6);
+    boxBreakEnd->setSingleStep(0.1);
+    breakLayout->addWidget(boxBreakEnd, 1, 1);
+    breakLayout->addWidget(new QLabel(tr("Position (%)")), 2, 0);
+    boxBreakPos = new QSpinBox();
+    boxBreakPos->setObjectName(QStringLiteral("boxBreakPos"));
+    boxBreakPos->setRange(15, 85);
+    boxBreakPos->setValue(50);
+    breakLayout->addWidget(boxBreakPos, 2, 1);
+    rightLayout->addWidget(boxBreakGroup, 3, 0, 1, 2);
+    rightLayout->setRowStretch(4, 1);
 
     QPixmap image0(":/bottom_scl.xpm");
     QPixmap image1(":/left_scl.xpm");
@@ -1389,6 +1415,22 @@ bool AxesDialog::updatePlot()
         const int majors = boxMajorValue->value() == d_shown_majors
                 ? d_graph->plotWidget()->axisMaxMajor(a)
                 : boxMajorValue->value();
+        if (boxBreakGroup && boxBreakGroup->isChecked() && boxScaleType->currentIndex() == 0) {
+            const double bStart = boxBreakStart->value();
+            const double bEnd = boxBreakEnd->value();
+            const double lo = qMin(start, end);
+            const double hi = qMax(start, end);
+            if (!(lo < bStart && bStart < bEnd && bEnd < hi)) {
+                QMessageBox::critical(
+                        this, tr("Axis break error"),
+                        tr("Break limits must satisfy From < Break From < Break To < To."));
+                boxBreakStart->setFocus();
+                return false;
+            }
+            d_graph->setAxisBreak(a, true, bStart, bEnd, boxBreakPos->value());
+        } else {
+            d_graph->clearAxisBreak(a);
+        }
         d_graph->setScale(a, start, end, stp, majors,
                           boxMinorValue->currentText().toInt(), boxScaleType->currentIndex(),
                           btnInvert->isChecked());
@@ -1609,6 +1651,21 @@ void AxesDialog::updateScale()
                                               << "19");
 
     boxMinorValue->setEditText(QString::number(d_plot->axisMaxMinor(a)));
+
+    if (boxBreakGroup) {
+        const bool hasBrk = d_graph->hasAxisBreak(a);
+        boxBreakGroup->setChecked(hasBrk);
+        if (hasBrk) {
+            boxBreakStart->setValue(d_graph->axisBreakStart(a));
+            boxBreakEnd->setValue(d_graph->axisBreakEnd(a));
+            boxBreakPos->setValue(qRound(d_graph->axisBreakPosition(a)));
+        } else {
+            const double span = aend - astart;
+            boxBreakStart->setValue(astart + 0.35 * span);
+            boxBreakEnd->setValue(astart + 0.65 * span);
+            boxBreakPos->setValue(50);
+        }
+    }
 }
 
 void AxesDialog::updateTitleBox(int axis)

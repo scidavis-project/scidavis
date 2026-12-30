@@ -47,8 +47,11 @@ IDLE = {"": {"Delete Fit Tables", "Clear Log Information", "In a separate window
         "Table": {"Set Column(s) As/Y", "Recalculate"},
         "Matrix": {"Cut Selection", "Copy Selection", "Delete Selection", "Recalculate"},
         "Note": {"Undo", "Cut Selection", "Copy Selection", "Delete Selection", "Execute All"},
-        "Graph": {"Undo", "Delete Selection", "Automatic Layout", "Disable tools", "Zoom Out"},
-        "Empty graph": {"Undo", "Delete Selection", "Automatic Layout", "Disable tools", "Zoom Out"},
+        "Graph": {"Undo", "Delete Selection", "Automatic Layout", "Disable tools", "Zoom Out", "Copy Format"},
+        "Empty graph": {"Undo", "Delete Selection", "Automatic Layout", "Disable tools", "Zoom Out",
+                        "Copy Format", "Paste Format/All Format", "Paste Format/Axes  Scales",
+                        "Paste Format/Fonts", "Paste Format/Colors  Background",
+                        "Paste Format/Curve Styles", "Paste Format/Apply to All Graphs"},
         "3D plot": set()}
 
 

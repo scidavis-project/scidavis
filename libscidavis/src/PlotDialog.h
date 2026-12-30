@@ -146,6 +146,7 @@ private:
     void initAxesPage();
     void initLinePage();
     void initSymbolsPage();
+    void initLabelsPage();
     void initHistogramPage();
     void initErrorsPage();
     void initSpacingPage();
@@ -239,6 +240,18 @@ private:
     QCheckBox *filledHeadBox;
     QSpinBox *boxCoef, *boxWhiskersCoef;
     QCheckBox *boxFillSymbols, *boxFillSymbol;
+    QCheckBox *boxShowJitter = nullptr;
+    QWidget *labelsPage = nullptr;
+    QComboBox *boxLabelSource = nullptr;
+    QComboBox *boxLabelColumn = nullptr;
+    QSpinBox *boxLabelOffsetX = nullptr;
+    QSpinBox *boxLabelOffsetY = nullptr;
+    QSpinBox *boxLabelRotation = nullptr;
+    QSpinBox *boxLabelPrecision = nullptr;
+    ColorButton *boxLabelColor = nullptr;
+    QCheckBox *boxLabelHalo = nullptr;
+    QCheckBox *boxLabelSkipOverlap = nullptr;
+    QDoubleSpinBox *boxYOffset = nullptr;
     ColorButton *boxPercFillColor, *boxEdgeColor;
     QLabel *whiskerCoeffLabel, *whiskerRangeLabel, *boxCoeffLabel;
     QLabel *boxRangeLabel, *whiskerCntLabel, *boxCntLabel;

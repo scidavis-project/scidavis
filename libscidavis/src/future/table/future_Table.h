@@ -269,8 +269,14 @@ public:
     static QList<Interval<int>> rowIntervals(const QBitArray &bits);
     //@}
 
+    //! Return the frozen leading columns count
+    int frozenColumns() const { return d_frozen_columns; }
+    //! Set the frozen leading columns count (persisted in project XML)
+    void setFrozenColumns(int count);
+
 private:
     bool d_undoable = true;
+    int d_frozen_columns = 0;
     QString d_import_source;
     QString d_row_filter;
     bool d_loading = false; //!< the columns come from a file, with their own masks
@@ -297,6 +303,8 @@ public slots:
     void pasteIntoSelection(const bool isTransposed = false);
     void pasteIntoSelectionTransposed();
     void clearSelectedCells();
+    void showFindReplace();
+    void toggleFreezeColumns();
     void goToCell();
     void maskSelection();
     void unmaskSelection();
@@ -304,6 +312,7 @@ public slots:
     void filterRows();
     void setFormulaForSelection();
     void recalculateSelectedCells();
+    void toggleAutoRecalculate();
     void fillSelectedCellsWithRowNumbers();
     void fillSelectedCellsWithRandomNumbers();
     //! Open the sort dialog for all columns
@@ -454,6 +463,7 @@ private:
     QAction *action_set_formula;
     QAction *action_clear_selection;
     QAction *action_recalculate;
+    QAction *action_toggle_auto_recalc;
     QAction *action_fill_row_numbers;
     QAction *action_fill_random;
     QAction *action_normalize_selection;
@@ -470,6 +480,8 @@ private:
     QAction *action_clear_masks;
     QAction *action_filter_rows;
     QAction *action_sort_table;
+    QAction *action_find_replace;
+    QAction *action_toggle_freeze_columns;
     QAction *action_go_to_cell;
     QAction *action_dimensions_dialog;
     QAction *action_formula_mode;

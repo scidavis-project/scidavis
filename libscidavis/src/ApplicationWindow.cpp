@@ -61,6 +61,7 @@
 #include "GraphUndo.h"
 #include "ReferenceItem.h"
 #include "PlotDialog.h"
+#include "BoxCurve.h"
 #include "GnuplotExport.h"
 #include "PgfplotsExport.h"
 #include "AxesDialog.h"
@@ -1111,6 +1112,26 @@ void ApplicationWindow::initMainMenu()
     graph->addSeparator();
     graph->addAction(actionReferenceLines);
     graph->addSeparator();
+    graph->addAction(actionCopyFormat);
+    pasteFormatMenu = graph->addMenu(tr("Paste Format"));
+    pasteFormatMenu->addAction(actionPasteFormatAll);
+    pasteFormatMenu->addSeparator();
+    pasteFormatMenu->addAction(actionPasteFormatAxes);
+    pasteFormatMenu->addAction(actionPasteFormatFonts);
+    pasteFormatMenu->addAction(actionPasteFormatColors);
+    pasteFormatMenu->addAction(actionPasteFormatCurves);
+    pasteFormatMenu->addSeparator();
+    pasteFormatMenu->addAction(actionApplyFormatAllGraphs);
+    connect(pasteFormatMenu, &QMenu::aboutToShow, this, [this]() {
+        const bool has = Graph::hasCopiedFormat();
+        actionPasteFormatAll->setEnabled(has);
+        actionPasteFormatAxes->setEnabled(has);
+        actionPasteFormatFonts->setEnabled(has);
+        actionPasteFormatColors->setEnabled(has);
+        actionPasteFormatCurves->setEnabled(has);
+        actionApplyFormatAllGraphs->setEnabled(has);
+    });
+    graph->addSeparator();
     addPluginPlace(graph, "graph");
 
     plot3DMenu = new QMenu(this);
@@ -1287,6 +1308,7 @@ void ApplicationWindow::initPlotMenu()
     specialPlot->addSeparator();
     specialPlot->addAction(actionPlotColorScatter);
     specialPlot->addAction(actionPlotBubble);
+    specialPlot->addAction(actionPlotWaterfall);
 
     plot2D->addSeparator();
 
@@ -1302,6 +1324,7 @@ void ApplicationWindow::initPlotMenu()
     stat = plot2D->addMenu(tr("Statistical &Graphs"));
     stat->setFont(appFont);
     stat->addAction(actionBoxPlot);
+    stat->addAction(actionPlotViolin);
     stat->addAction(actionPlotHistogram);
     stat->addAction(actionPlotStackedHistograms);
 
@@ -5422,7 +5445,7 @@ void ApplicationWindow::showSelectionStatistics()
     QItemSelection sel;
     if (t)
         for (QTableView *v : t->findChildren<QTableView *>())
-            if (v->selectionModel())
+            if (v->objectName() != QLatin1String("frozenColumnsView") && v->selectionModel())
                 sel.append(v->selectionModel()->selection());
     qint64 n = 0;
     double sum = 0, mean = 0, m2 = 0, lo = 0, hi = 0;
@@ -7727,6 +7750,19 @@ QMenu *ApplicationWindow::showCurveContextMenuImpl(int curveKey, int point)
     actionShowCurvePlotDialog->setData(curveKey);
 
     curveMenu->addSeparator();
+    const int cIdx = g->curveIndex(curveKey);
+    curveMenu->addAction(tr("Copy Curve Style"), this, [g, cIdx]() {
+        if (g)
+            g->copyFormat(cIdx);
+    });
+    if (Graph::hasCopiedFormat()) {
+        curveMenu->addAction(tr("Paste Curve Style"), this, [g, cIdx]() {
+            if (g)
+                g->pasteFormat(Graph::FormatCurves, cIdx);
+        });
+    }
+
+    curveMenu->addSeparator();
 
     curveMenu->addAction(actionRemoveCurve);
     actionRemoveCurve->setData(curveKey);
@@ -9035,8 +9071,10 @@ void ApplicationWindow::undo()
         return;
     }
     if (auto *le = qobject_cast<QLineEdit *>(fw)) {
-        le->undo();
-        return;
+        if (le->isVisible() && le->isUndoAvailable()) {
+            le->undo();
+            return;
+        }
     }
     if (auto *note = qobject_cast<Note *>(currentWindow())) {
         note->textWidget()->undo();
@@ -9063,8 +9101,10 @@ void ApplicationWindow::redo()
         return;
     }
     if (auto *le = qobject_cast<QLineEdit *>(fw)) {
-        le->redo();
-        return;
+        if (le->isVisible() && le->isRedoAvailable()) {
+            le->redo();
+            return;
+        }
     }
     if (auto *note = qobject_cast<Note *>(currentWindow())) {
         note->textWidget()->redo();
@@ -9932,6 +9972,20 @@ void ApplicationWindow::showGraphContextMenu()
         copy->setIcon(IconLoader::load("edit-copy"));
         copy->addAction(tr("&Layer"), this, SLOT(copyActiveLayer()));
         copy->addAction(tr("&Window"), plot, SLOT(copyAllLayers()));
+        copy->addSeparator();
+        copy->addAction(actionCopyFormat);
+
+        if (Graph::hasCopiedFormat()) {
+            QMenu *pf = cm.addMenu(tr("Paste Format"));
+            pf->addAction(actionPasteFormatAll);
+            pf->addSeparator();
+            pf->addAction(actionPasteFormatAxes);
+            pf->addAction(actionPasteFormatFonts);
+            pf->addAction(actionPasteFormatColors);
+            pf->addAction(actionPasteFormatCurves);
+            pf->addSeparator();
+            pf->addAction(actionApplyFormatAllGraphs);
+        }
 
         QMenu *exports = cm.addMenu(tr("E&xport"));
         exports->addAction(tr("&Layer"), this, SLOT(exportLayer()));
@@ -10049,6 +10103,20 @@ void ApplicationWindow::showLayerButtonContextMenu()
         copy->setIcon(IconLoader::load("edit-copy"));
         copy->addAction(tr("&Layer"), this, SLOT(copyActiveLayer()));
         copy->addAction(tr("&Window"), plot, SLOT(copyAllLayers()));
+        copy->addSeparator();
+        copy->addAction(actionCopyFormat);
+
+        if (Graph::hasCopiedFormat()) {
+            QMenu *pf = cm.addMenu(tr("Paste Format"));
+            pf->addAction(actionPasteFormatAll);
+            pf->addSeparator();
+            pf->addAction(actionPasteFormatAxes);
+            pf->addAction(actionPasteFormatFonts);
+            pf->addAction(actionPasteFormatColors);
+            pf->addAction(actionPasteFormatCurves);
+            pf->addSeparator();
+            pf->addAction(actionApplyFormatAllGraphs);
+        }
 
         QMenu *exports = cm.addMenu(tr("E&xport"));
         exports->addAction(tr("&Layer"), this, SLOT(exportLayer()));
@@ -11498,6 +11566,57 @@ void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *p
                         if (!sCol.isEmpty())
                             dc->setSizeColumnName(sCol);
                     }
+                }
+            }
+        } else if (s.startsWith("<AxisBreak>\t")) {
+            if (ag) {
+                const QStringList fList = s.split('\t');
+                if (fList.size() >= 6) {
+                    const int ax = fList[1].toInt();
+                    const bool en = (fList[2].toInt() != 0);
+                    ag->setAxisBreak(ax, en, fList[3].toDouble(), fList[4].toDouble(),
+                                     fList[5].toDouble());
+                }
+            }
+        } else if (s.startsWith("<DataLabels>\t")) {
+            if (ag) {
+                const QStringList fList = s.split('\t');
+                if (fList.size() >= 11) {
+                    const int idx = fList[1].toInt();
+                    if (auto *dc = dynamic_cast<DataCurve *>(ag->plotItem(idx))) {
+                        QString lCol = fList[3];
+                        if (!app->renamedTables.isEmpty() && !lCol.isEmpty())
+                            lCol = app->renamedColumnTitle(lCol);
+                        dc->setDataLabelColumn(lCol);
+                        dc->setDataLabelOffset(fList[4].toInt(), fList[5].toInt());
+                        dc->setDataLabelRotation(fList[6].toInt());
+                        dc->setDataLabelColor(QColor(fList[7]));
+                        dc->setDataLabelHalo(fList[8].toInt() != 0);
+                        dc->setDataLabelSkipOverlap(fList[9].toInt() != 0);
+                        dc->setDataLabelPrecision(fList[10].toInt());
+                        if (fList.size() >= 12 && !fList[11].isEmpty()) {
+                            QFont lf;
+                            if (lf.fromString(fList[11]))
+                                dc->setDataLabelFont(lf);
+                        }
+                        dc->setDataLabelSource(fList[2].toInt());
+                    }
+                }
+            }
+        } else if (s.startsWith("<CurveOffset>\t")) {
+            if (ag) {
+                const QStringList fList = s.split('\t');
+                if (fList.size() >= 3) {
+                    if (auto *dc = dynamic_cast<DataCurve *>(ag->plotItem(fList[1].toInt())))
+                        dc->setYOffset(fList[2].toDouble());
+                }
+            }
+        } else if (s.startsWith("<BoxExtra>\t")) {
+            if (ag) {
+                const QStringList fList = s.split('\t');
+                if (fList.size() >= 3) {
+                    if (auto *bc = dynamic_cast<BoxCurve *>(ag->plotItem(fList[1].toInt())))
+                        bc->setShowJitterPoints(fList[2].toInt() != 0);
                 }
             }
         } else if (s.contains("ggeometry")) {
@@ -13182,6 +13301,28 @@ void ApplicationWindow::createActions()
     actionLinkAxes = new QAction(tr("Link Axes Scales..."), this);
     connect(actionLinkAxes, SIGNAL(triggered()), this, SLOT(showLinkAxesDialog()));
 
+    actionCopyFormat = new QAction(tr("Copy Format"), this);
+    connect(actionCopyFormat, SIGNAL(triggered()), this, SLOT(copyGraphFormat()));
+
+    actionPasteFormatAll = new QAction(tr("All Format"), this);
+    connect(actionPasteFormatAll, SIGNAL(triggered()), this, SLOT(pasteGraphFormatAll()));
+
+    actionPasteFormatAxes = new QAction(tr("Axes && Scales"), this);
+    connect(actionPasteFormatAxes, SIGNAL(triggered()), this, SLOT(pasteGraphFormatAxes()));
+
+    actionPasteFormatFonts = new QAction(tr("Fonts"), this);
+    connect(actionPasteFormatFonts, SIGNAL(triggered()), this, SLOT(pasteGraphFormatFonts()));
+
+    actionPasteFormatColors = new QAction(tr("Colors && Background"), this);
+    connect(actionPasteFormatColors, SIGNAL(triggered()), this, SLOT(pasteGraphFormatColors()));
+
+    actionPasteFormatCurves = new QAction(tr("Curve Styles"), this);
+    connect(actionPasteFormatCurves, SIGNAL(triggered()), this, SLOT(pasteGraphFormatCurves()));
+
+    actionApplyFormatAllGraphs = new QAction(tr("Apply to All Graphs"), this);
+    connect(actionApplyFormatAllGraphs, SIGNAL(triggered()), this,
+            SLOT(applyGraphFormatToAll()));
+
     actionAutomaticLayout =
             new QAction(themeIcon("auto_layout", ":/auto_layout.xpm"), tr("Automatic Layout"), this);
     connect(actionAutomaticLayout, SIGNAL(triggered()), this, SLOT(autoArrangeLayers()));
@@ -13303,6 +13444,13 @@ void ApplicationWindow::createActions()
 
     actionPlotBubble = new QAction(themeIcon("pPlot", ":/pPlot.xpm"), tr("Bubble Plot"), this);
     connect(actionPlotBubble, SIGNAL(triggered()), this, SLOT(plotBubble()));
+
+    actionPlotWaterfall =
+            new QAction(themeIcon("lPlot", ":/lPlot.xpm"), tr("Waterfall (Stacked Y-Offset)"), this);
+    connect(actionPlotWaterfall, SIGNAL(triggered()), this, SLOT(plotWaterfall()));
+
+    actionPlotViolin = new QAction(themeIcon("boxPlot", ":/boxPlot.xpm"), tr("Violin Plot"), this);
+    connect(actionPlotViolin, SIGNAL(triggered()), this, SLOT(plotViolin()));
 
     actionPlotVerticalBars =
             new QAction(themeIcon("vertBars", ":/vertBars.xpm"), tr("&Vertical Bars"), this);
@@ -13792,6 +13940,17 @@ void ApplicationWindow::translateActionsStrings()
     actionLinkAxes->setText(tr("Link Axes Scales..."));
     actionLinkAxes->setToolTip(tr("Synchronize axis scales between layers"));
 
+    actionCopyFormat->setText(tr("Copy Format"));
+    actionCopyFormat->setToolTip(tr("Copy axes, fonts, colors, and curve styles from the active graph"));
+    if (pasteFormatMenu)
+        pasteFormatMenu->setTitle(tr("Paste Format"));
+    actionPasteFormatAll->setText(tr("All Format"));
+    actionPasteFormatAxes->setText(tr("Axes && Scales"));
+    actionPasteFormatFonts->setText(tr("Fonts"));
+    actionPasteFormatColors->setText(tr("Colors && Background"));
+    actionPasteFormatCurves->setText(tr("Curve Styles"));
+    actionApplyFormatAllGraphs->setText(tr("Apply to All Graphs"));
+
     actionAutomaticLayout->setText(tr("Automatic Layout"));
     actionAutomaticLayout->setToolTip(tr("Automatic Layout"));
 
@@ -13902,6 +14061,14 @@ void ApplicationWindow::translateActionsStrings()
     actionPlotColorScatter->setToolTip(tr("Scatter plot colored by a third column with a color bar"));
     actionPlotBubble->setText(tr("Bubble Plot"));
     actionPlotBubble->setToolTip(tr("Scatter plot with point sizes (and optional color) from table columns"));
+
+    actionPlotWaterfall->setText(tr("Waterfall (Stacked Y-Offset)"));
+    actionPlotWaterfall->setToolTip(
+            tr("Plot selected Y columns vertically offset as a stacked waterfall diagram"));
+
+    actionPlotViolin->setText(tr("Violin Plot"));
+    actionPlotViolin->setToolTip(
+            tr("Plot kernel density violin distributions with inner box plots"));
 
     actionPlotVerticalBars->setText(tr("&Vertical Bars"));
     actionPlotVerticalBars->setToolTip(tr("Plot with vertical bars"));
@@ -17036,6 +17203,76 @@ void ApplicationWindow::showLinkAxesDialog()
     dlg.exec();
 }
 
+void ApplicationWindow::copyGraphFormat()
+{
+    auto *ml = qobject_cast<MultiLayer *>(currentWindow());
+    Graph *g = ml ? ml->activeGraph() : nullptr;
+    if (!g)
+        return;
+    g->copyFormat(-1);
+    statusBar()->showMessage(tr("Graph format copied"), 3000);
+}
+
+void ApplicationWindow::pasteGraphFormatAll()
+{
+    auto *ml = qobject_cast<MultiLayer *>(currentWindow());
+    Graph *g = ml ? ml->activeGraph() : nullptr;
+    if (g && g->pasteFormat(Graph::FormatAll))
+        statusBar()->showMessage(tr("Format pasted to active graph"), 3000);
+}
+
+void ApplicationWindow::pasteGraphFormatAxes()
+{
+    auto *ml = qobject_cast<MultiLayer *>(currentWindow());
+    Graph *g = ml ? ml->activeGraph() : nullptr;
+    if (g && g->pasteFormat(Graph::FormatAxes))
+        statusBar()->showMessage(tr("Axes & scales format pasted"), 3000);
+}
+
+void ApplicationWindow::pasteGraphFormatFonts()
+{
+    auto *ml = qobject_cast<MultiLayer *>(currentWindow());
+    Graph *g = ml ? ml->activeGraph() : nullptr;
+    if (g && g->pasteFormat(Graph::FormatFonts))
+        statusBar()->showMessage(tr("Fonts pasted"), 3000);
+}
+
+void ApplicationWindow::pasteGraphFormatColors()
+{
+    auto *ml = qobject_cast<MultiLayer *>(currentWindow());
+    Graph *g = ml ? ml->activeGraph() : nullptr;
+    if (g && g->pasteFormat(Graph::FormatColors))
+        statusBar()->showMessage(tr("Colors & background pasted"), 3000);
+}
+
+void ApplicationWindow::pasteGraphFormatCurves()
+{
+    auto *ml = qobject_cast<MultiLayer *>(currentWindow());
+    Graph *g = ml ? ml->activeGraph() : nullptr;
+    if (g && g->pasteFormat(Graph::FormatCurves))
+        statusBar()->showMessage(tr("Curve styles pasted"), 3000);
+}
+
+void ApplicationWindow::applyGraphFormatToAll()
+{
+    if (!Graph::hasCopiedFormat())
+        return;
+    int count = 0;
+    const QList<MyWidget *> wins = windowsList();
+    for (MyWidget *w : wins) {
+        auto *ml = qobject_cast<MultiLayer *>(w);
+        if (!ml)
+            continue;
+        for (int i = 0; i < ml->layers(); ++i) {
+            if (Graph *g = ml->layer(i + 1)) {
+                if (g->pasteFormat(Graph::FormatAll))
+                    ++count;
+            }
+        }
+    }
+    statusBar()->showMessage(tr("Format applied to %1 graph layer(s)").arg(count), 4000);
+}
+
 static bool pickColorBubbleColumns(Table *table, bool bubbleMode, QString &xCol, QString &yCol,
                                    QString &colorCol, QString &sizeCol)
 {
@@ -17131,6 +17368,48 @@ void ApplicationWindow::plotBubble()
         }
         g->updatePlot();
     }
+}
+
+void ApplicationWindow::plotViolin()
+{
+    Table *table = qobject_cast<Table *>(currentWindow());
+    if (!table)
+        return;
+    QStringList cols = table->selectedYColumns();
+    if (cols.isEmpty())
+        cols = table->selectedColumns();
+    if (cols.isEmpty())
+        cols = table->YColumns();
+    if (cols.isEmpty()) {
+        QMessageBox::warning(this, tr("Violin Plot"),
+                             tr("Please select at least one numeric column to plot."));
+        return;
+    }
+    MultiLayer *ml = newGraph();
+    if (!ml || !ml->activeGraph())
+        return;
+    ml->activeGraph()->plotViolinDiagram(table, cols, true, true, 0, table->numRows() - 1);
+}
+
+void ApplicationWindow::plotWaterfall()
+{
+    Table *table = qobject_cast<Table *>(currentWindow());
+    if (!table)
+        return;
+    QStringList cols = table->selectedYColumns();
+    if (cols.isEmpty())
+        cols = table->YColumns();
+    if (cols.isEmpty())
+        cols = table->selectedColumns();
+    if (cols.isEmpty()) {
+        QMessageBox::warning(this, tr("Waterfall Plot"),
+                             tr("Please select at least one Y column to plot."));
+        return;
+    }
+    MultiLayer *ml = newGraph();
+    if (!ml || !ml->activeGraph())
+        return;
+    ml->activeGraph()->plotWaterfall(table, cols, 0.0, true, false, 0, table->numRows() - 1);
 }
 
 void ApplicationWindow::handleAspectAdded(const AbstractAspect *parent, int index)

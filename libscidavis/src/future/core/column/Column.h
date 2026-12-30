@@ -157,6 +157,10 @@ public:
     QString unit() const;
     //! Set the unit of the values
     void setUnit(const QString &unit);
+    //! Return whether formulas on this column automatically recalculate when inputs change
+    bool autoRecalculate() const;
+    //! Enable or disable automatic formula recalculation for this column
+    void setAutoRecalculate(bool on);
     //! Clear the whole column
     void clear() override;
     //! This must be called before the column is replaced by another

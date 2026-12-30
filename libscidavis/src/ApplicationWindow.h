@@ -775,8 +775,17 @@ public slots:
     void showLayerDialog();
     void showReferenceLinesDialog();
     void showLinkAxesDialog();
+    void copyGraphFormat();
+    void pasteGraphFormatAll();
+    void pasteGraphFormatAxes();
+    void pasteGraphFormatFonts();
+    void pasteGraphFormatColors();
+    void pasteGraphFormatCurves();
+    void applyGraphFormatToAll();
     void plotColorScatter();
     void plotBubble();
+    void plotViolin();
+    void plotWaterfall();
     void showPreferencesDialog();
     void showSmoothSavGolDialog();
     void showSmoothFFTDialog();
@@ -1265,7 +1274,11 @@ private:
     QAction *actionCutSelection, *actionCopySelection, *actionPasteSelection, *actionClearSelection;
     QAction *locktoolbar;
     QAction *actionShowExplorer, *actionShowLog, *actionAddLayer, *actionShowLayerDialog,
-            *actionAutomaticLayout, *actionReferenceLines, *actionLinkAxes;
+            *actionAutomaticLayout, *actionReferenceLines, *actionLinkAxes,
+            *actionCopyFormat, *actionPasteFormatAll, *actionPasteFormatAxes,
+            *actionPasteFormatFonts, *actionPasteFormatColors, *actionPasteFormatCurves,
+            *actionApplyFormatAllGraphs;
+    QMenu *pasteFormatMenu = nullptr;
     QAction *actionShowHistory;
 #ifdef SCRIPTING_CONSOLE
     QAction *actionShowConsole;
@@ -1279,7 +1292,7 @@ private:
     QAction *actionShowCurvesDialog, *actionAddErrorBars, *actionAddFunctionCurve, *actionUnzoom,
             *actionNewLegend, *actionAddImage, *actionAddText;
     QAction *actionPlotL, *actionPlotP, *actionPlotLP, *actionPlotVerticalDropLines,
-            *actionPlotSpline, *actionPlotColorScatter, *actionPlotBubble;
+            *actionPlotSpline, *actionPlotColorScatter, *actionPlotBubble, *actionPlotWaterfall;
     QAction *actionPlotVertSteps, *actionPlotHorSteps, *actionPlotVerticalBars;
     QAction *actionPlotHorizontalBars, *actionPlotArea, *actionPlotPie, *actionPlotVectXYAM,
             *actionPlotVectXYXY;
@@ -1316,7 +1329,7 @@ private:
             *actionBandBlockFilter;
     QAction *actionConvolute, *actionDeconvolute, *actionCorrelate, *actionAutoCorrelate;
     QAction *actionTranslateHor, *actionTranslateVert;
-    QAction *actionBoxPlot, *actionMultiPeakGauss, *actionMultiPeakLorentz;
+    QAction *actionBoxPlot, *actionPlotViolin, *actionMultiPeakGauss, *actionMultiPeakLorentz;
 #ifdef SEARCH_FOR_UPDATES
     QAction *actionCheckUpdates;
 #endif

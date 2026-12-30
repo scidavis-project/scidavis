@@ -16603,6 +16603,66 @@ floating point values
         <source>Auto scale</source>
         <translation>Автомасштаб</translation>
     </message>
+    <message>
+        <source>Waterfall (Stacked Y-Offset)</source>
+        <translation>Водопад (смещение по Y)</translation>
+    </message>
+    <message>
+        <source>Plot selected Y columns vertically offset as a stacked waterfall diagram</source>
+        <translation>Построить выбранные столбцы Y с вертикальным смещением</translation>
+    </message>
+    <message>
+        <source>Violin Plot</source>
+        <translation>Скрипичная диаграмма (Violin)</translation>
+    </message>
+    <message>
+        <source>Plot kernel density violin distributions with inner box plots</source>
+        <translation>Построить распределения плотности (Violin) с внутренними ящиками с усами</translation>
+    </message>
+    <message>
+        <source>Copy Format</source>
+        <translation>Копировать формат</translation>
+    </message>
+    <message>
+        <source>Copy axes, fonts, colors, and curve styles from the active graph</source>
+        <translation>Скопировать оси, шрифты, цвета и стили кривых из активного графика</translation>
+    </message>
+    <message>
+        <source>Paste Format</source>
+        <translation>Вставить формат</translation>
+    </message>
+    <message>
+        <source>All Format</source>
+        <translation>Весь формат</translation>
+    </message>
+    <message>
+        <source>Axes &amp;&amp; Scales</source>
+        <translation>Оси и шкалы</translation>
+    </message>
+    <message>
+        <source>Fonts</source>
+        <translation>Шрифты</translation>
+    </message>
+    <message>
+        <source>Colors &amp;&amp; Background</source>
+        <translation>Цвета и фон</translation>
+    </message>
+    <message>
+        <source>Curve Styles</source>
+        <translation>Стили кривых</translation>
+    </message>
+    <message>
+        <source>Apply to All Graphs</source>
+        <translation>Применить ко всем графикам</translation>
+    </message>
+    <message>
+        <source>Copy Curve Style</source>
+        <translation>Копировать стиль кривой</translation>
+    </message>
+    <message>
+        <source>Paste Curve Style</source>
+        <translation>Вставить стиль кривой</translation>
+    </message>
 </context>
 <context>
     <name>future::Table</name>
@@ -16617,6 +16677,22 @@ floating point values
     <message>
         <source>Hide Sparklines</source>
         <translation>Скрыть спарклайны</translation>
+    </message>
+    <message>
+        <source>Auto-Recalculate</source>
+        <translation>Автопересчёт</translation>
+    </message>
+    <message>
+        <source>&amp;Find &amp;&amp; Replace...</source>
+        <translation>&amp;Найти и заменить...</translation>
+    </message>
+    <message>
+        <source>Freeze Columns</source>
+        <translation>Закрепить столбцы</translation>
+    </message>
+    <message>
+        <source>Unfreeze Columns</source>
+        <translation>Открепить столбцы</translation>
     </message>
 </context>
 <context>

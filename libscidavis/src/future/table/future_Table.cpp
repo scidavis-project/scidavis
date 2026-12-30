@@ -451,6 +451,7 @@ QList<Column *> Table::copyOfRows(const QBitArray &rows) const
         dst->setPlotDesignation(src->plotDesignation());
         dst->setComment(src->comment());
         dst->setUnit(src->unit());
+        dst->setAutoRecalculate(src->autoRecalculate());
         copyFormat(src, dst);
         result << dst;
     }
@@ -1273,10 +1274,13 @@ bool Table::fillProjectMenu(QMenu *menu)
     menu->addSeparator();
     menu->addAction(action_set_formula);
     menu->addAction(action_recalculate);
+    menu->addAction(action_toggle_auto_recalc);
     menu->addSeparator();
     menu->addAction(action_add_column);
     menu->addAction(action_dimensions_dialog);
     menu->addSeparator();
+    menu->addAction(action_find_replace);
+    menu->addAction(action_toggle_freeze_columns);
     menu->addAction(action_go_to_cell);
     if (action_edit_description->text() != tr("Edit Column &Description"))
         translateActionsStrings();
@@ -1358,6 +1362,12 @@ void Table::createActions()
     actionManager()->addAction(action_recalculate, "recalculate");
     delete icon_temp;
 
+    action_toggle_auto_recalc = new QAction(tr("Auto-Recalculate"), this);
+    action_toggle_auto_recalc->setCheckable(true);
+    action_toggle_auto_recalc->setToolTip(
+            tr("Automatically recalculate selected formula column(s) whenever inputs change"));
+    actionManager()->addAction(action_toggle_auto_recalc, "toggle_auto_recalculate");
+
     action_fill_row_numbers =
             new QAction(themeIcon("rowNumbers", ":/rowNumbers.xpm"), tr("Row Numbers"), this);
     actionManager()->addAction(action_fill_row_numbers, "fill_row_numbers");
@@ -1418,6 +1428,15 @@ void Table::createActions()
     action_sort_table = new QAction(*icon_temp, tr("&Sort Table"), this);
     actionManager()->addAction(action_sort_table, "sort_table");
     delete icon_temp;
+
+    action_find_replace = new QAction(tr("&Find && Replace..."), this);
+    action_find_replace->setToolTip(tr("Find and replace values in this table (Ctrl+F / Ctrl+H)"));
+    actionManager()->addAction(action_find_replace, "find_replace");
+
+    action_toggle_freeze_columns = new QAction(tr("Freeze Columns"), this);
+    action_toggle_freeze_columns->setToolTip(
+            tr("Freeze or unfreeze leading column(s) while scrolling horizontally"));
+    actionManager()->addAction(action_toggle_freeze_columns, "toggle_freeze_columns");
 
     icon_temp = new QIcon(themeIcon("go_to_cell", ":/32x32/go_to_cell.png"));
     action_go_to_cell = new QAction(*icon_temp, tr("&Go to Cell"), this);
@@ -1542,6 +1561,7 @@ void Table::connectActions()
     connect(action_set_formula, SIGNAL(triggered()), this, SLOT(setFormulaForSelection()));
     connect(action_clear_selection, SIGNAL(triggered()), this, SLOT(clearSelectedCells()));
     connect(action_recalculate, SIGNAL(triggered()), this, SLOT(recalculateSelectedCells()));
+    connect(action_toggle_auto_recalc, SIGNAL(triggered()), this, SLOT(toggleAutoRecalculate()));
     connect(action_fill_row_numbers, SIGNAL(triggered()), this,
             SLOT(fillSelectedCellsWithRowNumbers()));
     connect(action_fill_random, SIGNAL(triggered()), this,
@@ -1556,6 +1576,8 @@ void Table::connectActions()
     connect(action_clear_masks, SIGNAL(triggered()), this, SLOT(clearMasks()));
     connect(action_filter_rows, SIGNAL(triggered()), this, SLOT(filterRows()));
     connect(action_sort_table, SIGNAL(triggered()), this, SLOT(sortTable()));
+    connect(action_find_replace, SIGNAL(triggered()), this, SLOT(showFindReplace()));
+    connect(action_toggle_freeze_columns, SIGNAL(triggered()), this, SLOT(toggleFreezeColumns()));
     connect(action_go_to_cell, SIGNAL(triggered()), this, SLOT(goToCell()));
     connect(action_dimensions_dialog, SIGNAL(triggered()), this, SLOT(dimensionsDialog()));
     connect(action_insert_columns, SIGNAL(triggered()), this, SLOT(insertEmptyColumns()));
@@ -1608,6 +1630,7 @@ void Table::addActionsToView()
     d_view->addAction(action_set_formula);
     d_view->addAction(action_clear_selection);
     d_view->addAction(action_recalculate);
+    d_view->addAction(action_toggle_auto_recalc);
     d_view->addAction(action_fill_row_numbers);
     d_view->addAction(action_fill_random);
     d_view->addAction(action_toggle_comments);
@@ -1621,6 +1644,8 @@ void Table::addActionsToView()
     d_view->addAction(action_clear_masks);
     d_view->addAction(action_filter_rows);
     d_view->addAction(action_sort_table);
+    d_view->addAction(action_find_replace);
+    d_view->addAction(action_toggle_freeze_columns);
     d_view->addAction(action_go_to_cell);
     d_view->addAction(action_dimensions_dialog);
     d_view->addAction(action_insert_columns);
@@ -1663,6 +1688,7 @@ void Table::translateActionsStrings()
     action_set_formula->setText(tr("Assign &Formula"));
     action_clear_selection->setText(tr("Clea&r", "clear selection"));
     action_recalculate->setText(tr("Recalculate"));
+    action_toggle_auto_recalc->setText(tr("Auto-Recalculate"));
     action_fill_row_numbers->setText(tr("Row Numbers"));
     action_fill_random->setText(tr("Random Values"));
     action_formula_mode->setText(tr("Formula Edit Mode"));
@@ -1671,6 +1697,9 @@ void Table::translateActionsStrings()
     action_clear_table->setText(tr("Clear Table"));
     action_export_to_TeX->setText(tr("Export to TeX..."));
     action_sort_table->setText(tr("&Sort Table"));
+    action_find_replace->setText(tr("&Find && Replace..."));
+    action_toggle_freeze_columns->setText(
+            d_frozen_columns > 0 ? tr("Unfreeze Columns") : tr("Freeze Columns"));
     action_go_to_cell->setText(tr("&Go to Cell"));
     action_dimensions_dialog->setText(tr("&Dimensions", "table size"));
     action_insert_columns->setText(tr("&Insert Empty Columns"));
@@ -1964,6 +1993,7 @@ QMenu *Table::createSelectionMenu(QMenu *append_to)
     menu->addSeparator();
     menu->addAction(action_set_formula);
     menu->addAction(action_recalculate);
+    menu->addAction(action_toggle_auto_recalc);
     menu->addSeparator();
 
     return menu;
@@ -2005,9 +2035,11 @@ QMenu *Table::createColumnMenu(QMenu *append_to)
 
     menu->addAction(action_edit_description);
     menu->addAction(action_type_format);
+    menu->addAction(action_toggle_auto_recalc);
     connect(menu, SIGNAL(aboutToShow()), this, SLOT(adjustActionNames()));
     menu->addAction(action_toggle_comments);
     menu->addAction(action_toggle_sparklines);
+    menu->addAction(action_toggle_freeze_columns);
     menu->addSeparator();
 
     menu->addAction(action_statistics_columns);
@@ -2038,6 +2070,8 @@ QMenu *Table::createTableMenu(QMenu *append_to)
     menu->addSeparator();
     menu->addAction(action_add_column);
     menu->addSeparator();
+    menu->addAction(action_find_replace);
+    menu->addAction(action_toggle_freeze_columns);
     menu->addAction(action_go_to_cell);
 
     return menu;
@@ -2129,6 +2163,7 @@ void Table::copy(Table *other)
         new_col->setPlotDesignation(src_col->plotDesignation());
         new_col->setComment(src_col->comment());
         new_col->setUnit(src_col->unit());
+        new_col->setAutoRecalculate(src_col->autoRecalculate());
         new_col->setMaskedIntervals(src_col->maskedIntervals());
         QList<Interval<int>> formulas = src_col->formulaIntervals();
         foreach (Interval<int> iv, formulas)
@@ -2526,6 +2561,8 @@ void Table::save(QXmlStreamWriter *writer) const
     writeBasicAttributes(writer);
     writer->writeAttribute("columns", QString::number(cols));
     writer->writeAttribute("rows", QString::number(rows));
+    if (d_frozen_columns > 0)
+        writer->writeAttribute("frozen_columns", QString::number(d_frozen_columns));
     writeCommentElement(writer);
 
     for (int col = 0; col < cols; col++)
@@ -2563,6 +2600,9 @@ bool Table::load(XmlStreamReader *reader)
             reader->raiseError(tr("invalid row or column count"));
             return false;
         }
+        bool okFrozen = false;
+        const int frozenCols = reader->readAttributeInt("frozen_columns", &okFrozen);
+        d_frozen_columns = (okFrozen && frozenCols > 0) ? frozenCols : 0;
 
         setRowCount(rows);
         // read child elements
@@ -2604,6 +2644,8 @@ bool Table::load(XmlStreamReader *reader)
         }
         if (cols != columnCount())
             reader->raiseWarning(tr("columns attribute and number of read columns do not match"));
+        if (d_view)
+            d_view->setFrozenColumns(d_frozen_columns);
     } else // no table element
         reader->raiseError(tr("no table element found"));
 
@@ -2633,6 +2675,64 @@ void Table::adjustActionNames()
     else
         action_name = tr("Show Controls");
     action_toggle_tabbar->setText(action_name);
+
+    const QList<Column *> selCols = d_view->selectedColumns(false);
+    bool allAuto = !selCols.isEmpty();
+    for (Column *c : selCols) {
+        if (!c->autoRecalculate()) {
+            allAuto = false;
+            break;
+        }
+    }
+    action_toggle_auto_recalc->setChecked(allAuto);
+    action_toggle_freeze_columns->setText(
+            d_frozen_columns > 0 ? tr("Unfreeze Columns") : tr("Freeze Columns"));
+}
+
+void Table::setFrozenColumns(int count)
+{
+    const int clamped = qBound(0, count, qMax(0, columnCount() - 1));
+    d_frozen_columns = clamped;
+    if (d_view && d_view->frozenColumns() != clamped)
+        d_view->setFrozenColumns(clamped);
+    if (action_toggle_freeze_columns)
+        action_toggle_freeze_columns->setText(
+                d_frozen_columns > 0 ? tr("Unfreeze Columns") : tr("Freeze Columns"));
+}
+
+void Table::showFindReplace()
+{
+    if (d_view)
+        d_view->showFindBar(true);
+}
+
+void Table::toggleFreezeColumns()
+{
+    if (d_frozen_columns > 0)
+        setFrozenColumns(0);
+    else if (d_view)
+        d_view->freezeCurrentColumns();
+}
+
+void Table::toggleAutoRecalculate()
+{
+    if (!d_view)
+        return;
+    const QList<Column *> selCols = d_view->selectedColumns(false);
+    if (selCols.isEmpty())
+        return;
+    bool allOn = true;
+    for (Column *c : selCols) {
+        if (!c->autoRecalculate()) {
+            allOn = false;
+            break;
+        }
+    }
+    const bool nextState = !allOn;
+    for (Column *c : selCols)
+        c->setAutoRecalculate(nextState);
+    if (nextState)
+        recalculateSelectedCells();
 }
 
 bool Table::readColumnWidthElement(XmlStreamReader *reader)
@@ -2937,6 +3037,8 @@ QVariant Table::Private::headerData(int section, Qt::Orientation orientation, in
             tip += "<br>" + Table::tr("Role: %1").arg(Table::roleText(c->plotDesignation()));
             if (c->plotDesignation() != SciDAVis::noDesignation)
                 tip += "<br>" + Table::tr("A click on the letter changes it");
+            if (c->autoRecalculate())
+                tip += "<br>" + Table::tr("Auto-recalculate: ON");
             return tip;
         }
         case Qt::DecorationRole:
@@ -2949,6 +3051,9 @@ QVariant Table::Private::headerData(int section, Qt::Orientation orientation, in
             return d_columns.at(section)->comment();
         case TableModel::UnitRole:
             return d_columns.at(section)->unit();
+        case TableModel::AutoRecalcRole:
+            return d_columns.at(section)->autoRecalculate()
+                    && !d_columns.at(section)->formulaIntervals().isEmpty();
         }
         break;
     case Qt::Vertical:

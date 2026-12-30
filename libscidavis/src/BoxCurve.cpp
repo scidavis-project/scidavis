@@ -30,6 +30,8 @@
 #include "core/column/Column.h"
 #include <QPainter>
 #include <QLocale>
+#include <cmath>
+#include <algorithm>
 
 #include <gsl/gsl_sort.h>
 #include <gsl/gsl_statistics.h>
@@ -67,6 +69,12 @@ void BoxCurve::copy(const BoxCurve *b)
     w_range = b->w_range;
     w_coeff = b->w_coeff;
     b_width = b->b_width;
+    d_show_jitter = b->d_show_jitter;
+}
+
+QString BoxCurve::saveBoxExtraToString(int curveIndex) const
+{
+    return QString("<BoxExtra>\t%1\t%2\n").arg(curveIndex).arg(d_show_jitter ? 1 : 0);
 }
 
 void BoxCurve::drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap, const QRectF &canvasRect, int from, int to) const
@@ -103,6 +111,13 @@ void BoxCurve::drawBox(QPainter *painter, const QwtScaleMap &xMap, const QwtScal
     const int px_max = xMap.transform(x(0) + 0.5);
     const int box_width = 1 + (px_max - px_min) * b_width / 100;
     const int hbw = box_width / 2;
+
+    if (b_style == Violin || b_style == ViolinBox) {
+        drawViolin(painter, xMap, yMap, dat, size, b_style == ViolinBox);
+        if (d_show_jitter)
+            drawJitterPoints(painter, xMap, yMap, dat, size, hbw);
+        return;
+    }
     const int median = yMap.transform(gsl_stats_median_from_sorted_data(dat, 1, size));
     int b_lowerq, b_upperq;
     double sd = 0;
@@ -207,12 +222,154 @@ void BoxCurve::drawBox(QPainter *painter, const QwtScaleMap &xMap, const QwtScal
     }
 
     // draw median line
-    if (b_style == Notch || b_style == NoBox)
+    if (b_style != Notch && b_style != NoBox) {
+        if (b_style == WindBox)
+            painter->drawLine(int(px - 0.4 * box_width), median, int(px + 0.4 * box_width), median);
+        else
+            painter->drawLine(px - hbw, median, px + hbw, median);
+    }
+
+    if (d_show_jitter)
+        drawJitterPoints(painter, xMap, yMap, dat, size, hbw);
+}
+
+void BoxCurve::drawViolin(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
+                          double *dat, int size, bool withInnerBox) const
+{
+    if (size <= 0)
         return;
-    if (b_style == WindBox)
-        painter->drawLine(int(px - 0.4 * box_width), median, int(px + 0.4 * box_width), median);
-    else
-        painter->drawLine(px - hbw, median, px + hbw, median);
+    const double px = xMap.transform(x(0));
+    const double px_min = xMap.transform(x(0) - 0.5);
+    const double px_max = xMap.transform(x(0) + 0.5);
+    const double hbw = qMax(4.0, 0.5 * (1.0 + (px_max - px_min) * b_width / 100.0));
+
+    const double vmin = dat[0];
+    const double vmax = dat[size - 1];
+    const double q25 = gsl_stats_quantile_from_sorted_data(dat, 1, size, 0.25);
+    const double med = gsl_stats_median_from_sorted_data(dat, 1, size);
+    const double q75 = gsl_stats_quantile_from_sorted_data(dat, 1, size, 0.75);
+    const double sd = (size > 1) ? gsl_stats_sd(dat, 1, size) : 0.0;
+    const double iqr = q75 - q25;
+
+    // Silverman's rule of thumb bandwidth with safe floor
+    double spread = (iqr > 0.0 && sd > 0.0) ? qMin(sd, iqr / 1.34) : qMax(sd, iqr / 1.34);
+    if (spread <= 0.0)
+        spread = (vmax > vmin) ? (vmax - vmin) * 0.25 : 1.0;
+    const double bw = qMax(1e-12, 0.9 * spread * std::pow(double(size), -0.2));
+
+    const int nGrid = 64;
+    const double span = (vmax > vmin) ? (vmax - vmin) : 1.0;
+    QVector<double> ys(nGrid), dens(nGrid, 0.0);
+    double maxD = 0.0;
+    const int stride = qMax(1, size / 2000);
+    for (int g = 0; g < nGrid; ++g) {
+        const double yv = vmin + span * (double(g) / double(nGrid - 1));
+        ys[g] = yv;
+        double sum = 0.0;
+        for (int i = 0; i < size; i += stride) {
+            const double u = (yv - dat[i]) / bw;
+            if (std::abs(u) < 4.5)
+                sum += std::exp(-0.5 * u * u);
+        }
+        dens[g] = sum;
+        if (sum > maxD)
+            maxD = sum;
+    }
+
+    QPolygonF poly;
+    poly.reserve(2 * nGrid);
+    if (maxD > 0.0) {
+        for (int g = 0; g < nGrid; ++g) {
+            const double w = (dens[g] / maxD) * hbw;
+            poly.append(QPointF(px - w, yMap.transform(ys[g])));
+        }
+        for (int g = nGrid - 1; g >= 0; --g) {
+            const double w = (dens[g] / maxD) * hbw;
+            poly.append(QPointF(px + w, yMap.transform(ys[g])));
+        }
+    }
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    QBrush fill = QwtPlotCurve::brush();
+    if (fill.style() == Qt::NoBrush) {
+        QColor c = QwtPlotCurve::pen().color();
+        c.setAlpha(75);
+        fill = QBrush(c, Qt::SolidPattern);
+    }
+    painter->setBrush(fill);
+    painter->setPen(QwtPlotCurve::pen());
+    if (poly.size() >= 3)
+        painter->drawPolygon(poly);
+
+    const double pyMed = yMap.transform(med);
+    if (withInnerBox) {
+        const double pyQ25 = yMap.transform(q25);
+        const double pyQ75 = yMap.transform(q75);
+        const double wLo = qMax(vmin, q25 - 1.5 * iqr);
+        const double wHi = qMin(vmax, q75 + 1.5 * iqr);
+        const double pyWLo = yMap.transform(wLo);
+        const double pyWHi = yMap.transform(wHi);
+
+        QPen innerPen = QwtPlotCurve::pen();
+        innerPen.setWidthF(qMax(1.2, innerPen.widthF()));
+        painter->setPen(innerPen);
+        painter->drawLine(QPointF(px, pyWLo), QPointF(px, pyWHi));
+
+        const double ibw = qBound(3.0, hbw * 0.16, 8.0);
+        const QRectF boxRect(px - ibw, qMin(pyQ75, pyQ25), 2.0 * ibw, std::abs(pyQ25 - pyQ75));
+        QColor boxFill = QwtPlotCurve::pen().color();
+        boxFill.setAlpha(185);
+        painter->setBrush(boxFill);
+        painter->drawRect(boxRect);
+
+        // High-contrast median dot
+        painter->setBrush(Qt::white);
+        painter->setPen(QPen(QwtPlotCurve::pen().color(), 1.0));
+        painter->drawEllipse(QPointF(px, pyMed), qMax(2.5, ibw * 0.55), qMax(2.5, ibw * 0.55));
+    } else {
+        // Pure Violin: draw median bar spanning local KDE width
+        double medFrac = 0.6;
+        if (maxD > 0.0) {
+            double sum = 0.0;
+            for (int i = 0; i < size; i += stride) {
+                const double u = (med - dat[i]) / bw;
+                if (std::abs(u) < 4.5)
+                    sum += std::exp(-0.5 * u * u);
+            }
+            medFrac = qBound(0.15, sum / maxD, 1.0);
+        }
+        QPen medPen = QwtPlotCurve::pen();
+        medPen.setWidthF(qMax(2.0, medPen.widthF() + 0.8));
+        painter->setPen(medPen);
+        painter->drawLine(QPointF(px - medFrac * hbw, pyMed), QPointF(px + medFrac * hbw, pyMed));
+    }
+    painter->restore();
+}
+
+void BoxCurve::drawJitterPoints(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
+                                double *dat, int size, int hbw) const
+{
+    if (size <= 0)
+        return;
+    const double px = xMap.transform(x(0));
+    const double spread = qMax(3.0, hbw * 0.45);
+    const int stride = qMax(1, size / 500);
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    QColor ptCol = QwtPlotCurve::pen().color();
+    ptCol.setAlpha(140);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(ptCol);
+    for (int i = 0; i < size; i += stride) {
+        // Deterministic low-discrepancy golden-ratio jitter in [-0.5, 0.5]
+        const double frac = std::fmod(double(i + 1) * 0.6180339887498949, 1.0) - 0.5;
+        const double jx = px + frac * 2.0 * spread;
+        const double jy = yMap.transform(dat[i]);
+        painter->drawEllipse(QPointF(jx, jy), 2.2, 2.2);
+    }
+    painter->restore();
 }
 
 void BoxCurve::drawSymbols(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,

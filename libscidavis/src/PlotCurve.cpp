@@ -275,6 +275,11 @@ bool DataCurve::loadData()
         return false;
     }
 
+    if (d_y_offset != 0.0) {
+        for (int i = 0; i < points[1].size(); ++i)
+            points[1][i] += d_y_offset;
+    }
+
     setData(points[0].data(), points[1].data(), points[0].size());
 
     d_color_values.clear();
@@ -322,11 +327,204 @@ bool DataCurve::loadData()
     }
 
     updateColorBar();
+    rebuildDataLabels();
 
     foreach (DataCurve *c, d_error_bars)
         c->loadData();
 
     return true;
+}
+
+void DataCurve::setDataLabelSource(int src)
+{
+    d_label_source = qBound(int(NoLabels), src, int(ColumnLabels));
+    rebuildDataLabels();
+}
+
+void DataCurve::setDataLabelColumn(const QString &colName)
+{
+    QString resolved = colName.trimmed();
+    if (!resolved.isEmpty() && d_table && !d_table->column(resolved)
+        && d_table->column(d_table->name() + "_" + resolved))
+        resolved = d_table->name() + "_" + resolved;
+    d_label_column = resolved;
+    rebuildDataLabels();
+}
+
+void DataCurve::setDataLabelPrecision(int prec)
+{
+    d_label_precision = qBound(1, prec, 15);
+    rebuildDataLabels();
+}
+
+void DataCurve::setYOffset(double dy)
+{
+    if (d_y_offset == dy)
+        return;
+    d_y_offset = dy;
+    loadData();
+}
+
+QString DataCurve::saveYOffsetToString(int curveIndex) const
+{
+    return QString("<CurveOffset>\t%1\t%2\n")
+            .arg(curveIndex)
+            .arg(QString::number(d_y_offset, 'g', 15));
+}
+
+QString DataCurve::saveDataLabelsToString(int curveIndex) const
+{
+    QString col = d_label_column;
+    col.replace('\t', ' ').replace('\n', ' ');
+    return QString("<DataLabels>\t%1\t%2\t%3\t%4\t%5\t%6\t%7\t%8\t%9\t%10\t%11\n")
+            .arg(curveIndex)
+            .arg(d_label_source)
+            .arg(col)
+            .arg(d_label_offset_x)
+            .arg(d_label_offset_y)
+            .arg(d_label_rotation)
+            .arg(d_label_color.name(QColor::HexArgb))
+            .arg(d_label_halo ? 1 : 0)
+            .arg(d_label_skip_overlap ? 1 : 0)
+            .arg(d_label_precision)
+            .arg(d_label_font.toString().replace('\t', ' ').replace('\n', ' '));
+}
+
+void DataCurve::rebuildDataLabels()
+{
+    d_point_labels.clear();
+    if (d_label_source == NoLabels)
+        return;
+    const int n = int(dataSize());
+    if (n <= 0)
+        return;
+    d_point_labels.resize(n);
+    Column *lblCol = nullptr;
+    if (d_label_source == ColumnLabels && d_table && !d_label_column.isEmpty()) {
+        lblCol = d_table->column(d_label_column);
+        if (!lblCol)
+            lblCol = d_table->column(d_table->name() + "_" + d_label_column);
+    }
+    const QLocale loc;
+    for (int i = 0; i < n; ++i) {
+        const double xv = x(i);
+        const double yv = y(i) - d_y_offset;
+        switch (d_label_source) {
+        case YValues:
+            d_point_labels[i] = loc.toString(yv, 'g', d_label_precision);
+            break;
+        case XValues:
+            d_point_labels[i] = loc.toString(xv, 'g', d_label_precision);
+            break;
+        case XYValues:
+            d_point_labels[i] = QStringLiteral("(%1, %2)")
+                                        .arg(loc.toString(xv, 'g', d_label_precision),
+                                             loc.toString(yv, 'g', d_label_precision));
+            break;
+        case RowNumber: {
+            const int r = (i < d_index_to_row.size()) ? d_index_to_row[i] : i;
+            d_point_labels[i] = QString::number(r + 1);
+            break;
+        }
+        case ColumnLabels: {
+            const int r = (i < d_index_to_row.size()) ? d_index_to_row[i] : i;
+            if (lblCol && d_table && r >= 0 && r < lblCol->rowCount() && !lblCol->isInvalid(r)) {
+                const int colIdx = d_table->colIndex(lblCol->name());
+                d_point_labels[i] = (colIdx >= 0) ? d_table->text(r, colIdx)
+                                                  : lblCol->asStringColumn()->textAt(r);
+            }
+            break;
+        }
+        default:
+            break;
+        }
+    }
+}
+
+void DataCurve::drawSeries(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
+                           const QRectF &canvasRect, int from, int to) const
+{
+    PlotCurve::drawSeries(painter, xMap, yMap, canvasRect, from, to);
+    if (d_label_source != NoLabels)
+        drawDataLabels(painter, xMap, yMap, canvasRect, from, to);
+}
+
+void DataCurve::drawDataLabels(QPainter *painter, const QwtScaleMap &xMap, const QwtScaleMap &yMap,
+                               const QRectF &canvasRect, int from, int to) const
+{
+    const int n = int(dataSize());
+    if (!painter || n <= 0 || d_point_labels.size() != n)
+        return;
+    if (from < 0)
+        from = 0;
+    if (to < 0 || to >= n)
+        to = n - 1;
+
+    painter->save();
+    painter->setClipRect(canvasRect);
+    QFont f = d_label_font;
+    if (f.pointSize() <= 0 && f.pixelSize() <= 0)
+        f.setPointSize(8);
+    painter->setFont(f);
+    const QFontMetricsF fm(f);
+
+    QColor haloCol(255, 255, 255, 210);
+    if (plot()) {
+        const QColor bg = plot()->canvasBackground().color();
+        if (bg.isValid()) {
+            haloCol = bg;
+            haloCol.setAlpha(210);
+        }
+    }
+
+    QVector<QRectF> placed;
+    if (d_label_skip_overlap)
+        placed.reserve(qMin(n, 256));
+
+    for (int i = from; i <= to; ++i) {
+        const QString &txt = d_point_labels[i];
+        if (txt.isEmpty())
+            continue;
+        const QPointF v = sample(i);
+        const double px = xMap.transform(v.x());
+        const double py = yMap.transform(v.y());
+        if (!std::isfinite(px) || !std::isfinite(py) || !canvasRect.contains(QPointF(px, py)))
+            continue;
+
+        const double tw = fm.horizontalAdvance(txt);
+        const double th = fm.height();
+        const double cx = px + d_label_offset_x;
+        const double cy = py + d_label_offset_y;
+        const QRectF box(cx - 0.5 * tw - 2.0, cy - 0.5 * th - 1.0, tw + 4.0, th + 2.0);
+
+        if (d_label_skip_overlap) {
+            bool collides = false;
+            for (const QRectF &prev : placed) {
+                if (prev.intersects(box)) {
+                    collides = true;
+                    break;
+                }
+            }
+            if (collides)
+                continue;
+            placed.append(box);
+        }
+
+        painter->save();
+        painter->translate(cx, cy);
+        if (d_label_rotation != 0)
+            painter->rotate(d_label_rotation);
+        const QRectF localRect(-0.5 * tw, -0.5 * th, tw, th);
+        if (d_label_halo) {
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(haloCol);
+            painter->drawRoundedRect(localRect.adjusted(-2.0, -1.0, 2.0, 1.0), 2.0, 2.0);
+        }
+        painter->setPen(d_label_color);
+        painter->drawText(localRect, Qt::AlignCenter, txt);
+        painter->restore();
+    }
+    painter->restore();
 }
 
 QStringList DataCurve::colorPaletteNames()

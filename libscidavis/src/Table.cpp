@@ -54,6 +54,7 @@
 #include "PrinterChoice.h"
 #include <QLocale>
 #include <QRegularExpression>
+#include <QQueue>
 #include <QShortcut>
 #include <QProgressDialog>
 #include <QFile>
@@ -128,6 +129,8 @@ void Table::init()
     connect(ui.add_function_combobox, SIGNAL(currentIndexChanged(int)), this,
             SLOT(updateFunctionDoc()));
     connect(ui.set_formula_button, SIGNAL(pressed()), this, SLOT(applyFormula()));
+    connect(ui.auto_recalc_checkbox, SIGNAL(clicked(bool)), this,
+            SLOT(handleAutoRecalcClicked(bool)));
     connect(ui.add_function_button, SIGNAL(pressed()), this, SLOT(addFunction()));
     connect(ui.add_reference_button, SIGNAL(pressed()), this, SLOT(addReference()));
 
@@ -165,8 +168,15 @@ void Table::handleChange()
 
 void Table::handleColumnChange(int first, int count)
 {
-    for (int i = first; i < first + count; i++)
-        emit modifiedData(this, colName(i));
+    QSet<int> changed;
+    for (int i = first; i < first + count; i++) {
+        if (i >= 0 && i < numCols()) {
+            emit modifiedData(this, colName(i));
+            changed.insert(i);
+        }
+    }
+    if (!d_auto_recalculating && !changed.isEmpty())
+        recalculateDependents(changed);
 }
 
 void Table::handleColumnChange(int top, int left, int bottom, int right)
@@ -192,6 +202,30 @@ void Table::handleRowChange()
 {
     for (int i = 0; i < numCols(); i++)
         emit modifiedData(this, colName(i));
+    if (!d_auto_recalculating && d_future_table) {
+        bool anyAuto = false;
+        const int rows = rowCount();
+        const bool prevUndo = d_future_table->isUndoable();
+        d_future_table->setUndoable(false);
+        for (int c = 0; c < numCols(); ++c) {
+            Column *col_ptr = column(c);
+            if (!col_ptr || !col_ptr->autoRecalculate())
+                continue;
+            const QList<Interval<int>> ivs = col_ptr->formulaIntervals();
+            if (ivs.isEmpty())
+                continue;
+            anyAuto = true;
+            if (rows > 0 && ivs.size() == 1 && ivs.first().start() == 0
+                && ivs.first().end() < rows - 1) {
+                const QString f = col_ptr->formula(0);
+                if (!f.isEmpty())
+                    col_ptr->setFormula(Interval<int>(0, rows - 1), f);
+            }
+        }
+        d_future_table->setUndoable(prevUndo);
+        if (anyAuto)
+            recalculateAll();
+    }
 }
 
 void Table::setBackgroundColor(const QColor &col)
@@ -429,6 +463,199 @@ bool Table::recalculate()
         if (!recalculate(col, true))
             return false;
     return true;
+}
+
+void Table::setAutoRecalculate(int col, bool on)
+{
+    Column *col_ptr = column(col);
+    if (!col_ptr)
+        return;
+    col_ptr->setAutoRecalculate(on);
+    if (d_future_table && col == firstSelectedColumn())
+        ui.auto_recalc_checkbox->setChecked(on);
+}
+
+bool Table::isAutoRecalculate(int col) const
+{
+    Column *col_ptr = column(col);
+    return col_ptr ? col_ptr->autoRecalculate() : false;
+}
+
+QSet<int> Table::formulaDependencies(int col) const
+{
+    QSet<int> deps;
+    if (!d_future_table)
+        return deps;
+    Column *col_ptr = column(col);
+    if (!col_ptr)
+        return deps;
+
+    static const QRegularExpression reNamed(
+            QStringLiteral("\\b(?:col|cell|column)\\s*\\(\\s*[\"']([^\"']+)[\"']"));
+    static const QRegularExpression reIndexed(
+            QStringLiteral("\\b(?:col|cell|column)\\s*\\(\\s*(\\d+)\\s*[,)]"));
+    static const QRegularExpression reTableCol(
+            QStringLiteral("\\btablecol\\s*\\(\\s*[\"']([^\"']+)[\"']\\s*,\\s*(?:[\"']([^\"']+)[\"']|(\\d+))"));
+
+    const int nCols = d_future_table->columnCount();
+    const QString myName = d_future_table->name();
+
+    auto resolveName = [&](const QString &refName) -> int {
+        if (Column *c = d_future_table->column(refName, false))
+            return d_future_table->columnIndex(c);
+        const QString prefix = myName + QLatin1Char('_');
+        if (refName.startsWith(prefix)) {
+            if (Column *c = d_future_table->column(refName.mid(prefix.size()), false))
+                return d_future_table->columnIndex(c);
+        }
+        return -1;
+    };
+
+    for (const Interval<int> &iv : col_ptr->formulaIntervals()) {
+        const QString f = col_ptr->formula(iv.start());
+        if (f.isEmpty())
+            continue;
+        for (auto it = reNamed.globalMatch(f); it.hasNext();) {
+            const int idx = resolveName(it.next().captured(1));
+            if (idx >= 0 && idx < nCols && idx != col)
+                deps.insert(idx);
+        }
+        for (auto it = reIndexed.globalMatch(f); it.hasNext();) {
+            const int idx = it.next().captured(1).toInt() - 1;
+            if (idx >= 0 && idx < nCols && idx != col)
+                deps.insert(idx);
+        }
+        for (auto it = reTableCol.globalMatch(f); it.hasNext();) {
+            const QRegularExpressionMatch m = it.next();
+            if (m.captured(1) != myName)
+                continue;
+            int idx = -1;
+            if (!m.captured(2).isEmpty())
+                idx = resolveName(m.captured(2));
+            else if (!m.captured(3).isEmpty())
+                idx = m.captured(3).toInt() - 1;
+            if (idx >= 0 && idx < nCols && idx != col)
+                deps.insert(idx);
+        }
+    }
+    return deps;
+}
+
+QVector<int> Table::autoRecalcOrder(const QSet<int> &changedCols) const
+{
+    QVector<int> order;
+    if (!d_future_table)
+        return order;
+    const int nCols = d_future_table->columnCount();
+    if (nCols <= 0)
+        return order;
+
+    QHash<int, QSet<int>> deps;
+    QHash<int, QVector<int>> reverseAdj;
+    QSet<int> autoCols;
+    for (int c = 0; c < nCols; ++c) {
+        Column *col_ptr = column(c);
+        if (!col_ptr || !col_ptr->autoRecalculate() || col_ptr->formulaIntervals().isEmpty())
+            continue;
+        autoCols.insert(c);
+        const QSet<int> d = formulaDependencies(c);
+        deps.insert(c, d);
+        for (int src : d)
+            reverseAdj[src].append(c);
+    }
+    if (autoCols.isEmpty())
+        return order;
+
+    // Collect reachable auto-recalc targets
+    QSet<int> targets;
+    if (changedCols.isEmpty()) {
+        targets = autoCols;
+    } else {
+        QQueue<int> q;
+        for (int c : changedCols)
+            q.enqueue(c);
+        while (!q.isEmpty()) {
+            const int cur = q.dequeue();
+            const QVector<int> nextList = reverseAdj.value(cur);
+            for (int nxt : nextList) {
+                if (!targets.contains(nxt) && autoCols.contains(nxt)) {
+                    targets.insert(nxt);
+                    q.enqueue(nxt);
+                }
+            }
+        }
+    }
+    if (targets.isEmpty())
+        return order;
+
+    // Kahn's topological sort over induced subgraph of targets (cycles skipped safely)
+    QHash<int, int> inDegree;
+    for (int u : targets) {
+        int deg = 0;
+        for (int src : deps.value(u)) {
+            if (targets.contains(src))
+                ++deg;
+        }
+        inDegree[u] = deg;
+    }
+
+    QList<int> ready;
+    for (int u : targets) {
+        if (inDegree.value(u) == 0)
+            ready.append(u);
+    }
+    std::sort(ready.begin(), ready.end());
+
+    while (!ready.isEmpty()) {
+        const int u = ready.takeFirst();
+        order.append(u);
+        QVector<int> nextList = reverseAdj.value(u);
+        std::sort(nextList.begin(), nextList.end());
+        for (int w : nextList) {
+            if (!targets.contains(w))
+                continue;
+            const int rem = inDegree[w] - 1;
+            inDegree[w] = rem;
+            if (rem == 0) {
+                auto pos = std::lower_bound(ready.begin(), ready.end(), w);
+                ready.insert(pos, w);
+            }
+        }
+    }
+
+    if (order.size() < targets.size())
+        qWarning("Table '%s': cyclic auto-recalculate formula dependency detected; skipping cycle.",
+                 qPrintable(d_future_table->name()));
+    return order;
+}
+
+void Table::recalculateDependents(const QSet<int> &changedCols)
+{
+    if (d_auto_recalculating || !d_future_table)
+        return;
+    const QVector<int> order = autoRecalcOrder(changedCols);
+    if (order.isEmpty())
+        return;
+
+    d_auto_recalculating = true;
+    const bool prevUndo = d_future_table->isUndoable();
+    d_future_table->setUndoable(false);
+    const int rows = rowCount();
+    for (int col : order) {
+        Column *col_ptr = column(col);
+        if (!col_ptr)
+            continue;
+        if (col_ptr->rowCount() < rows)
+            col_ptr->insertRows(col_ptr->rowCount(), rows - col_ptr->rowCount());
+        recalculate(col, false);
+    }
+    d_future_table->setUndoable(prevUndo);
+    d_auto_recalculating = false;
+}
+
+void Table::recalculateAll()
+{
+    recalculateDependents(QSet<int>());
 }
 
 bool Table::recalculate(int col, bool only_selected_rows)
@@ -1390,23 +1617,56 @@ void Table::applyFormula()
     d_future_table->beginMacro(tr("%1: apply formula to column").arg(name()));
 
     QString formula = ui.formula_box->toPlainText();
+    const bool autoRecalc = ui.auto_recalc_checkbox->isChecked();
     const int firstCol = firstSelectedColumn();
     const int lastCol = lastSelectedColumn();
+    QSet<int> applied;
     for (int col = firstCol; firstCol >= 0 && col <= lastCol; col++) {
         Column *col_ptr = column(col);
         if (!col_ptr)
             continue;
         col_ptr->insertRows(col_ptr->rowCount(), rowCount() - col_ptr->rowCount());
         col_ptr->setFormula(Interval<int>(0, rowCount() - 1), formula);
+        col_ptr->setAutoRecalculate(autoRecalc);
         if (!recalculate(col, false))
             break;
+        applied.insert(col);
         Journal::record(QString("sp.set_formula(%1, %2, %3, %4)")
                                 .arg(Journal::quoted(name()), Journal::quoted(col_ptr->name()),
                                      Journal::quoted(formula), Journal::quoted(scriptEnv->objectName())));
     }
 
     d_future_table->endMacro();
+    if (!applied.isEmpty())
+        recalculateDependents(applied);
     QApplication::restoreOverrideCursor();
+}
+
+void Table::handleAutoRecalcClicked(bool checked)
+{
+    if (!d_future_table)
+        return;
+    const int firstCol = firstSelectedColumn();
+    const int lastCol = lastSelectedColumn();
+    QSet<int> enabledCols;
+    for (int col = firstCol; firstCol >= 0 && col <= lastCol; col++) {
+        Column *col_ptr = column(col);
+        if (!col_ptr)
+            continue;
+        col_ptr->setAutoRecalculate(checked);
+        if (checked && !col_ptr->formulaIntervals().isEmpty())
+            enabledCols.insert(col);
+    }
+    if (!enabledCols.isEmpty()) {
+        const bool prevUndo = d_future_table->isUndoable();
+        d_future_table->setUndoable(false);
+        d_auto_recalculating = true;
+        for (int col : enabledCols)
+            recalculate(col, false);
+        d_auto_recalculating = false;
+        d_future_table->setUndoable(prevUndo);
+        recalculateDependents(enabledCols);
+    }
 }
 
 void Table::addFunction()

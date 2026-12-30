@@ -22,6 +22,13 @@
       "call": "show_join",
       "text": "&Join Two Tables...",
       "tooltip": "A new table from two tables, row to row by the values of a common column"
+    },
+    {
+      "id": "pivot",
+      "menu": "analysis",
+      "call": "show_pivot",
+      "text": "&Pivot Table...",
+      "tooltip": "Cross-tabulate a table by row and column keys with an aggregation (mean, sum, median, count...)"
     }
   ]
 }

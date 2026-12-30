@@ -199,6 +199,25 @@ void TableDoubleHeaderView::paintSection(QPainter *painter, const QRect &rect,
                           Qt::AlignRight | Qt::AlignVCenter, tag);
         painter->restore();
     }
+    if (model()->headerData(logicalIndex, Qt::Horizontal, TableModel::AutoRecalcRole).toBool()) {
+        const bool darkBadge = palette().color(QPalette::Window).lightness() < 128;
+        const QColor lockCol = darkBadge ? QColor(78, 196, 130) : QColor(42, 148, 86);
+        int badgeRight = master_rect.right() - 4;
+        if (m.hasMatch()) {
+            QFont f = painter->font();
+            f.setBold(true);
+            badgeRight = master_rect.right() - roleWidth(f, m.captured(2) + m.captured(3)) - 4;
+        }
+        if (badgeRight - 8 > master_rect.left() + 6) {
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing, true);
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(lockCol);
+            const int cy = master_rect.top() + master_rect.height() / 2;
+            painter->drawEllipse(QPoint(badgeRight - 4, cy), 4, 4);
+            painter->restore();
+        }
+    }
     const bool dark = palette().color(QPalette::Window).lightness() < 128;
     int top = rect.top() + QHeaderView::sizeHint().height();
     if (const int height = unitsHeight(); height > 0 && top < rect.bottom()) {

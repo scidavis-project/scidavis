@@ -36,6 +36,8 @@
 #include <QHash>
 #include <QMap>
 #include <QPointer>
+#include <QSet>
+#include <QVector>
 
 #include "Graph.h"
 #include "MyWidget.h"
@@ -213,6 +215,18 @@ public slots:
     bool recalculate(int col, bool only_selected_rows = true);
     //! Recalculate selected cells
     bool recalculate();
+    //! Enable or disable automatic formula recalculation for a column
+    void setAutoRecalculate(int col, bool on);
+    //! Return whether a column auto-recalculates when referenced columns change
+    bool isAutoRecalculate(int col) const;
+    //! Return the column indices referenced by formulas in column col
+    QSet<int> formulaDependencies(int col) const;
+    //! Compute topological evaluation order for auto-recalculate columns downstream of changedCols
+    QVector<int> autoRecalcOrder(const QSet<int> &changedCols) const;
+    //! Recalculate all downstream auto-recalculate columns in topological DAG order
+    void recalculateDependents(const QSet<int> &changedCols);
+    //! Recalculate all auto-recalculate columns in topological DAG order
+    void recalculateAll();
 
     //! \name Row Operations
     //@{
@@ -299,6 +313,7 @@ signals:
 
 protected slots:
     void applyFormula();
+    void handleAutoRecalcClicked(bool checked);
     void addFunction();
     void addReference();
     void updateFunctionDoc();
@@ -308,6 +323,7 @@ protected slots:
 
 private:
     QHash<const AbstractAspect *, QString> d_stored_column_labels;
+    bool d_auto_recalculating = false;
 };
 
 #endif

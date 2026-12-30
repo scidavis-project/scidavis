@@ -242,6 +242,8 @@ class Column: AbstractAspect
 %End
 		QString unit() const;
 		void setUnit(const QString &unit);
+		bool autoRecalculate() const;
+		void setAutoRecalculate(bool on);
 		void setPlotDesignation(QString pd);
 %MethodCode
 		int mode_code = SciDAVis::enumStringToValue(*a0, "PlotDesignation");
@@ -650,6 +652,30 @@ public:
 
 	void showSparklines(bool on = true);
 	bool areSparklinesShown() const;
+
+	void setAutoRecalculate(int col, bool on);
+%MethodCode
+	sipCpp->setAutoRecalculate(a0 - 1, a1);
+%End
+	bool isAutoRecalculate(int col) const;
+%MethodCode
+	sipRes = sipCpp->isAutoRecalculate(a0 - 1);
+%End
+	void recalculateAll();
+
+	void setFrozenColumns(int count);
+	int frozenColumns() const;
+
+	void showFindBar(bool showReplace = false);
+	void hideFindBar();
+	bool isFindBarVisible() const;
+	bool findInTable(const QString& pattern, bool forward = true, bool caseSensitive = false,
+	                 bool regex = false, bool numeric = false, bool selectionOnly = false) /KeywordArgs="Optional"/;
+%MethodCode
+	sipRes = sipCpp->findInTable(*a0, a1, a2, a3, a4, a5);
+%End
+	int replaceInTable(const QString& pattern, const QString& replacement, bool caseSensitive = false,
+	                   bool regex = false, bool numeric = false, bool selectionOnly = false) /KeywordArgs="Optional"/;
 
 private:
   Table(const Table&);
@@ -1379,6 +1405,41 @@ public:
                                 double minSize = 4.0, double maxSize = 20.0) /KeywordArgs="Optional"/;
   QString curveColorColumn(int curveIndex) const;
   QString curveSizeColumn(int curveIndex) const;
+
+  // Copy / Paste Format
+  enum FormatScope {
+    FormatAxes = 1,
+    FormatColors = 2,
+    FormatFonts = 4,
+    FormatCurves = 8,
+    FormatAll = 15
+  };
+  void copyFormat(int curveIndex = -1);
+  bool pasteFormat(int scope = Graph::FormatAll, int targetCurveIndex = -1) /KeywordArgs="Optional"/;
+  static bool hasCopiedFormat();
+  static void clearCopiedFormat();
+
+  // Axis Break
+  void setAxisBreak(int axis, bool enabled, double breakStart, double breakEnd,
+                    double posPercent = 50.0) /KeywordArgs="Optional"/;
+  void clearAxisBreak(int axis);
+  bool hasAxisBreak(int axis) const;
+  double axisBreakStart(int axis) const;
+  double axisBreakEnd(int axis) const;
+  double axisBreakPosition(int axis) const;
+
+  // Curve Data Labels & Waterfall / Violin
+  bool setCurveDataLabels(int curveIndex, int source, const QString& labelCol = QString(),
+                          int offsetX = 0, int offsetY = -8, int rotation = 0,
+                          bool skipOverlap = true, bool halo = true) /KeywordArgs="Optional"/;
+  int curveDataLabelSource(int curveIndex) const;
+  bool setCurveYOffset(int curveIndex, double dy);
+  double curveYOffset(int curveIndex) const;
+  void plotViolinDiagram(Table *w, const QStringList &names, bool withBox = true,
+                         bool showJitter = false, int startRow = 0, int endRow = -1) /KeywordArgs="Optional"/;
+  void plotWaterfall(Table *w, const QStringList &names, double yOffset = 0.0,
+                     bool autoOffset = true, bool opaqueFill = false, int startRow = 0,
+                     int endRow = -1) /KeywordArgs="Optional"/;
 
 private:
   Graph(const Graph&);

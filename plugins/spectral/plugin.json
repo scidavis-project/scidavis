@@ -1,0 +1,19 @@
+{
+  "id": "spectral",
+  "name": "Spectral Analysis",
+  "version": "1.0.0",
+  "scidavis": "3.6",
+  "author": "Sergii Ponomarenko",
+  "license": "GPL-2.0-or-later",
+  "module": "spectral_plugin",
+  "description": "Welch PSD, Lomb-Scargle periodogram for uneven sampling, STFT time-frequency spectrogram, and 2D Matrix FFT",
+  "actions": [
+    {
+      "id": "open",
+      "menu": "analysis",
+      "call": "show",
+      "text": "Spectral Analysis (PSD / Lomb-Scargle / STFT / 2D FFT)...",
+      "tooltip": "Compute Welch power spectral density, Lomb-Scargle periodogram, STFT spectrogram, or 2D Matrix FFT"
+    }
+  ]
+}

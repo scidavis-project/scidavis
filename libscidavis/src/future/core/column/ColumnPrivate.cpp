@@ -763,6 +763,15 @@ void Column::Private::setUnit(const QString &unit)
     emit d_owner->aspectDescriptionChanged(d_owner);
 }
 
+void Column::Private::setAutoRecalculate(bool on)
+{
+    if (d_auto_recalc == on)
+        return;
+    emit d_owner->aspectDescriptionAboutToChange(d_owner);
+    d_auto_recalc = on;
+    emit d_owner->aspectDescriptionChanged(d_owner);
+}
+
 void Column::Private::clear()
 {
     removeRows(0, rowCount());

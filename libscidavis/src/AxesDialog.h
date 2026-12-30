@@ -49,6 +49,7 @@ class QLineEdit;
 class QPushButton;
 class QRadioButton;
 class QSpinBox;
+class QDoubleSpinBox;
 class QTabWidget;
 class QWidget;
 #include <QStringList>
@@ -99,6 +100,10 @@ protected:
     QComboBox *boxMinorValue;
     QLineEdit *boxStep;
     QCheckBox *btnInvert;
+    QGroupBox *boxBreakGroup;
+    QDoubleSpinBox *boxBreakStart;
+    QDoubleSpinBox *boxBreakEnd;
+    QSpinBox *boxBreakPos;
     QSpinBox *boxMajorValue;
     QRadioButton *btnStep, *btnMajor;
     QListWidget *axesList;

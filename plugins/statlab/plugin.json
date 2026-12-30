@@ -1,0 +1,19 @@
+{
+  "id": "statlab",
+  "name": "Statistics & Multivariate",
+  "version": "1.0.0",
+  "scidavis": "3.6",
+  "author": "Sergii Ponomarenko",
+  "license": "GPL-2.0-or-later",
+  "module": "statlab_plugin",
+  "description": "Hypothesis tests (t-test, ANOVA + Tukey HSD, Mann-Whitney, Wilcoxon, Kruskal-Wallis, Shapiro-Wilk/KS), Correlation Matrix heatmap, PCA, and Pair Plot",
+  "actions": [
+    {
+      "id": "open",
+      "menu": "analysis",
+      "call": "show",
+      "text": "Statistics && Multivariate (Tests / Corr / PCA / Pair Plot)...",
+      "tooltip": "Run hypothesis tests, correlation matrix heatmap, Principal Component Analysis, or Pair Plot"
+    }
+  ]
+}

@@ -68,6 +68,7 @@ public:
         FormulaRole = Qt::UserRole + 1, //!< the cells formula
         CommentRole = Qt::UserRole + 2, //!< the column comment (for headerData())
         UnitRole = Qt::UserRole + 3, //!< the unit of the column (for headerData())
+        AutoRecalcRole = Qt::UserRole + 4, //!< bool: auto-recalculate formula is active
     };
 
     //! \name Overloaded functions from QAbstractItemModel
