@@ -1,22 +1,29 @@
 {
   "id": "dataimport",
-  "name": "Import of Excel, HDF5 and NumPy",
-  "version": "1.0.0",
+  "name": "Import & Export of Scientific Data",
+  "version": "1.1.0",
   "scidavis": "3.6",
   "author": "SciDAVis project",
   "license": "GPL-2.0-or-later",
   "module": "scidavisImport",
   "order": -2,
-  "description": "Reads sheets of Excel workbooks (.xlsx), sets of HDF5 files and NumPy arrays (.npy, .npz) into tables and matrices",
-  "files": ["xlsx", "xlsm", "xls", "h5", "hdf5", "he5", "hdf", "npy", "npz"],
+  "description": "Reads Excel (.xlsx), HDF5, NumPy (.npy, .npz), MATLAB (.mat), NetCDF (.nc), FITS (.fits) and JSON into tables and matrices, and exports tables to Excel (.xlsx)",
+  "files": ["xlsx", "xlsm", "xls", "h5", "hdf5", "he5", "hdf", "npy", "npz", "mat", "nc", "cdf", "fits", "fit", "fts", "json", "ndjson", "jsonl"],
   "hooks": {"open_files": "open_files"},
   "actions": [
     {
       "id": "open",
       "menu": "file",
       "call": "choose",
-      "text": "Import E&xcel, HDF5, NumPy...",
-      "tooltip": "Reads sheets of Excel workbooks (.xlsx), sets of HDF5 files and NumPy arrays (.npy, .npz) into tables and matrices"
+      "text": "Import E&xcel, HDF5, MATLAB, FITS, NetCDF, JSON...",
+      "tooltip": "Reads Excel (.xlsx), HDF5, NumPy, MATLAB (.mat), NetCDF (.nc), FITS (.fits) and JSON into tables and matrices"
+    },
+    {
+      "id": "export_xlsx",
+      "menu": "file",
+      "call": "export_dialog",
+      "text": "Export Tables to Excel (.xlsx)...",
+      "tooltip": "Exports one or more project tables into a multi-sheet Excel (.xlsx) workbook"
     }
   ]
 }

@@ -1,10 +1,11 @@
-"""Import of Excel workbooks (.xlsx), HDF5 files and NumPy arrays (.npy, .npz).
+"""Import of Excel (.xlsx), HDF5, NumPy, MATLAB (.mat), NetCDF (.nc), FITS (.fits), JSON, and Excel (.xlsx) export.
 
 In a script:
     import scidavisImport
     scidavisImport.sources("data.xlsx")                  names of the sheets (sets, arrays)
     scidavisImport.load("data.xlsx", "Sheet1")           a new table (or matrix) with this sheet
     scidavisImport.read("data.xlsx", "Sheet1").columns   only the values
+    scidavisImport.export_xlsx(table, "out.xlsx")        export one or more tables to Excel
 """
 import datetime as dt
 import math
@@ -21,6 +22,15 @@ from PyQt6 import QtCore, QtWidgets
 import scidavisPlugins as sp
 import scidavisTables as st
 from scidavisTables import TIME_ONLY, Column
+from scidavisFormats import (
+    FitsSource,
+    JsonSource,
+    _apply_cf_attrs,
+    _unit_from_attrs,
+    load_matlab_source,
+    load_netcdf_source,
+)
+from scidavisXlsxExport import ExportXlsxDialog, export_dialog, export_xlsx
 
 Qt = QtCore.Qt
 T = sp.translator(__file__)
@@ -347,6 +357,10 @@ class Arrays:
                 self.file = np.load(path, allow_pickle=False)
                 for name in self.file.files:
                     self.sets[name] = None
+            elif ext == ".mat":
+                self.file, self.sets = load_matlab_source(path, ImportFailed)
+            elif ext in (".nc", ".cdf"):
+                self.file, self.sets = load_netcdf_source(path, ImportFailed)
             else:
                 self._hdf5(path)
         except (ValueError, OSError, EOFError, zipfile.BadZipFile) as e:
@@ -398,15 +412,11 @@ class Arrays:
             raise ImportFailed(T("%s has %d dimensions; only one or two can be imported.", name, len(shape)))
         if len(shape) == 2 and shape[1] > 2000 and not wide:
             raise ImportFailed(T("%s has %d columns; import it as a matrix.", name, shape[1]))
-        unit = ""
         attrs = getattr(a, "attrs", None)
-        if attrs is not None:
-            for key in ("units", "unit", "Units", "Unit"):
-                if key in attrs:
-                    unit = attrs[key]
-                    unit = unit.decode("utf-8", "replace") if isinstance(unit, bytes) else str(unit)
-                    break
+        unit = _unit_from_attrs(attrs)
         values = np.asarray(a[:limit] if shape else a[()])
+        if attrs is not None:
+            values = _apply_cf_attrs(values, attrs)
         numbers = values.ndim == 2 and values.dtype.names is None and values.dtype.kind in "biuf"
         if wide:                                            # only for a matrix
             return Frame([], values.astype(float))
@@ -424,7 +434,13 @@ def open_source(path):
     if not os.path.isfile(path):
         raise ImportFailed(T("There is no file %s", path))
     ext = os.path.splitext(path)[1].lower()
-    return Workbook(path) if ext.startswith(".xl") else Arrays(path)
+    if ext.startswith(".xl"):
+        return Workbook(path)
+    if ext in (".fits", ".fit", ".fts"):
+        return FitsSource(path, Frame, _array_columns, ImportFailed)
+    if ext in (".json", ".ndjson", ".jsonl"):
+        return JsonSource(path, Frame, _column, _array_columns, ImportFailed)
+    return Arrays(path)
 
 
 def _names(src):
@@ -634,7 +650,7 @@ class ImportDialog(QtWidgets.QDialog):
                 total = shape[0] if shape else 1
                 wide = len(shape) == 2 and shape[1] > 2000
                 f = self.src.frame(name, limit=PREVIEW, wide=wide)
-                if wide:
+                if wide and f.array is not None:
                     f = Frame(_array_columns("", f.array[:, :100]))
         except ImportFailed as e:
             self.note.setText(str(e))
@@ -722,11 +738,12 @@ _folder = ""
 
 
 def choose():
-    """File > Import Excel, HDF5, NumPy"""
+    """File > Import Excel, HDF5, NumPy, MATLAB, FITS, NetCDF, JSON..."""
     global _folder
     files, _ = QtWidgets.QFileDialog.getOpenFileNames(
-        sp.window(), T("Import of Excel, HDF5 and NumPy"), _folder,
-        T("Data files") + " (*.xlsx *.xlsm *.h5 *.hdf5 *.he5 *.hdf *.npy *.npz);;" + T("All files") + " (*)")
+        sp.window(), T("Import Scientific & Spreadsheet Data"), _folder,
+        T("Data files") + " (*.xlsx *.xlsm *.h5 *.hdf5 *.he5 *.hdf *.npy *.npz *.mat *.nc *.cdf *.fits *.fit *.fts *.json *.ndjson *.jsonl);;"
+        + T("All files") + " (*)")
     if files:
         _folder = os.path.dirname(files[0])
         open_files(files)
