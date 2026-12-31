@@ -717,7 +717,10 @@ public slots:
     void scaleFonts(double factor);
     //! Another place and size. The text is scaled here, if at all: a layer that is not seen gets its
     //! resize event later or not at all.
-    void place(const QRect &r, bool fonts);
+    void place(const QRectF &r, bool fonts);
+    //! The place without rounding to pixels: a window that is made smaller and larger again has the
+    //! layers where they were. The geometry, if the layer was moved in another way since.
+    QRectF exactPlace() const;
     //@}
 
     void notifyChanges();
@@ -967,6 +970,7 @@ private:
     bool d_antialiasing;
     bool autoScaleFonts;
     QSize hidden_size;
+    QRectF d_place;
     bool d_scale_on_print, d_print_cropmarks;
     int selectedAxis;
     QStringList axesFormulas;

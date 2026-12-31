@@ -461,12 +461,9 @@ void MultiLayer::resizeLayers(const QSize &size, const QSize &oldSize, bool scal
     for (int i = 0; i < graphsList.count(); i++) {
         Graph *gr = (Graph *)graphsList.at(i);
         if (gr && !gr->ignoresResizeEvents()) {
-            int gx = qRound(gr->x() * w_ratio);
-            int gy = qRound(gr->y() * h_ratio);
-            int gw = qRound(gr->width() * w_ratio);
-            int gh = qRound(gr->height() * h_ratio);
-
-            gr->place(QRect(gx, gy, gw, gh), scaleFonts && gr->autoscaleFonts());
+            const QRectF r = gr->exactPlace();
+            gr->place(QRectF(r.x() * w_ratio, r.y() * h_ratio, r.width() * w_ratio, r.height() * h_ratio),
+                      scaleFonts && gr->autoscaleFonts());
         }
     }
 
@@ -942,9 +939,9 @@ void MultiLayer::exportFigure(const QString &fileName, double widthMm, double he
     const QSize target(qRound(tw), qRound(th));
 
     // remember the layers so they can be put back exactly
-    QList<QRect> geom;
+    QList<QRectF> geom;
     for (int i = 0; i < graphsList.count(); i++)
-        geom << static_cast<Graph *>(graphsList.at(i))->geometry();
+        geom << static_cast<Graph *>(graphsList.at(i))->exactPlace();
     const QSize oldLast = lastSize;
 
     const bool blocked = blockSignals(true); // do not mark the project as modified

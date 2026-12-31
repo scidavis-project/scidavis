@@ -4517,8 +4517,20 @@ void Graph::resizeEvent(QResizeEvent *e)
     d_plot->resize(e->size());
 }
 
-void Graph::place(const QRect &r, bool fonts)
+static QRect inPixels(const QRectF &r)
 {
+    return QRect(qRound(r.x()), qRound(r.y()), qRound(r.width()), qRound(r.height()));
+}
+
+QRectF Graph::exactPlace() const
+{
+    return inPixels(d_place) == geometry() ? d_place : QRectF(geometry());
+}
+
+void Graph::place(const QRectF &exact, bool fonts)
+{
+    const QRect r = inPixels(exact);
+    d_place = exact;
     const double ratio = height() > 0 ? double(r.height()) / height() : 1.0;
     const bool autoScale = autoScaleFonts;
     autoScaleFonts = false;

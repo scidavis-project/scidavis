@@ -175,6 +175,17 @@ def tests():
             W.QApplication.restoreOverrideCursor()
 
     @case
+    def smaller_and_larger():
+        w = graph(4)
+        font = lambda: [x.font().pointSizeF() for x in w.findChildren(W.QWidget) if x.metaObject().className() in ("ScaleWidget", "QwtScaleWidget")][0]
+        size, old, text = w.size(), rects(w), font()
+        for a, b in ((431, 347), (533, 411), (467, 329), (709, 613), (403, 301), (571, 367)):
+            w.resize(a, b); Q.qWait(5)
+        w.resize(size); Q.qWait(20)
+        check("a window that was smaller and larger: the layers are where they were", rects(w) == old and abs(font() - text) < 0.01, (old, rects(w), text, font()))
+        w.confirmClose(False); w.close()
+
+    @case
     def opened_again():
         """The last one: the window of the program is another one afterwards."""
         kind = lambda w, name: [x for x in w.findChildren(W.QWidget) if x.metaObject().className() == name]
