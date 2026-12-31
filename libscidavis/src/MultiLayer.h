@@ -244,7 +244,7 @@ signals:
     void setPointerCursor();
 
 private:
-    //! Insets lie over the canvas of their layer and must not disappear behind it
+    //! Insets and layers that lie on this one whole must not disappear behind it
     void raiseLayer(Graph *g);
     bool isInset(Graph *g) const { return g->insetOf() && graphsList.contains(g->insetOf()); }
     QWidgetList gridLayers() const; //!< all but the insets

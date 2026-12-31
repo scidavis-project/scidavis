@@ -208,10 +208,22 @@ Graph *MultiLayer::addLayer(int x, int y, int width, int height)
 
 void MultiLayer::raiseLayer(Graph *g)
 {
+    // Its insets stay on it, and so do the layers that lie on it whole: under it
+    // they would be gone from the screen after a click on the large layer.
+    QWidgetList above;
+    const QRect place = g->geometry();
+    for (QWidget *w : std::as_const(graphsList)) { // a layer is before its insets in the list
+        Graph *of = static_cast<Graph *>(w)->insetOf();
+        if (w != g
+            && ((of && (of == g || above.contains(of)))
+                || (place.contains(w->geometry()) && w->geometry() != place)))
+            above << w;
+    }
+    const QObjectList stack = canvas->children(); // the lowest is the first
     g->raise();
-    for (QWidget *w : std::as_const(graphsList))
-        if (static_cast<Graph *>(w)->insetOf() == g && w != g)
-            raiseLayer(static_cast<Graph *>(w));
+    for (QObject *o : stack)
+        if (auto *w = qobject_cast<QWidget *>(o); w && above.contains(w))
+            w->raise();
 }
 
 QWidgetList MultiLayer::gridLayers() const

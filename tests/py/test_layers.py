@@ -150,6 +150,33 @@ def tests():
         check("and the last selected one", w.numLayers() == 0 and not selector(), selector())
 
     @case
+    def a_small_layer_on_a_large_one():
+        """A click on the large layer brings it to the front; the small one that lies on it must stay in sight."""
+        w = graph(3)
+        big, small, other = (w.layer(k) for k in (1, 2, 3))
+        page = canvas(w).rect()
+        big.setGeometry(page); small.setGeometry(page.width() // 2, 40, page.width() // 3, page.height() // 3)
+        other.setGeometry(page.width() // 2 + 30, 60, page.width() // 3, page.height() // 3)
+        on_top = lambda g: g.isAncestorOf(canvas(w).childAt(g.geometry().center())) or g is canvas(w).childAt(g.geometry().center())
+        def click(g, x, y):
+            at = g.mapTo(canvas(w), QtCore.QPoint(int(g.width() * x), int(g.height() * y))); c = canvas(w).childAt(at)
+            check("the click reaches the layer", g.isAncestorOf(c), c)
+            Q.mouseClick(c, BTN.LeftButton, MOD.NoModifier, c.mapFrom(canvas(w), at)); Q.qWait(30)
+        for what, choose in (("a click", lambda: click(big, .2, .8)), ("its button", lambda: Q.mouseClick([b for b in buttons(w) if b.text() == "1"][0], BTN.LeftButton)), ("Python", lambda: w.setActiveLayer(big))):
+            w.setActiveLayer(small); w.setActiveLayer(other); choose(); Q.qWait(30)
+            check(what + ": the large layer is chosen", chosen(w) == ["1"], chosen(w))
+            check(what + ": the small ones are in sight, in the same order", on_top(other) and not on_top(small), (on_top(other), on_top(small)))
+        w.setActiveLayer(small)
+        check("of two that overlap the chosen one is in front", on_top(small))
+        click(small, .1, .5)
+        check("a click on the small one chooses it", chosen(w) == ["2"], chosen(w))
+        other.setGeometry(page)
+        w.setActiveLayer(big)
+        check("of two in one place the chosen one is in front", on_top(small) and big.isAncestorOf(canvas(w).childAt(20, page.height() - 40)), canvas(w).childAt(20, page.height() - 40))
+        w.setActiveLayer(other)
+        check("also the other", other.isAncestorOf(canvas(w).childAt(20, page.height() - 40)) and on_top(small))
+
+    @case
     def a_layer_of_text():
         w = graph(1)
         answer("addText", "Cancel")

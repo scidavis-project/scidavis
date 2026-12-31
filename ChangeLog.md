@@ -43,6 +43,7 @@
 - Fixes: Python: `guessInitialValues()` of `GaussFit`, `LorentzFit` and `SigmoidalFit` did nothing.
 - Fixes: maps and contours of a matrix filled only a corner of a new window when windows are tabs.
 - Fixes: Merge Graphs into Grid with a common axis: the axis has room for the curves of all panels; before, it was that of one panel and the curves of the others were cut off.
+- Fixes: a click on a large layer hid a smaller one that lies on it; such a layer now stays in front, as an inset does.
 
 === Release 3.6.1 - 2026-12-28 ===
 - Errors can be drawn as a filled band instead of bars: "Draw as a filled band" when they are added, or "Filled band" and "Opacity" on the Error Bars page of Plot Details. The band lies under its curve and is exported to gnuplot and pgfplots too. Older versions open such projects and show bars. In Python: `layer.addErrorBars("T_y", t, "err", band=True, opacity=25)`.
