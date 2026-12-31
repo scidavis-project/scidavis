@@ -246,6 +246,8 @@ signals:
 private:
     //! Insets and layers that lie on this one whole must not disappear behind it
     void raiseLayer(Graph *g);
+    //! Put a frame around the layer, with which it is moved and resized
+    void frameLayer(Graph *g);
     bool isInset(Graph *g) const { return g->insetOf() && graphsList.contains(g->insetOf()); }
     QWidgetList gridLayers() const; //!< all but the insets
     void resizeLayers(const QResizeEvent *re);

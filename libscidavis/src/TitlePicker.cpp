@@ -56,6 +56,11 @@ bool TitlePicker::eventFilter(QObject *object, QEvent *e)
 
     if (object->inherits("QwtTextLabel") && e->type() == QEvent::MouseButtonPress) {
         const QMouseEvent *me = (const QMouseEvent *)e;
+        if (me->button() == Qt::LeftButton && (title->text().renderFlags() & Qt::AlignHCenter)) {
+            const int half = int(title->text().textSize(title->font()).width()) / 2 + 8;
+            if (qAbs(me->pos().x() - title->width() / 2) > half) // beside the words: the layer, see MultiLayer
+                return false;
+        }
         emit clicked();
 
         if (me->button() == Qt::RightButton)

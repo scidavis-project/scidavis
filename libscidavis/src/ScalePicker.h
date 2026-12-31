@@ -53,6 +53,8 @@ public:
 
     //! Returns the bounding rectangle of a scale's title.
     QRect titleRect(const QwtScaleWidget *scale) const;
+    //! The part of titleRect with the words
+    QRect titleTextRect(const QwtScaleWidget *scale) const;
 
     /*! Install myself as event filter for all axes of my parent.
      * For every axis of plot(), add myself to the corresponding QwtScaleWidget.

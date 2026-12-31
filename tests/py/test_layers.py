@@ -177,6 +177,70 @@ def tests():
         check("also the other", other.isAncestorOf(canvas(w).childAt(20, page.height() - 40)) and on_top(small))
 
     @case
+    def the_frame_of_a_layer():
+        """The frame that moves a layer: easy to get, and always around the chosen layer."""
+        w = graph(2)
+        big, small = w.layer(1), w.layer(2)
+        page = canvas(w).rect()
+        def places():
+            big.setGeometry(page); small.setGeometry(page.width() // 2, 60, page.width() // 3, page.height() // 3)
+            w.setActiveLayer(small); w.setActiveLayer(big); Q.qWait(20)
+        frames = lambda: [x for x in canvas(w).findChildren(W.QWidget) if x.metaObject().className() == "SelectionMoveResizer"]
+        def framed():
+            """Which layer moves with the frame?"""
+            if len(frames()) != 1:
+                return len(frames())
+            old = rects(w)
+            Q.keyClick(frames()[0], KEY.Key_Right); Q.keyClick(frames()[0], KEY.Key_Return)
+            moved = [str(k + 1) for k, (a, b) in enumerate(zip(old, rects(w))) if a != b]
+            Q.keyClick(frames()[0], KEY.Key_Left); Q.keyClick(frames()[0], KEY.Key_Return)
+            return "".join(moved)
+        def button(text, click=Q.mouseClick):
+            click([b for b in buttons(w) if b.text() == text][0], BTN.LeftButton); Q.qWait(20)
+        def click(p):
+            c = canvas(w).childAt(p); Q.mouseClick(c, BTN.LeftButton, MOD.NoModifier, c.mapFrom(canvas(w), p)); Q.qWait(20)
+            return c
+        places()
+        check("a chosen layer has no frame of itself", framed() == 0, framed())
+        button("1"); check("the button of the active layer: a frame", framed() == "1", framed())
+        button("2"); check("another button: the frame goes with it", framed() == "2" and chosen(w) == ["2"], (framed(), chosen(w)))
+        button("2"); check("the same button again: no frame", framed() == 0 and chosen(w) == ["2"], (framed(), chosen(w)))
+        button("1"); check("without a frame a button only chooses", framed() == 0 and chosen(w) == ["1"], (framed(), chosen(w)))
+        button("1"); Q.keyClick(frames()[0], KEY.Key_Escape); Q.qWait(20)
+        check("Escape removes the frame", framed() == 0)
+        button("1"); w.setActiveLayer(small)
+        check("Python chooses another layer: no frame is left behind", framed() == 0, framed())
+
+        places(); button("1")
+        c = click(small.geometry().center())
+        check("a small layer on the framed one gets its clicks", small.isAncestorOf(c) and chosen(w) == ["2"] and framed() == 0, (c, chosen(w), framed()))
+
+        # the blank places beside the words
+        big.setTitle("Large")
+        for what, at in (("title", lambda g: QtCore.QPoint(g.width() // 4, 8)), ("title of the X axis", lambda g: QtCore.QPoint(60, g.height() - 6)), ("title of the Y axis", lambda g: QtCore.QPoint(6, 60))):
+            places()
+            click(at(big))
+            check("a click beside the %s: a frame" % what, framed() == "1", (framed(), canvas(w).childAt(at(big))))
+        for what, at in (("title", QtCore.QPoint(page.width() // 2, 8)), ("title of the X axis", None)):
+            places()
+            if at is None:
+                x = [s for s in big.findChildren(W.QWidget) if s.metaObject().className() == "QwtScaleWidget" and s.isVisible() and s.width() > s.height()][-1]
+                at = x.mapTo(canvas(w), QtCore.QPoint(x.width() // 2, x.height() - 5))
+            click(at)
+            check("a click on the %s: no frame" % what, framed() == 0, framed())
+
+        # a layer is made larger than its neighbour
+        big.setGeometry(0, 0, page.width() // 3, page.height()); w.setActiveLayer(small); w.setActiveLayer(big)
+        button("1"); f = frames()[0]
+        corner = QtCore.QPoint(big.geometry().right() - 2, big.geometry().bottom() - 2)
+        Q.mousePress(f, BTN.LeftButton, MOD.NoModifier, corner)
+        for x in (corner.x() + 20, page.right() - 2):
+            Q.mouseMove(f, QtCore.QPoint(x, corner.y())); Q.qWait(10)
+        Q.mouseRelease(f, BTN.LeftButton, MOD.NoModifier, QtCore.QPoint(page.right() - 2, corner.y())); Q.qWait(20)
+        check("it grew over the small one", big.geometry().contains(small.geometry()), rects(w))
+        check("which stays in sight", small.isAncestorOf(canvas(w).childAt(small.geometry().center())), canvas(w).childAt(small.geometry().center()))
+
+    @case
     def a_layer_of_text():
         w = graph(1)
         answer("addText", "Cancel")

@@ -79,11 +79,12 @@ LayerButton::LayerButton(const QString &text, QWidget *parent) : QPushButton(tex
     setChecked(true);
     setMaximumWidth(btn_size);
     setMaximumHeight(btn_size);
+    setToolTip(tr("Click: choose the layer.\nClick again: a frame to move and resize it; Esc removes the frame.\nDouble click: plot details."));
 }
 
 void LayerButton::mousePressEvent(QMouseEvent *event)
 {
-    if (!isChecked())
+    if (!isChecked() || event->button() == Qt::LeftButton)
         emit clicked(this);
     if (event->button() == Qt::RightButton)
         emit showContextMenu();
@@ -175,6 +176,8 @@ LayerButton *MultiLayer::addLayerButton()
     LayerButton *button = new LayerButton(QString::number(++graphs));
     connect(button, SIGNAL(clicked(LayerButton *)), this, SLOT(activateGraph(LayerButton *)));
     connect(button, SIGNAL(showContextMenu()), this, SIGNAL(showLayerButtonContextMenu()));
+    connect(button, &LayerButton::showCurvesDialog, this,
+            [this] { delete d_layers_selector; }); // made by the first of the two clicks
     connect(button, SIGNAL(showCurvesDialog()), this, SIGNAL(showCurvesDialog()));
 
     buttonsList.append(button);
@@ -221,9 +224,28 @@ void MultiLayer::raiseLayer(Graph *g)
     }
     const QObjectList stack = canvas->children(); // the lowest is the first
     g->raise();
+    if (d_layers_selector && d_layers_selector->contains(g)) // it covers the page: under it no layer gets a click
+        d_layers_selector->raise();
     for (QObject *o : stack)
         if (auto *w = qobject_cast<QWidget *>(o); w && above.contains(w))
             w->raise();
+}
+
+void MultiLayer::frameLayer(Graph *g)
+{
+    g->deselect();
+    d_layers_selector = new SelectionMoveResizer(g);
+    connect(d_layers_selector, SIGNAL(targetsChanged()), this, SIGNAL(modifiedPlot()));
+    // a layer made larger may cover others now
+    connect(d_layers_selector, &SelectionMoveResizer::targetsChanged, this,
+            [this, layer = QPointer<Graph>(g)] {
+                int framed = 0;
+                for (QWidget *w : std::as_const(graphsList))
+                    framed += d_layers_selector && d_layers_selector->contains(w);
+                if (framed == 1 && layer && d_layers_selector->contains(layer))
+                    raiseLayer(layer);
+            });
+    raiseLayer(g);
 }
 
 QWidgetList MultiLayer::gridLayers() const
@@ -339,6 +361,13 @@ Graph *MultiLayer::addInset(ApplicationWindow *app, Graph *source, const QRectF 
 
 void MultiLayer::activateGraph(LayerButton *button)
 {
+    auto *chosen = static_cast<Graph *>(graphsList.value(buttonsList.indexOf(button)));
+    // the frame goes to the chosen layer; a click on the button of the active one shows or removes it
+    bool framed = !d_layers_selector.isNull();
+    if (chosen == active_graph && button->isChecked())
+        framed = !framed || !d_layers_selector->contains(chosen);
+    delete d_layers_selector;
+
     for (int i = 0; i < buttonsList.count(); i++) {
         LayerButton *btn = (LayerButton *)buttonsList.at(i);
         if (btn->isChecked())
@@ -353,13 +382,20 @@ void MultiLayer::activateGraph(LayerButton *button)
             gr->setHighlightedCurve(-1);
         }
     }
+    if (framed && active_graph)
+        frameLayer(active_graph);
     emit activeGraphChanged();
 }
 
 void MultiLayer::setActiveGraph(Graph *g)
 {
-    if (!g || active_graph == g)
+    if (!g)
         return;
+    if (active_graph == g) {
+        if (d_layers_selector && !d_layers_selector->contains(g))
+            delete d_layers_selector;
+        return;
+    }
 
     active_graph = g;
     active_graph->setFocus();
@@ -1529,29 +1565,27 @@ void MultiLayer::mousePressEvent(QMouseEvent *e)
     }
     int margin = 5;
     QPoint pos = canvas->mapFrom(this, e->pos());
-    // iterate backwards, so layers on top are preferred for selection
-    QList<QWidget *>::iterator i = graphsList.end();
-    while (i != graphsList.begin()) {
-        --i;
-        QRect igeo = (*i)->frameGeometry();
+    // from the front to the back, so layers on top are preferred for selection
+    const QObjectList stack = canvas->children();
+    for (auto i = stack.crbegin(); i != stack.crend(); ++i) {
+        auto *g = qobject_cast<Graph *>(*i);
+        if (!g || !graphsList.contains(g))
+            continue;
+        QRect igeo = g->frameGeometry();
         igeo.adjust(-margin, -margin, margin, margin);
         if (igeo.contains(pos)) {
             if (e->modifiers() & Qt::ShiftModifier) {
-                if (d_layers_selector)
-                    d_layers_selector->add(*i);
-                else {
-                    d_layers_selector = new SelectionMoveResizer(*i);
-                    connect(d_layers_selector, SIGNAL(targetsChanged()), this,
-                            SIGNAL(modifiedPlot()));
-                }
+                if (d_layers_selector) {
+                    d_layers_selector->add(g);
+                    d_layers_selector->raise(); // all of them are moved together
+                } else
+                    frameLayer(g);
             } else {
-                setActiveGraph((Graph *)(*i));
-                raiseLayer(active_graph);
-                if (!d_layers_selector) {
-                    d_layers_selector = new SelectionMoveResizer(*i);
-                    connect(d_layers_selector, SIGNAL(targetsChanged()), this,
-                            SIGNAL(modifiedPlot()));
-                }
+                setActiveGraph(g);
+                if (d_layers_selector)
+                    raiseLayer(g);
+                else
+                    frameLayer(g);
             }
             return;
         }

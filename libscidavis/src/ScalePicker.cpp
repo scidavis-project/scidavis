@@ -108,8 +108,10 @@ bool ScalePicker::eventFilter(QObject *object, QEvent *e)
 
             deselect();
 
-            if (titleRect(scale).contains(pos))
+            if (titleTextRect(scale).contains(pos))
                 selectTitle(scale);
+            else if (titleRect(scale).contains(pos)) // beside the words: the layer, see MultiLayer
+                return false;
             else if (!scaleTicksRect(scale).contains(pos))
                 selectLabels(scale);
 
@@ -249,6 +251,22 @@ QRect ScalePicker::titleRect(const QwtScaleWidget *scale) const
         break;
     }
     }
+    return rect;
+}
+
+QRect ScalePicker::titleTextRect(const QwtScaleWidget *scale) const
+{
+    QRect rect = titleRect(scale);
+    const QwtText title = scale->title();
+    if (!(title.renderFlags() & Qt::AlignHCenter)) // at one of the ends: all of it, as it was
+        return rect;
+    const int length = int(title.textSize().width()) + 16;
+    const bool upright = scale->alignment() == QwtScaleDraw::LeftScale
+            || scale->alignment() == QwtScaleDraw::RightScale;
+    if (upright && length < rect.height())
+        rect.adjust(0, (rect.height() - length) / 2, 0, -(rect.height() - length) / 2);
+    else if (!upright && length < rect.width())
+        rect.adjust((rect.width() - length) / 2, 0, -(rect.width() - length) / 2, 0);
     return rect;
 }
 
