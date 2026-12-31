@@ -155,6 +155,11 @@ def tests():
 
     import scidavisIPython as S
     w = S.create()
+    # the console is ready, as for a user: the first answer of the kernel wipes its text, also that of a command sent before
+    end = time.time() + 20
+    while w._starting and time.time() < end:
+        QtTest.QTest.qWait(20)
+    check("the console has started", not w._starting)
     if os.name != "nt":
         return
     import ctypes
@@ -168,7 +173,7 @@ def tests():
         t = time.time()
         w.execute(code)
         QtTest.QTest.qWait(300)
-        check("a long command is interrupted by " + what, time.time() - t < 6 and "KeyboardInterrupt" in w._control.toPlainText()[-1500:], time.time() - t)
+        check("a long command is interrupted by " + what, time.time() - t < 6 and "KeyboardInterrupt" in w._control.toPlainText()[-1500:], (time.time() - t, w._control.toPlainText()[-1500:]))
     threading.Thread(target=press, args=(0x00A1, 9), daemon=True).start()       # the maximize button
     t = time.time()
     w.execute(code.replace("12", "3"))
