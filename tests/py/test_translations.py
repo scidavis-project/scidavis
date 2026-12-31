@@ -55,6 +55,30 @@ def tests():
         check(name + ": no translations in the code", not cyr, cyr)
 
     @case
+    def the_program_itself():
+        """Each text of the C++ sources is in the .ts files of the complete languages: lupdate is easily forgotten."""
+        import xml.etree.ElementTree as E
+        call = re.compile(r'\btr\(\s*((?:"(?:[^"\\\n]|\\.)*"\s*)+)')
+        used = set()
+        for f in glob.glob(ROOT + "/libscidavis/src/**/*.cpp", recursive=True) + glob.glob(ROOT + "/scidavis/src/*.cpp"):
+            code = re.sub(r"^\s*//[^\n]*$|^\s*/\*.*?\*/", "", open(f, encoding="utf-8").read(), flags=re.M | re.S)
+            for m in call.findall(code):
+                s = "".join(re.findall(r'"((?:[^"\\\n]|\\.)*)"', m))
+                used.add(re.sub(r"\\(.)", lambda e: {"n": "\n", "t": "\t"}.get(e[1], e[1]), s))
+        check("the texts are found", len(used) > 2000, len(used))
+        for code in COMPLETE:
+            have = {}
+            for m in E.parse("%s/scidavis/translations/scidavis_%s.ts" % (ROOT, code)).getroot().iter("message"):
+                t = m.find("translation")
+                if t.get("type") not in ("unfinished", "obsolete", "vanished"):
+                    forms = [x.text or "" for x in t.findall("numerusform")] or [t.text or ""]     # one for each plural
+                    have[m.find("source").text or ""] = forms
+            missing = sorted(s for s in used if s.strip() and not all(have.get(s, [""])))
+            check("the program, %s: everything is translated" % code, not missing, missing)
+            bad = [s for s in used for t in have.get(s, []) if sorted(re.findall(r"%\d", s)) != sorted(re.findall(r"%\d", t))]
+            check("the program, %s: the same %%1" % code, not bad, bad)
+
+    @case
     def translator():
         d = tmpfile("plug")
         os.makedirs(d + "/lang", exist_ok=True)

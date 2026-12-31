@@ -349,6 +349,8 @@ protected:
     QCheckBox *d_find_numeric = nullptr;
     QCheckBox *d_find_sel_only = nullptr;
     QLabel *d_find_status = nullptr;
+    //! What the search has found, in a line that is there only when it has something to say
+    void setFindStatus(const QString &text);
     //! Inline Quick AutoFilter bar widget
     QWidget *d_filter_bar = nullptr;
     QComboBox *d_filter_col = nullptr;

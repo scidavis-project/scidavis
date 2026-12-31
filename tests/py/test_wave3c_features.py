@@ -122,6 +122,24 @@ def tests():
         t.showFilterBar()
         wait(20)
         check("filter bar visible after showFilterBar", t.isFilterBarVisible())
+        size = t.size()
+        t.resize(620, 360)
+        wait(50)
+        bar = [x for x in t.findChildren(W.QWidget) if x.objectName() == "tableFilterBar"][0]
+        cut = [(x.text(), x.width(), x.sizeHint().width()) for x in bar.findChildren(W.QWidget) if isinstance(x, (W.QAbstractButton, W.QLabel)) and x.isVisible() and x.text() and x.width() < x.sizeHint().width()]
+        check("nothing in the filter bar is cut in a table of the usual width", not cut, cut)
+        check("and there is room for the value", bar.findChildren(W.QLineEdit)[-1].width() >= 60, bar.findChildren(W.QLineEdit)[-1].width())
+        long = M.newTable("LongNames", 2, 5)
+        long.setColName(1, "a_very_long_name_of_a_column_of_the_table")
+        long.showFilterBar()
+        long.resize(620, 360)
+        wait(50)
+        value = [x for x in long.findChildren(W.QWidget) if x.objectName() == "tableFilterBar"][0].findChildren(W.QLineEdit)[-1]
+        check("also beside a long name of a column", value.width() >= 60, value.width())
+        long.confirmClose(False)
+        long.close()
+        activate(t)
+        t.resize(size)
 
         # Text contains
         shown = t.applyQuickFilter("group", "contains", "alp")

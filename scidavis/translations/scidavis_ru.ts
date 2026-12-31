@@ -4398,6 +4398,66 @@ a small layer shows it enlarged</source>
         <source>There are no curves to enlarge on this graph.</source>
         <translation>На этом графике нет кривых, которые можно увеличить.</translation>
     </message>
+    <message>
+        <source>The name you chose is not valid: only letters, digits, &apos;.&apos;, &apos;_&apos; and &apos;-&apos; are allowed!</source>
+        <translation>Выбранное имя недопустимо: разрешены только буквы, цифры, «.», «_» и «-»!</translation>
+    </message>
+    <message>
+        <source>Downloading failed: invalid or unverified update source.</source>
+        <translation>Не удалось загрузить: недопустимый или непроверенный источник обновления.</translation>
+    </message>
+    <message>
+        <source>Download redirected to an untrusted host.</source>
+        <translation>Загрузка перенаправлена на ненадёжный сервер.</translation>
+    </message>
+    <message>
+        <source>Downloaded archive is too small.</source>
+        <translation>Загруженный архив слишком мал.</translation>
+    </message>
+    <message>
+        <source>SHA-256 checksum mismatch.</source>
+        <translation>Контрольная сумма SHA-256 не совпадает.</translation>
+    </message>
+    <message>
+        <source>Graph format copied</source>
+        <translation>Формат графика скопирован</translation>
+    </message>
+    <message>
+        <source>Format pasted to active graph</source>
+        <translation>Формат вставлен в активный график</translation>
+    </message>
+    <message>
+        <source>Axes &amp; scales format pasted</source>
+        <translation>Формат осей и шкал вставлен</translation>
+    </message>
+    <message>
+        <source>Fonts pasted</source>
+        <translation>Шрифты вставлены</translation>
+    </message>
+    <message>
+        <source>Colors &amp; background pasted</source>
+        <translation>Цвета и фон вставлены</translation>
+    </message>
+    <message>
+        <source>Curve styles pasted</source>
+        <translation>Стили кривых вставлены</translation>
+    </message>
+    <message>
+        <source>Format applied to %1 graph layer(s)</source>
+        <translation>Формат применён к слоям: %1</translation>
+    </message>
+    <message>
+        <source>Please select at least one numeric column to plot.</source>
+        <translation>Выберите хотя бы один числовой столбец для графика.</translation>
+    </message>
+    <message>
+        <source>Waterfall Plot</source>
+        <translation>Водопад</translation>
+    </message>
+    <message>
+        <source>Please select at least one Y column to plot.</source>
+        <translation>Выберите хотя бы один столбец Y для графика.</translation>
+    </message>
 </context>
 <context>
     <name>AsciiTableImportFilter</name>
@@ -4926,6 +4986,34 @@ a small layer shows it enlarged</source>
         <source>The limit is not a finite number.</source>
         <translation>Граница не является конечным числом.</translation>
     </message>
+    <message>
+        <source>Axis Break</source>
+        <translation>Разрыв оси</translation>
+    </message>
+    <message>
+        <source>Break From</source>
+        <translation>Разрыв от</translation>
+    </message>
+    <message>
+        <source>Break To</source>
+        <translation>Разрыв до</translation>
+    </message>
+    <message>
+        <source>Position (%)</source>
+        <translation>Место (%)</translation>
+    </message>
+    <message>
+        <source>Edit axes</source>
+        <translation>Изменение осей</translation>
+    </message>
+    <message>
+        <source>Axis break error</source>
+        <translation>Ошибка разрыва оси</translation>
+    </message>
+    <message>
+        <source>Break limits must satisfy From &lt; Break From &lt; Break To &lt; To.</source>
+        <translation>Границы разрыва должны удовлетворять условию: От &lt; Разрыв от &lt; Разрыв до &lt; До.</translation>
+    </message>
 </context>
 <context>
     <name>CanvasPicker</name>
@@ -4933,6 +5021,38 @@ a small layer shows it enlarged</source>
         <location filename="../../libscidavis/src/CanvasPicker.cpp" line="207"/>
         <source>enter your text here</source>
         <translation>вводите свой текст здесь</translation>
+    </message>
+    <message>
+        <source>Auto scale</source>
+        <translation>Автомасштаб</translation>
+    </message>
+    <message>
+        <source>Pan graph</source>
+        <translation>Сдвиг графика</translation>
+    </message>
+    <message>
+        <source>Add arrow</source>
+        <translation>Добавление стрелки</translation>
+    </message>
+    <message>
+        <source>Add line</source>
+        <translation>Добавление линии</translation>
+    </message>
+    <message>
+        <source>Delete line</source>
+        <translation>Удаление линии</translation>
+    </message>
+    <message>
+        <source>Delete marker</source>
+        <translation>Удаление маркера</translation>
+    </message>
+    <message>
+        <source>Delete curve</source>
+        <translation>Удаление кривой</translation>
+    </message>
+    <message>
+        <source>Add text</source>
+        <translation>Добавление текста</translation>
     </message>
 </context>
 <context>
@@ -5959,6 +6079,10 @@ The following special codes can be used:
         <source>Tabs above the windows (instead of below)</source>
         <translation>Вкладки сверху окон (а не снизу)</translation>
     </message>
+    <message>
+        <source>Plot background color</source>
+        <translation>Цвет фона графика</translation>
+    </message>
 </context>
 <context>
     <name>ControlTabs</name>
@@ -6184,6 +6308,14 @@ p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Bitstream Vera Sans&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-family:&apos;Sans Serif&apos;;&quot;&gt;Вставить функцию в формулу&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
+    <message>
+        <source>Automatically recalculate this column whenever referenced input columns change</source>
+        <translation>Автоматически пересчитывать этот столбец, когда меняются столбцы, от которых он зависит</translation>
+    </message>
+    <message>
+        <source>Auto-recalculate when inputs change</source>
+        <translation>Пересчитывать при изменении данных</translation>
+    </message>
 </context>
 <context>
     <name>Convolution</name>
@@ -6343,6 +6475,16 @@ It holds the program version and the function names, no data from your project. 
         <location filename="../../libscidavis/src/CrashHandler.cpp" line="295"/>
         <source>Open the folder</source>
         <translation>Открыть папку</translation>
+    </message>
+    <message>
+        <source>The program crashed the last time. A text report with the backtrace was saved:
+%1
+
+The text report holds the program version and function names, not your project data. A companion .dmp minidump file in the same folder holds thread stacks and registers, which may include fragments of open data. Please send the text report to the developers: it helps to fix the error.</source>
+        <translation>В прошлый раз программа аварийно завершилась. Текстовый отчёт со стеком вызовов сохранён:
+%1
+
+В текстовом отчёте есть версия программы и имена функций, но нет данных вашего проекта. Файл .dmp в той же папке содержит стеки потоков и регистры, где могут быть фрагменты открытых данных. Отправьте текстовый отчёт разработчикам: это поможет исправить ошибку.</translation>
     </message>
 </context>
 <context>
@@ -6573,6 +6715,14 @@ It holds the program version and the function names, no data from your project. 
     <message>
         <source>The points of this kind of curve are calculated, they are not cells of the table.</source>
         <translation>Точки кривой этого вида вычислены, это не ячейки таблицы.</translation>
+    </message>
+    <message>
+        <source>%1: remove data point</source>
+        <translation>%1: удалить точку данных</translation>
+    </message>
+    <message>
+        <source>%1: move data point</source>
+        <translation>%1: переместить точку данных</translation>
     </message>
 </context>
 <context>
@@ -8464,6 +8614,18 @@ It holds the program version and the function names, no data from your project. 
         <source>F</source>
         <translation>F</translation>
     </message>
+    <message>
+        <source>Zoom axis</source>
+        <translation>Масштаб оси</translation>
+    </message>
+    <message>
+        <source>Zoom graph</source>
+        <translation>Масштаб графика</translation>
+    </message>
+    <message>
+        <source>Paste Format</source>
+        <translation>Вставить формат</translation>
+    </message>
 </context>
 <context>
     <name>Graph3D</name>
@@ -10093,6 +10255,56 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Inset the function into the formula&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Вставить функцию в формулу&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Apply new format to the matrix&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Применить новый формат к матрице&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Information about the selected format&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Сведения о выбранном формате&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Select a cell reference to insert into the formula&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Выберите ссылку на ячейку, чтобы вставить её в формулу&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Insert the cell reference into the formula&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Вставить ссылку на ячейку в формулу&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Insert the function into the formula&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
@@ -12558,6 +12770,78 @@ p, li { white-space: pre-wrap; }
         <source>Filled band</source>
         <translation>Сплошная закрашенная полоса</translation>
     </message>
+    <message>
+        <source>Label Source</source>
+        <translation>Источник подписей</translation>
+    </message>
+    <message>
+        <source>Y Values</source>
+        <translation>Значения Y</translation>
+    </message>
+    <message>
+        <source>X Values</source>
+        <translation>Значения X</translation>
+    </message>
+    <message>
+        <source>(X, Y) Values</source>
+        <translation>Значения (X, Y)</translation>
+    </message>
+    <message>
+        <source>Row Number</source>
+        <translation>Номер строки</translation>
+    </message>
+    <message>
+        <source>Column</source>
+        <translation>Столбец</translation>
+    </message>
+    <message>
+        <source>Label Column</source>
+        <translation>Столбец подписей</translation>
+    </message>
+    <message>
+        <source>Offset X (px)</source>
+        <translation>Смещение X (пкс)</translation>
+    </message>
+    <message>
+        <source>Offset Y (px)</source>
+        <translation>Смещение Y (пкс)</translation>
+    </message>
+    <message>
+        <source>Rotation (deg)</source>
+        <translation>Поворот (°)</translation>
+    </message>
+    <message>
+        <source>Precision</source>
+        <translation>Точность</translation>
+    </message>
+    <message>
+        <source>Background halo</source>
+        <translation>Светлый контур вокруг текста</translation>
+    </message>
+    <message>
+        <source>Skip overlapping labels</source>
+        <translation>Пропускать перекрывающиеся подписи</translation>
+    </message>
+    <message>
+        <source>Y Offset (Waterfall)</source>
+        <translation>Смещение Y (водопад)</translation>
+    </message>
+    <message>
+        <source>Labels</source>
+        <translation>Метки</translation>
+    </message>
+    <message>
+        <source>Violin</source>
+        <translation>Скрипка</translation>
+    </message>
+    <message>
+        <source>Violin + Box</source>
+        <translation>Скрипка + ящик</translation>
+    </message>
+    <message>
+        <source>Show Jittered Data Points</source>
+        <translation>Показать точки данных с разбросом</translation>
+    </message>
 </context>
 <context>
     <name>PlotWizard</name>
@@ -12725,6 +13009,10 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/PluginFit.cpp" line="102"/>
         <source>The plugin does not implement a %1 method necessary for Levenberg-Marquardt fitting.</source>
         <translation>В модуле отсутствует равлизация метода %1, необходимого для выполнения приближения Левенберга-Марквардта.</translation>
+    </message>
+    <message>
+        <source>Plugin</source>
+        <translation>Плагин</translation>
     </message>
 </context>
 <context>
@@ -13427,6 +13715,26 @@ Set its location in Edit &gt; Preferences &gt; General &gt; Application &gt; gnu
     <message>
         <source>%1: set cells invalid</source>
         <translation>%1: очистить ячейки</translation>
+    </message>
+    <message>
+        <source>File opening error</source>
+        <translation>Ошибка открытия файла</translation>
+    </message>
+    <message>
+        <source>Could not create a temporary directory: %1</source>
+        <translation>Не удалось создать временную папку: %1</translation>
+    </message>
+    <message>
+        <source>Symbolic links are not allowed in plugin archives: %1</source>
+        <translation>Символические ссылки в архивах плагинов запрещены: %1</translation>
+    </message>
+    <message>
+        <source>The archive is too large to unpack safely.</source>
+        <translation>Архив слишком велик, чтобы безопасно его распаковать.</translation>
+    </message>
+    <message>
+        <source>The old copy of the plugin cannot be replaced (%1). Is a file of it in use? Restart SciDAVis and try again.</source>
+        <translation>Не удалось заменить старую копию плагина (%1). Возможно, её файл используется? Перезапустите SciDAVis и попробуйте ещё раз.</translation>
     </message>
 </context>
 <context>
@@ -14522,6 +14830,82 @@ floating point values
         <translation>Привет, мир!
 </translation>
     </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 из %2</translation>
+    </message>
+    <message>
+        <source>No matches</source>
+        <translation>Нет совпадений</translation>
+    </message>
+    <message>
+        <source>%1: fill selection down</source>
+        <translation>%1: заполнить выделенное вниз</translation>
+    </message>
+    <message>
+        <source>Find:</source>
+        <translation>Найти:</translation>
+    </message>
+    <message>
+        <source>Text, regex, or numeric (e.g. 1..10, &gt;=5, 1.5 +- 0.1)</source>
+        <translation>Текст, регулярное выражение или число (напр. 1..10, &gt;=5, 1.5 +- 0.1)</translation>
+    </message>
+    <message>
+        <source>Prev</source>
+        <translation>Назад</translation>
+    </message>
+    <message>
+        <source>Find previous match (Shift+F3)</source>
+        <translation>Предыдущее совпадение (Shift+F3)</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Далее</translation>
+    </message>
+    <message>
+        <source>Find next match (F3 / Enter)</source>
+        <translation>Следующее совпадение (F3 / Enter)</translation>
+    </message>
+    <message>
+        <source>Case</source>
+        <translation>Регистр</translation>
+    </message>
+    <message>
+        <source>Regex</source>
+        <translation>Рег. выр.</translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation>Выделение</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Заменить</translation>
+    </message>
+    <message>
+        <source>Close (Esc)</source>
+        <translation>Закрыть (Esc)</translation>
+    </message>
+    <message>
+        <source>Replace:</source>
+        <translation>Заменить на:</translation>
+    </message>
+    <message>
+        <source>Replace All</source>
+        <translation>Заменить все</translation>
+    </message>
+    <message>
+        <source>Replaced %1</source>
+        <translation>Заменено: %1</translation>
+    </message>
+    <message>
+        <source>%1: replace in table</source>
+        <translation>%1: замена в таблице</translation>
+    </message>
+    <message>
+        <source>%1: replace all in table</source>
+        <translation>%1: замена всего в таблице</translation>
+    </message>
 </context>
 <context>
     <name>TeXTableExportDialog</name>
@@ -14748,6 +15132,10 @@ floating point values
         <location filename="../../libscidavis/src/TranslateCurveTool.cpp" line="126"/>
         <source>This operation cannot be performed on curves plotted from columns having a non-numerical format.</source>
         <translation>Эта операция не может быть выполнена над кривыми построенными для колонок с нецифровым форматом данных.</translation>
+    </message>
+    <message>
+        <source>%1: translate curve</source>
+        <translation>%1: сдвинуть кривую</translation>
     </message>
 </context>
 <context>
@@ -15769,6 +16157,22 @@ floating point values
         <source>The selected cells stay in the table, but graphs, fits and statistics leave them out</source>
         <translation>Выбранные ячейки остаются в таблице, но графики, подгонки и статистика их не учитывают</translation>
     </message>
+    <message>
+        <source>Find and replace values in this table (Ctrl+F / Ctrl+H)</source>
+        <translation>Найти и заменить значения в этой таблице (Ctrl+F / Ctrl+H)</translation>
+    </message>
+    <message>
+        <source>Freeze or unfreeze leading column(s) while scrolling horizontally</source>
+        <translation>Закрепить или открепить первые столбцы при горизонтальной прокрутке</translation>
+    </message>
+    <message>
+        <source>Auto-recalculate: ON</source>
+        <translation>Автопересчёт: ВКЛЮЧЁН</translation>
+    </message>
+    <message>
+        <source>Automatically recalculate selected formula column(s) whenever inputs change</source>
+        <translation>Автоматически пересчитывать выбранные столбцы с формулами при изменении данных</translation>
+    </message>
 </context>
 <context>
     <name>CodeEdit</name>
@@ -15912,6 +16316,42 @@ floating point values
         <source>Replace...</source>
         <translation>Заменить...</translation>
     </message>
+    <message>
+        <source>Scripting language &quot;%1&quot; failed to initialize.</source>
+        <translation>Ошибка инициализации скриптового языка &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Текст</translation>
+    </message>
+    <message>
+        <source>All Files</source>
+        <translation>Все файлы</translation>
+    </message>
+    <message>
+        <source>Import Text From File</source>
+        <translation>Импорт текста из файла</translation>
+    </message>
+    <message>
+        <source>Error Opening File</source>
+        <translation>Ошибка открытия файла</translation>
+    </message>
+    <message>
+        <source>Could not open file &quot;%1&quot; for reading.</source>
+        <translation>Невозможно открыть файл &quot;%1&quot; для чтения.</translation>
+    </message>
+    <message>
+        <source>Save Text to File</source>
+        <translation>Сохранить текст в файл</translation>
+    </message>
+    <message>
+        <source>File Save Error</source>
+        <translation>Ошибка сохранения файла</translation>
+    </message>
+    <message>
+        <source>Could not write to file: &lt;br&gt;&lt;h4&gt; %1 &lt;/h4&gt;&lt;p&gt;Please verify that you have the right to write to this location!</source>
+        <translation>Невозможно выполнить запись в файл: &lt;br&gt;&lt;h4&gt; %1 &lt;/h4&gt;&lt;p&gt;Пожалуйста, проверьте, есть ли у Вас права на запись в данное место!</translation>
+    </message>
 </context>
 <context>
     <name>PluginDialog</name>
@@ -15978,6 +16418,18 @@ floating point values
     <message>
         <source>Delete the plugin &quot;%1&quot; and its folder?</source>
         <translation>Удалить плагин «%1» вместе с его папкой?</translation>
+    </message>
+    <message>
+        <source>unknown author</source>
+        <translation>автор неизвестен</translation>
+    </message>
+    <message>
+        <source>Install plugin &quot;%1&quot; (author: %2)?
+
+Plugins contain Python code that runs inside SciDAVis. Only install plugins from sources you trust.</source>
+        <translation>Установить плагин «%1» (автор: %2)?
+
+Плагины содержат код Python, который выполняется внутри SciDAVis. Устанавливайте плагины только из источников, которым доверяете.</translation>
     </message>
 </context>
 <context>
@@ -16358,6 +16810,54 @@ floating point values
     <message>
         <source>Legend</source>
         <translation>Легенда</translation>
+    </message>
+    <message>
+        <source>Toggle X grid</source>
+        <translation>Включить или выключить сетку X</translation>
+    </message>
+    <message>
+        <source>Toggle Y grid</source>
+        <translation>Включить или выключить сетку Y</translation>
+    </message>
+    <message>
+        <source>Show legend</source>
+        <translation>Показать легенду</translation>
+    </message>
+    <message>
+        <source>Hide legend</source>
+        <translation>Скрыть легенду</translation>
+    </message>
+    <message>
+        <source>Show curve</source>
+        <translation>Показать кривую</translation>
+    </message>
+    <message>
+        <source>Hide curve</source>
+        <translation>Скрыть кривую</translation>
+    </message>
+    <message>
+        <source>Change plot title</source>
+        <translation>Изменение заголовка графика</translation>
+    </message>
+    <message>
+        <source>Change axis title</source>
+        <translation>Изменение названия оси</translation>
+    </message>
+    <message>
+        <source>Auto scale</source>
+        <translation>Автомасштаб</translation>
+    </message>
+    <message>
+        <source>Change plot type</source>
+        <translation>Изменение типа графика</translation>
+    </message>
+    <message>
+        <source>Edit curve style</source>
+        <translation>Изменение стиля кривой</translation>
+    </message>
+    <message>
+        <source>Change axis scale</source>
+        <translation>Изменение шкалы оси</translation>
     </message>
 </context>
 <context>
@@ -17395,7 +17895,7 @@ floating point values
     </message>
     <message>
         <source>Masked %1 hidden row(s)</source>
-        <translation>Замаскировано %1 скрытых строк</translation>
+        <translation>Замаскировано строк: %1</translation>
     </message>
     <message>
         <source>Showing %1 / %2</source>
@@ -17404,6 +17904,59 @@ floating point values
     <message>
         <source>%1: mask filtered-out rows</source>
         <translation>%1: замаскировать отфильтрованные строки</translation>
+    </message>
+</context>
+<context>
+    <name>Application</name>
+    <message>
+        <source>Error!</source>
+        <translation>Ошибка!</translation>
+    </message>
+    <message>
+        <source>Error </source>
+        <translation>Ошибка </translation>
+    </message>
+    <message>
+        <source> sending event </source>
+        <translation> при отправке события </translation>
+    </message>
+    <message>
+        <source> to object </source>
+        <translation> объекту </translation>
+    </message>
+    <message>
+        <source>Error &lt;unknown&gt; sending event</source>
+        <translation>Ошибка &lt;неизвестная&gt; при отправке события</translation>
+    </message>
+</context>
+<context>
+    <name>ColorButton</name>
+    <message>
+        <source>Select color</source>
+        <translation>Выбрать цвет</translation>
+    </message>
+</context>
+<context>
+    <name>LayerButton</name>
+    <message>
+        <source>Click: choose the layer.
+Click again: a frame to move and resize it; Esc removes the frame.
+Double click: plot details.</source>
+        <translation>Щелчок: выбрать слой.
+Ещё раз: рамка, чтобы переместить его или изменить размер; Esc убирает рамку.
+Двойной щелчок: детали построения.</translation>
+    </message>
+</context>
+<context>
+    <name>TableModel</name>
+    <message>
+        <source>(excluded from graphs and analysis)</source>
+        <translation>(исключено из графиков и анализа)</translation>
+    </message>
+    <message>
+        <source>invalid cell (ignored in all operations)</source>
+        <comment>tooltip string for invalid rows</comment>
+        <translation>недопустимая ячейка (игнорируется во всех операциях)</translation>
     </message>
 </context>
 </TS>

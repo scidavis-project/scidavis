@@ -214,6 +214,27 @@ def test_table_features():
         t.showFindBar(True)
         Q.qWait(30)
         check("find bar visible after showFindBar", t.isFindBarVisible())
+        bar = [x for x in t.findChildren(W.QWidget) if x.objectName() == "tableFindBar"][0]
+        size = t.size()
+        t.resize(620, 360)
+        Q.qWait(50)
+        cut = [(x.text(), x.width(), x.sizeHint().width()) for x in bar.findChildren(W.QAbstractButton) if x.isVisible() and x.text() and x.width() < x.sizeHint().width()]
+        check("nothing in the find bar is cut in a table of the usual width", not cut, cut)
+        edit = [x for x in bar.findChildren(W.QLineEdit) if x.objectName() == "tableFindEdit"][0]
+        check("and there is room for the text", edit.width() >= 60, edit.width())
+        status = [x for x in bar.findChildren(W.QLabel) if x.objectName() == "tableFindStatus"]
+        edit.setText("gamma")
+        Q.keyClick(edit, KEY.Key_Return)
+        Q.qWait(30)
+        check("the search says what it has found", status and status[0].isVisible() and status[0].text() == "1 of 1" and status[0].width() >= status[0].sizeHint().width(), [(x.text(), x.isVisible()) for x in status])
+        edit.clear()
+        t.resize(size)
+        toggle = [x for x in bar.findChildren(W.QToolButton) if x.objectName() == "tableReplaceToggle"]
+        words = [x for x in bar.findChildren(W.QLineEdit) if x.objectName() == "tableReplaceEdit"][0]
+        check("the row of replacing is open, its button is pressed", words.isVisible() and toggle and toggle[0].isChecked())
+        if toggle:
+            toggle[0].click()
+            check("one click closes the row", not words.isVisible())
         t.hideFindBar()
         Q.qWait(20)
         check("find bar hidden after hideFindBar", not t.isFindBarVisible())

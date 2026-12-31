@@ -189,8 +189,7 @@ void TableView::init()
             const bool ok = findInTable(d_find_edit->text(), forward, d_find_case->isChecked(),
                                         d_find_regex->isChecked(), d_find_numeric->isChecked(),
                                         d_find_sel_only->isChecked(), &count, &idx);
-            if (d_find_status)
-                d_find_status->setText(ok ? tr("%1 of %2").arg(idx).arg(count) : tr("No matches"));
+            setFindStatus(ok ? tr("%1 of %2").arg(idx).arg(count) : tr("No matches"));
         } else {
             showFindBar(false);
         }
@@ -1754,16 +1753,21 @@ void TableView::initFindBar(QWidget *parent)
     d_find_regex = new QCheckBox(tr("Regex"), d_find_bar);
     d_find_numeric = new QCheckBox(tr("Numeric"), d_find_bar);
     d_find_sel_only = new QCheckBox(tr("Selection"), d_find_bar);
-    findRow->addWidget(d_find_case);
-    findRow->addWidget(d_find_regex);
-    findRow->addWidget(d_find_numeric);
-    findRow->addWidget(d_find_sel_only);
+    // a row of their own: beside the text they do not fit into a table of the usual width
+    auto *optionsRow = new QHBoxLayout();
+    optionsRow->setContentsMargins(0, 0, 0, 0);
+    optionsRow->setSpacing(4);
+    optionsRow->addWidget(d_find_case);
+    optionsRow->addWidget(d_find_regex);
+    optionsRow->addWidget(d_find_numeric);
+    optionsRow->addWidget(d_find_sel_only);
+    optionsRow->addStretch(1);
 
     d_find_status = new QLabel(d_find_bar);
-    d_find_status->setMinimumWidth(75);
-    findRow->addWidget(d_find_status);
+    d_find_status->setObjectName(QStringLiteral("tableFindStatus"));
 
     auto *btnToggleReplace = new QToolButton(d_find_bar);
+    btnToggleReplace->setObjectName(QStringLiteral("tableReplaceToggle"));
     btnToggleReplace->setText(tr("Replace"));
     btnToggleReplace->setCheckable(true);
     findRow->addWidget(btnToggleReplace);
@@ -1773,6 +1777,7 @@ void TableView::initFindBar(QWidget *parent)
     btnClose->setToolTip(tr("Close (Esc)"));
     findRow->addWidget(btnClose);
     root->addLayout(findRow);
+    root->addLayout(optionsRow);
 
     d_replace_row = new QWidget(d_find_bar);
     auto *repLay = new QHBoxLayout(d_replace_row);
@@ -1789,6 +1794,8 @@ void TableView::initFindBar(QWidget *parent)
     repLay->addWidget(btnReplace);
     repLay->addWidget(btnReplaceAll);
     root->addWidget(d_replace_row);
+    root->addWidget(d_find_status);
+    d_find_status->hide(); // until there is something to say
     d_replace_row->hide();
     d_find_bar->hide();
 
@@ -1797,7 +1804,7 @@ void TableView::initFindBar(QWidget *parent)
         const bool ok = findInTable(d_find_edit->text(), forward, d_find_case->isChecked(),
                                     d_find_regex->isChecked(), d_find_numeric->isChecked(),
                                     d_find_sel_only->isChecked(), &count, &idx);
-        d_find_status->setText(ok ? tr("%1 of %2").arg(idx).arg(count) : tr("No matches"));
+        setFindStatus(ok ? tr("%1 of %2").arg(idx).arg(count) : tr("No matches"));
     };
 
     connect(d_find_edit, &QLineEdit::returnPressed, this, [runFind]() { runFind(true); });
@@ -1813,7 +1820,7 @@ void TableView::initFindBar(QWidget *parent)
         const int n = replaceInTable(d_find_edit->text(), d_replace_edit->text(),
                                      d_find_case->isChecked(), d_find_regex->isChecked(),
                                      d_find_numeric->isChecked(), d_find_sel_only->isChecked());
-        d_find_status->setText(tr("Replaced %1").arg(n));
+        setFindStatus(tr("Replaced %1").arg(n));
     });
 }
 
@@ -1824,14 +1831,32 @@ void TableView::showFindBar(bool showReplace)
     d_find_bar->show();
     if (d_replace_row)
         d_replace_row->setVisible(showReplace);
+    if (auto *toggle = d_find_bar->findChild<QToolButton *>(QStringLiteral("tableReplaceToggle")))
+        toggle->setChecked(showReplace);
     d_find_edit->setFocus();
     d_find_edit->selectAll();
+}
+
+void TableView::setFindStatus(const QString &text)
+{
+    if (!d_find_status)
+        return;
+    d_find_status->setText(text);
+    if (d_find_status->isVisibleTo(d_find_bar))
+        return;
+    d_find_status->show(); // the table becomes lower: the found cell must stay in sight
+    if (QWidget *box = d_find_bar->parentWidget(); box && box->layout())
+        box->layout()->activate();
+    if (d_view_widget)
+        d_view_widget->scrollTo(d_view_widget->currentIndex());
 }
 
 void TableView::hideFindBar()
 {
     if (d_find_bar)
         d_find_bar->hide();
+    if (d_find_status)
+        d_find_status->hide();
     if (d_view_widget)
         d_view_widget->setFocus();
 }
@@ -2220,15 +2245,20 @@ void TableView::initFilterBar(QWidget *parent)
 {
     d_filter_bar = new QWidget(parent);
     d_filter_bar->setObjectName(QStringLiteral("tableFilterBar"));
-    auto *row = new QHBoxLayout(d_filter_bar);
-    row->setContentsMargins(6, 4, 6, 4);
-    row->setSpacing(6);
+    auto *root = new QVBoxLayout(d_filter_bar); // lines: one of them is too long for a table of the usual width
+    root->setContentsMargins(6, 4, 6, 4);
+    root->setSpacing(4);
+    auto *row = new QHBoxLayout();
+    row->setSpacing(4);
+    root->addLayout(row);
 
     row->addWidget(new QLabel(tr("Filter:"), d_filter_bar));
 
     d_filter_col = new QComboBox(d_filter_bar);
-    d_filter_col->setMinimumWidth(110);
-    row->addWidget(d_filter_col);
+    // a long name of a column must not take the room of the value; the list shows it whole
+    d_filter_col->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    d_filter_col->setMinimumContentsLength(4);
+    row->addWidget(d_filter_col, 1);
 
     d_filter_op = new QComboBox(d_filter_bar);
     d_filter_op->addItem(tr("Contains"), QStringLiteral("contains"));
@@ -2242,12 +2272,14 @@ void TableView::initFilterBar(QWidget *parent)
     d_filter_op->addItem(tr("Non-empty"), QStringLiteral("nonempty"));
     d_filter_op->addItem(tr("Empty / NaN"), QStringLiteral("empty"));
     d_filter_op->addItem(tr("Outliers (|z| > k)"), QStringLiteral("zscore"));
-    row->addWidget(d_filter_op);
+    d_filter_op->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    d_filter_op->setMinimumContentsLength(8);
+    d_filter_op->view()->setMinimumWidth(d_filter_op->view()->sizeHintForColumn(0) + 24);
+    row->addWidget(d_filter_op, 1);
 
     d_filter_val = new QLineEdit(d_filter_bar);
     d_filter_val->setPlaceholderText(tr("Value, lo..hi, or z-threshold..."));
     d_filter_val->setClearButtonEnabled(true);
-    row->addWidget(d_filter_val, 1);
 
     auto *btnApply = new QPushButton(tr("Apply"), d_filter_bar);
     auto *btnClear = new QPushButton(tr("Clear"), d_filter_bar);
@@ -2258,11 +2290,18 @@ void TableView::initFilterBar(QWidget *parent)
     btnClose->setAutoRaise(true);
 
     d_filter_status = new QLabel(d_filter_bar);
-    row->addWidget(btnApply);
-    row->addWidget(btnClear);
-    row->addWidget(btnMask);
-    row->addWidget(d_filter_status);
     row->addWidget(btnClose);
+    auto *valueRow = new QHBoxLayout();
+    valueRow->setSpacing(4);
+    valueRow->addWidget(d_filter_val, 1);
+    valueRow->addWidget(btnApply);
+    valueRow->addWidget(btnClear);
+    root->addLayout(valueRow);
+    auto *resultRow = new QHBoxLayout();
+    resultRow->setSpacing(4);
+    resultRow->addWidget(d_filter_status, 1);
+    resultRow->addWidget(btnMask);
+    root->addLayout(resultRow);
 
     auto runApply = [this]() {
         if (!d_filter_col || !d_filter_op || !d_filter_val)
@@ -2297,6 +2336,7 @@ void TableView::refreshFilterColumns()
         if (Column *col = d_table->column(c))
             d_filter_col->addItem(col->name());
     }
+    d_filter_col->view()->setMinimumWidth(d_filter_col->view()->sizeHintForColumn(0) + 24);
     const int idx = d_filter_col->findText(prev);
     if (idx >= 0) {
         d_filter_col->setCurrentIndex(idx);
