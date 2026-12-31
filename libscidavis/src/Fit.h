@@ -165,6 +165,9 @@ protected:
     unsigned d_p;
 
     //! Initial guesses for the fit parameters
+    //! Length of X where Y is between the two values: a width that noise and single points hardly change
+    double lengthBetween(double low, double high) const;
+
     gsl_vector *d_param_init = nullptr;
 
     /*! \brief Tells whether the fitter uses non-linear/simplex fitting

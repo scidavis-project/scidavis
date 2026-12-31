@@ -8,7 +8,9 @@
 """
 import math
 import os
+import re
 import sys
+import tempfile
 
 import numpy as np
 from PyQt6 import QtCore, QtGui, QtWidgets as W
@@ -250,6 +252,33 @@ def tests():
             # Each layer keeps its curve
             counts = [merged.layer(i + 1).numCurves() for i in range(4)]
             check("all 4 merged layers preserve their curves", counts == [1, 1, 1, 1], counts)
+
+        # panels with a common axis: it has room for the curves of all of them
+        far = M.newTable("MergeFar", 3, 10)
+        far.setColName(1, "x"); far.setColName(2, "up"); far.setColName(3, "down")
+        for i in range(10):
+            far.setCell(1, i + 1, 100.0 + 10 * i); far.setCell(2, i + 1, 500.0 * i); far.setCell(3, i + 1, -20.0 * i)
+        g5, g6, g7 = M.plot(far, "up", 2), M.plot(far, "down", 2), M.plot(t, "2", 2)
+
+        def scales(names, rows, cols, x, y):
+            m = M.app.mergeGraphs(names, rows, cols, x, y, False, 8)
+            wait(30)
+            with tempfile.TemporaryDirectory() as td:
+                f = os.path.join(td, "m.sciprj")
+                M.rootFolder().save(f)
+                text = open(f, encoding="utf-8").read()
+            text = text[text.index("<multiLayer>\n" + m.name() + "\t"):]
+            text = text[:text.index("</multiLayer>")]
+            read = lambda axis: [tuple(sorted(float(v) for v in s.split("\t")[:2])) for s in re.findall("(?m)^scale\t%d\t(.*)$" % axis, text)]
+            return read(2), read(0)
+        room = lambda s, low, high: s[0] <= low and s[1] >= high
+        sx, sy = scales([g1.name(), g5.name(), g6.name()], 1, 3, False, True)
+        check("common Y: from -180 to 4500 in each panel", len(sy) == 3 and all(room(s, -180, 4500) for s in sy) and len(set(sy)) == 1, sy)
+        sx, sy = scales([g7.name(), g5.name()], 2, 1, True, False)
+        check("common X: from 1 to 190 in both panels", len(sx) == 2 and all(room(s, 1, 190) for s in sx) and len(set(sx)) == 1, sx)
+        check("the other axis stays that of each graph", sy[0][1] < 1000 < sy[1][1], sy)
+        sx, sy = scales([g5.name(), g7.name()], 2, 1, False, False)
+        check("nothing common: each graph as it was", sx[0][0] > 50 and sx[1][1] < 100, (sx, sy))
 
         # Drive MergeGraphsDialog UI
         activate(g1)

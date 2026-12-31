@@ -88,5 +88,63 @@ def tests():
         check("errors are positive", all(v > 0 for v in e), e)
         check("R^2 high but below 1", 0.99 < f.rSquare() < 1.0, f.rSquare())
 
+    @case
+    def parameters_that_are_zero():
+        """Exact data with a centre and a base at 0: no step is small beside 0, and still the fit has to end soon."""
+        import re
+        from PyQt6 import QtWidgets
+        xs = [-10 + .1 * i for i in range(201)]
+        kinds = {M.GaussFit: lambda x: 3 * math.exp(-2 * (x / 2) ** 2), M.LorentzFit: lambda x: 3 / (1 + x * x),
+                 M.SigmoidalFit: lambda x: 3 / (1 + math.exp(-x)), M.ExponentialFit: lambda x: 3 * math.exp(-(x + 10) / 2)}
+        for cls, f in kinds.items():
+            t, g, l, c = curve_of("zero" + cls.__name__, xs, [f(x) for x in xs])
+            fit = cls(l, c); fit.guessInitialValues(); fit.fit()
+            log = "".join(w.toPlainText() for w in M.app.findChildren(QtWidgets.QTextEdit))
+            n, status = re.findall(r"Iterations = (\d+)\s+Status = (.*)", log[log.rindex('"zero' + cls.__name__) if '"zero' + cls.__name__ in log else 0:])[-1]
+            check(cls.__name__ + ": it ends soon and well", int(n) < 30 and status.strip() == "success" and fit.rSquare() > .999999, (n, status, fit.rSquare()))
+            g.close(); t.close()
+
+    @case
+    def one_peak_or_step_in_any_units():
+        """The start values come from the data: a peak 80 wide or 2e-9 wide, one that points down, and steps."""
+        import numpy as np
+        from PyQt6 import QtCore, QtTest
+        rng = np.random.default_rng(5)
+        gauss = lambda x, h, c, w: h * np.exp(-2 * ((x - c) / w) ** 2)
+        lorentz = lambda x, h, c, w: h / (1 + 4 * ((x - c) / w) ** 2)
+        step = lambda x, h, c, w: h / (1 + np.exp(-(x - c) / w))
+        kinds = [("fitGauss", M.GaussFit, gauss), ("fitLorentz", M.LorentzFit, lorentz), ("fitSigmoidal", M.SigmoidalFit, step)]
+        #                   from, to, centre, width, height, base
+        places = {"plain": (0, 10, 5, 2, 3, .2), "far from 0": (540, 560, 550, 2, 3, .2), "wide": (0, 1000, 400, 80, 3, .2),
+                  "narrow": (0, 1, .4, .02, 3, .2), "metres and amperes": (5.4e-7, 5.6e-7, 5.5e-7, 2e-9, 3e-12, 2e-13),
+                  "downwards": (0, 1000, 400, 80, -3, 5), "large numbers": (0, 1e6, 6e5, 5e4, 4e9, 1e9), "centre at 0": (-10, 10, 0, 2, 3, 0)}
+        for slot, cls, shape in kinds:
+            for place, (a, b, centre, width, height, base) in places.items():
+                x = np.linspace(a, b, 201)
+                true = shape(x, height, centre, width) + base
+                y = true + rng.normal(0, abs(height) * .01, 201)
+                t, g, l, c = curve_of("u%d" % len(M.app.windows()), [float(v) for v in x], [float(v) for v in y])
+                what = "%s, %s: " % (slot, place)
+                g.mdiArea().setActiveSubWindow(g)
+                QtCore.QMetaObject.invokeMethod(M.app, slot, QtCore.Qt.ConnectionType.DirectConnection)
+                QtTest.QTest.qWait(5)
+                check(what + "a curve from the menu", l.numCurves() == 2, l.numCurves())
+                q = l.curve(1)
+                qx = np.array([q.x(i) for i in range(q.dataSize())]); qy = np.array([q.y(i) for i in range(q.dataSize())])
+                off = np.abs(qy - shape(qx, height, centre, width) - base).max() / abs(height)
+                check(what + "it goes through the points", off < .02, off)
+                f = cls(l, c); f.guessInitialValues(); f.fit()
+                r, e = list(f.results()), list(f.errors())
+                k = 2 if slot == "fitSigmoidal" else 1
+                check(what + "centre and width from Python", abs(r[k] - centre) < 5 * e[k] < .1 * width and abs(abs(r[k + 1]) - width) < 5 * e[k + 1] < .3 * width, (r, e))
+                g.close(); t.close()
+
+    @case
+    def falling_step():
+        x = [float(i) for i in range(101)]
+        t, g, l, c = curve_of("fall", x, [1 + 8 / (1 + math.exp((v - 40) / 5)) for v in x])
+        f = M.SigmoidalFit(l, c); f.guessInitialValues(); f.fit()
+        near_list("the initial value is the left one, the final the right one", f.results(), [9, 1, 40, 5], 1e-5)
+
 
 start(tests, lang=None)

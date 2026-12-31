@@ -1956,6 +1956,8 @@ public:
 %MethodCode
   SIPSCIDAVIS_APP(new sipSigmoidalFit(app, a0, *a1, a2, a3))
 %End
+
+  virtual void guessInitialValues();
 };
 
 class GaussAmpFit : Fit
@@ -2038,6 +2040,9 @@ public:
 
   int peaks() /PyName=numPeaks/;
   void setNumPeaks(int);
+
+  // also here: a call from Python goes to the class that declares it
+  virtual void guessInitialValues();
 
   void enablePeakCurves(bool);
   void setPeakCurvesColor(int);

@@ -14729,6 +14729,7 @@ MultiLayer *ApplicationWindow::plotSpectrogram(Matrix *m, Graph::CurveType type)
     setPreferences(plot);
 
     plot->plotSpectrogram(m, type);
+    g->arrangeLayers(false, false); // the window may be a tab, larger than the new layer
     g->showNormal();
 
     emit modified();
@@ -17893,6 +17894,37 @@ MultiLayer *ApplicationWindow::mergeGraphs(const QStringList &graphNames, int ro
         dst->copy(this, srcLayers[i]);
         dstLayers << dst;
     }
+
+    // panels with a common axis show the same part of it, with room for the curves of all of them
+    auto commonScale = [](const QList<Graph *> &panels, Graph *main, int axis) {
+        const Plot *plot = main->plotWidget();
+        const QwtScaleEngine *engine = plot->axisScaleEngine(axis);
+        const bool log = isLogEngine(engine);
+        const QwtScaleDiv own = plot->axisScaleDiv(axis);
+        const double from = qMin(own.lowerBound(), own.upperBound());
+        const double to = qMax(own.lowerBound(), own.upperBound());
+        double low = from, high = to;
+        for (Graph *g : panels) {
+            if (g->isPolarPlot() || g->isTernaryPlot() || g->isPiePlot())
+                continue;
+            const QwtScaleDiv div = g->plotWidget()->axisScaleDiv(axis);
+            const double a = qMin(div.lowerBound(), div.upperBound());
+            if (!log || a > 0)
+                low = qMin(low, a);
+            high = qMax(high, qMax(div.lowerBound(), div.upperBound()));
+        }
+        if (low < from || high > to)
+            main->setScale(axis, low, high, 0.0, plot->axisMaxMajor(axis), plot->axisMaxMinor(axis),
+                           log ? 1 : 0, engine->testAttribute(QwtScaleEngine::Inverted));
+    };
+    for (int first = 0; shareX && first < qMin(c, total); ++first) {
+        QList<Graph *> column;
+        for (int i = first; i < total; i += c)
+            column << dstLayers[i];
+        commonScale(column, column.last(), QwtPlot::xBottom);
+    }
+    for (int first = 0; shareY && first < total; first += c)
+        commonScale(dstLayers.mid(first, c), dstLayers[first], QwtPlot::yLeft);
 
     // Apply shared X / shared Y formatting & axis linking across grid rows/columns
     for (int i = 0; i < total; ++i) {

@@ -29,6 +29,10 @@
 #include "SigmoidalFit.h"
 #include "fit_gsl.h"
 
+#include <algorithm>
+#include <cmath>
+#include <numeric>
+
 #include <QMessageBox>
 
 #include <vector>
@@ -88,14 +92,25 @@ bool SigmoidalFit::calculateFitCurveData(const vector<double> &par, std::vector<
 
 void SigmoidalFit::guessInitialValues()
 {
-    gsl_vector_view x = gsl_vector_view_array(d_x.data(), d_x.size());
-    gsl_vector_view y = gsl_vector_view_array(d_y.data(), d_y.size());
+    const size_t n = d_x.size();
+    if (n < 2)
+        return;
 
-    double min_out, max_out;
-    gsl_vector_minmax(&y.vector, &min_out, &max_out);
+    const auto [min, max] = std::minmax_element(d_y.begin(), d_y.end());
+    const double low = *min, high = *max, height = high - low;
+    const size_t some = qMax<size_t>(1, n / 20);
+    const bool falling = std::accumulate(d_y.begin(), d_y.begin() + some, 0.0)
+            > std::accumulate(d_y.end() - some, d_y.end(), 0.0);
 
-    gsl_vector_set(d_param_init, 0, min_out);
-    gsl_vector_set(d_param_init, 1, max_out);
-    gsl_vector_set(d_param_init, 2, gsl_vector_get(&x.vector, d_x.size() / 2));
-    gsl_vector_set(d_param_init, 3, 1.0);
+    // half of the way is done where the high part begins or ends
+    const double upper = lengthBetween(low + 0.5 * height, high);
+    // from a quarter to three quarters of the way: 2 ln 3 time constants
+    double constant = lengthBetween(low + 0.25 * height, low + 0.75 * height) / (2 * std::log(3.0));
+    if (!(constant > 0))
+        constant = d_x.back() > d_x.front() ? 0.25 * (d_x.back() - d_x.front()) / n : 1.0;
+
+    gsl_vector_set(d_param_init, 0, falling ? high : low);
+    gsl_vector_set(d_param_init, 1, falling ? low : high);
+    gsl_vector_set(d_param_init, 2, falling ? d_x.front() + upper : d_x.back() - upper);
+    gsl_vector_set(d_param_init, 3, constant);
 }

@@ -51,6 +51,21 @@ def tests():
         check(name, max(abs(a - b) for x, y in zip(got, want) for a, b in zip(x, y)) <= tol, (got, want))
 
     @case
+    def a_new_map_fills_its_window():
+        # the window is as large as the others when they are tabs, not of the size of a new layer
+        m = matrix("Room", lambda r, c: r * c, 20, 20)
+        area = M.app.findChild(W.QMdiArea)
+        mode = area.viewMode()
+        area.setViewMode(W.QMdiArea.ViewMode.TabbedView)
+        for command in ("plotColorMap", "plotContour", "plotGrayScale"):
+            g = plot(m, command)
+            QtTest.QTest.qWait(30)
+            layer = [w for w in g.findChildren(W.QWidget) if w.metaObject().className() == "Graph"][0]
+            page = layer.parentWidget()
+            check(command + ": the layer fills the window", layer.width() > .95 * page.width() and layer.height() > .93 * page.height() and page.rect().contains(layer.geometry()), (layer.geometry(), page.size()))
+        area.setViewMode(mode)
+
+    @case
     def cells_are_in_their_places():
         value = lambda r, c: 20 * r + 5 * c
         want = [[round(value(r, c) / 55 * 255) for c in range(COLS)] for r in range(ROWS)]

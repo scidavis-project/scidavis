@@ -35,6 +35,8 @@
 
 #include <QLocale>
 #include <QMessageBox>
+#include <algorithm>
+#include <numeric>
 
 using namespace std;
 
@@ -168,23 +170,34 @@ QString MultiPeakFit::peakFormula(int peakIndex, PeakProfile profile)
 
 void MultiPeakFit::guessInitialValues()
 {
-    if (d_peaks > 1)
+    const size_t n = d_x.size();
+    if (d_peaks > 1 || n < 2)
         return;
 
-    gsl_vector_view x = gsl_vector_view_array(d_x.data(), d_x.size());
-    gsl_vector_view y = gsl_vector_view_array(d_y.data(), d_y.size());
+    const auto [low, high] = std::minmax_element(d_y.begin(), d_y.end());
+    const double middle = *low + 0.5 * (*high - *low);
+    // a peak that points down: both ends of the curve are high
+    const size_t some = qMax<size_t>(1, n / 20);
+    const double left = std::accumulate(d_y.begin(), d_y.begin() + some, 0.0) / some;
+    const double right = std::accumulate(d_y.end() - some, d_y.end(), 0.0) / some;
+    const bool down = qMin(left, right) > middle;
 
-    double min_out, max_out;
-    gsl_vector_minmax(&y.vector, &min_out, &max_out);
+    const double base = down ? *high : *low;
+    const double height = down ? *low - *high : *high - *low;
+    // the width at half of the height
+    double width = down ? lengthBetween(*low, middle) : lengthBetween(middle, *high);
+    if (!(width > 0))
+        width = d_x.back() > d_x.front() ? (d_x.back() - d_x.front()) / n : 1.0;
 
-    if (d_profile == Gauss)
-        gsl_vector_set(d_param_init, 0, sqrt(M_2_PI) * (max_out - min_out));
-    else if (d_profile == Lorentz)
-        gsl_vector_set(d_param_init, 0, 1.0);
-
-    gsl_vector_set(d_param_init, 1, gsl_vector_get(&x.vector, gsl_vector_max_index(&y.vector)));
-    gsl_vector_set(d_param_init, 2, 1.0);
-    gsl_vector_set(d_param_init, 3, min_out);
+    double area = height * width; // Lorentz, before the factor of storeCustomFitResults
+    if (d_profile == Gauss) {
+        width /= sqrt(2 * M_LN2);
+        area = height * width / sqrt(M_2_PI);
+    }
+    gsl_vector_set(d_param_init, 0, area);
+    gsl_vector_set(d_param_init, 1, d_x[(down ? low : high) - d_y.begin()]);
+    gsl_vector_set(d_param_init, 2, width);
+    gsl_vector_set(d_param_init, 3, base);
 }
 
 void MultiPeakFit::storeCustomFitResults(const vector<double> &par)

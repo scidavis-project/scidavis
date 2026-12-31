@@ -60,7 +60,7 @@ private:
     void storeCustomFitResults(const std::vector<double> &) override;
 
     //! Used by the GaussFit and LorentzFit derived classes to calculate initial values for the parameters
-protected:
+public:
     void guessInitialValues() override;
 
 private:

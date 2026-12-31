@@ -39,6 +39,10 @@
 - Fixes: Python: pies, histograms, bars, boxes and vectors plotted by the short name of a column (`"2"`) were not in the saved project.
 - Fixes: the edges of the symbols of splines and drop lines became as thick as the line when a project was opened again.
 - Fixes: a layer that was moved or made smaller, and graphs with several layers, came back larger and partly outside the window when a project or a template was opened, and the size of their text changed. Now they have the same place and size, or are scaled together with the window. For projects saved by older versions, which do not tell the size of the window, the layers at least stay inside it.
+- Fixes: Quick Fit of a Gaussian, a Lorentzian and a sigmoid: the fit starts from the width, the height and the place that the data have, not from a width of 1, and it stops when the steps are small beside the parameters. A peak 80 wide, a line 1e-9 wide or a current of 1e-12 gave wrong numbers before. Peaks that point down are fitted too; for a falling sigmoid A1 is the value on the left.
+- Fixes: Python: `guessInitialValues()` of `GaussFit`, `LorentzFit` and `SigmoidalFit` did nothing.
+- Fixes: maps and contours of a matrix filled only a corner of a new window when windows are tabs.
+- Fixes: Merge Graphs into Grid with a common axis: the axis has room for the curves of all panels; before, it was that of one panel and the curves of the others were cut off.
 
 === Release 3.6.1 - 2026-12-28 ===
 - Errors can be drawn as a filled band instead of bars: "Draw as a filled band" when they are added, or "Filled band" and "Opacity" on the Error Bars page of Plot Details. The band lies under its curve and is exported to gnuplot and pgfplots too. Older versions open such projects and show bars. In Python: `layer.addErrorBars("T_y", t, "err", band=True, opacity=25)`.

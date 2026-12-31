@@ -75,6 +75,32 @@ Fit::Fit(ApplicationWindow *parent, Graph *g, QString name)
     d_sort_data = true;
 }
 
+//! Is the last step so small that the curve does not change?
+/**
+ * Needed for a parameter that is 0, a peak at 0 for example: no step is small beside it.
+ */
+static bool curveStandsStill(gsl_multifit_fdfsolver *s, double tolerance)
+{
+    gsl_matrix *J = gsl_matrix_alloc(s->f->size, s->x->size);
+#if GSL_MAJOR_VERSION < 2
+    gsl_matrix_memcpy(J, s->J);
+#else
+    gsl_multifit_fdfsolver_jac(s, J);
+#endif
+    double curve = 0, change = 0;
+    for (size_t i = 0; i < s->x->size; i++) {
+        const gsl_vector_const_view column = gsl_matrix_const_column(J, i);
+        const double effect = gsl_blas_dnrm2(&column.vector);
+        const double value = std::fabs(gsl_vector_get(s->x, i));
+        const double step = std::fabs(gsl_vector_get(s->dx, i));
+        curve = qMax(curve, effect * value);
+        if (step > tolerance * value)
+            change = qMax(change, effect * step);
+    }
+    gsl_matrix_free(J);
+    return change <= 1e-10 * curve;
+}
+
 vector<double> Fit::fitGslMultifit(int &iterations, int &status)
 {
     vector<double> result(d_p);
@@ -115,7 +141,16 @@ vector<double> Fit::fitGslMultifit(int &iterations, int &status)
         if (status)
             break;
 
-        status = gsl_multifit_test_delta(s->dx, s->x, d_tolerance, d_tolerance);
+        // A step is small beside its parameter; against a fixed number each step
+        // would be small for a length of 1e-9 or a current of 1e-12.
+        status = GSL_SUCCESS;
+        for (unsigned i = 0; i < d_p; i++) {
+            const double step = std::fabs(gsl_vector_get(s->dx, i));
+            if (step > d_tolerance * std::fabs(gsl_vector_get(s->x, i)))
+                status = GSL_CONTINUE;
+        }
+        if (status == GSL_CONTINUE && curveStandsStill(s, d_tolerance))
+            status = GSL_SUCCESS;
         if (status != GSL_CONTINUE)
             break;
     }
@@ -154,6 +189,16 @@ vector<double> Fit::fitGslMultifit(int &iterations, int &status)
     gsl_multifit_fdfsolver_free(s);
 
     return result;
+}
+
+double Fit::lengthBetween(double low, double high) const
+{
+    double length = 0;
+    const size_t n = d_x.size();
+    for (size_t i = 0; i < n; i++)
+        if (d_y[i] >= low && d_y[i] <= high)
+            length += 0.5 * (d_x[qMin(i + 1, n - 1)] - d_x[i ? i - 1 : 0]);
+    return std::fabs(length);
 }
 
 vector<double> Fit::fitGslMultimin(int &iterations, int &status)
