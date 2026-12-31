@@ -67,6 +67,8 @@ signals:
 
 protected:
     void removePoint();
+    //! A function has no points of its own: offer a table of them
+    void askForTable();
     virtual void append(const QPoint &point);
     virtual void move(const QPoint &point);
     virtual bool end(bool ok);
@@ -82,6 +84,8 @@ private:
     int d_selected_point;
     MoveMode d_move_mode;
     QPoint d_move_target_pos;
+    QPoint d_press_pos;
+    bool d_wants_to_move = false; //!< a function: the mouse has gone far enough, it is not a click
 };
 
 #endif // ifndef DATA_PICKER_TOOL_H

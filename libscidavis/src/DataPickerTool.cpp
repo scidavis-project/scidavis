@@ -42,12 +42,15 @@
 #include <qwt_plot_picker.h>
 #include <qwt_plot_curve.h>
 #include <qwt_scale_draw.h>
+#include <QApplication>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QLocale>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPointer>
 #include <QTimer>
+#include <cmath>
 
 DataPickerTool::DataPickerTool(Graph *graph, ApplicationWindow *app, Mode mode,
                                const QObject *status_target, const char *status_slot)
@@ -99,6 +102,8 @@ DataPickerTool::~DataPickerTool()
 
 void DataPickerTool::append(const QPoint &pos)
 {
+    d_press_pos = pos;
+    d_wants_to_move = false;
     int dist, point_index;
     const int curve = d_graph->plotWidget()->closestCurve(pos.x(), pos.y(), dist, point_index);
     if (curve <= 0 || dist >= 10) { // 10 pixels tolerance
@@ -367,8 +372,7 @@ void DataPickerTool::removePoint()
     if (!d_selected_curve)
         return;
     if (((PlotCurve *)d_selected_curve)->type() == Graph::Function) {
-        QMessageBox::critical(const_cast<Graph *>(d_graph), tr("Remove point error"),
-                              tr("Sorry, but removing points of a function is not possible."));
+        QTimer::singleShot(0, this, &DataPickerTool::askForTable);
         return;
     }
 
@@ -403,9 +407,51 @@ void DataPickerTool::removePoint()
     d_selected_curve = NULL;
 }
 
+void DataPickerTool::askForTable()
+{
+    if (!d_graph || !d_selected_curve
+        || ((PlotCurve *)d_selected_curve)->type() != Graph::Function)
+        return;
+    QMessageBox box(QMessageBox::Question, tr("Points of a function"),
+                    (d_mode == Remove
+                             ? tr("The points of a function are calculated from its formula, they "
+                                  "cannot be removed one by one.")
+                             : tr("The points of a function are calculated from its formula, they "
+                                  "cannot be moved one by one."))
+                            + "\n\n"
+                            + tr("Replace the function by a curve of a table? The curve keeps its "
+                                 "place and look, and its points can be changed. Undo brings the "
+                                 "function back."),
+                    QMessageBox::NoButton, d_graph);
+    QPushButton *replace = box.addButton(tr("Make a Table"), QMessageBox::AcceptRole);
+    box.addButton(QMessageBox::Cancel);
+    box.setDefaultButton(replace);
+    QPointer<DataPickerTool> self(this);
+    box.exec();
+    if (!self || !d_graph || !d_selected_curve || box.clickedButton() != replace)
+        return;
+
+    const int index = d_graph->curveIndex(d_selected_curve);
+    int point = 0; // the cells that are not numbers are no points of the new curve
+    for (int i = 0; i < d_selected_point; ++i)
+        point += std::isfinite(curveX(d_selected_curve, i)) && std::isfinite(curveY(d_selected_curve, i));
+    const bool done = d_app->functionToTable(d_graph, index);
+    if (!self)
+        return;
+    d_selected_curve = NULL; // the function is deleted
+    if (!done)
+        return;
+    setSelection(d_graph->curve(index), point);
+    if (d_mode == Remove)
+        removePoint();
+}
+
 void DataPickerTool::move(const QPoint &point)
 {
-    // a function has no points to move: the message comes when the button is released
+    if (d_mode == Move && d_selected_curve
+        && ((PlotCurve *)d_selected_curve)->type() == Graph::Function
+        && (point - d_press_pos).manhattanLength() >= QApplication::startDragDistance())
+        d_wants_to_move = true; // the question comes when the button is released
     if (d_mode == Move && d_selected_curve
         && ((PlotCurve *)d_selected_curve)->type() != Graph::Function) {
         switch (d_move_mode) {
@@ -443,8 +489,9 @@ bool DataPickerTool::end(bool ok)
 {
     if (d_mode == Move && d_selected_curve) {
         if (((PlotCurve *)d_selected_curve)->type() == Graph::Function) {
-            QMessageBox::critical(d_graph, tr("Move point error"),
-                                  tr("Sorry, but moving points of a function is not possible."));
+            if (d_wants_to_move)
+                QTimer::singleShot(0, this, &DataPickerTool::askForTable);
+            d_wants_to_move = false;
             return QwtPlotPicker::end(ok);
         }
         Table *t = ((DataCurve *)d_selected_curve)->table();
@@ -486,6 +533,7 @@ void DataPickerTool::moveBy(int dx, int dy)
     const MoveMode saved = d_move_mode;
     d_move_mode = Free;
     move(d_move_target_pos + QPoint(dx, dy));
+    d_wants_to_move = true;
     end(true);
     d_move_mode = saved;
 }

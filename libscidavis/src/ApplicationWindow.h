@@ -740,6 +740,8 @@ public slots:
     void showCurvePlotDialog();
     void showCurveWorksheet();
     void showCurveWorksheet(Graph *g, int curveIndex);
+    //! Make a table of the points of a function and put its curve in the place of the function
+    bool functionToTable(Graph *g, int curveIndex);
     /// @return the menu item, which is owned by this. May be null
     QMenu *showWindowPopupMenuImpl(QTreeWidgetItem *it);
     void showWindowPopupMenu(const QPoint &p);

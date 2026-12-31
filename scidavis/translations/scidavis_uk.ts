@@ -4448,6 +4448,10 @@ a small layer shows it enlarged</source>
         <source>Please select at least one Y column to plot.</source>
         <translation>Виберіть хоча б один стовпець Y для графіка.</translation>
     </message>
+    <message>
+        <source>Make a table of a function</source>
+        <translation>Зробити таблицю з функції</translation>
+    </message>
 </context>
 <context>
     <name>AsciiTableImportFilter</name>
@@ -6671,16 +6675,6 @@ The text report holds the program version and function names, not your project d
         <translation>Виберіть точку й двічі клацніть на ній, щоб видалити її!</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/DataPickerTool.cpp" line="314"/>
-        <source>Remove point error</source>
-        <translation>Помилка видалення точки</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/DataPickerTool.cpp" line="315"/>
-        <source>Sorry, but removing points of a function is not possible.</source>
-        <translation>На жаль, видалити точки функції неможливо.</translation>
-    </message>
-    <message>
         <location filename="../../libscidavis/src/DataPickerTool.cpp" line="330"/>
         <location filename="../../libscidavis/src/DataPickerTool.cpp" line="400"/>
         <source>Warning</source>
@@ -6693,16 +6687,6 @@ The text report holds the program version and function names, not your project d
         <translation>Цю операцію не можна виконати над кривими, побудованими зі стовпців із нечисловим форматом.</translation>
     </message>
     <message>
-        <location filename="../../libscidavis/src/DataPickerTool.cpp" line="379"/>
-        <source>Move point error</source>
-        <translation>Помилка переміщення точки</translation>
-    </message>
-    <message>
-        <location filename="../../libscidavis/src/DataPickerTool.cpp" line="380"/>
-        <source>Sorry, but moving points of a function is not possible.</source>
-        <translation>На жаль, перемістити точки функції неможливо.</translation>
-    </message>
-    <message>
         <source>The points of this kind of curve are calculated, they are not cells of the table.</source>
         <translation>Точки кривої цього виду обчислені, це не комірки таблиці.</translation>
     </message>
@@ -6713,6 +6697,26 @@ The text report holds the program version and function names, not your project d
     <message>
         <source>%1: move data point</source>
         <translation>%1: перемістити точку даних</translation>
+    </message>
+    <message>
+        <source>Points of a function</source>
+        <translation>Точки функції</translation>
+    </message>
+    <message>
+        <source>The points of a function are calculated from its formula, they cannot be removed one by one.</source>
+        <translation>Точки функції обчислюються за її формулою, тому вилучати їх поодинці не можна.</translation>
+    </message>
+    <message>
+        <source>The points of a function are calculated from its formula, they cannot be moved one by one.</source>
+        <translation>Точки функції обчислюються за її формулою, тому рухати їх поодинці не можна.</translation>
+    </message>
+    <message>
+        <source>Replace the function by a curve of a table? The curve keeps its place and look, and its points can be changed. Undo brings the function back.</source>
+        <translation>Замінити функцію кривою з таблиці? Крива лишиться на місці з тим самим виглядом, а її точки можна буде змінювати. Скасування дії поверне функцію.</translation>
+    </message>
+    <message>
+        <source>Make a Table</source>
+        <translation>Зробити таблицю</translation>
     </message>
 </context>
 <context>

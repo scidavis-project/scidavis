@@ -683,6 +683,10 @@ public slots:
     //! Provided for convenience in scripts.
     void createTable(const QString &curveName);
     void createTable(const QwtPlotCurve *curve);
+    //! The points of a curve as an X and a Y column; what is not a number is an empty cell
+    static QList<Column *> pointsAsColumns(const QwtPlotCurve *curve);
+    //! Put a curve of the first two columns of the table in the place of a function, with its look
+    bool replaceFunction(int index, Table *t);
     void activateGraph();
 
     //! \name Vector Curves

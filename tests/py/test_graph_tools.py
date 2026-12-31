@@ -1,6 +1,6 @@
 """The tools on a graph beyond their first use in test_graph_mouse.py: data reader, moving and removing of points,
 ranges, the frame around selected objects, axes and their titles under the mouse."""
-import os, sys
+import os, re, sys
 sys.path.insert(0, os.environ["SCIDAVIS_TESTS_DIR"])
 from harness import *
 from context_menu import menu, right_click
@@ -76,25 +76,34 @@ class Plot:
         Q.mouseClick(self.c, LEFT, mod, self.px(x, y))
         Q.qWait(10)
 
-    def double(self, x, y):
-        with replies():
+    def double(self, x, y, answer=0):
+        with replies(answer):
             Q.mouseClick(self.c, LEFT, NONE, self.px(x, y))
             Q.mouseDClick(self.c, LEFT, NONE, self.px(x, y))
             Q.qWait(20)
 
-    def key(self, *keys, mod=NONE):
-        with replies():
+    def key(self, *keys, mod=NONE, answer=0):
+        with replies(answer):
             for k in keys:
                 Q.keyClick(self.c, k, mod)
-        Q.qWait(5)
+            Q.qWait(5)
 
-    def drag(self, a, b, mod=NONE):
-        with replies():
+    def drag(self, a, b, mod=NONE, answer=0):
+        with replies(answer):
             drag(self.c, self.px(*a), self.px(*b), mod)
 
     def done(self):
         W.QApplication.restoreOverrideCursor()
         call("pickPointerCursor")
+
+
+def saved(p):
+    """What the project file tells about the graph."""
+    import gzip
+    M.rootFolder().save(tmpfile("graph.sciprj"))
+    raw = open(tmpfile("graph.sciprj"), "rb").read()
+    raw = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
+    return raw.decode("utf-8", "replace").split("<multiLayer>\n" + p.w.name())[1].split("</multiLayer>")[0]
 
 
 def drag(w, a, b, mod=NONE):
@@ -174,15 +183,22 @@ def tests():
         p = Plot(t)
         p.g.insertFunctionCurve("5", 0, 10, 11)
         before = column(t, 1), column(t, 2)
+        names = p.g.curveNames()
+        windows = len(M.app.windows())
         call("movePoints", 0)
-        p.drag((3, 5), (3, 8))
-        check("a point of a function is not moved, a message tells why", len(said) == 1 and "function" in said[0], said)
+        p.click(3, 5)
+        p.drag((3, 5), (3, 8), answer=1)
+        check("a point of a function is not moved, a question tells why", len(said) == 1 and "formula" in said[0] and "moved" in said[0], said)
+        p.drag((3, 5), (3, 5), answer=1)
+        check("a click asks nothing", said == [], said)
+        p.key(KEY.Key_8, answer=1)
+        check("a key of moving asks too", len(said) == 1, said)
         p.done()
         call("removePoints", 0)
-        p.double(3, 5)
-        check("nor removed", len(said) == 1 and "function" in said[0], said)
+        p.double(3, 5, answer=1)
+        check("nor removed", len(said) == 1 and "removed" in said[0], said)
         p.done()
-        check("the table is as it was", (column(t, 1), column(t, 2)) == before)
+        check("the table is as it was, there is no new one, the function stays", (column(t, 1), column(t, 2)) == before and len(M.app.windows()) == windows and p.g.curveNames() == names and "FunctionCurve" in saved(p))
         t = table([[1, 2, 2, 3, 3, 3, 4, 4, 9]], "H")
         for name, style in (("histogram", HIST), ("box", BOX), ("pie", PIE)):
             p = Plot(t, ("1",), style, False)
@@ -204,6 +220,66 @@ def tests():
                     act(a, (a[0], a[1] / 2))
                 p.done()
             check("the tools on a %s leave its table alone" % name, column(t, 1) == before, (before, column(t, 1)))
+
+    @case
+    def a_function_becomes_a_table():
+        t = nine("Q")
+        p = Plot(t)
+        p.g.insertFunctionCurve("5+x/10", 0, 10, 11)
+        p.g.insertCurve(t, "Q_3", 1)
+        f = p.g.curve(1)
+        pen = QtGui.QPen(QtGui.QColor("#aa3300"), 3, QtCore.Qt.PenStyle.DashLine)
+        f.setPen(pen)
+        p.g.replot()
+        legend = lambda: re.findall("<legend>.*?</legend>|^Legend.*?$", saved(p), re.S | re.M)
+        said_by_legend = legend()
+        check("there is a legend to compare", len(said_by_legend) == 1 and "x/10" in said_by_legend[0], said_by_legend)
+        old = [(f.x(i), f.y(i)) for i in range(11)]
+        look = lambda: (p.g.curve(1).pen().color().name(), p.g.curve(1).pen().widthF(), p.g.curve(1).pen().style())
+        names = lambda: list(p.g.curveNames())
+        points = lambda: [(p.g.curve(1).x(i), p.g.curve(1).y(i)) for i in range(p.g.curve(1).dataSize())]
+        windows = lambda: sorted(w.name() for w in M.app.windows())
+        front = lambda: M.app.findChild(W.QMdiArea).activeSubWindow().objectName()
+        was = names(), windows(), look()
+        place, limits = (p.w.geometry(), p.g.geometry()), (axis(p, X), axis(p, Y))      # axis() takes another tool
+        call("movePoints", 0)
+        p.drag((3, 5.3), (3, 8))
+        new = [n for n in windows() if n not in was[1]]
+        check("the question is asked, there is a new table", len(said) == 1 and len(new) == 1, (said, new))
+        check("its curve is in the place of the function", names() == ["Q_2", new[0] + "_2", "Q_3"], names())
+        check("with the same points", near_list(sum(points(), ()), sum(old, ()), 1e-12), points())
+        check("and the same look", look() == was[2], (look(), was[2]))
+        check("the window and the layer are as before", (p.w.geometry(), p.g.geometry()) == place)
+        check("the graph is still in front", front() == p.w.objectName(), front())
+        check("the same point is chosen", status(new[0] + "_2[4]: x=3; y=5.3"), shown())
+        tab = [w for w in M.app.windows() if w.name() == new[0]][0]
+        p.drag((3, 5.3), (3, 8))
+        check("now it can be moved", said == [] and near_list([tab.cell(1, 4), tab.cell(2, 4)], [3, 8]), (said, tab.cell(1, 4), tab.cell(2, 4)))
+        check("the others stay", near_list(sum(points()[:3] + points()[4:], ()), sum(old[:3] + old[4:], ()), 1e-12), points())
+        p.done()
+        check("the axes are as before", (axis(p, X), axis(p, Y)) == limits, (axis(p, X), axis(p, Y), limits))
+        check("the legend is as before", legend() == said_by_legend, (legend(), said_by_legend))
+        call("undo")
+        check("Undo: the point goes back", near_list(points()[3], [3, 5.3], 1e-9), points()[3])
+        call("undo")
+        check("Undo again: the function is back, the table is gone", (names(), windows(), look()) == was, (names(), windows(), look()))
+        call("redo")
+        check("Redo: the curve of the table, with its look", names() == ["Q_2", new[0] + "_2", "Q_3"] and near_list(sum(points(), ()), sum(old, ()), 1e-12) and look() == was[2], (names(), look()))
+        call("redo")
+        check("Redo of the point", near_list(points()[3], [3, 8]), points()[3])
+
+        p = Plot(nine("Q2"))
+        p.g.insertFunctionCurve("sqrt(x-5)", 0, 10, 11)
+        p.w.showMaximized()
+        Q.qWait(80)
+        size = p.w.size()
+        call("removePoints", 0)
+        p.double(9, 2)
+        c = p.g.curve(1)
+        check("a function that begins at 5: five points, one is removed", len(said) == 1 and [round(c.x(i)) for i in range(c.dataSize())] == [5, 6, 7, 8, 10], (said, [(c.x(i), c.y(i)) for i in range(c.dataSize())]))
+        check("a maximized graph stays so", p.w.isMaximized() and p.w.size() == size, (p.w.size(), size))
+        p.done()
+        p.w.showNormal()
 
     @case
     def vectors():

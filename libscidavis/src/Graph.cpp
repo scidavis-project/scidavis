@@ -4345,18 +4345,80 @@ void Graph::createTable(const QwtPlotCurve *curve)
     if (!curve)
         return;
 
-    int size = curve->dataSize();
+    QString legend = tr("Data set generated from curve") + ": " + curve->title().text();
+    emit createTable(tr("Curve data %1").arg(1), legend, pointsAsColumns(curve));
+}
+
+QList<Column *> Graph::pointsAsColumns(const QwtPlotCurve *curve)
+{
+    const int size = int(curve->dataSize());
 
     Column *xCol = new Column(tr("1", "curve data table x column name"), SciDAVis::ColumnMode::Numeric);
     Column *yCol = new Column(tr("2", "curve data table y column name"), SciDAVis::ColumnMode::Numeric);
     xCol->setPlotDesignation(SciDAVis::X);
     yCol->setPlotDesignation(SciDAVis::Y);
     for (int i = 0; i < size; i++) {
-        xCol->setValueAt(i, curveX(curve, i));
-        yCol->setValueAt(i, curveY(curve, i));
+        const double x = curveX(curve, i), y = curveY(curve, i);
+        xCol->setValueAt(i, x);
+        yCol->setValueAt(i, y);
+        if (!std::isfinite(x))
+            xCol->setInvalid(i, true);
+        if (!std::isfinite(y))
+            yCol->setInvalid(i, true);
     }
-    QString legend = tr("Data set generated from curve") + ": " + curve->title().text();
-    emit createTable(tr("Curve data %1").arg(1), legend, QList<Column *>() << xCol << yCol);
+    return { xCol, yCol };
+}
+
+bool Graph::replaceFunction(int index, Table *t)
+{
+    auto *f = dynamic_cast<FunctionCurve *>(curve(index));
+    if (!f || !t || t->numCols() < 2)
+        return false;
+
+    auto *c = new DataCurve(t, t->colName(0), t->colName(1));
+    const Symbol symbol = f->symbol();
+    const bool fitted = f->testCurveAttribute(QwtPlotCurve::Fitted);
+    const bool inverted = f->testCurveAttribute(QwtPlotCurve::Inverted);
+    c->setAxes(f->xAxis(), f->yAxis());
+    c->setPen(f->pen());
+    c->setBrush(f->brush());
+    c->setSymbol(symbol);
+    c->setStyle(f->style());
+    c->setCurveAttribute(QwtPlotCurve::Fitted, fitted);
+    c->setCurveAttribute(QwtPlotCurve::Inverted, inverted);
+    c->setZ(f->z());
+
+    int type = symbol.style() == QwtSymbol::NoSymbol ? Line : LineSymbols;
+    if (f->style() == QwtPlotCurve::NoCurve)
+        type = Scatter;
+    else if (f->style() == QwtPlotCurve::Sticks)
+        type = VerticalDropLines;
+    else if (f->style() == QwtPlotCurve::Steps)
+        type = inverted ? VerticalSteps : HorizontalSteps;
+    else if (fitted)
+        type = Spline;
+
+    const bool visible = f->isVisible();
+    const bool ranged = d_range_selector && d_range_selector->selectedCurve() == f;
+    if (int i = d_fit_curves.indexOf(f); i >= 0)
+        d_fit_curves.replace(i, c);
+
+    d_plot->replaceCurve(c_keys[index], c); // f is deleted
+    c_type[index] = type;
+    if (!c->loadData()) // it has removed itself
+        return false;
+    c->setVisible(visible);
+    for (int i = index + 1; i < n_curves; ++i) // they are drawn over it, as before
+        if (QwtPlotItem *over = plotItem(i)) {
+            over->detach();
+            over->attach(d_plot);
+        }
+    if (ranged)
+        d_range_selector->setSelectedCurve(c);
+
+    d_plot->replot();
+    emit modifiedGraph();
+    return true;
 }
 
 QString Graph::saveToString(bool saveAsTemplate)

@@ -7880,6 +7880,35 @@ void ApplicationWindow::showCurveWorksheet(Graph *g, int curveIndex)
         showTable(it->title().text());
 }
 
+bool ApplicationWindow::functionToTable(Graph *g, int curveIndex)
+{
+    auto *f = g ? dynamic_cast<FunctionCurve *>(g->curve(curveIndex)) : nullptr;
+    if (!f)
+        return false;
+    bool points = false;
+    for (int i = 0; i < int(f->dataSize()) && !points; ++i)
+        points = std::isfinite(f->x(i)) && std::isfinite(f->y(i));
+    if (!points)
+        return false;
+
+    QMdiSubWindow *window = currentWindow();
+    const QString text = tr("Make a table of a function");
+    d_project->beginMacro(text); // one Undo brings the function back and removes the table
+    bool done;
+    {
+        GraphUndoScope undo(g, text);
+        Table *t = newTable(Graph::tr("Curve data %1").arg(1),
+                            Graph::tr("Data set generated from curve") + ": " + f->title().text(),
+                            Graph::pointsAsColumns(f));
+        done = g->replaceFunction(curveIndex, t);
+    }
+    d_project->endMacro();
+    if (window) // the graph stays in front of its new table
+        makeActive(window);
+    modifiedProject();
+    return done;
+}
+
 void ApplicationWindow::showCurveWorksheet()
 {
     if (!currentWindow() || !currentWindow()->inherits("MultiLayer"))
