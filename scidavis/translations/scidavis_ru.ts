@@ -11082,6 +11082,14 @@ p, li { white-space: pre-wrap; }
         <translation>Python консоли</translation>
     </message>
     <message>
+        <source>Text only</source>
+        <translation>Только текст</translation>
+    </message>
+    <message>
+        <source>The note is a text, nothing in it is run. Choose a language here to calculate in it again.</source>
+        <translation>Заметка — это текст, в ней ничего не выполняется. Выберите здесь язык, чтобы снова считать в ней.</translation>
+    </message>
+    <message>
         <source>Choose the Python of the console...</source>
         <translation>Выбрать Python консоли...</translation>
     </message>
@@ -13210,6 +13218,10 @@ p, li { white-space: pre-wrap; }
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1704"/>
         <source>Markdown</source>
         <translation>Markdown</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Текст</translation>
     </message>
     <message>
         <location filename="../../libscidavis/src/ApplicationWindow.cpp" line="1705"/>

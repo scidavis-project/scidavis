@@ -113,7 +113,7 @@ def tests():
         check("the output at once, under the code", output(n) == "here\n" and n.text() == "print('here')\nM_in_program = 1", (output(n), n.text()))
         check("no console was made", S._window is None)
         b = n.findChild(QtWidgets.QToolButton, "pythonOfNote")
-        check("the button is there", b is not None and len([a for a in b.menu().actions() if not a.isSeparator()]) == 3)
+        check("the button is there", b is not None and len([a for a in b.menu().actions() if a.isVisible() and not a.isSeparator()]) == 3)
         b.menu().actions()[1].trigger()
         check("the menu switches", n.consolePython() and b.menu().actions()[1].isChecked())
         b.menu().actions()[0].trigger()

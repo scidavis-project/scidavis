@@ -912,6 +912,8 @@ public slots:
     Note *newTypedNote(const QString &base, const QString &ext);
     Note *openNote(ApplicationWindow *app, const QStringList &flist);
     void initNote(Note *m, const QString &caption);
+    //! Icon, type in the explorer and menus after the note became a text or formulas again
+    void updateNoteKind(Note *note);
     void saveNoteAs();
     //@}
 

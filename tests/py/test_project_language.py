@@ -31,7 +31,7 @@ def tests():
         check(what + ": a formula", column(t, 2) == [8, 8], column(t, 2))
         n, e = note("N%d" % len(M.app.windows()), "1+1")
         run(e)
-        check(what + ": a line of a note", n.text().split() == ["1+1", "2"], n.text())
+        check(what + ": a line of a note", n.text().split() == ["1+1", "#>", "2"], n.text())
         M.app.rootFolder().save(PROJ)
         said = [l for l in open(PROJ, encoding="utf-8") if l.startswith("<scripting-lang>")]
         check(what + ": the saved project", said in ([], ["<scripting-lang>\tmuParser\n"]), said)

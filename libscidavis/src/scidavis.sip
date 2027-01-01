@@ -1543,6 +1543,8 @@ public:
   void setAutoexec(bool);
   bool consolePython() const;
   void setConsolePython(bool);
+  bool textOnly() const;
+  void setTextOnly(bool);
   QString text();
   void setText(const QString &s);
   QString exportASCII(const QString &file);

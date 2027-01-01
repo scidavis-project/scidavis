@@ -27,7 +27,7 @@ class CodeEdit : public QsciScintilla, public scripted
     Q_OBJECT
 
 public:
-    enum Kind { Plain, Python, Markdown };
+    enum Kind { Plain, Python, Markdown, Text };
 
     CodeEdit(ScriptingEnv *env, QWidget *parent = nullptr, const QString &name = QString());
 
@@ -44,6 +44,10 @@ public:
     //! The name of the note (the extension decides the kind)
     void setNoteName(const QString &name);
     Kind kind() const { return d_kind; }
+    //! Markdown and Text are not run
+    bool isCode() const { return d_kind == Plain || d_kind == Python; }
+    //! A note whose name does not tell the kind: a text, not formulas
+    void setTextOnly(bool on);
     //! What the code is when the program runs it: "Python" for "x.py", else the language of the program
     QString language() const { return d_kind == Python ? QStringLiteral("Python") : scriptEnv->objectName(); }
     //! A Python script stays pure code: what it prints goes to outputText(). In other notes the results
@@ -141,6 +145,8 @@ private:
     void cellLines(int line, int *first, int *last, int *next = nullptr) const;
     void clearCellOutput(int first, int last);
     void runLines(int first, int last, bool cell = false);
+    //! Each line is a formula (muParser): its value goes below it, in place of the old one. Ends at a mistake
+    bool runFormulas(int first, int last);
     void markLines(int first, int last, bool ok);
     void insertAtPrint(const QString &s);
     void runInConsole(int first, int last);
@@ -159,6 +165,7 @@ private:
     QList<ConsoleRun> d_runs;
     bool d_in_console = false;
     Kind d_kind = Plain;
+    bool d_text_only = false; //!< chosen by the user, for names without an extension
     bool d_cell_run = false;
     bool d_line_start = true;
     bool d_error = false;

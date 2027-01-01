@@ -1568,6 +1568,17 @@ g = plot(t, "Table1_3", 2)
 	     current line or the selection, <keycap>Ctrl+Shift+J</keycap> the whole
 	     note, <keycap>Ctrl+Enter</keycap> evaluates an expression.</para>
 
+	     <para>When the language of the project is muParser, each line of a
+	     note without <literal>.py</literal> is a formula of its own: all these
+	     commands write the value of every line that they run below it
+	     (<literal>#&gt; 2</literal>), in place of the old value. Variables go
+	     from line to line. The run ends at the first line with a mistake.</para>
+
+	     <para>A note that holds only a text does not need these commands:
+	     choose <command>Text only</command> in the menu of the button that
+	     shows the language over the note. The same menu brings them back.
+	     A note with a name like <literal>x.md</literal> is always a text.</para>
+
 	     <para>In a note with a name like <literal>x.py</literal> the output
 	     and the errors appear in a page under the code; the code itself is not
 	     changed. <keycap>Ctrl+Shift+J</keycap> clears the page first; a click

@@ -1488,11 +1488,13 @@ void ApplicationWindow::customMenu(MyWidget *w)
             menuBar()->addMenu(matrixMenu);
         } else if (w->inherits("Note")) {
             actionSaveTemplate->setEnabled(false);
-            actionNoteEvaluate->setEnabled(true);
-            scriptingMenu->addSeparator();
-            scriptingMenu->addAction(actionNoteExecute);
-            scriptingMenu->addAction(actionNoteExecuteAll);
-            scriptingMenu->addAction(actionNoteEvaluate);
+            if (static_cast<Note *>(w)->textWidget()->isCode()) {
+                actionNoteEvaluate->setEnabled(true);
+                scriptingMenu->addSeparator();
+                scriptingMenu->addAction(actionNoteExecute);
+                scriptingMenu->addAction(actionNoteExecuteAll);
+                scriptingMenu->addAction(actionNoteEvaluate);
+            }
 
             actionNoteExecute->disconnect(SIGNAL(triggered()));
             actionNoteExecuteAll->disconnect(SIGNAL(triggered()));
@@ -1922,7 +1924,7 @@ static void styleToolBar(QToolBar *tb, bool dark)
     tb->setStyleSheet(dark ? darkSheet : win11 ? lightSheet : QString());
 }
 
-//! What a note is, told by its name: the explorer and the tab show it with its own icon.
+//! What a note is, told by its name or chosen by the user: the explorer and the tab show it with its own icon.
 struct NoteKind
 {
     QString type; //!< text of the Type column
@@ -1930,14 +1932,17 @@ struct NoteKind
     QColor color;
 };
 
-static NoteKind noteKind(const QString &name)
+static NoteKind noteKind(Note *note)
 {
+    const QString name = note->name();
     if (name.startsWith("IPython_session") || name.startsWith("IPython-session"))
         return { QObject::tr("IPython session"), "I", QColor(0xe0, 0x7b, 0x1a) };
     if (name.endsWith(".py", Qt::CaseInsensitive))
         return { QObject::tr("Python script"), "P", QColor(0x37, 0x76, 0xab) };
     if (name.endsWith(".md", Qt::CaseInsensitive) || name.endsWith(".markdown", Qt::CaseInsensitive))
         return { QObject::tr("Markdown"), "M", QColor(0x4a, 0x5a, 0x6a) };
+    if (note->textOnly())
+        return { QObject::tr("Text"), "T", QColor(0x7a, 0x4f, 0x9a) };
     return { QObject::tr("Note"), QString(), QColor() };
 }
 
@@ -1976,16 +1981,27 @@ void ApplicationWindow::renameListViewItem(const QString &oldName, const QString
     if (it) {
         it->setText(0, newName);
         if (auto wli = dynamic_cast<WindowListItem *>(it)) {
-            if (wli->window() && wli->window()->inherits("Note")) { // the kind may follow the name
-                const NoteKind k = noteKind(newName);
-                it->setIcon(0, noteIcon(k));
-                it->setText(1, k.type);
-                wli->window()->setWindowIcon(noteIcon(k));
-                if (auto *note = qobject_cast<Note *>(wli->window()))
-                    note->setNoteName(newName); // .py / .md: colours, menu and run commands follow
+            if (auto *note = qobject_cast<Note *>(wli->window())) { // the kind may follow the name
+                note->setNoteName(newName); // .py / .md: colours, menu and run commands follow
+                updateNoteKind(note);
             }
         }
     }
+}
+
+void ApplicationWindow::updateNoteKind(Note *note)
+{
+    const NoteKind k = noteKind(note);
+    note->setWindowIcon(noteIcon(k));
+    for (QTreeWidgetItemIterator it(&lv); *it; ++it) {
+        auto *item = dynamic_cast<WindowListItem *>(*it);
+        if (item && item->window() == note) {
+            item->setIcon(0, noteIcon(k));
+            item->setText(1, k.type);
+        }
+    }
+    if (currentWindow() == note)
+        customMenu(note); // the commands that run a note
 }
 
 void ApplicationWindow::setListViewLabel(const QString &caption, const QString &label)
@@ -3216,7 +3232,8 @@ void ApplicationWindow::initNote(Note *m, const QString &caption)
     m->setWindowTitle(name);
     m->setName(name);
     m->setNoteName(name);
-    m->setWindowIcon(noteIcon(noteKind(name)));
+    m->setWindowIcon(noteIcon(noteKind(m)));
+    connect(m, &Note::textOnlyChanged, this, [this, m]() { updateNoteKind(m); });
     for (QToolBar *tb : m->findChildren<QToolBar *>())
         styleToolBar(tb, appTheme == 1); // the run bar of the note
     m->askOnCloseEvent(confirmCloseNotes);
@@ -16523,7 +16540,7 @@ void ApplicationWindow::addListViewItem(MyWidget *w)
         it->setIcon(0, themeIcon("worksheet", ":/worksheet.xpm"));
         it->setText(1, tr("Table"));
     } else if (w->inherits("Note")) {
-        const NoteKind k = noteKind(w->name());
+        const NoteKind k = noteKind(static_cast<Note *>(w));
         it->setIcon(0, noteIcon(k));
         it->setText(1, k.type);
     } else if (w->inherits("MultiLayer")) {

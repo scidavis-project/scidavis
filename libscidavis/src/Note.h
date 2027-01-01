@@ -64,6 +64,9 @@ public slots:
     //! Run the code in the Python of the IPython console, with its packages and variables
     bool consolePython() const { return te->consoleRun(); }
     void setConsolePython(bool);
+    //! A text without commands to run it (only for a name that does not tell the kind)
+    bool textOnly() const { return te->kind() == CodeEdit::Text; }
+    void setTextOnly(bool);
     //! Without the IPython console there is nothing to choose
     void setConsoleAvailable(bool);
     bool consoleAvailable() const { return d_console_available; }
@@ -84,6 +87,7 @@ public slots:
 signals:
     void chooseConsolePython();
     void stopConsoleRuns();
+    void textOnlyChanged();
 
 protected:
     void changeEvent(QEvent *e) override;
@@ -92,6 +96,8 @@ protected:
 private:
     bool d_console_available = false;
     void retranslateBar();
+    //! The buttons that fit the kind of the note
+    void updateBar();
     CodeEdit *te = nullptr;
     FindBar *d_find_bar = nullptr;
     OutputPanel *d_output = nullptr;
@@ -101,7 +107,8 @@ private:
     QAction *d_act_to_ipy = nullptr;
     QToolButton *d_python_button = nullptr;
     QAction *d_act_python_button = nullptr; //!< the button in the bar, to hide it
-    QAction *d_act_builtin = nullptr, *d_act_console = nullptr, *d_act_choose = nullptr;
+    QAction *d_act_builtin = nullptr, *d_act_console = nullptr, *d_act_choose = nullptr,
+            *d_act_text = nullptr;
     QAction *d_act_stop = nullptr;
     bool autoExec = false;
 };

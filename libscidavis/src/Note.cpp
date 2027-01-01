@@ -92,9 +92,13 @@ void Note::init(ScriptingEnv *env)
     d_python_button->setStyleSheet("QToolButton { padding: 3px 18px 3px 6px; }"); // room for the arrow
     QMenu *pm = new QMenu(d_python_button);
     QActionGroup *pg = new QActionGroup(pm);
-    d_act_builtin = pm->addAction(QString(), this, [this]() { setConsolePython(false); });
+    d_act_builtin = pm->addAction(QString(), this, [this]() {
+        setTextOnly(false);
+        setConsolePython(false);
+    });
     d_act_console = pm->addAction(QString(), this, [this]() { setConsolePython(true); });
-    for (QAction *a : { d_act_builtin, d_act_console }) {
+    d_act_text = pm->addAction(QString(), this, [this]() { setTextOnly(true); });
+    for (QAction *a : { d_act_builtin, d_act_console, d_act_text }) {
         a->setCheckable(true);
         pg->addAction(a);
     }
@@ -103,11 +107,10 @@ void Note::init(ScriptingEnv *env)
     d_act_choose = pm->addAction(QString(), this, &Note::chooseConsolePython);
     d_python_button->setMenu(pm);
     d_act_python_button = bar->addWidget(d_python_button);
-    d_act_python_button->setVisible(false); // see setConsoleAvailable()
     connect(te, &CodeEdit::consoleRunsChanged, this, [this](int n) { d_act_stop->setVisible(n > 0); });
     connect(te, &CodeEdit::languageChanged, this, &Note::retranslateBar);
     retranslateBar();
-    bar->setVisible(te->kind() != CodeEdit::Markdown);
+    updateBar();
     lay->addWidget(bar);
     auto *split = new QSplitter(Qt::Vertical, box);
     split->setChildrenCollapsible(false);
@@ -169,7 +172,7 @@ QString Note::saveToString(const QString &info)
     s += info;
     s += "WindowLabel\t" + windowLabel() + "\t" + QString::number(captionPolicy()) + "\n";
     // older versions read only the first number of this line
-    s += "AutoExec\t" + QString(autoExec ? "1" : "0") + (consolePython() ? "\tconsole" : "") + "\n";
+    s += "AutoExec\t" + QString(autoExec ? "1" : "0") + (consolePython() ? "\tconsole" : textOnly() ? "\ttext" : "") + "\n";
     s += "<content>\n" + te->toPlainText() + "\n</content>"; // as typed: blank lines at the end stay
     s += "\n</note>\n";
     return s;
@@ -179,10 +182,25 @@ void Note::setNoteName(const QString &n)
 {
     te->setNoteName(n);
     te->setObjectName(n);
-    if (d_run_bar)
-        d_run_bar->setVisible(te->kind() != CodeEdit::Markdown);
+    updateBar();
     if (d_output && !te->outputApart())
         d_output->hide();
+}
+
+void Note::updateBar()
+{
+    if (!d_run_bar)
+        return;
+    const bool code = te->isCode(), console = d_console_available || consolePython();
+    const bool byChoice = te->kind() == CodeEdit::Plain || textOnly(); // the name does not tell the kind
+    d_run_bar->setVisible(code || byChoice);
+    d_act_run->setVisible(code);
+    d_act_run_all->setVisible(code);
+    d_act_to_ipy->setVisible(code && d_console_available);
+    d_act_console->setVisible(console);
+    d_act_choose->setVisible(console);
+    d_act_text->setVisible(byChoice);
+    d_act_python_button->setVisible(console || byChoice);
 }
 
 void Note::retranslateBar()
@@ -204,14 +222,18 @@ void Note::retranslateBar()
         d_act_builtin->setText(python ? tr("Built-in Python") : te->language());
         d_act_console->setText(tr("Python of the console"));
         d_act_choose->setText(tr("Choose the Python of the console..."));
-        (consolePython() ? d_act_console : d_act_builtin)->setChecked(true);
-        d_python_button->setText(consolePython() ? d_act_console->text() : d_act_builtin->text());
-        d_python_button->setToolTip(
-                tr("Where the note runs: in the program, or in the kernel of the IPython console "
-                   "with its packages and variables. Saved with the project.")
-                + (python ? QString()
-                          : "\n" + tr("%1 is the language of the project, see Scripting > Scripting Language. "
-                                      "A note with a name like x.py is always Python.").arg(te->language())));
+        d_act_text->setText(tr("Text only"));
+        QAction *now = textOnly() ? d_act_text : consolePython() ? d_act_console : d_act_builtin;
+        now->setChecked(true);
+        d_python_button->setText(now->text());
+        QString tip = tr("Where the note runs: in the program, or in the kernel of the IPython console "
+                         "with its packages and variables. Saved with the project.");
+        if (!python)
+            tip += "\n" + tr("%1 is the language of the project, see Scripting > Scripting Language. "
+                             "A note with a name like x.py is always Python.").arg(te->language());
+        if (textOnly())
+            tip = tr("The note is a text, nothing in it is run. Choose a language here to calculate in it again.");
+        d_python_button->setToolTip(tip);
         d_act_stop->setText(tr("Stop"));
         d_act_stop->setToolTip(tr("Interrupt the Python of the console"));
     }
@@ -234,7 +256,11 @@ void Note::restore(const QStringList &data)
         autoExec = (fields.size() > 1 && fields[1] == "1");
         te->setAutoexecTint(autoExec);
         te->setConsoleRun(fields.size() > 2 && fields[2] == "console");
+        te->setTextOnly(fields.size() > 2 && fields[2] == "text");
         retranslateBar();
+        updateBar();
+        if (textOnly())
+            emit textOnlyChanged();
         ++line;
     }
 
@@ -252,16 +278,33 @@ void Note::restore(const QStringList &data)
 void Note::setConsoleAvailable(bool on)
 {
     d_console_available = on;
-    d_act_python_button->setVisible(on || consolePython());
-    d_act_to_ipy->setVisible(on);
+    updateBar();
+}
+
+void Note::setTextOnly(bool on)
+{
+    if (on == textOnly() || (on && te->kind() != CodeEdit::Plain)) // x.py and x.md are what the name says
+        return;
+    if (on) {
+        setConsolePython(false);
+        setAutoexec(false);
+    }
+    te->setTextOnly(on);
+    retranslateBar();
+    updateBar();
+    emit textOnlyChanged();
+    modifiedNote();
 }
 
 void Note::setConsolePython(bool on)
 {
+    if (on)
+        setTextOnly(false);
     if (consolePython() == on)
         return;
     te->setConsoleRun(on);
     retranslateBar();
+    updateBar();
     modifiedNote();
 }
 

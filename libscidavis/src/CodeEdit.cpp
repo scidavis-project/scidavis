@@ -134,7 +134,20 @@ void CodeEdit::setNoteName(const QString &name)
     else if (n.endsWith(".md") || n.endsWith(".markdown"))
         d_kind = Markdown;
     else
-        d_kind = Plain;
+        d_kind = d_text_only ? Text : Plain;
+    setupLexer();
+    applyLook();
+}
+
+void CodeEdit::setTextOnly(bool on)
+{
+    d_text_only = on;
+    if (d_kind == Plain || d_kind == Text)
+        d_kind = on ? Text : Plain;
+    if (d_kind == Text) { // the colours of lines that were run
+        markerDeleteAll(d_marker_ok);
+        markerDeleteAll(d_marker_err);
+    }
     setupLexer();
     applyLook();
 }
@@ -453,7 +466,7 @@ void CodeEdit::insertPlainText(const QString &s)
 // ---- running -----------------------------------------------------------------------------------------
 void CodeEdit::execute()
 {
-    if (d_kind == Markdown) // a text, not code: the menu of the program has the keys too
+    if (!isCode()) // a text: the menu of the program has the keys too
         return;
     int a, b;
     selectedLines(&a, &b);
@@ -468,6 +481,10 @@ void CodeEdit::runLines(int first, int last, bool cell)
     }
     if (!chooseEnv(last))
         return;
+    if (!isPythonEnv()) {
+        runFormulas(first, last);
+        return;
+    }
     d_cell_run = cell;
     d_line_start = true;
     myScript->setName(QString("<%1:%2>").arg(objectName()).arg(first + 1));
@@ -484,6 +501,54 @@ void CodeEdit::runLines(int first, int last, bool cell)
     d_cell_run = false;
     markLines(first, last, !d_error);
     d_error = false;
+}
+
+bool CodeEdit::runFormulas(int first, int last)
+{
+    auto isFormula = [this](int line) {
+        const QString t = text(line).trimmed();
+        return !t.isEmpty() && !t.startsWith('#');
+    };
+    int n = first;
+    while (n <= last && !isFormula(n))
+        ++n;
+    if (n > last)
+        return true;
+    // the values of the previous run, also those right below the last line
+    while (last + 1 < lines() && text(last + 1).startsWith("#>"))
+        ++last;
+    d_changing = true; // the lines we write are not "edits" of the code
+    beginUndoAction();
+    const int before = lines();
+    clearCellOutput(first, last);
+    last -= before - lines();
+    for (n = first; n <= last; ++n) {
+        markerDelete(n, d_marker_ok);
+        markerDelete(n, d_marker_err);
+    }
+    bool ok = true;
+    d_cell_run = true; // the values are comments: the next run does not take them for formulas
+    for (n = first; n <= last && ok; ++n) {
+        if (!isFormula(n))
+            continue;
+        const int count = lines();
+        d_line_start = true;
+        d_needs_newline = true;
+        d_first_line = n;
+        d_print_pos = lineEnd(n);
+        myScript->setName(QString("<%1:%2>").arg(objectName()).arg(n + 1));
+        myScript->setCode(textOfLines(n, n));
+        ok = myScript->exec() && !d_error;
+        d_error = false;
+        markLines(n, n, ok);
+        last += lines() - count;
+        n += lines() - count;
+    }
+    d_needs_newline = false;
+    d_cell_run = false;
+    endUndoAction();
+    d_changing = false;
+    return ok;
 }
 
 // ---- the kernel of the console ----------------------------------------------------------------------
@@ -595,7 +660,7 @@ void CodeEdit::consoleFinished(int id, bool ok)
 
 void CodeEdit::executeCell()
 {
-    if (d_kind == Markdown) // a text, not code: the menu of the program has the keys too
+    if (!isCode()) // a text: the menu of the program has the keys too
         return;
     int l, i;
     getCursorPosition(&l, &i);
@@ -610,7 +675,7 @@ void CodeEdit::executeCell()
 
 void CodeEdit::executeCellAndAdvance()
 {
-    if (d_kind == Markdown) // a text, not code: the menu of the program has the keys too
+    if (!isCode()) // a text: the menu of the program has the keys too
         return;
     int l, i;
     getCursorPosition(&l, &i);
@@ -649,7 +714,7 @@ void CodeEdit::sendToIPython()
 
 bool CodeEdit::executeAll()
 {
-    if (d_kind == Markdown) // a text, not code: the menu of the program has the keys too
+    if (!isCode()) // a text: the menu of the program has the keys too
         return true;
     if (d_in_console) {
         int last = lines() - 1;
@@ -662,6 +727,8 @@ bool CodeEdit::executeAll()
     }
     if (!chooseEnv(lines() - 1))
         return false;
+    if (!isPythonEnv())
+        return runFormulas(0, lines() - 1);
     d_cell_run = false;
     d_error = false;
     d_first_line = 0;
@@ -682,7 +749,7 @@ bool CodeEdit::executeAll()
 
 void CodeEdit::evaluate()
 {
-    if (d_kind == Markdown) // a text, not code: the menu of the program has the keys too
+    if (!isCode()) // a text: the menu of the program has the keys too
         return;
     int first, last;
     selectedLines(&first, &last);
@@ -727,7 +794,8 @@ void CodeEdit::insertErrorMsg(const QString &message)
         return;
     }
     if (d_needs_newline) {
-        insertAtPrint("\n");
+        if (!d_cell_run) // a blank line before the message; the next run would not remove it
+            insertAtPrint("\n");
         d_needs_newline = false;
     }
     QString err = message;
@@ -846,7 +914,7 @@ void CodeEdit::keyPressEvent(QKeyEvent *e)
 {
     const Qt::KeyboardModifiers m = e->modifiers() & ~Qt::KeypadModifier;
     const bool ret = (e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter);
-    if (d_kind != Markdown) {
+    if (isCode()) {
         if (ret && m == Qt::ShiftModifier) {
             executeCellAndAdvance();
             return;
@@ -876,7 +944,7 @@ void CodeEdit::keyPressEvent(QKeyEvent *e)
             return;
         }
     }
-    if (d_kind == Markdown && (e->key() == Qt::Key_J || e->key() == Qt::Key_Slash)
+    if (!isCode() && (e->key() == Qt::Key_J || e->key() == Qt::Key_Slash || ret)
         && (m == Qt::ControlModifier || m == (Qt::ControlModifier | Qt::ShiftModifier)))
         return; // keys of code: here Ctrl+J would be typed as a line break
     if (e->key() == Qt::Key_Up && m == Qt::AltModifier) {
@@ -898,7 +966,7 @@ void CodeEdit::fillMenu(QMenu &menu)
         a->setEnabled(enabled);
         return a;
     };
-    const bool code = (d_kind != Markdown);
+    const bool code = isCode();
 
     act(menu, tr("&Undo") + "\tCtrl+Z", [this]() { undo(); }, isUndoAvailable());
     act(menu, tr("&Redo") + "\tCtrl+Y", [this]() { redo(); }, isRedoAvailable());
@@ -984,7 +1052,7 @@ void CodeEdit::contextMenuEvent(QContextMenuEvent *e)
     fillMenu(menu);
 
     // the math functions of the scripting language: for muParser notes, not for Python code
-    if (d_kind != Markdown && !isPythonCode()) {
+    if (isCode() && !isPythonCode()) {
         qDeleteAll(functionsMenu->findChildren<QMenu *>(Qt::FindDirectChildrenOnly)); // clear() keeps them
         functionsMenu->clear();
         const QStringList flist = scriptEnv->mathFunctions();
