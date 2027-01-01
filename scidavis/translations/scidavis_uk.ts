@@ -11080,6 +11080,10 @@ p, li { white-space: pre-wrap; }
         <translation>Де виконується нотатка: у програмі чи в ядрі консолі IPython з його пакетами та змінними. Зберігається в проєкті.</translation>
     </message>
     <message>
+        <source>%1 is the language of the project, see Scripting &gt; Scripting Language. A note with a name like x.py is always Python.</source>
+        <translation>%1 — мова проєкту, див. «Скрипти &gt; Скриптова мова». Нотатка з назвою на зразок x.py завжди працює на Python.</translation>
+    </message>
+    <message>
         <source>Stop</source>
         <translation>Стоп</translation>
     </message>

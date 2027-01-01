@@ -11090,6 +11090,10 @@ p, li { white-space: pre-wrap; }
         <translation>Где выполняется заметка: в программе или в ядре консоли IPython с его пакетами и переменными. Сохраняется в проекте.</translation>
     </message>
     <message>
+        <source>%1 is the language of the project, see Scripting &gt; Scripting Language. A note with a name like x.py is always Python.</source>
+        <translation>%1 — язык проекта, см. «Скрипты &gt; Скриптовый язык». Заметка с именем вроде x.py всегда работает на Python.</translation>
+    </message>
+    <message>
         <source>Stop</source>
         <translation>Стоп</translation>
     </message>

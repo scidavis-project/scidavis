@@ -44,6 +44,8 @@ public:
     //! The name of the note (the extension decides the kind)
     void setNoteName(const QString &name);
     Kind kind() const { return d_kind; }
+    //! What the code is when the program runs it: "Python" for "x.py", else the language of the program
+    QString language() const { return d_kind == Python ? QStringLiteral("Python") : scriptEnv->objectName(); }
     //! A Python script stays pure code: what it prints goes to outputText(). In other notes the results
     //! are written below the lines, as "#> ..."
     bool outputApart() const { return d_kind == Python; }
@@ -97,6 +99,8 @@ signals:
     //! Code that the kernel of the console should run for the note; answered with consoleOutput()
     void consoleRunRequested(int id, const QString &code);
     void consoleRunsChanged(int count);
+    //! language() may be another one: the note was renamed, or the program got another language
+    void languageChanged();
     //! The whole note is run again
     void outputCleared();
     //! \a firstLine: where the code of this run begins (from 0)

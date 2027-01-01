@@ -93,6 +93,30 @@ def tests():
         check("the journal is Python in a project of muParser", e is not None and column(t, 2) == [2, 4], (len(j), column(t, 2)))
 
     @case
+    def button_of_a_note():
+        """It said "Built-in Python" over a note that muParser calculates."""
+        n, e = note("Button", "1+1")
+        b = n.findChild(W.QToolButton, "pythonOfNote")
+        acts = b.menu().actions()
+        check("the language of the project", b.text() == acts[0].text() == "muParser" and "always Python" in b.toolTip(), (b.text(), b.toolTip()))
+        language("Python")
+        check("another language of the project", b.text() == acts[0].text() == "Built-in Python" and "always Python" not in b.toolTip(), b.text())
+        language("muParser")
+        check("and back", b.text() == "muParser", b.text())
+        acts[1].trigger()
+        check("the Python of the console", b.text() == "Python of the console" and acts[0].text() == "muParser", b.text())
+        acts[0].trigger()
+        M.app.renameWindow(n, "Button.py")
+        check("renamed to x.py", b.text() == "Built-in Python", b.text())
+        M.app.renameWindow(n, "Button")
+        check("renamed back", b.text() == "muParser", b.text())
+        s = note("Script2.py", "1")[0].findChild(W.QToolButton, "pythonOfNote")
+        check("x.py in a project of muParser", s.text() == "Built-in Python", s.text())
+        M.app.switchToLanguage("uk"); Q.qWait(50)
+        check("in Ukrainian", b.text() == "muParser" and s.text() == "Вбудований Python" and "завжди працює на Python" in b.toolTip(), (b.text(), s.text(), b.toolTip()))
+        M.app.switchToLanguage("en")
+
+    @case
     def font():
         """The characters had styles of Python that were gone: another font, letters over each other."""
         n, e = note("Look", "1+1\nsin(pi/2)\nsqrt(2)  # text\nexp(1)")

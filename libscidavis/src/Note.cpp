@@ -105,6 +105,7 @@ void Note::init(ScriptingEnv *env)
     d_act_python_button = bar->addWidget(d_python_button);
     d_act_python_button->setVisible(false); // see setConsoleAvailable()
     connect(te, &CodeEdit::consoleRunsChanged, this, [this](int n) { d_act_stop->setVisible(n > 0); });
+    connect(te, &CodeEdit::languageChanged, this, &Note::retranslateBar);
     retranslateBar();
     bar->setVisible(te->kind() != CodeEdit::Markdown);
     lay->addWidget(bar);
@@ -199,14 +200,18 @@ void Note::retranslateBar()
         d_act_to_ipy->setToolTip(tr("Send the current cell to the IPython console (Ctrl+Alt+Enter)"));
     }
     if (d_python_button) {
-        d_act_builtin->setText(tr("Built-in Python"));
+        const bool python = te->language() == "Python";
+        d_act_builtin->setText(python ? tr("Built-in Python") : te->language());
         d_act_console->setText(tr("Python of the console"));
         d_act_choose->setText(tr("Choose the Python of the console..."));
         (consolePython() ? d_act_console : d_act_builtin)->setChecked(true);
         d_python_button->setText(consolePython() ? d_act_console->text() : d_act_builtin->text());
         d_python_button->setToolTip(
                 tr("Where the note runs: in the program, or in the kernel of the IPython console "
-                   "with its packages and variables. Saved with the project."));
+                   "with its packages and variables. Saved with the project.")
+                + (python ? QString()
+                          : "\n" + tr("%1 is the language of the project, see Scripting > Scripting Language. "
+                                      "A note with a name like x.py is always Python.").arg(te->language())));
         d_act_stop->setText(tr("Stop"));
         d_act_stop->setToolTip(tr("Interrupt the Python of the console"));
     }

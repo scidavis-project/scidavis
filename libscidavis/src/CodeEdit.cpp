@@ -234,6 +234,7 @@ void CodeEdit::setupLexer()
         // the characters keep the styles of Python, but those have no font and widths of their own any more
         SendScintilla(SCI_CLEARDOCUMENTSTYLE);
     }
+    emit languageChanged();
 }
 
 void CodeEdit::updateLineNumberWidth()
