@@ -11696,6 +11696,7 @@ static void restoreSymbolLook(QwtPlotCurve *c, const QStringList &f)
 void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *plot, Graph *ag,
                                            const QStringList &list)
 {
+    QStringList labelsFormat; // of numbers, for each axis the format and the precision
     const bool restoringExisting = (ag != nullptr);
     if (restoringExisting) {
         ag->blockSignals(true);
@@ -12352,6 +12353,7 @@ void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *p
             QStringList fList = s.split("\t");
             fList.pop_front();
             ag->setLabelsNumericFormat(fList);
+            labelsFormat = fList;
         } else if (s.contains("LabelsRotation")) {
             QStringList fList = s.split("\t");
             ag->setAxisLabelRotation(QwtPlot::xBottom, fList[1].toInt());
@@ -12398,8 +12400,14 @@ void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *p
             if (fList.size() >= 5)
                 for (int i = 0; i < 4; i++) {
                     QStringList lst = fList[i + 1].split(";"); // the date of the beginning may be empty
-                    if (lst.size() < 2)
+                    if (lst.size() < 2) { // numbers were chosen for a column of months or days
+                        const auto now = ag->axesType().value(i);
+                        if (lst[0] == "0" && (now == Graph::AxisType::Month || now == Graph::AxisType::Day))
+                            ag->setLabelsNumericFormat(i, labelsFormat.value(2 * i).toInt(),
+                                                       labelsFormat.value(2 * i + 1, "6").toInt(),
+                                                       ag->getAxesFormulas().value(i));
                         continue;
+                    }
                     Graph::AxisType format = static_cast<Graph::AxisType>(lst[0].toInt());
                     switch (format) {
                     case Graph::AxisType::Day:

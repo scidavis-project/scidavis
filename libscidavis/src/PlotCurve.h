@@ -120,6 +120,7 @@ public:
     //! There are values, but all of them are excluded: the curve stays, without points
     static bool allExcluded(const QList<Column *> &columns, int from, int to);
     QList<QVector<double>> convertData(const QList<Column *> &cols, const QList<int> &axes) const;
+    void setNamesAtAxis(Graph *g, int axis, const Column *col, const QList<int> &rows) const;
 
     //! Returns the row index in the data source table corresponding to the data point index.
     int tableRow(int point);
@@ -287,6 +288,8 @@ protected:
      * and has to store it like this.
      */
     mutable QVector<int> d_index_to_row;
+    //! Axes that got names of months or days from a column, and its mode. Later the user may choose other labels.
+    mutable QHash<int, SciDAVis::ColumnMode> d_named_axes;
 
     QString d_color_column;
     QString d_size_column;

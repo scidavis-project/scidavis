@@ -860,8 +860,14 @@ QDateTime Column::Private::dateTimeAt(int row) const
 
 double Column::Private::valueAt(int row) const
 {
-    if (d_data_type != SciDAVis::TypeDouble)
+    if (d_data_type != SciDAVis::TypeDouble) {
+        // graphs and formulas take the numbers that the column would have as a numeric one
+        if (d_column_mode == SciDAVis::ColumnMode::Month)
+            return dateAt(row).month();
+        if (d_column_mode == SciDAVis::ColumnMode::Day)
+            return dateAt(row).dayOfWeek();
         return 0.0;
+    }
     return static_cast<QVector<double> *>(d_data)->value(row);
 }
 

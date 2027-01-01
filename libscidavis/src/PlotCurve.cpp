@@ -180,6 +180,43 @@ bool DataCurve::updateData(Table *t, const QString &colName)
     return true;
 }
 
+void DataCurve::setNamesAtAxis(Graph *g, int axis, const Column *col, const QList<int> &rows) const
+{
+    const auto mode = col->columnMode();
+    if (mode != SciDAVis::ColumnMode::Month && mode != SciDAVis::ColumnMode::Day) {
+        d_named_axes.remove(axis);
+        return;
+    }
+    if (d_type == Graph::ErrorBars || rows.isEmpty()
+        || (d_named_axes.contains(axis) && d_named_axes.value(axis) == mode))
+        return;
+    d_named_axes.insert(axis, mode);
+
+    const bool month = mode == SciDAVis::ColumnMode::Month;
+    const auto type = month ? Graph::AxisType::Month : Graph::AxisType::Day;
+    const auto old = g->axesType().value(axis);
+    if (static_cast<DateTime2StringFilter *>(col->outputFilter())->format().size() < 3) { // the cells are numbers
+        if (old != Graph::AxisType::Numeric)
+            g->setLabelsNumericFormat(axis, Plot::Automatic, 6, QString());
+        return;
+    }
+    if (old != type) { // the short names: twelve long ones do not fit
+        if (month)
+            g->setLabelsMonthFormat(axis, MonthScaleDraw::ShortName);
+        else
+            g->setLabelsDayFormat(axis, WeekDayScaleDraw::ShortName);
+    }
+    // a tick for each name and none between them
+    double first = col->valueAt(rows.first()), last = first;
+    for (int row : rows) {
+        first = qMin(first, col->valueAt(row));
+        last = qMax(last, col->valueAt(row));
+    }
+    const bool bars = d_type == Graph::VerticalBars || d_type == Graph::HorizontalBars;
+    const int ticks = int(last - first) + (bars ? 2 : 1); // symbols and bars stand out at the ends
+    g->plotWidget()->setAxisMaxMajor(axis, old == type ? qMax(ticks, g->plotWidget()->axisMaxMajor(axis)) : ticks);
+}
+
 QList<QVector<double>> DataCurve::convertData(const QList<Column *> &cols,
                                               const QList<int> &axes) const
 {
@@ -218,6 +255,8 @@ QList<QVector<double>> DataCurve::convertData(const QList<Column *> &cols,
     QList<QTime> reference_times;
     for (int i = 0; i < cols.size(); i++) {
         Column *col = cols[i];
+        if (g)
+            setNamesAtAxis(g, axes[i], col, valid_rows);
 
         switch (col->columnMode()) {
         case SciDAVis::ColumnMode::DateTime: {

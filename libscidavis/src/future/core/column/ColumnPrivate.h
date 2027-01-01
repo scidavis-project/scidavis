@@ -301,7 +301,7 @@ public:
      * Use this only when dataType() is QDateTime
      */
     void replaceDateTimes(int first, const QList<QDateTime> &new_values);
-    //! Return the double value in row 'row'
+    //! Return the double value in row 'row'; 1 to 12 for a month, 1 (Monday) to 7 for a day of the week
     double valueAt(int row) const;
     //! Set the content of row 'row'
     /**

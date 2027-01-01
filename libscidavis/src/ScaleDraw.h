@@ -29,6 +29,7 @@
 #ifndef SCALES_H
 #define SCALES_H
 
+#include <cmath>
 #include <qwt_text.h>
 #include <QDateTime>
 #include <QStringList>
@@ -119,6 +120,11 @@ public:
     void forgetLabels() { invalidateCache(); }
 
 protected:
+    //! A tick at 1.5 is neither the first month nor the second; with a formula any number has its name.
+    bool betweenNames(double value) const
+    {
+        return formula_string.trimmed().isEmpty() && std::fabs(value - std::round(value)) > 1e-6;
+    }
     void drawTick(QPainter *p, double value, double len) const override;
     void drawBackbone(QPainter *p) const override;
 

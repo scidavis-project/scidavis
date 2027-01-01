@@ -406,6 +406,8 @@ WeekDayScaleDraw::WeekDayScaleDraw(NameFormat format) : d_format(format) { }
 
 QwtText WeekDayScaleDraw::label(double value) const
 {
+    if (betweenNames(value))
+        return QwtText();
     int val = int(floor(transformValue(value) + 1e-6)) % 7 /* 2.9999999 is 3 */;
 
     if (val < 0)
@@ -426,6 +428,8 @@ MonthScaleDraw::MonthScaleDraw(NameFormat format) : d_format(format) { }
 
 QwtText MonthScaleDraw::label(double value) const
 {
+    if (betweenNames(value))
+        return QwtText();
     int val = int(floor(transformValue(value) + 1e-6)) % 12;
 
     if (val < 0)

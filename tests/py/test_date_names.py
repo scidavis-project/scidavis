@@ -3,6 +3,7 @@ offers names for the types "Month names" and "Day names", and numbers of days ar
 import os, re, sys
 sys.path.insert(0, os.environ["SCIDAVIS_TESTS_DIR"])
 from table_case import *
+from dialog_fields import with_dialog
 
 Q = QtTest.QTest
 D = QtCore.QDateTime
@@ -176,6 +177,100 @@ def tests():
             for k, want in kinds.items():
                 got = drawn(graphs[k])
                 check("%s: axis %s" % (code, k), want[i] in got and want[1 - i] not in got, got)
+
+    points = lambda c: [(c.x(i), c.y(i)) for i in range(c.dataSize())]
+
+    def block(w, f=tmpfile("date-graph.sciprj")):
+        M.rootFolder().save(f)
+        text = open(f, encoding="utf-8").read()
+        b = [b for b in text.split("<multiLayer>")[1:] if b.lstrip().startswith(w.name() + "\t")][0].split("</multiLayer>")[0]
+        return re.search(r"AxisType\t(.*)", b).group(1).split("\t")[2]       # the lower axis
+
+    def reopened(w):
+        f = tmpfile("date-graph.sciprj")
+        M.rootFolder().save(f)
+        M.app.setActiveFolder(M.rootFolder())
+        new = new_windows(lambda: M.app.appendProject(f), "MultiLayer")
+        Q.qWait(10)
+        return [n for n in new if n.activeLayer().curve(0).dataSize() == w.activeLayer().curve(0).dataSize()][-1]
+
+    @case
+    def graph_of_a_column():
+        """A column of months or days as X: every point was at 0."""
+        close(*M.app.windows())
+        t = dates("G", "Month")
+        for style, name in ((0, "line"), (1, "points"), (4, "bars")):
+            t.column(0).setColumnMode("Month")
+            w = M.plot(t, "2", style); w.show(); activate(w); Q.qWait(20)
+            c = w.activeLayer().curve(0)
+            check(name + ": months are 1 to 12", points(c) == [(1, 1), (2, 2), (3, 3)], points(c))
+            got = [x for x in drawn(w) if x in EN["short"]]
+            check(name + ": a name for each month", got == EN["short"], drawn(w))
+            t.column(0).setColumnMode("Day"); Q.qWait(20)
+            check(name + ": days of the week after the change of the type", points(c) == [(3, 1), (6, 2), (6, 3)], points(c))
+            check(name + ": names of days", "Wed" in drawn(w) and "Sat" in drawn(w) and "Mar" not in drawn(w), drawn(w))
+            close(w)
+        t.column(0).setColumnMode("Month")
+        w = M.plot(t, "2", 0); w.show(); activate(w); Q.qWait(20)
+        language("uk")
+        check("names in Ukrainian", [x for x in drawn(w) if x in UK["short"]] == UK["short"], drawn(w))
+        language("en")
+        n = reopened(w)
+        check("the same after opening", points(n.activeLayer().curve(0)) == [(1, 1), (2, 2), (3, 3)] and [x for x in drawn(n) if x in EN["short"]] == EN["short"], drawn(n))
+        close(n)
+        t.setCell(2, 1, 7); Q.qWait(20)
+        check("a change of the data", points(w.activeLayer().curve(0))[0] == (1, 7) and block(w) == "3;0", (points(w.activeLayer().curve(0)), block(w)))
+
+    @case
+    def whole_year():
+        t = M.newTable("Y", 2, 12); t.column(0).setColumnMode("Month")
+        for r in range(12):
+            t.column(0).setDateTimeAt(r, D(1900, r + 1, 1, 0, 0, 0)); t.setCell(2, r + 1, r * r)
+        names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+        for style in (0, 1, 4):
+            w = M.plot(t, "2", style); w.show(); activate(w); Q.qWait(20)
+            got = " ".join(x for x in drawn(w) if x in names)                   # there may be a tick before and after the year
+            check("all months have names, style %d" % style, " ".join(names) in got, got)
+        w = M.plot(t, "2", 0); w.show(); activate(w)
+        w.activeLayer().setScale(2, 1, 3, 0.5)
+        check("no name between two months", [x for x in drawn(w) if x in names] == ["Jan", "Feb", "Mar"], drawn(w))
+
+    @case
+    def numbers_at_the_axis():
+        """Cells that are numbers give an axis of numbers, and the choice of the user stays."""
+        t = dates("Nu", "Month", "M")
+        w = M.plot(t, "2", 0); w.show(); activate(w); Q.qWait(20)
+        check("cells are numbers: so is the axis", block(w) == "0" and points(w.activeLayer().curve(0))[2] == (3, 3), (block(w), drawn(w)))
+        t = dates("Ch", "Month")
+        w = M.plot(t, "2", 0); w.show(); activate(w); Q.qWait(20)
+
+        def numeric(d):
+            tabs = d.findChildren(W.QTabWidget)[0]
+            tabs.setCurrentIndex([tabs.tabText(i) for i in range(tabs.count())].index("Axis"))
+            tabs.currentWidget().findChildren(W.QListWidget)[0].setCurrentRow(0); Q.qWait(5)
+            box = [b for b in tabs.currentWidget().findChildren(W.QComboBox) if b.findText("Day of the week") >= 0][0]
+            box.setCurrentIndex(box.findText("Numeric")); box.activated.emit(box.currentIndex())
+            [b for b in d.findChildren(W.QPushButton) if b.text().replace("&", "") == "Apply"][0].click()
+        with_dialog(lambda: call("showAxisDialog"), numeric)
+        check("numbers are chosen", block(w) == "0", block(w))
+        t.setCell(2, 1, 9); Q.qWait(20)
+        check("and stay when the data change", block(w) == "0" and points(w.activeLayer().curve(0))[0] == (1, 9), block(w))
+        n = reopened(w)
+        check("and in a project", block(n) == "0" and "Jan" not in drawn(n), (block(n), drawn(n)))
+
+    @case
+    def numbers_of_names():
+        """What is calculated takes the same numbers."""
+        t = dates("Cn", "Month")
+        t.addCol()
+        M.app.setScriptingLang("muParser") if hasattr(M.app, "setScriptingLang") else None
+        check("cells for Python", [t.cell(1, r) for r in (1, 2, 3)] == [1, 2, 3] and [t.column(0).valueAt(r) for r in range(3)] == [1, 2, 3], [t.cell(1, r) for r in (1, 2, 3)])
+        set_formula(t, 3, 'col("1")*10')
+        check("a formula", [t.cell(3, r) for r in (1, 2, 3)] == [10, 20, 30], cells(t))
+        t.column(0).setColumnMode("Day"); Q.qWait(20)
+        check("days", [t.cell(1, r) for r in (1, 2, 3)] == [3, 6, 6], [t.cell(1, r) for r in (1, 2, 3)])
+        t.column(0).clear()
+        check("an empty cell", t.cell(1, 1) == 0 and t.column(0).isInvalid(0), t.cell(1, 1))
 
     @case
     def labels_of_points():
