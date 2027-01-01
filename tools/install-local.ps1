@@ -3,7 +3,7 @@
 
    pwsh tools/install-local.ps1 [-Target D:\Programs\SciDavIs] [-Source dist-qt6] [-Preview]
 
-Settings and files of the user in the target (scidavis.ini, console history, logs, crash reports,
+Settings and files of the user in the target (scidavis.ini, userdata with the console history, logs, crash reports,
 desktop.ini) are never touched and nothing is deleted there. -Preview only lists what would be copied.
 #>
 param([string]$Target = 'D:\Programs\SciDavIs', [string]$Source = (Join-Path $PSScriptRoot '..\dist-qt6'), [switch]$Preview)
@@ -30,7 +30,7 @@ if (-not $Preview) {
 }
 
 $skipFiles = 'scidavis.ini', 'desktop.ini', 'ipython-history.py', '*.log'
-$skipDirs = '__pycache__', "$Source\crash", "$Source\update"
+$skipDirs = '__pycache__', "$Source\crash", "$Source\update", "$Source\userdata"
 $options = @('/E', '/XF') + $skipFiles + '/XD' + $skipDirs + '/R:2', '/W:1', '/NDL', '/NJH', '/NJS', '/NP', '/NC', '/NS', '/XX'
 if ($Preview) {
     robocopy $Source $Target @options /L | Where-Object { $_.Trim() }
