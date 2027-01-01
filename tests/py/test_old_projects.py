@@ -222,6 +222,22 @@ def tests():
             Q.qWait(20)
 
     @case
+    def numbers_with_a_comma():
+        """Old programs wrote numbers as the computer did; a typed comma is refused now, but not one in such a file."""
+        for program, version in (("QtiPlot", "0.9.0"), ("SciDAVis", "0.1.3")):
+            f = path("comma-%s%s" % (program, ".qti" if program == "QtiPlot" else ".sciprj"))
+            text = project(program, version)
+            for old, new in ((TAB(1, 2, 4, "28.12"), TAB(1, "1,234.5", "0,25", "28.12")), (TAB(0, 1.5, 2, 3), TAB(0, "1,234.5", "0,25", 3))):
+                check("the line is in the file", text.count(old) == 1, old)
+                text = text.replace(old, new)
+            open(f, "w", encoding="utf-8").write(text)
+            M.app.setActiveFolder(root)
+            new = new_windows(lambda: drive(lambda: M.app.appendProject(f)))
+            t, m = [[w for w in new if w.inherits(kind)][0] for kind in ("Table", "Matrix")]
+            got = [t.cell(1, 2), t.cell(2, 2), m.cell(1, 1), m.cell(1, 2)]
+            check("%s %s: numbers with a comma" % (program, version), got == [1234.5, .25] * 2 and not any("comma" in b for b in boxes), (got, boxes))
+
+    @case
     def backup_and_newer():
         f = path("backup.qti~")
         open(f, "w", encoding="utf-8").write(project("QtiPlot", "0.7.0"))

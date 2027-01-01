@@ -74,6 +74,33 @@ def tests():
         check("downwards: an empty cell is still at the end", cells(t) == [["3", "2", "0", "-1", ""], ["30", "20", "0", "-10", "99"], ["c", "b", "z", "a", "e"]], cells(t))
 
     @case
+    def numbers_with_a_comma():
+        """The decimal separator is the point. 0,125 was read as 125 and 0,25 as nothing."""
+        typed = ["0,125", "0,25", "1,234.5", "1,000", "-0,125", "1,5e3", "0.125", "1e3"]
+        t = table("Nc", [7] * 8)
+        for i, text in enumerate(typed):
+            t.setText(1, i + 1, text)
+        check("typed: a number with a comma is not a number", cells(t) == [[""] * 6 + ["0.125", "1000"]], cells(t))
+        t = table("Nd", [7, 7], [8, 8])
+        was = cells(t)
+        select(t, (1, 1))
+        clipboard("1,234.5\t1.5\n0,125\t2.5")
+        call("pasteSelection")
+        check("pasted: the column becomes a text, nothing is lost", cells(t) == [["1,234.5", "0,125"], ["1.5", "2.5"]], cells(t))
+        undone("numbers with a comma", t, cells, was)
+        usual = QtCore.QLocale()
+        groups = QtCore.QLocale.c()
+        groups.setNumberOptions(QtCore.QLocale.NumberOption.DefaultNumberOptions)
+        try:                                                    # as Preferences set it
+            for name, loc, text, want in (("German: a comma is the decimal separator", QtCore.QLocale("de_DE"), "0,125", .125),
+                                          ("with groups of digits the program reads what it writes", groups, "1,234.5", 1234.5)):
+                QtCore.QLocale.setDefault(loc)
+                t.setText(2, 1, text)
+                check(name, t.cell(2, 1) == want, t.cell(2, 1))
+        finally:
+            QtCore.QLocale.setDefault(usual)
+
+    @case
     def copy_and_paste():
         t = table("Co", A, B, ["one two", "b", "c", "d"])
         select(t, (1, 1, 3, 4))

@@ -28,6 +28,7 @@
  ***************************************************************************/
 
 #include "table/AsciiTableImportFilter.h"
+#include "TypedNumber.h"
 #include "table/future_Table.h"
 #include "lib/IntervalAttribute.h"
 #include "core/column/Column.h"
@@ -211,16 +212,6 @@ static double parseWithDot(const QString &text, bool *okOut = nullptr)
     if (okOut)
         *okOut = ok;
     return ok ? v : 0.0;
-}
-
-// a number, if only the commas had a meaning
-static bool isNumberWithComma(const QString &text)
-{
-    if (!text.contains(QLatin1Char(',')))
-        return false;
-    bool ok = false;
-    parseWithDot(QString(text).remove(QLatin1Char(',')), &ok);
-    return ok;
 }
 
 template<class C>

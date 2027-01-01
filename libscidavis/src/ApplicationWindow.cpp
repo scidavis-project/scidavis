@@ -41,6 +41,7 @@
 #include "globals.h"
 #include "SavedFont.h"
 #include "ApplicationWindow.h"
+#include "TypedNumber.h"
 #include "CrashHandler.h"
 #include <QToolTip>
 #include <QTabBar>
@@ -5938,13 +5939,8 @@ void ApplicationWindow::readSettings()
     defaultScriptingLang = settings.value("/ScriptingLang", "muParser").toString();
 
     // decimal DOT by default regardless of the system locale (can be changed in the settings)
-    QLocale temp_locale = QLocale(settings.value("/Locale", "C").toString());
-    bool usegl = settings.value("/LocaleUseGroupSeparator", false).toBool();
-    if (usegl)
-        temp_locale.setNumberOptions(temp_locale.numberOptions() & ~QLocale::OmitGroupSeparator);
-    else
-        temp_locale.setNumberOptions(temp_locale.numberOptions() | QLocale::OmitGroupSeparator);
-    QLocale::setDefault(temp_locale);
+    QLocale::setDefault(withGroups(QLocale(settings.value("/Locale", "C").toString()),
+                                   settings.value("/LocaleUseGroupSeparator", false).toBool()));
 
     d_decimal_digits = settings.value("/DecimalDigits", 6).toInt();
     d_default_numeric_format = settings.value("/DefaultNumericFormat", 'g').toChar().toLatin1();
@@ -11221,6 +11217,14 @@ Note *ApplicationWindow::openNote(ApplicationWindow *app, const QStringList &fli
     app->setListViewLabel(w->name(), lst[1]);
     return w;
 }
+//! A number of a project of an old version, which wrote it as the system of that computer did
+static double oldNumber(QString text)
+{
+    bool ok = false;
+    const double value = withGroups(QLocale(), true).toDouble(text, &ok);
+    return ok ? value : text.replace(",", ".").toDouble();
+}
+
 
 // TODO: most of this code belongs into matrix
 Matrix *ApplicationWindow::openMatrix(ApplicationWindow *app, const QStringList &flist)
@@ -11282,8 +11286,8 @@ Matrix *ApplicationWindow::openMatrix(ApplicationWindow *app, const QStringList 
 
                 if (d_file_version < 90)
                     w->setCell(row, col, QLocale::c().toDouble(cell));
-                else if (d_file_version >= 0x000100)
-                    w->setCell(row, col, QLocale().toDouble(cell));
+                else if (d_file_version >= 0x000100 || isNumberWithComma(cell))
+                    w->setCell(row, col, oldNumber(cell));
                 else
                     w->setText(row, col, cell);
             }
@@ -11405,8 +11409,9 @@ Table *ApplicationWindow::openTable(ApplicationWindow *app, QTextStream &stream,
 
                     if (d_file_version < 90 && w->columnType(col) == SciDAVis::ColumnMode::Numeric)
                         w->setCell(row, col, QLocale::c().toDouble(cell.replace(",", ".")));
-                    else if (d_file_version >= 0x000100 && w->columnType(col) == SciDAVis::ColumnMode::Numeric)
-                        w->setCell(row, col, QLocale().toDouble(cell));
+                    else if ((d_file_version >= 0x000100 || isNumberWithComma(cell))
+                             && w->columnType(col) == SciDAVis::ColumnMode::Numeric)
+                        w->setCell(row, col, oldNumber(cell));
                     else
                         w->setText(row, col, cell);
                 }

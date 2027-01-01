@@ -10032,6 +10032,10 @@ The limits must be within the range of x; If you do not know the maximum (minimu
 <context>
     <name>Matrix</name>
     <message>
+        <source>Numbers with a comma were not read: %1, the first is %2. The decimal separator is &quot;%3&quot;.</source>
+        <translation>Числа з комою не прочитано: %1, перше — %2. Десятковий роздільник — «%3».</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/Matrix.cpp" line="313"/>
         <location filename="../../libscidavis/src/Matrix.cpp" line="343"/>
         <location filename="../../libscidavis/src/Matrix.cpp" line="365"/>

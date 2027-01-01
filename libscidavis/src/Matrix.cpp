@@ -47,6 +47,7 @@
 #include <QApplication>
 #include <QMessageBox>
 #include "ErrorBox.h"
+#include "TypedNumber.h"
 #include <QVarLengthArray>
 #include <QClipboard>
 #include <QShortcut>
@@ -164,6 +165,8 @@ void Matrix::setText(int row, int col, const QString &new_text)
     double res = locale.toDouble(new_text, &ok);
     if (ok)
         d_future_matrix->setCell(row, col, res);
+    else if (isNumberWithComma(new_text)) // muParser would take the part after the comma; the old number stays
+        showCalcError(this, name(), numbersWithCommaText(1, new_text));
     else {
         std::unique_ptr<Script> script(scriptEnv->newScript(
                 new_text, this, QString("<%1_%2_%3>").arg(name()).arg(row).arg(col)));

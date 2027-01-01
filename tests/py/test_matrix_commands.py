@@ -89,6 +89,22 @@ def tests():
         call("undo")
 
     @case
+    def numbers_with_a_comma():
+        """0,125 was read as 125; 0,25 was calculated as a formula, and the result was 25."""
+        m = fresh("Mc")
+        for text in ("0,125", "0,25", "1,234.5", "1,5e3"):
+            drive(lambda: m.setText(1, 1, text))
+            check("typed %s: a message, the old number stays" % text, values(m) == ROWS and len(boxes) == 1 and text in boxes[0], (values(m), boxes))
+        drive(lambda: (m.setText(1, 1, "max(3,8)"), m.setText(1, 2, "0.125")))
+        check("a formula with a comma and a number with a point", values(m)[0] == [8, .125, 3, 4] and not boxes, (values(m), boxes))
+        m = fresh("Md")
+        select(m, (1, 1))
+        clipboard("0,25\t1.5\n1,000\t2.5")
+        drive(lambda: call("pasteSelection"))
+        check("pasted: numbers with a comma are left out, one message", values(m) == [[1, 1.5, 3, 4], [5, 2.5, 7, 8], ROWS[2]]
+              and len(boxes) == 1 and "2" in boxes[0] and "0,25" in boxes[0], (values(m), boxes))
+
+    @case
     def copied_part():
         m = fresh("Ms")
         select(m, (1, 1), (3, 2))

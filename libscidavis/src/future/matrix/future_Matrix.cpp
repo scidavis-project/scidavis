@@ -31,6 +31,8 @@
 #include "SvgIcon.h"
 #include "matrix/future_Matrix.h"
 #include "Matrix.h"
+#include "ErrorBox.h"
+#include "TypedNumber.h"
 #include "core/future_Folder.h"
 #include "matrixcommands.h"
 #include "lib/ActionManager.h"
@@ -269,6 +271,7 @@ void Matrix::pasteIntoSelection()
     if (columnCount() < 1 || rowCount() < 1)
         return;
 
+    QStringList refused; // numbers with a comma: the cells keep their old numbers
     WAIT_CURSOR;
     beginMacro(tr("%1: paste from clipboard").arg(name()));
 
@@ -336,8 +339,11 @@ void Matrix::pasteIntoSelection()
                         bool ok = false;
                         double v = loc.toDouble(s, &ok);
                         if (!ok)
-                            v = QLocale::c().toDouble(s, &ok);
-                        vals[r][c] = { ok ? v : 0.0, true };
+                            v = s.toDouble(&ok); // with a point
+                        if (!ok && isNumberWithComma(s))
+                            refused << s;
+                        else
+                            vals[r][c] = { ok ? v : 0.0, true };
                     }
                 }
             }
@@ -346,6 +352,8 @@ void Matrix::pasteIntoSelection()
     }
     endMacro();
     RESET_CURSOR;
+    if (!refused.isEmpty())
+        showCalcError(d_view, name(), numbersWithCommaText(refused.size(), refused.first()));
 }
 
 void Matrix::insertEmptyColumns()

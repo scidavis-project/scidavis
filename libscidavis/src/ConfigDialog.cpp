@@ -28,6 +28,7 @@
  ***************************************************************************/
 #include "SvgIcon.h"
 #include "ConfigDialog.h"
+#include "TypedNumber.h"
 #include "ApplicationWindow.h"
 #include "MultiLayer.h"
 #include "Graph.h"
@@ -1298,10 +1299,7 @@ void ConfigDialog::apply()
                 boxDefaultNumericFormat->itemData(currentBoxIndex).toChar().toLatin1();
     }
 
-    if (boxUseGroupSeparator->isChecked())
-        locale.setNumberOptions(locale.numberOptions() & ~QLocale::OmitGroupSeparator);
-    else
-        locale.setNumberOptions(locale.numberOptions() | QLocale::OmitGroupSeparator);
+    locale = withGroups(locale, boxUseGroupSeparator->isChecked());
 
     if (QLocale() != locale) {
         QLocale::setDefault(locale);
@@ -1738,10 +1736,7 @@ void ConfigDialog::updateDecSepPreview()
         break;
     }
 
-    if (boxUseGroupSeparator->isChecked())
-        locale.setNumberOptions(locale.numberOptions() & ~QLocale::OmitGroupSeparator);
-    else
-        locale.setNumberOptions(locale.numberOptions() | QLocale::OmitGroupSeparator);
+    locale = withGroups(locale, boxUseGroupSeparator->isChecked());
 
     boxSeparatorPreview->setText(
             tr("Preview:", "preview of the decimal separator") + " "
