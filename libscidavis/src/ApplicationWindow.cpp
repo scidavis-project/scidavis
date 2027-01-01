@@ -3996,12 +3996,28 @@ void ApplicationWindow::importASCII()
     QLocale::setDefault(import_dialog->decimalSeparators());
     importASCII(import_dialog->selectedFiles(), import_dialog->importMode(),
                 import_dialog->columnSeparator(), import_dialog->ignoredLines(),
+    d_refused_numbers.clear();
                 import_dialog->renameColumns(), import_dialog->stripSpaces(),
                 import_dialog->simplifySpaces(), import_dialog->convertToNumeric(),
                 import_dialog->decimalSeparators());
     QLocale::setDefault(save_locale);
 }
 
+    showRefusedNumbers();
+}
+
+QString ApplicationWindow::refusedNumbersText(const QStringList &numbers)
+{
+    return tr("Numbers with a comma were not read: %1, the first is %2. A comma can separate decimals or "
+              "thousands. Import the file again and choose the right \"%3\".")
+            .arg(QString::number(numbers.size()), numbers.value(0), ImportASCIIDialog::tr("Decimal Separators"));
+}
+
+void ApplicationWindow::showRefusedNumbers()
+{
+    if (!d_refused_numbers.isEmpty())
+        QMessageBox::warning(this, tr("Import"), refusedNumbersText(d_refused_numbers));
+    d_refused_numbers.clear();
 void ApplicationWindow::importASCII(const QStringList &files, int import_mode,
                                     const QString &local_column_separator, int local_ignored_lines,
                                     bool local_rename_columns, bool local_strip_spaces,
@@ -4032,6 +4048,7 @@ void ApplicationWindow::importASCII(const QStringList &files, int import_mode,
                 continue;
             w->setCaptionPolicy(MyWidget::Both);
             setListViewLabel(w->name(), sorted_files[i]);
+            d_refused_numbers << w->d_refused_numbers;
             if (i == 0) {
                 dx = w->verticalHeaderWidth();
                 dy = w->frameGeometry().height() - w->height();
@@ -4055,6 +4072,7 @@ void ApplicationWindow::importASCII(const QStringList &files, int import_mode,
             continue;
 
         // need to check data types of columns for append/overwrite
+        d_refused_numbers << temp->d_refused_numbers;
         if (import_mode == ImportASCIIDialog::NewRows
             || import_mode == ImportASCIIDialog::Overwrite) {
             if (local_convert_to_numeric) {
@@ -5549,6 +5567,8 @@ void ApplicationWindow::importLinked(const QString &name, const QString &json)
     if (t)
         Journal::record(QString("sp.import_table(%1, %2)").arg(Journal::quoted(t->name()), Journal::quoted(json)));
 }
+    if (t && !t->d_refused_numbers.isEmpty())
+        showCalcError(this, tr("Import"), refusedNumbersText(t->d_refused_numbers));
 
 void ApplicationWindow::reloadFromFile()
 {
@@ -5576,6 +5596,10 @@ bool ApplicationWindow::reloadTable(Table *t, QString *error)
         return false;
     }
     const int oldRows = t->rowCount(), rows = temp->rowCount();
+    if (!temp->d_refused_numbers.isEmpty()) { // the numbers that are in the table would be lost
+        *error = refusedNumbersText(temp->d_refused_numbers);
+        return false;
+    }
     QList<int> calculated, data;
     for (int c = 0; c < t->columnCount(); ++c)
         (t->column(c)->formulaIntervals().isEmpty() ? data : calculated) << c;
@@ -9677,8 +9701,10 @@ void ApplicationWindow::dropEvent(QDropEvent *e)
                 if (dlg.exec() != QDialog::Accepted)
                     return;
                 const TextFormat f = dlg.format();
+                d_refused_numbers.clear();
                 importASCII(asciiFiles, ImportASCIIDialog::NewTables, f.separator, f.ignoredLines, f.header, true,
                             f.simplify, true, f.locale());
+                showRefusedNumbers();
             });
         }
     }
@@ -14928,10 +14954,12 @@ void ApplicationWindow::openRecentData()
     }
     QLocale save_locale = QLocale();
     QLocale::setDefault(d_ASCII_import_locale);
+    d_refused_numbers.clear();
     importASCII(QStringList() << f, ImportASCIIDialog::NewTables, columnSeparator, ignoredLines,
                 renameColumns, strip_spaces, simplify_spaces, d_convert_to_numeric,
                 d_ASCII_import_locale);
     QLocale::setDefault(save_locale);
+    showRefusedNumbers();
 }
 
 void ApplicationWindow::clearRecentData()

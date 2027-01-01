@@ -49,6 +49,7 @@
 - Fixes: 124 texts of dialogs, messages and tooltips were shown in English in the Ukrainian and Russian program, for example those of the axis break and of find and replace in tables.
 - Fixes: in a table of the usual width the search bar and the filter bar had no room for their fields and buttons; they have several lines now. After Ctrl+H the button "Replace" shows that the row of replacing is open.
 - Moving or removing a point of a function no longer ends with a refusal: the program offers to replace the function by a curve of a new table, in the same place and with the same look, and its points can be changed then. One Undo brings the function back. A click that only chooses a point asks nothing.
+- Import of text files with the default decimal separator: a number with a comma is left empty and a message tells about it; for files with decimal commas choose "Decimal Separators" in the import window. The program guessed before: `0,25` was read as 0.25, but `0,125` in the same column as 125. Reloading such a file does not change the table.
 
 === Release 3.6.1 - 2026-12-28 ===
 - Errors can be drawn as a filled band instead of bars: "Draw as a filled band" when they are added, or "Filled band" and "Opacity" on the Error Bars page of Plot Details. The band lies under its curve and is exported to gnuplot and pgfplots too. Older versions open such projects and show bars. In Python: `layer.addErrorBars("T_y", t, "err", band=True, opacity=25)`.
