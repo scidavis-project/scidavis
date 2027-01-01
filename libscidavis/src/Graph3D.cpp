@@ -32,6 +32,7 @@
 #include "ApplicationWindow.h"
 #include "SavedFont.h"
 #include "Graph3D.h"
+#include "WindowCover.h"
 #include "Bar.h"
 #include "Cone3D.h"
 #include "MyParser.h"
@@ -179,6 +180,7 @@ void Graph3D::initPlot()
     conesRad = 0.5;
 
     style_ = NOPLOT;
+    coverWindowForOpenGL(this);
     this->setWidget(d_main_widget);
     initCoord();
 

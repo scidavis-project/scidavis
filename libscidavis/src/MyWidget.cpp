@@ -31,8 +31,10 @@
 #include <QFileInfo>
 #include "MyWidget.h"
 #include "Folder.h"
+#include "WindowCover.h"
 
 #include <QAction>
+#include <QOpenGLWidget>
 #include <QKeySequence>
 #include <QMenu>
 #include <QMessageBox>
@@ -183,6 +185,8 @@ void MyWidget::setVisible(bool visible)
         // showMaximized() would do nothing, and the next resize would leave a floating frame.
         // Without an event: that one would show the window at once.
         overrideWindowState(windowState() & ~Qt::WindowMaximized);
+        if (findChild<QOpenGLWidget *>())
+            coverWindowForOpenGL(area);
         area->addSubWindow(this);
     }
     QMdiSubWindow::setVisible(visible);
