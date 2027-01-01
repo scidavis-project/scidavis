@@ -41,6 +41,7 @@
 #include "globals.h"
 #include "SavedFont.h"
 #include "ApplicationWindow.h"
+#include "lib/DateNames.h"
 #include "TypedNumber.h"
 #include "CrashHandler.h"
 #include <QToolTip>
@@ -918,6 +919,7 @@ QString ApplicationWindow::localizedDateTime(const QDateTime &dt)
 void ApplicationWindow::insertTranslatedStrings()
 {
     s_dateLanguage = appLanguage;
+    DateNames::setLanguage(appLanguage);
     qApp->setProperty("scidavisLanguage", appLanguage);
     if (projectname == "untitled") { // the root folder of a new project: its name is translated too
         Folder *root = projectFolder();

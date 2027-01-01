@@ -29,6 +29,7 @@
  ***************************************************************************/
 #include "String2DateTimeFilter.h"
 #include <QStringList>
+#include "lib/DateNames.h"
 #include "lib/XmlStreamReader.h"
 #include <QXmlStreamWriter>
 
@@ -57,7 +58,7 @@ QDateTime String2DateTimeFilter::dateTimeAt(int row) const
         return QDateTime();
 
     // first try the selected format string d_format
-    QDateTime result = QDateTime::fromString(input_value, d_format);
+    QDateTime result = DateNames::fromString(input_value, d_format);
     if (result.isValid())
         return result;
 

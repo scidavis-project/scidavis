@@ -28,6 +28,7 @@
  ***************************************************************************/
 #include "ScaleDraw.h"
 #include "MyParser.h"
+#include "lib/DateNames.h"
 
 #include <QDateTime>
 #include <cmath>
@@ -370,7 +371,7 @@ QwtText DateScaleDraw::label(double value) const
         t = t_origin.addDays((int)floor(value + 1e-6));
     else
         t = QDate::fromJulianDay((int)floor(value + 1e-6));
-    return QwtText(t.toString(t_format));
+    return QwtText(DateNames::toString(t, t_format));
 }
 
 /*****************************************************************************
@@ -392,7 +393,7 @@ QString DateTimeScaleDraw::origin()
 QwtText DateTimeScaleDraw::label(double value) const
 {
     QDateTime dt = QDateTime::fromMSecsSinceEpoch(round((value - 2440587.5) * 86400000.));
-    return QwtText(dt.toString(d_format));
+    return QwtText(DateNames::toString(dt, d_format));
 }
 
 /*****************************************************************************
@@ -412,21 +413,7 @@ QwtText WeekDayScaleDraw::label(double value) const
     else if (val == 0)
         val = 7;
 
-    QString day;
-    switch (d_format) {
-    case ShortName:
-        day = QLocale().dayName(val, QLocale::ShortFormat);
-        break;
-
-    case LongName:
-        day = QLocale().dayName(val, QLocale::LongFormat);
-        break;
-
-    case Initial:
-        day = (QLocale().dayName(val, QLocale::ShortFormat)).left(1);
-        break;
-    }
-    return QwtText(day);
+    return QwtText(DateNames::day(val, DateNames::Form(d_format)));
 }
 
 /*****************************************************************************
@@ -446,21 +433,7 @@ QwtText MonthScaleDraw::label(double value) const
     else if (val == 0)
         val = 12;
 
-    QString month;
-    switch (d_format) {
-    case ShortName:
-        month = QLocale().monthName(val, QLocale::ShortFormat);
-        break;
-
-    case LongName:
-        month = QLocale().monthName(val, QLocale::LongFormat);
-        break;
-
-    case Initial:
-        month = (QLocale().monthName(val, QLocale::ShortFormat)).left(1);
-        break;
-    }
-    return QwtText(month);
+    return QwtText(DateNames::month(val, DateNames::Form(d_format)));
 }
 
 /*****************************************************************************

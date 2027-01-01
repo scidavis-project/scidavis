@@ -33,6 +33,7 @@
 #include "../AbstractSimpleFilter.h"
 #include <QDateTime>
 #include <math.h>
+#include "lib/DateNames.h"
 #include "lib/XmlStreamReader.h"
 #include <QXmlStreamWriter>
 
@@ -57,13 +58,9 @@ public:
         bool ok;
         int day_value = input_value.toInt(&ok);
         if (!ok) {
-            QDate temp = QDate::fromString(input_value, "ddd");
-            if (!temp.isValid())
-                temp = QDate::fromString(input_value, "dddd");
-            if (!temp.isValid())
+            day_value = DateNames::dayFromName(input_value);
+            if (!day_value)
                 return QDateTime();
-            else
-                day_value = temp.dayOfWeek();
         }
 
         // Don't use Julian days here since support for years < 1 is bad

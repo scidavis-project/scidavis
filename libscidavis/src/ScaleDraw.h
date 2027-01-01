@@ -115,6 +115,9 @@ public:
     double breakStart() const { return d_break_start; }
     double breakEnd() const { return d_break_end; }
 
+    //! The names of months and days are in another language now.
+    void forgetLabels() { invalidateCache(); }
+
 protected:
     void drawTick(QPainter *p, double value, double len) const override;
     void drawBackbone(QPainter *p) const override;

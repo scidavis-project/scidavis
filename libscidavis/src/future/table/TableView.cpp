@@ -35,6 +35,7 @@
 #include "table/TableDoubleHeaderView.h"
 
 #include "core/column/Column.h"
+#include "lib/DateNames.h"
 #include "core/AbstractFilter.h"
 #include "core/datatypes/SimpleCopyThroughFilter.h"
 #include "core/datatypes/Double2StringFilter.h"
@@ -389,8 +390,12 @@ void TableView::handleHorizontalSectionResized(int logicalIndex, int, int newSiz
 
 void TableView::changeEvent(QEvent *event)
 {
-    if (event->type() == QEvent::LanguageChange)
+    if (event->type() == QEvent::LanguageChange) {
         retranslateStrings();
+        d_view_widget->viewport()->update(); // names of months and days
+        if (d_frozen_view)
+            d_frozen_view->viewport()->update();
+    }
     MyWidget::changeEvent(event);
 }
 
@@ -849,7 +854,8 @@ void TableView::updateFormatBox()
     ui.formatLineEdit->setEnabled(false);
     ui.date_time_interval->setEnabled(false);
     ui.date_time_0->setEnabled(false);
-    switch (static_cast<SciDAVis::ColumnMode>(ui.type_box->itemData(type_index).toInt())) {
+    const auto mode = static_cast<SciDAVis::ColumnMode>(ui.type_box->itemData(type_index).toInt());
+    switch (mode) {
     case SciDAVis::ColumnMode::Numeric:
         ui.digits_box->setEnabled(true);
         ui.format_box->addItem(tr("Decimal"), QVariant('f'));
@@ -902,7 +908,9 @@ void TableView::updateFormatBox()
     default:
         ui.format_box->addItem(QString()); // just for savety to have at least one item in any case
     }
-    ui.format_box->setCurrentIndex(0);
+    // "Month names" and "Day names" are names and not numbers, as in a column that has just got this type
+    const bool names = mode == SciDAVis::ColumnMode::Month || mode == SciDAVis::ColumnMode::Day;
+    ui.format_box->setCurrentIndex(names ? ui.format_box->count() - 1 : 0);
     ui.digits_box->setVisible(ui.digits_box->isEnabled());
     ui.digits_label->setVisible(ui.digits_box->isEnabled());
     ui.formatLineEdit->setVisible(ui.formatLineEdit->isEnabled());
@@ -955,18 +963,15 @@ void TableView::updateTypeInfo()
             str += tr("Hello world!\n");
             break;
         case SciDAVis::ColumnMode::Month:
-            str += QLocale().toString(QDate(1900, 1, 1),
-                                      ui.format_box->itemData(format_index).toString());
-            break;
-        case SciDAVis::ColumnMode::Day:
-            str += QLocale().toString(QDate(1900, 1, 1),
-                                      ui.format_box->itemData(format_index).toString());
+        case SciDAVis::ColumnMode::Day: // a Monday, the first day of the month and of the week
+            str += DateNames::toString(QDate(1900, 1, 1),
+                                       ui.format_box->itemData(format_index).toString());
             break;
         case SciDAVis::ColumnMode::DateTime:
             ui.formatLineEdit->setText(ui.format_box->itemData(format_index).toString());
             ui.date_time_0->setDisplayFormat(ui.format_box->itemData(format_index).toString());
-            str += QDateTime(QDate(1900, 1, 1), QTime(23, 59, 59, 999))
-                           .toString(ui.formatLineEdit->text());
+            str += DateNames::toString(QDateTime(QDate(1900, 1, 1), QTime(23, 59, 59, 999)),
+                                       ui.formatLineEdit->text());
             break;
         }
     } else if (format_index == -1 && type_index >= 0
@@ -975,8 +980,8 @@ void TableView::updateTypeInfo()
         str += tr("Dates and/or times\n");
         ui.formatLineEdit->setEnabled(true);
         str += tr("Example: ");
-        str += QDateTime(QDate(1900, 1, 1), QTime(23, 59, 59, 999))
-                       .toString(ui.formatLineEdit->text());
+        str += DateNames::toString(QDateTime(QDate(1900, 1, 1), QTime(23, 59, 59, 999)),
+                                   ui.formatLineEdit->text());
     }
 
     ui.type_info->setText(str);
@@ -1000,8 +1005,8 @@ void TableView::handleFormatLineEditChange()
             QString str = tr("Selected column type:\n");
             str += tr("Dates and/or times\n");
             str += tr("Example: ");
-            str += QDateTime(QDate(1900, 1, 1), QTime(23, 59, 59, 999))
-                           .toString(ui.formatLineEdit->text());
+            str += DateNames::toString(QDateTime(QDate(1900, 1, 1), QTime(23, 59, 59, 999)),
+                                       ui.formatLineEdit->text());
             ui.type_info->setText(str);
             ui.date_time_0->setDisplayFormat(ui.formatLineEdit->text());
         }

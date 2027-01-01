@@ -57,6 +57,8 @@
 - Windows: the program does not vanish for a moment when the first 3D plot is shown.
 - Fixed: the fonts of a graph whose window had been resized were a little smaller or larger after the project was opened again.
 - Import of text files with the default decimal separator: a number with a comma is left empty and a message tells about it; for files with decimal commas choose "Decimal Separators" in the import window. The program guessed before: `0,25` was read as 0.25, but `0,125` in the same column as 125. Reloading such a file does not change the table.
+- Names of months and days are in the language of the program: in tables, on axes, in the dialog of the axes and in dates like `d MMMM yyyy`. Typed or pasted names are read in this language and in English. Before, tables were always in English, and names on axes followed the decimal separator. Projects keep dates, so they open as before; texts that are exported or copied have the names that the table shows.
+- Fixes: the page "Type" of a table: "Month names" and "Day names" start with the full name and not with a number. A column of days shown as a number has the day of the week, 1 to 7, as it is calculated with; it showed the day of the month (28) before.
 - Fixes: "Convert to Table", "Convert to Matrix" and the choice of another matrix for a 3D plot check the kind of the window in front.
 
 === Release 3.6.1 - 2026-12-28 ===

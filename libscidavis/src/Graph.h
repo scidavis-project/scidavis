@@ -717,6 +717,7 @@ public slots:
     bool ignoresResizeEvents() { return ignoreResize; };
     void setIgnoreResizeEvents(bool ok) { ignoreResize = ok; };
     void resizeEvent(QResizeEvent *e);
+    void changeEvent(QEvent *e) override;
     void hideEvent(QHideEvent *e);
     void scaleFonts(double factor);
     //! The sizes of the title, of the numbers and the title of each axis, and of the texts

@@ -28,6 +28,7 @@
  ***************************************************************************/
 #include "ApplicationWindow.h"
 #include "AxesDialog.h"
+#include "lib/DateNames.h"
 #include "GraphUndo.h"
 #include "TextDialog.h"
 #include "Grid.h"
@@ -757,9 +758,8 @@ void AxesDialog::showAxisFormatOptions(int format)
         int day = (QDate::currentDate()).dayOfWeek();
         label2->show();
         boxFormat->show();
-        boxFormat->addItem(QLocale().dayName(day, QLocale::ShortFormat));
-        boxFormat->addItem(QLocale().dayName(day, QLocale::LongFormat));
-        boxFormat->addItem((QLocale().dayName(day, QLocale::ShortFormat)).left(1));
+        for (auto form : { DateNames::Short, DateNames::Long, DateNames::Initial })
+            boxFormat->addItem(DateNames::day(day, form));
         boxFormat->setCurrentIndex(formatInfo[axis].toInt());
     } break;
 
@@ -767,9 +767,8 @@ void AxesDialog::showAxisFormatOptions(int format)
         int month = (QDate::currentDate()).month();
         label2->show();
         boxFormat->show();
-        boxFormat->addItem(QLocale().monthName(month, QLocale::ShortFormat));
-        boxFormat->addItem(QLocale().monthName(month, QLocale::LongFormat));
-        boxFormat->addItem((QLocale().monthName(month, QLocale::ShortFormat)).left(1));
+        for (auto form : { DateNames::Short, DateNames::Long, DateNames::Initial })
+            boxFormat->addItem(DateNames::month(month, form));
         boxFormat->setCurrentIndex(formatInfo[axis].toInt());
     } break;
 

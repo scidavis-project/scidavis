@@ -4583,6 +4583,32 @@ void Graph::resizeEvent(QResizeEvent *e)
     d_plot->resize(e->size());
 }
 
+void Graph::changeEvent(QEvent *e)
+{
+    QWidget::changeEvent(e);
+    if (e->type() != QEvent::LanguageChange || !d_plot)
+        return;
+    // the names of months and days: on the axes, and beside points that are labelled from a column
+    bool changed = false;
+    for (int axis = 0; axis < QwtPlot::axisCnt; ++axis) {
+        const AxisType type = axisType.value(axis);
+        if (type != AxisType::Day && type != AxisType::Month && type != AxisType::Date && type != AxisType::DateTime)
+            continue;
+        static_cast<ScaleDraw *>(d_plot->axisScaleDraw(axis))->forgetLabels();
+        d_plot->axisWidget(axis)->update();
+        changed = true;
+    }
+    for (int i = 0; i < n_curves; ++i)
+        if (auto *c = dynamic_cast<DataCurve *>(plotItem(i)); c && c->dataLabelSource() == DataCurve::ColumnLabels) {
+            c->setDataLabelSource(DataCurve::ColumnLabels);
+            changed = true;
+        }
+    if (changed) {
+        d_plot->updateLayout(); // longer names take more room
+        d_plot->replot();
+    }
+}
+
 static QRect inPixels(const QRectF &r)
 {
     return QRect(qRound(r.x()), qRound(r.y()), qRound(r.width()), qRound(r.height()));

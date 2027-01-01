@@ -31,6 +31,7 @@
 #define DATE_TIME2STRING_FILTER_H
 
 #include "core/AbstractSimpleFilter.h"
+#include "lib/DateNames.h"
 #include <QDateTime>
 #include <QRegularExpression>
 
@@ -74,7 +75,11 @@ public:
         QDateTime input_value = d_inputs.value(0)->dateTimeAt(row);
         if (!input_value.date().isValid() && input_value.time().isValid())
             input_value.setDate(QDate(1900, 1, 1));
-        return input_value.toString(d_format);
+        // "d" of Qt is the day of the month; a column of days shows the day of the week, as its numbers do
+        if (d_inputs.value(0)->columnMode() == SciDAVis::ColumnMode::Day
+            && (d_format == QLatin1String("d") || d_format == QLatin1String("dd")))
+            return QString::number(input_value.date().dayOfWeek()).rightJustified(d_format.size(), '0');
+        return DateNames::toString(input_value, d_format);
     }
 
     //! \name XML related functions

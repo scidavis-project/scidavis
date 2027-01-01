@@ -33,6 +33,7 @@
 #include "../AbstractSimpleFilter.h"
 #include <QDateTime>
 #include <math.h>
+#include "lib/DateNames.h"
 #include "lib/XmlStreamReader.h"
 #include <QXmlStreamWriter>
 
@@ -55,13 +56,9 @@ public:
         bool ok;
         int month_value = input_value.toInt(&ok);
         if (!ok) {
-            QDate temp = QDate::fromString(input_value, "MMM");
-            if (!temp.isValid())
-                temp = QDate::fromString(input_value, "MMMM");
-            if (!temp.isValid())
+            month_value = DateNames::monthFromName(input_value);
+            if (!month_value)
                 return QDateTime();
-            else
-                month_value = temp.month();
         }
 
         // Don't use Julian days here since support for years < 1 is bad
