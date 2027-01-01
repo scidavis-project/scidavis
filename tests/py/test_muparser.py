@@ -87,6 +87,18 @@ def tests():
             check("a message, the numbers stay: " + f, len(boxes) == 1 and got == [5] * 4, (got, list(boxes)))
 
     @case
+    def stray_commas():
+        """2,5*i was 5*i: muParser took it for two formulas. Only the arguments of a function have commas."""
+        run("5")
+        for f, word in (("2,5*i", "2,5"), ("0,25", "0,25"), ("i*2, 5", "2,"), ("a=1,5; a*i", "1,5"), ("max(1,2)+0,5", "0,5"), ("# a, b\n2,5", "2,5"), ("col(1),", ",")):
+            got = run(f)
+            check("a comma outside of a function: " + f, len(boxes) == 1 and 'Wrong comma: "%s"' % word in boxes[0] and got == [5] * 4, (got, list(boxes)))
+        s = table("Comma", [1, 2], [None, None], [5, 6])
+        s.setColName(3, "a,b")
+        gives("commas of functions, comments and names", '# a, b\nmax(1, i) + min(3, 4) # c, d\n', [4, 5], s)
+        gives("a name with a comma", 'col("a,b")*2', [10, 12], s)
+
+    @case
     def text_column():
         s = table("Texts", [1, None, 2.5], ["a", "b", "c"])
         drive(lambda: set_formula(s, 2, "col(1)*2"))
@@ -106,7 +118,7 @@ def tests():
         check("their other names", fill("row*10+col") == [[11, 12, 13], [21, 22, 23]], values(m))
         check("its own cells, all before the change", fill("cell(i, 4-j)") == [[13, 12, 11], [23, 22, 21]], values(m))
         check("coordinates", fill("x+100*y") == [[1000, 1002, 1004], [2000, 2002, 2004]], values(m))
-        for f in ("cell(3,1)", "cell(1,4)", "cell(0,1)", 'col("1")', "1+"):
+        for f in ("cell(3,1)", "cell(1,4)", "cell(0,1)", 'col("1")', "1+", "2,5*i"):
             before = values(m)
             check("a message, the numbers stay: " + f, fill(f) == before and len(boxes) == 1, (values(m), list(boxes)))
 

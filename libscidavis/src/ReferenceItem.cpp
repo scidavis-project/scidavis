@@ -9,6 +9,7 @@
 #include "Graph.h"
 #include "GraphUndo.h"
 #include "MultiLayer.h"
+#include "MyParser.h"
 #include "Plot.h"
 
 #include <QCheckBox>
@@ -709,8 +710,8 @@ LinkAxesDialog::LinkAxesDialog(MultiLayer *ml, Graph *target, QWidget *parent)
     connect(buttons->button(QDialogButtonBox::Apply), &QPushButton::clicked, this,
             &LinkAxesDialog::applyLinks);
     connect(buttons, &QDialogButtonBox::accepted, this, [this]() {
-        applyLinks();
-        accept();
+        if (applyLinks())
+            accept();
     });
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
@@ -730,10 +731,26 @@ void LinkAxesDialog::updateControls()
     d_y_formula->setEnabled(yOn && d_y_mode->currentData().toInt() == 1);
 }
 
-void LinkAxesDialog::applyLinks()
+bool LinkAxesDialog::applyLinks()
 {
     if (!d_ml || !d_target)
-        return;
+        return true;
+    for (QLineEdit *edit : { d_x_formula, d_y_formula }) {
+        const QString formula = edit->isEnabled() ? edit->text().trimmed() : QString();
+        if (formula.isEmpty())
+            continue;
+        try {
+            MyParser parser;
+            double x = 1.0;
+            parser.DefineVar(_T("x"), &x);
+            parser.SetExpr(formula);
+            parser.Eval();
+        } catch (mu::ParserError &e) {
+            QMessageBox::critical(this, windowTitle(), QStringFromString(e.GetMsg()));
+            edit->setFocus();
+            return false;
+        }
+    }
     const int srcNum = d_source->currentData().toInt();
     Graph *src = (srcNum > 0) ? d_ml->layer(srcNum) : nullptr;
     GraphUndoScope undo(d_target, tr("Link axes scales"));
@@ -757,4 +774,5 @@ void LinkAxesDialog::applyLinks()
         }
     }
     d_target->notifyChanges();
+    return true;
 }

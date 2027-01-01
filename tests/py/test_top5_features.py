@@ -432,6 +432,27 @@ def tests():
               abs(axis_bounds(l2, 0)[0] - 20.0) < 1e-6 and abs(axis_bounds(l2, 0)[1] - 40.0) < 1e-6,
               axis_bounds(l2, 0))
 
+        # The dialog: a formula with a mistake is told, the link and the dialog stay
+        said = []
+
+        def wrong_formula():
+            d = W.QApplication.activeModalWidget()
+            if isinstance(d, W.QMessageBox):
+                said.append(d.text()); d.accept()
+                QtCore.QTimer.singleShot(50, wrong_formula)
+            elif d is not None and said:
+                said.append("open"); d.reject()
+            elif d is not None:
+                d.findChild(W.QLineEdit, "linkYFormula").setText("2,5*x")
+                QtCore.QTimer.singleShot(50, wrong_formula)
+                d.findChild(W.QDialogButtonBox).button(W.QDialogButtonBox.StandardButton.Ok).click()
+        M.app.findChild(W.QMdiArea).setActiveSubWindow(g)
+        g.setActiveLayer(l2)
+        QtCore.QTimer.singleShot(150, wrong_formula)
+        call("showLinkAxesDialog")
+        Q.qWait(60)
+        check("link dialog: a wrong comma is told, the dialog stays open", len(said) == 2 and "2,5" in said[0] and said[1] == "open", said)
+
         # Inverse formula (e.g. wavelength -> energy, inverted axis)
         l3.linkAxis(0, l1, 0, "100/x")
         l1.setScale(0, 2.0, 10.0)

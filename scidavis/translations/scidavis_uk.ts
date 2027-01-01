@@ -10429,6 +10429,10 @@ p, li { white-space: pre-wrap; }
 <context>
     <name>MuParserScripting</name>
     <message>
+        <source>Wrong comma: &quot;%1&quot;. The decimal separator is the point; a comma separates the arguments of a function, as in max(3,8).</source>
+        <translation>Зайва кома: «%1». Десятковий роздільник — крапка; кома розділяє аргументи функції, наприклад max(3,8).</translation>
+    </message>
+    <message>
         <location filename="../../libscidavis/src/MuParserScripting.cpp" line="48"/>
         <source>abs(x):
  Absolute value of x.</source>

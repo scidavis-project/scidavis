@@ -403,6 +403,7 @@ public:
 
 private:
     QString formula;
+    bool failed = false;
 };
 
 #endif // Plot3D_H

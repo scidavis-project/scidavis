@@ -11683,7 +11683,7 @@ void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *p
                     const int sAxis = fList[3].toInt();
                     const QString formula =
                             fList.size() >= 5 ? fList.mid(4).join('\t') : QString();
-                    plot->addPendingAxisLink(ag, tAxis, srcLayer, sAxis, formula);
+                    plot->addPendingAxisLink(ag, tAxis, srcLayer, sAxis, savedFormula(formula));
                 }
             }
         } else if (s.startsWith("<ReferenceItem>\t")) {
@@ -12302,6 +12302,8 @@ void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *p
         } else if (s.contains("AxesFormulas")) {
             QStringList fList = s.split("\t");
             fList.removeAll(fList.first());
+            for (QString &formula : fList)
+                formula = savedFormula(formula);
             ag->setAxesFormulas(fList);
         } else if (s.startsWith("<AxisFormula ")) {
             int pos = s.mid(18, s.length() - 20).toInt();
@@ -12309,7 +12311,7 @@ void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *p
             for (j++; j < (int)list.count() && list[j] != "</AxisFormula>"; j++)
                 formula += list[j] + "\n";
             formula.truncate(formula.length() - 1);
-            ag->setAxisFormula(pos, formula);
+            ag->setAxisFormula(pos, savedFormula(formula));
         } else if (s.contains("LabelsFormat")) {
             QStringList fList = s.split("\t");
             fList.pop_front();
@@ -12466,7 +12468,7 @@ Graph3D *ApplicationWindow::openSurfacePlot(ApplicationWindow *app, const QStrin
                                      fList[4].toDouble(), fList[5].toDouble(), fList[6].toDouble(),
                                      fList[7].toDouble());
     else
-        plot = app->newPlot3D(caption, fList[1], fList[2].toDouble(), fList[3].toDouble(),
+        plot = app->newPlot3D(caption, savedFormula(fList[1]), fList[2].toDouble(), fList[3].toDouble(),
                               fList[4].toDouble(), fList[5].toDouble(), fList[6].toDouble(),
                               fList[7].toDouble());
 

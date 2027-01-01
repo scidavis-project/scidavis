@@ -36,6 +36,7 @@
 #include <qstringlist.h>
 
 #include "QStringStdString.h"
+#include "TypedNumber.h"
 
 using namespace mu;
 
@@ -53,7 +54,13 @@ class MyParser : public Parser
 public:
     MyParser();
 
-    void SetExpr(const QString &x) { Parser::SetExpr(toString<string_type>(x)); }
+    void SetExpr(const QString &x)
+    {
+        const int comma = strayComma(x);
+        if (comma >= 0)
+            throw ParserError(toString<string_type>(strayCommaText(x, comma)));
+        Parser::SetExpr(toString<string_type>(x));
+    }
 
     static QStringList functionsList();
     static QString explainFunction(int index);

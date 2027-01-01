@@ -32,6 +32,7 @@
 
 #include "SavedFont.h"
 #include "Graph.h"
+#include "TypedNumber.h"
 #include "GraphUndo.h"
 #include "HtmlExport.h"
 #include "PolarTernary.h"
@@ -4325,6 +4326,8 @@ bool Graph::insertFunctionCurve(ApplicationWindow *parent, const QStringList &fu
     }
     if (ranges.size() < 2) // a damaged line
         return false;
+    for (QString &formula : formulas)
+        formula = savedFormula(formula, true);
     return addFunctionCurve(parent, type, formulas, var, ranges, points, name);
 }
 

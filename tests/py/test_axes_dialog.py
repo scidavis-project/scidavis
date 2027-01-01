@@ -295,7 +295,7 @@ def tests():
         w = graph()
         w.activeLayer().setScale(2, 0, 10, 2.0)
         before = saved(w)["scale"][2]
-        for what, field, text in (("start", "start", "1+"), ("end", "end", "abc"), ("step", "step", "2*"), ("step", "step", "0"), ("step", "step", ""), ("start", "start", "1/0"), ("start", "start", "10")):
+        for what, field, text in (("start", "start", "1+"), ("start", "start", "2,5*2"), ("end", "end", "abc"), ("step", "step", "2*"), ("step", "step", "0"), ("step", "step", ""), ("start", "start", "1/0"), ("start", "start", "10")):
             dialog(w, lambda d: (d.show("Scale", BOTTOM), getattr(d, field).setText(text), d.apply()))
             check("wrong %s %r: a message, nothing is changed" % (what, text), len(messages) == 1 and saved(w)["scale"][2] == before, (messages, saved(w)["scale"][2]))
         dialog(w, lambda d: (d.show("Scale", BOTTOM), d.start.setText("2*pi"), d.end.setText("10^2"), d.apply()))

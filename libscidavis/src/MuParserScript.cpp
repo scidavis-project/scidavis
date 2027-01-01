@@ -33,6 +33,7 @@
 #include "MuParserScript.h"
 #include "MuParserScripting.h"
 #include "QStringStdString.h"
+#include "TypedNumber.h"
 #include "future/core/column/Column.h"
 #include "Table.h"
 #include "Matrix.h"
@@ -667,6 +668,12 @@ bool MuParserScript::translateLegacyFunctions(QString &input)
 bool MuParserScript::compile(bool asFunction)
 {
     Q_UNUSED(asFunction); // only needed for Python
+
+    const int comma = strayComma(Code);
+    if (comma >= 0) {
+        emit_error(strayCommaText(Code, comma), 0);
+        return false;
+    }
 
     // Comments are removed, new lines and semicolons become the commas of muParser; what is between quotes
     // stays as it is. Separators before the first and after the last expression are left out.

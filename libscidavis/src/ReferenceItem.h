@@ -138,7 +138,7 @@ public:
     explicit LinkAxesDialog(MultiLayer *ml, Graph *target, QWidget *parent = nullptr);
 
 private slots:
-    void applyLinks();
+    bool applyLinks(); //!< false: a formula has a mistake, and the user knows it
     void updateControls();
 
 private:

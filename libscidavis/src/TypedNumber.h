@@ -39,4 +39,62 @@ inline QString numbersWithCommaText(int count, const QString &first)
             .arg(QString::number(count), first, QLocale().decimalPoint());
 }
 
+//! The place of a comma outside of all brackets, or -1
+/**
+ * muParser takes 2,5*x for two formulas and gives the last one, 5*x. Inside of brackets it finds such a
+ * mistake itself.
+ */
+inline int strayComma(const QString &formula)
+{
+    int depth = 0;
+    for (int i = 0; i < formula.size(); i++) {
+        const QChar c = formula.at(i);
+        if (c == QLatin1Char('"')) { // the name of a column
+            for (i++; i < formula.size() && formula.at(i) != QLatin1Char('"'); i++)
+                if (formula.at(i) == QLatin1Char('\\'))
+                    i++;
+        } else if (c == QLatin1Char('#')) { // a comment
+            while (i + 1 < formula.size() && formula.at(i + 1) != QLatin1Char('\n'))
+                i++;
+        } else if (c == QLatin1Char('(')) {
+            depth++;
+        } else if (c == QLatin1Char(')')) {
+            depth--;
+        } else if (c == QLatin1Char(',') && depth <= 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+//! The message about the comma that strayComma() has found
+inline QString strayCommaText(const QString &formula, int comma)
+{
+    const auto word = [&](int i) {
+        return i >= 0 && i < formula.size() && (formula.at(i).isLetterOrNumber() || formula.at(i) == QLatin1Char('.'));
+    };
+    int from = comma, to = comma;
+    while (word(from - 1))
+        from--;
+    while (word(to + 1))
+        to++;
+    return QCoreApplication::translate("MuParserScripting",
+                                       "Wrong comma: \"%1\". The decimal separator is the point; a comma separates "
+                                       "the arguments of a function, as in max(3,8).")
+            .arg(formula.mid(from, to - from + 1));
+}
+
+//! A formula of a project, where a stray comma was no mistake up to version 3.6.1: what was drawn stays
+/** The part after the comma; for scripts all parts, because the first ones may give values to variables. */
+inline QString savedFormula(QString formula, bool script = false)
+{
+    for (int i = strayComma(formula); i >= 0; i = strayComma(formula)) {
+        if (script)
+            formula[i] = QLatin1Char(';');
+        else
+            formula.remove(0, i + 1);
+    }
+    return formula;
+}
+
 #endif // TYPEDNUMBER_H

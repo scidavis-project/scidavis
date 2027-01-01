@@ -267,6 +267,29 @@ def tests():
         check("a function with commas in its name is opened", w is not None and curves(w) == before, (before[1][:3], w and [c[:3] for c in curves(w)], boxes))
 
     @case
+    def stray_commas():
+        """2,5*x was drawn as 5*x. Now it is a mistake, but a project that has it is opened as it was drawn."""
+        close()
+        w = graph(data(), "2")
+        name = w.name()
+        before = curves(w)
+        drive(lambda: w.activeLayer().insertFunctionCurve("2,5*x", 1, 4, 10, "F1"))
+        check("a new function: a message, no curve", len(boxes) == 1 and "2,5" in boxes[0] and curves(w) == before, (boxes, curves(w)))
+        w.activeLayer().insertFunctionCurve("5*x", 1, 4, 10, "F1")
+        text = project()
+        check("the function is in the file", text.count("<formula>\n5*x\n</formula>") == 1, text[-600:])
+        text = text.replace("<formula>\n5*x\n</formula>", "<formula>\n2,5*x\n</formula>")
+        k = text.index("AxesLineWidth\t")
+        text = text[:k] + '<AxisFormula pos="2">\n0,10*x\n</AxisFormula>\n' + text[k:]
+        w = reopened(text, name)
+        c = w.activeLayer().curve(1)
+        check("an old function is drawn as before", not boxes and w.activeLayer().numCurves() == 2 and [c.y(0), c.y(9)] == [5, 20], (boxes, curves(w)))
+        lines = "\n".join(block(w))
+        check("old numbers of an axis too", '<AxisFormula pos="2">\n10*x\n</AxisFormula>' in lines, lines[:1500])
+        again = reopened(project(), name)
+        check("opened once more", not boxes and again.activeLayer().numCurves() == 2, boxes)
+
+    @case
     def pictures():
         """A picture, an arrow and a text of a graph: copied, pasted, cut, saved."""
         close()

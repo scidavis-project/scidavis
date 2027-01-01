@@ -10,6 +10,27 @@ def tests():
         return
 
     @case
+    def stray_commas():
+        """2,5*x was drawn as 5*x. A mistake gives one message, not one for each point of the mesh."""
+        check("the dialog tells a comma", not surface("2,5*x", 0, 1, 0, 1, 0, 5) and len(boxes) == 1 and "2,5" in boxes[0], boxes)
+
+        limits = [QtCore.Q_ARG(float, v) for v in (0., 1., 0., 1., 0., 5.)]
+        new = new_windows(lambda: drive(lambda: call("newPlot3D", QtCore.Q_ARG(str, "2,5*x"), *limits)), "Graph3D")
+        check("a plot without the dialog: one message", len(new) == 1 and len(boxes) == 1 and "2,5" in boxes[0], (new, boxes))
+        for w in new:
+            w.confirmClose(False); w.close()
+        g = surface("5*x+max(y,1)", 0, 1, 0, 1, 0, 6)[0]
+        name = g.name()
+        text = saved()
+        check("the formula is in the file", text.count("\t5*x+max(y,1)\t") == 1, name)
+        g.confirmClose(False); g.close()
+        open(PROJ, "w", encoding="utf-8").write(text.replace("\t5*x+max(y,1)\t", "\t2,5*x+max(y,1)\t"))
+        new = new_windows(lambda: drive(lambda: M.app.appendProject(PROJ)), "Graph3D")
+        check("an old project is opened as it was drawn", len(new) == 1 and not boxes and "\t5*x+max(y,1)\t" in saved(), (new, boxes))
+        for w in new:
+            w.confirmClose(False); w.close()
+
+    @case
     def dialog_of_a_function():
         new = surface("x*y", -1, 1, -2, 2, -3, 3)
         check("a plot", len(new) == 1, new)

@@ -77,7 +77,7 @@ UserFunction::UserFunction(const QString &s, SurfacePlot &pw) : Function(pw)
 
 double UserFunction::operator()(double x, double y)
 {
-    if (formula.isEmpty())
+    if (formula.isEmpty() || failed)
         return 0.0;
 
     MyParser parser;
@@ -89,6 +89,7 @@ double UserFunction::operator()(double x, double y)
         parser.SetExpr(formula);
         result = parser.Eval();
     } catch (mu::ParserError &e) {
+        failed = true; // one message, not one for each point of the mesh
         QMessageBox::critical(0, "Input function error", QStringFromString(e.GetMsg()));
     }
     return result;
