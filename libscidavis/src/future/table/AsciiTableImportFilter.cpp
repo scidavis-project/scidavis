@@ -70,15 +70,11 @@ struct SciDaVisTextStream
 
     bool nextChar(char &out)
     {
-        if (bufPos >= buf.size()) {
-            buf = input.read(65536);
-            bufPos = 0;
-            if (buf.isEmpty()) {
-                good = false;
-                return false;
-            }
+        if (!peekChar(out)) {
+            good = false;
+            return false;
         }
-        out = buf.at(bufPos++);
+        ++bufPos;
         return true;
     }
 
