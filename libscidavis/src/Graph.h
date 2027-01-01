@@ -719,6 +719,13 @@ public slots:
     void resizeEvent(QResizeEvent *e);
     void hideEvent(QHideEvent *e);
     void scaleFonts(double factor);
+    //! The sizes of the title, of the numbers and the title of each axis, and of the texts
+    QList<double> fontSizes() const;
+    void setFontSizes(const QList<double> &sizes);
+    //! Scaled fonts have fractions of a point, the lines of the fonts in a project have not: one more line,
+    //! which older versions skip. Empty when all sizes are whole numbers.
+    QString saveFontSizes() const;
+    void restoreFontSizes(const QString &line);
     //! Another place and size. The text is scaled here, if at all: a layer that is not seen gets its
     //! resize event later or not at all.
     void place(const QRectF &r, bool fonts);

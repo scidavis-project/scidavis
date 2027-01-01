@@ -12252,6 +12252,8 @@ void ApplicationWindow::loadGraphFromLines(ApplicationWindow *app, MultiLayer *p
                 ag->setScale(scl[0].toInt(), scl[1].toDouble(), scl[2].toDouble(),
                              scl[3].toDouble(), scl[4].toInt(), scl[5].toInt(), scl[6].toInt(),
                              bool(scl[7].toInt()));
+        } else if (s.startsWith("FontSizes\t")) {
+            ag->restoreFontSizes(s);
         } else if (s.contains("PlotTitle")) {
             QStringList fList = s.split("\t");
             ag->setTitle(fList[1]);

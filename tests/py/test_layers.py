@@ -338,7 +338,7 @@ def tests():
         for n, what in zip(names, ("one layer", "four layers", "a layer that was moved and made smaller")):
             (area, old, font, height), (area2, new, font2, height2) = was[n], now[n]
             check(what + ": in the same place", len(new) == len(old) and far(old, new) < 2.5 / min(area2.width(), area2.height()), (area, old, area2, new))
-            check(what + ": the text goes with the layer", abs(font2[0] - round(font[0]) * height2 / height) < 0.15, (font, height, font2, height2))
+            check(what + ": the text goes with the layer", abs(font2[0] - font[0] * height2 / height) < 0.01, (font, height, font2, height2))
         settle(app, "saveProject")
         again = parts(f)
         check("saved again: a graph that was not looked at keeps the place of its layer", far(first[unseen], again[unseen]) < 0.01, (first[unseen], again[unseen]))

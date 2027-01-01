@@ -150,7 +150,8 @@ def tests():
             return "window %dx%d layer %d,%d %dx%d canvas %dx%d legend font %s" % (
                 w.width(), w.height(), r.x(), r.y(), r.width(), r.height(), y.canvas().width(), y.canvas().height(),
                 [s.split("\t")[4] for s in y.saveToString().splitlines() if s.startswith("<legend>")])
-        before, was = drawn(g), sizes(g)
+        fonts = lambda y: [round(y.axisFont(k).pointSizeF(), 3) for k in range(4)]
+        before, was, scaled = drawn(g), sizes(g), fonts(l)
         M.rootFolder().save(proj)
         M.app.appendProject(proj)
         wait(60)
@@ -165,6 +166,7 @@ def tests():
         check("polar plot of the saved project is the same picture", n == 0,
               "%d pixels are different%s; %s; read: %s" % (
                   n, " in x %d..%d y %d..%d" % (xs.min(), xs.max(), ys.min(), ys.max()) if n > 0 else "", was, sizes(again)))
+        check("the fonts of the saved project are not rounded", fonts(again.activeLayer()) == scaled, (scaled, fonts(again.activeLayer())))
         again.confirmClose(False)
         again.close()
 

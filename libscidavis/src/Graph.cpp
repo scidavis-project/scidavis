@@ -4461,6 +4461,7 @@ QString Graph::saveToString(bool saveAsTemplate)
     s += "AxesLineWidth\t" + QString::number(d_plot->axesLinewidth()) + "\n";
     s += saveLabelsRotation();
     s += saveMarkers();
+    s += saveFontSizes(); // after the texts
     for (ReferenceItem *ri : std::as_const(d_reference_items))
         if (ri)
             s += ri->saveToString();
@@ -4604,33 +4605,73 @@ void Graph::place(const QRectF &exact, bool fonts)
         scaleFonts(ratio);
 }
 
-void Graph::scaleFonts(double factor)
+QList<double> Graph::fontSizes() const
 {
-    for (int i = 0; i < (int)d_texts.size(); i++) {
-        Legend *mrk = (Legend *)d_plot->marker(d_texts[i]);
-        QFont font = mrk->font();
-        font.setPointSizeF(factor * font.pointSizeF());
-        mrk->setFont(font);
-    }
-    for (int i = 0; i < QwtPlot::axisCnt; i++) {
-        QFont font = axisFont(i);
-        font.setPointSizeF(factor * font.pointSizeF());
-        d_plot->setAxisFont(i, font);
+    QList<double> sizes { d_plot->title().font().pointSizeF() };
+    for (int i = 0; i < QwtPlot::axisCnt; i++)
+        sizes << d_plot->axisFont(i).pointSizeF() << d_plot->axisTitle(i).font().pointSizeF();
+    for (int key : d_texts)
+        sizes << static_cast<Legend *>(d_plot->marker(key))->font().pointSizeF();
+    return sizes;
+}
 
-        QwtText title = d_plot->axisTitle(i);
-        font = title.font();
-        font.setPointSizeF(factor * font.pointSizeF());
-        title.setFont(font);
-        d_plot->setAxisTitle(i, title);
-    }
-
+void Graph::setFontSizes(const QList<double> &sizes)
+{
+    int n = 0;
+    const auto resized = [&](QFont font) {
+        const double size = sizes.value(n++);
+        if (size > 0)
+            font.setPointSizeF(size);
+        return font;
+    };
     QwtText title = d_plot->title();
-    QFont font = title.font();
-    font.setPointSizeF(factor * font.pointSizeF());
-    title.setFont(font);
+    title.setFont(resized(title.font()));
     d_plot->setTitle(title);
 
+    for (int i = 0; i < QwtPlot::axisCnt; i++) {
+        d_plot->setAxisFont(i, resized(d_plot->axisFont(i)));
+        title = d_plot->axisTitle(i);
+        title.setFont(resized(title.font()));
+        d_plot->setAxisTitle(i, title);
+    }
+    for (int key : d_texts) {
+        auto *mrk = static_cast<Legend *>(d_plot->marker(key));
+        mrk->setFont(resized(mrk->font()));
+    }
+}
+
+void Graph::scaleFonts(double factor)
+{
+    QList<double> sizes = fontSizes();
+    for (double &size : sizes)
+        size *= factor;
+    setFontSizes(sizes);
     d_plot->replot();
+}
+
+QString Graph::saveFontSizes() const
+{
+    QString s = "FontSizes";
+    bool whole = true;
+    for (double size : fontSizes()) {
+        whole = whole && qAbs(size - qRound(size)) < 1e-6;
+        s += "\t" + QString::number(size, 'g', 10);
+    }
+    return whole ? QString() : s + "\n";
+}
+
+void Graph::restoreFontSizes(const QString &line)
+{
+    const QStringList saved = line.split('\t').mid(1);
+    const QList<double> whole = fontSizes(); // what the lines of the fonts gave
+    if (saved.size() != whole.size())
+        return;
+    QList<double> sizes;
+    for (int i = 0; i < saved.size(); i++) {
+        const double size = saved[i].toDouble();
+        sizes << (qRound(size) == qRound(whole[i]) ? size : whole[i]);
+    }
+    setFontSizes(sizes);
 }
 
 void Graph::setMargin(int d)
