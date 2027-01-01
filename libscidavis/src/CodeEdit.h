@@ -52,7 +52,7 @@ public:
 
     // ---- running in the kernel of the IPython console ----
     //! Run the code there instead of in the script of the note; its output arrives later
-    void setConsoleRun(bool on) { d_in_console = on; }
+    void setConsoleRun(bool on);
     bool consoleRun() const { return d_in_console; }
     //! Text printed by the run \a id, wherever its note is now (called by the application)
     static void consoleOutput(int id, const QString &text);
@@ -119,6 +119,8 @@ private:
     void applyTheme();
     void setupLexer();
     bool isPythonEnv() const;
+    //! The text is Python: by its name, by the language of the program or as it runs in the console
+    bool isPythonCode() const;
     //! Another language for the code of the note
     void useEnv(ScriptingEnv *env);
     //! "x.py" runs with Python, other notes with the language of the program. Python is started when

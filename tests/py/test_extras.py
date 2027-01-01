@@ -246,7 +246,7 @@ def tests():
         f.setInitialValues(1, 1)
         f.fit()
         slot("setJournalEnabled", QtCore.Q_ARG(bool, False))
-        j = [w for w in M.app.windows() if w.name() == "Journal"]
+        j = [w for w in M.app.windows() if w.name() == "Journal.py"]
         text = j[0].text() if j else ""
         steps = [ln.split("(")[0] for ln in text.splitlines() if ln.startswith("sp.")]
         check("journal has the steps in order", steps == ["sp.import_table", "sp.rename_column", "sp.set_formula"]

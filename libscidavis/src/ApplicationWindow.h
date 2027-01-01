@@ -165,6 +165,7 @@ public:
     //! Make w the active window of the workspace, whatever Qt remembers about it
     void makeActive(QMdiSubWindow *w);
     QPointer<ScriptingEnv> d_pythonEnv; //!< see pythonEnv()
+    void keepPythonEnv(ScriptingEnv *env);
     //! In tabs: its tab is the current one and it fills the work area
     void selectTabOf(QMdiSubWindow *w);
     //! The line of the window in the list of the explorer
@@ -1051,8 +1052,8 @@ protected:
 public slots:
     //! switches to the given scripting language; if this is the same as the current one and force is true, restart it
     bool setScriptingLang(const QString &lang, bool force = false, bool batch = false);
-    //! Python for the notes "x.py", whatever the language of the program is; nullptr without Python.
-    //! Belongs to those who use it (reference count)
+    //! Python for the notes "x.py" and the plugins, whatever the language of the program is; nullptr
+    //! without Python. It stays as long as the window does
     ScriptingEnv *pythonEnv();
     //! The language of the program: formulas of tables, notes without a suffix
     ScriptingEnv *currentEnv() const { return scriptEnv; }

@@ -4327,8 +4327,8 @@ Are you sure you want to continue?</source>
         <translation>&amp;Записувати кроки в журнал</translation>
     </message>
     <message>
-        <source>Imports, column formulas and fits are written as Python code to the note &quot;Journal&quot;; run the note to repeat them</source>
-        <translation>Імпорт, формули стовпців і підгонки записуються як код Python у нотатку «Journal»; запустіть її, щоб повторити їх</translation>
+        <source>Imports, column formulas and fits are written as Python code to the note &quot;Journal.py&quot;; run the note to repeat them</source>
+        <translation>Імпорт, формули стовпців і підгонки записуються як код Python у нотатку «Journal.py»; запустіть її, щоб повторити їх</translation>
     </message>
     <message>
         <source>n = %1   sum = %2   mean = %3   sd = %4   min = %5   max = %6</source>

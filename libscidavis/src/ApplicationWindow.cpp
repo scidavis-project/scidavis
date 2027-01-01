@@ -4913,7 +4913,9 @@ bool ApplicationWindow::setScriptingLang(const QString &lang, bool force, bool b
     }
 
     if (newEnv->objectName() == "Python")
-        d_pythonEnv = newEnv;
+        keepPythonEnv(newEnv);
+    else if (!d_pythonEnv && scriptEnv->objectName() == "Python")
+        keepPythonEnv(scriptEnv); // the plugins that work in it go on
 
     // notify everyone who might be interested
     ScriptingChangeEvent sce(newEnv);
@@ -4946,8 +4948,19 @@ ScriptingEnv *ApplicationWindow::pythonEnv()
         }
     }
     QApplication::restoreOverrideCursor();
-    d_pythonEnv = env;
+    keepPythonEnv(env);
     return env;
+}
+
+//! The window has a share in its Python: otherwise it would go with every command of a plugin and start anew
+void ApplicationWindow::keepPythonEnv(ScriptingEnv *env)
+{
+    if (env)
+        env->incref(); // first: it may be the same environment
+    ScriptingEnv *old = d_pythonEnv;
+    d_pythonEnv = env;
+    if (old)
+        old->decref();
 }
 
 void ApplicationWindow::showScriptingLangDialog()
@@ -5156,10 +5169,12 @@ static QString pythonQuoted(QString v)
 //! An event of the program for a plugin that is in use. A plugin that was not used yet is not loaded for it.
 QString ApplicationWindow::callPluginHook(const PluginInfo &p, const QString &hook)
 {
-    if (!p.hooks.contains(hook) || !scriptEnv || scriptEnv->objectName() != "Python")
+    // the language of the program does not matter: plugins have their Python beside it
+    ScriptingEnv *env = scriptEnv->objectName() == "Python" ? scriptEnv : d_pythonEnv.data();
+    if (!p.hooks.contains(hook) || !env)
         return QString();
     const std::unique_ptr<Script> s(
-            scriptEnv->newScript(QStringLiteral("__import__('scidavisPlugins').hook(%1, %2, owner='%3')")
+            env->newScript(QStringLiteral("__import__('scidavisPlugins').hook(%1, %2, owner='%3')")
                                          .arg(pythonQuoted(p.id), pythonQuoted(p.hooks.value(hook)),
                                               property("windowId").toString()),
                                  this, "<plugin>"));
@@ -5290,7 +5305,7 @@ void ApplicationWindow::translateExtras()
             tr("Read the imported file again; columns with formulas are recalculated, graphs are updated"));
     actionJournal->setText(tr("&Record steps to a journal"));
     actionJournal->setToolTip(tr("Imports, column formulas and fits are written as Python code to the note "
-                                 "\"Journal\"; run the note to repeat them"));
+                                 "\"Journal.py\"; run the note to repeat them"));
     if (propertyDock)
         propertyDock->setWindowTitle(tr("Graph properties"));
 }
@@ -5694,11 +5709,11 @@ void ApplicationWindow::appendToJournal(const QString &code)
         return;
     Note *journal = nullptr;
     for (MyWidget *w : windowsList())
-        if (w->name() == "Journal")
+        if (w->name() == "Journal.py" || (w->name() == "Journal" && !journal)) // older projects: no suffix
             journal = qobject_cast<Note *>(w);
     if (!journal) {
         QPointer<MyWidget> before = qobject_cast<MyWidget *>(currentWindow());
-        journal = newNote("Journal");
+        journal = newNote("Journal.py"); // Python, whatever the language of the program is
         if (!journal)
             return;
         journal->setText("# Steps recorded by SciDAVis: run this note (Python) in a new project to repeat them\n"
@@ -5711,7 +5726,9 @@ void ApplicationWindow::appendToJournal(const QString &code)
 
 void ApplicationWindow::runPythonCode(const QString &body, const QString &title, QString *error)
 {
-    if (scriptEnv->objectName() != "Python" && !setScriptingLang("Python")) {
+    // not setScriptingLang(): the formulas of the tables and the notes stay with their language
+    ScriptingEnv *env = pythonEnv();
+    if (!env) {
         const QString why = tr("Scripting language \"%1\" failed to initialize.").arg("Python");
         if (error)
             *error = why;
@@ -5719,7 +5736,7 @@ void ApplicationWindow::runPythonCode(const QString &body, const QString &title,
             QMessageBox::critical(this, title, why);
         return;
     }
-    const std::unique_ptr<Script> s(scriptEnv->newScript(body, this, "<tools>"));
+    const std::unique_ptr<Script> s(env->newScript(body, this, "<tools>"));
     if (!s)
         return;
     s->setEmitErrors(true);
@@ -17199,6 +17216,8 @@ ApplicationWindow::~ApplicationWindow()
 
     if (lastCopiedLayer)
         delete lastCopiedLayer;
+
+    keepPythonEnv(nullptr);
 
     QApplication::clipboard()->clear(QClipboard::Clipboard);
 }

@@ -156,6 +156,18 @@ void CodeEdit::customEvent(QEvent *e)
     }
 }
 
+bool CodeEdit::isPythonCode() const
+{
+    return d_kind == Python || (d_kind == Plain && (d_in_console || isPythonEnv()));
+}
+
+void CodeEdit::setConsoleRun(bool on)
+{
+    d_in_console = on;
+    setupLexer();
+    applyLook();
+}
+
 bool CodeEdit::isPythonEnv() const
 {
     return scriptEnv->objectName().compare("Python", Qt::CaseInsensitive) == 0;
@@ -209,9 +221,7 @@ void CodeEdit::changeEvent(QEvent *e)
 // ---- look --------------------------------------------------------------------------------------------
 void CodeEdit::setupLexer()
 {
-    const bool python = (d_kind == Python)
-            || (d_kind == Plain && isPythonEnv());
-    if (python) {
+    if (isPythonCode()) {
         if (!qobject_cast<QsciLexerPython *>(lexer())) {
             auto *lx = new QsciLexerPython(this);
             lx->setIndentationWarning(QsciLexerPython::NoWarning);
@@ -221,6 +231,8 @@ void CodeEdit::setupLexer()
     } else if (QsciLexer *old = lexer()) {
         setLexer(nullptr);
         delete old;
+        // the characters keep the styles of Python, but those have no font and widths of their own any more
+        SendScintilla(SCI_CLEARDOCUMENTSTYLE);
     }
 }
 
@@ -239,6 +251,8 @@ void CodeEdit::applyLook()
 {
     const QFont f = editorFont();
     setFont(f);
+    if (!lexer())
+        SendScintilla(SCI_STYLECLEARALL); // the matched braces have a style too; setFont() forgets it
     setMarginsFont(f);
     if (lexer()) {
         lexer()->setFont(f);
@@ -969,8 +983,7 @@ void CodeEdit::contextMenuEvent(QContextMenuEvent *e)
     fillMenu(menu);
 
     // the math functions of the scripting language: for muParser notes, not for Python code
-    const bool pythonCode = (d_kind == Python) || isPythonEnv();
-    if (d_kind != Markdown && !pythonCode) {
+    if (d_kind != Markdown && !isPythonCode()) {
         qDeleteAll(functionsMenu->findChildren<QMenu *>(Qt::FindDirectChildrenOnly)); // clear() keeps them
         functionsMenu->clear();
         const QStringList flist = scriptEnv->mathFunctions();
